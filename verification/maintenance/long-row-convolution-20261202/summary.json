@@ -1,0 +1,921 @@
+{
+  "title": "长行卷积局部量化、通道校正与双流首显对照",
+  "summary": "仅量化7层卷积，9件和14件页的长行转录合计中位数分别由590变为410毫秒、由722变为513毫秒；另91行里有2行数字变化。双流保持FP32输出，窗口两卡首显中位数在9件页由1131变为1325毫秒，14件页由1314变为1576毫秒。 校正模型从磁盘复载后，在两张密集页上的长行转录合计中位数分别由442降至317毫秒、由565降至404毫秒。274行中仍有12行文字与现版不同，数字串差异为0。",
+  "implementation_changed": false,
+  "acceptance_complete": false,
+  "target_ms": 500,
+  "baseline_commit": "a5406148fc6984c617f7f2fa89699e293934e2b7",
+  "mixed_precision": {
+    "mixed-conv": {
+      "base": {
+        "long_batch_ms_by_page": {
+          "0": [
+            590.12,
+            594.98,
+            576.23
+          ],
+          "1": [
+            718.05,
+            721.93,
+            721.81
+          ]
+        },
+        "executed_convolutions": {
+          "f32": 38
+        },
+        "dense": {
+          "batches": 12,
+          "lines": 65,
+          "changed_text": 0,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 0,
+            "0.99": 0
+          },
+          "max_score_difference": 0.0
+        }
+      },
+      "middle": {
+        "long_batch_ms_by_page": {
+          "0": [
+            499.13,
+            491.53,
+            515.36
+          ],
+          "1": [
+            627.52,
+            610.51,
+            636.12
+          ]
+        },
+        "executed_convolutions": {
+          "f32": 34,
+          "u8": 4
+        },
+        "dense": {
+          "batches": 12,
+          "lines": 65,
+          "changed_text": 3,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 1,
+            "0.99": 3
+          },
+          "max_score_difference": 0.04946232720827437
+        },
+        "native": {
+          "batches": 22,
+          "lines": 91,
+          "changed_text": 6,
+          "changed_digit_sequences": 1,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 2,
+            "0.95": 2,
+            "0.99": 5
+          },
+          "max_score_difference": 0.06619958579540253
+        }
+      },
+      "late": {
+        "long_batch_ms_by_page": {
+          "0": [
+            503.95,
+            500.88,
+            484.54
+          ],
+          "1": [
+            620.51,
+            610.58,
+            621.7
+          ]
+        },
+        "executed_convolutions": {
+          "f32": 35,
+          "u8": 3
+        },
+        "dense": {
+          "batches": 12,
+          "lines": 65,
+          "changed_text": 0,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 0,
+            "0.99": 3
+          },
+          "max_score_difference": 0.026243484937227723
+        },
+        "native": {
+          "batches": 22,
+          "lines": 91,
+          "changed_text": 1,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 1,
+            "0.95": 2,
+            "0.99": 7
+          },
+          "max_score_difference": 0.029463261365890503
+        },
+        "additional_sources": {
+          "batches": 27,
+          "lines": 118,
+          "changed_text": 7,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 2,
+            "0.7": 1,
+            "0.8": 1,
+            "0.85": 1,
+            "0.9": 3,
+            "0.95": 2,
+            "0.99": 5
+          },
+          "max_score_difference": 0.0662962794303894
+        }
+      },
+      "both": {
+        "long_batch_ms_by_page": {
+          "0": [
+            456.55,
+            405.0,
+            409.96
+          ],
+          "1": [
+            500.81,
+            520.98,
+            512.65
+          ]
+        },
+        "executed_convolutions": {
+          "f32": 31,
+          "u8": 7
+        },
+        "dense": {
+          "batches": 12,
+          "lines": 65,
+          "changed_text": 1,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 1,
+            "0.99": 4
+          },
+          "max_score_difference": 0.05029667302584029
+        },
+        "native": {
+          "batches": 22,
+          "lines": 91,
+          "changed_text": 6,
+          "changed_digit_sequences": 2,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 3,
+            "0.99": 6
+          },
+          "max_score_difference": 0.27219247817993164
+        }
+      }
+    },
+    "mixed-single": {
+      "base": {
+        "long_batch_ms_by_page": {
+          "0": [
+            543.76,
+            564.9,
+            550.7
+          ],
+          "1": [
+            692.15,
+            689.5,
+            720.49
+          ]
+        },
+        "executed_convolutions": {
+          "f32": 38
+        },
+        "dense": {
+          "batches": 12,
+          "lines": 65,
+          "changed_text": 0,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 0,
+            "0.99": 0
+          },
+          "max_score_difference": 0.0
+        }
+      },
+      "28": {
+        "long_batch_ms_by_page": {
+          "0": [
+            495.33,
+            515.62,
+            537.01
+          ],
+          "1": [
+            647.93,
+            635.14,
+            672.1
+          ]
+        },
+        "executed_convolutions": {
+          "f32": 37,
+          "u8": 1
+        },
+        "dense": {
+          "batches": 12,
+          "lines": 65,
+          "changed_text": 1,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 0,
+            "0.99": 0
+          },
+          "max_score_difference": 0.019869960271395204
+        },
+        "native": {
+          "batches": 22,
+          "lines": 91,
+          "changed_text": 3,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 2,
+            "0.99": 3
+          },
+          "max_score_difference": 0.049862701978002244
+        },
+        "additional_sources": {
+          "batches": 27,
+          "lines": 118,
+          "changed_text": 9,
+          "changed_digit_sequences": 1,
+          "gate_crossings": {
+            "0.5": 1,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 1,
+            "0.9": 2,
+            "0.95": 2,
+            "0.99": 2
+          },
+          "max_score_difference": 0.14189526438713074
+        }
+      },
+      "30": {
+        "long_batch_ms_by_page": {
+          "0": [
+            525.79,
+            532.35,
+            536.81
+          ],
+          "1": [
+            700.93,
+            681.69,
+            699.82
+          ]
+        },
+        "executed_convolutions": {
+          "f32": 37,
+          "u8": 1
+        },
+        "dense": {
+          "batches": 12,
+          "lines": 65,
+          "changed_text": 0,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 0,
+            "0.99": 2
+          },
+          "max_score_difference": 0.027053301150982256
+        },
+        "native": {
+          "batches": 22,
+          "lines": 91,
+          "changed_text": 2,
+          "changed_digit_sequences": 1,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 2,
+            "0.99": 4
+          },
+          "max_score_difference": 0.27219247817993164
+        },
+        "additional_sources": {
+          "batches": 27,
+          "lines": 118,
+          "changed_text": 9,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 1,
+            "0.7": 2,
+            "0.8": 2,
+            "0.85": 0,
+            "0.9": 4,
+            "0.95": 2,
+            "0.99": 6
+          },
+          "max_score_difference": 0.09566865911086408
+        }
+      },
+      "32": {
+        "long_batch_ms_by_page": {
+          "0": [
+            520.55,
+            530.94,
+            537.64
+          ],
+          "1": [
+            654.27,
+            665.75,
+            742.04
+          ]
+        },
+        "executed_convolutions": {
+          "f32": 37,
+          "u8": 1
+        },
+        "dense": {
+          "batches": 12,
+          "lines": 65,
+          "changed_text": 1,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 0,
+            "0.99": 2
+          },
+          "max_score_difference": 0.022667128306168793
+        },
+        "native": {
+          "batches": 22,
+          "lines": 91,
+          "changed_text": 1,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 0,
+            "0.99": 3
+          },
+          "max_score_difference": 0.029381903095377804
+        },
+        "additional_sources": {
+          "batches": 27,
+          "lines": 118,
+          "changed_text": 6,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 1,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 2,
+            "0.95": 2,
+            "0.99": 6
+          },
+          "max_score_difference": 0.0484588683033601
+        }
+      }
+    }
+  },
+  "fp32_parallel": {
+    "base": {
+      "long_batch_ms_by_page": {
+        "0": [
+          349.72,
+          398.18,
+          383.4
+        ],
+        "1": [
+          433.47,
+          434.13,
+          470.71
+        ]
+      },
+      "bitwise_equal_batches": 48,
+      "compared_batches": 48
+    },
+    "sequential_halves": {
+      "long_batch_ms_by_page": {
+        "0": [
+          399.28,
+          407.33,
+          396.14
+        ],
+        "1": [
+          457.86,
+          492.5,
+          488.04
+        ]
+      },
+      "bitwise_equal_batches": 48,
+      "compared_batches": 48
+    },
+    "parallel_halves": {
+      "long_batch_ms_by_page": {
+        "0": [
+          336.14,
+          335.04,
+          359.31
+        ],
+        "1": [
+          420.7,
+          427.75,
+          436.89
+        ]
+      },
+      "bitwise_equal_batches": 48,
+      "compared_batches": 48
+    },
+    "independent": {
+      "pages": 39,
+      "unique_batches": 49,
+      "rows": 209,
+      "bitwise_equal_batches": 49,
+      "different_probability_values": 0,
+      "prior_int8_calibration_matching_rows": 0
+    }
+  },
+  "window": {
+    "A": {
+      "base": {
+        "runs": [
+          {
+            "first_ms": 1131.02,
+            "whole_ms": 2357.08,
+            "queue_ms": 156.1,
+            "read_ms": 1962.14,
+            "page_ocr_ms": 789.3510999856517,
+            "split_calls": 0
+          },
+          {
+            "first_ms": 1142.87,
+            "whole_ms": 2173.62,
+            "queue_ms": 133.39,
+            "read_ms": 1778.09,
+            "page_ocr_ms": 884.6020000055432,
+            "split_calls": 0
+          },
+          {
+            "first_ms": 999.86,
+            "whole_ms": 1967.42,
+            "queue_ms": 148.99,
+            "read_ms": 1597.55,
+            "page_ocr_ms": 703.2834000419825,
+            "split_calls": 0
+          }
+        ],
+        "median": {
+          "first_ms": 1131.02,
+          "whole_ms": 2173.62,
+          "queue_ms": 148.99,
+          "read_ms": 1778.09,
+          "page_ocr_ms": 789.35,
+          "split_calls": 0
+        },
+        "below_half_second": 0
+      },
+      "two": {
+        "runs": [
+          {
+            "first_ms": 1463.95,
+            "whole_ms": 2835.27,
+            "queue_ms": 141.65,
+            "read_ms": 2467.54,
+            "page_ocr_ms": 1081.896899966523,
+            "split_calls": 7
+          },
+          {
+            "first_ms": 1325.08,
+            "whole_ms": 2393.22,
+            "queue_ms": 146.86,
+            "read_ms": 2011.09,
+            "page_ocr_ms": 936.2857000669464,
+            "split_calls": 7
+          },
+          {
+            "first_ms": 1254.88,
+            "whole_ms": 2287.01,
+            "queue_ms": 124.79,
+            "read_ms": 1914.44,
+            "page_ocr_ms": 884.4139999710023,
+            "split_calls": 7
+          }
+        ],
+        "median": {
+          "first_ms": 1325.08,
+          "whole_ms": 2393.22,
+          "queue_ms": 141.65,
+          "read_ms": 2011.09,
+          "page_ocr_ms": 936.29,
+          "split_calls": 7
+        },
+        "below_half_second": 0
+      }
+    },
+    "B": {
+      "base": {
+        "runs": [
+          {
+            "first_ms": 1313.54,
+            "whole_ms": 1828.89,
+            "queue_ms": 141.13,
+            "read_ms": 1449.57,
+            "page_ocr_ms": 991.1525999195874,
+            "split_calls": 0
+          },
+          {
+            "first_ms": 1146.38,
+            "whole_ms": 1614.57,
+            "queue_ms": 133.95,
+            "read_ms": 1239.19,
+            "page_ocr_ms": 854.3611000059173,
+            "split_calls": 0
+          },
+          {
+            "first_ms": 1386.78,
+            "whole_ms": 1852.94,
+            "queue_ms": 124.26,
+            "read_ms": 1539.46,
+            "page_ocr_ms": 1125.5110999336466,
+            "split_calls": 0
+          }
+        ],
+        "median": {
+          "first_ms": 1313.54,
+          "whole_ms": 1828.89,
+          "queue_ms": 133.95,
+          "read_ms": 1449.57,
+          "page_ocr_ms": 991.15,
+          "split_calls": 0
+        },
+        "below_half_second": 0
+      },
+      "two": {
+        "runs": [
+          {
+            "first_ms": 1605.8,
+            "whole_ms": 5189.6,
+            "queue_ms": 136.27,
+            "read_ms": 1649.99,
+            "page_ocr_ms": 1186.562899965793,
+            "split_calls": 7
+          },
+          {
+            "first_ms": 1575.92,
+            "whole_ms": 4486.51,
+            "queue_ms": 131.65,
+            "read_ms": 1583.4,
+            "page_ocr_ms": 1161.2477001035586,
+            "split_calls": 7
+          },
+          {
+            "first_ms": 1528.52,
+            "whole_ms": 4753.36,
+            "queue_ms": 127.93,
+            "read_ms": 1554.56,
+            "page_ocr_ms": 1130.0900999922305,
+            "split_calls": 7
+          }
+        ],
+        "median": {
+          "first_ms": 1575.92,
+          "whole_ms": 4753.36,
+          "queue_ms": 131.65,
+          "read_ms": 1583.4,
+          "page_ocr_ms": 1161.25,
+          "split_calls": 7
+        },
+        "below_half_second": 0
+      }
+    }
+  },
+  "channel_correction": {
+    "fit": [
+      {
+        "layer": 14,
+        "scale_range": [
+          0.9827280640602112,
+          1.006174087524414
+        ],
+        "relative_rms": 0.04105265068170516,
+        "batch_count": 21,
+        "source_frames": 20
+      },
+      {
+        "layer": 16,
+        "scale_range": [
+          0.9926972389221191,
+          1.0069442987442017
+        ],
+        "relative_rms": 0.014178347269662526,
+        "batch_count": 21,
+        "source_frames": 20
+      },
+      {
+        "layer": 18,
+        "scale_range": [
+          0.9917937517166138,
+          1.0056250095367432
+        ],
+        "relative_rms": 0.017600007652705835,
+        "batch_count": 21,
+        "source_frames": 20
+      },
+      {
+        "layer": 20,
+        "scale_range": [
+          0.9935057163238525,
+          1.0162134170532227
+        ],
+        "relative_rms": 0.02612407808567056,
+        "batch_count": 21,
+        "source_frames": 20
+      },
+      {
+        "layer": 28,
+        "scale_range": [
+          0.7783626317977905,
+          1.0047380924224854
+        ],
+        "relative_rms": 0.07868400737942725,
+        "batch_count": 21,
+        "source_frames": 20
+      },
+      {
+        "layer": 30,
+        "scale_range": [
+          0.992935061454773,
+          2.0
+        ],
+        "relative_rms": 0.0409562774701623,
+        "batch_count": 21,
+        "source_frames": 20
+      },
+      {
+        "layer": 32,
+        "scale_range": [
+          0.8858211636543274,
+          1.817512035369873
+        ],
+        "relative_rms": 0.08027751791529451,
+        "batch_count": 21,
+        "source_frames": 20
+      }
+    ],
+    "discarded_probe": {
+      "reason": "在同一编译图并排观察两个原始卷积时，二阶矩与分别取得的激活不相符，拟合产生异常通道比例。该轮不计入校正效果。改用两个独立编译的偏置后输出，在NumPy中按FP64累加并复验。",
+      "identity_insertion_matches": 12,
+      "dense_batches": 12
+    },
+    "calibration_unique_rows": 79,
+    "evaluation": {
+      "dense": {
+        "uncorrected": {
+          "batches": 12,
+          "lines": 65,
+          "changed_text": 1,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 1,
+            "0.99": 4
+          },
+          "max_score_difference": 0.05029667302584029
+        },
+        "corrected": {
+          "batches": 12,
+          "lines": 65,
+          "changed_text": 2,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 0,
+            "0.99": 4
+          },
+          "max_score_difference": 0.04164637625217438
+        },
+        "calibration_row_overlaps": 0
+      },
+      "native": {
+        "uncorrected": {
+          "batches": 22,
+          "lines": 91,
+          "changed_text": 6,
+          "changed_digit_sequences": 2,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 0,
+            "0.9": 0,
+            "0.95": 3,
+            "0.99": 6
+          },
+          "max_score_difference": 0.27219247817993164
+        },
+        "corrected": {
+          "batches": 22,
+          "lines": 91,
+          "changed_text": 3,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 0,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 1,
+            "0.9": 0,
+            "0.95": 2,
+            "0.99": 4
+          },
+          "max_score_difference": 0.05028791299888069
+        },
+        "calibration_row_overlaps": 0
+      },
+      "additional": {
+        "uncorrected": {
+          "batches": 27,
+          "lines": 118,
+          "changed_text": 17,
+          "changed_digit_sequences": 2,
+          "gate_crossings": {
+            "0.5": 1,
+            "0.7": 1,
+            "0.8": 1,
+            "0.85": 1,
+            "0.9": 6,
+            "0.95": 5,
+            "0.99": 7
+          },
+          "max_score_difference": 0.13168790936470032
+        },
+        "corrected": {
+          "batches": 27,
+          "lines": 118,
+          "changed_text": 7,
+          "changed_digit_sequences": 0,
+          "gate_crossings": {
+            "0.5": 1,
+            "0.7": 0,
+            "0.8": 0,
+            "0.85": 1,
+            "0.9": 1,
+            "0.95": 2,
+            "0.99": 4
+          },
+          "max_score_difference": 0.13743640979131067
+        },
+        "calibration_row_overlaps": 0
+      }
+    },
+    "saved_candidate": {
+      "artifact_hashes": {
+        "xml": "80a6d7be922f64f40d7abf5b43249e4e5cf6832cf2864b8546512d6a6e439d71",
+        "bin": "d1270adde199a032d33021cae006ee13cf953776dd2a594f1f22d674b4003732"
+      },
+      "reloaded_batches": 61,
+      "reloaded_lines": 274,
+      "reloaded_text_and_threshold_counts_verified": true,
+      "reload_long_batch_ms_by_page": {
+        "base": {
+          "0": [
+            439.81,
+            557.13,
+            442.1
+          ],
+          "1": [
+            565.09,
+            550.68,
+            570.52
+          ]
+        },
+        "calibrated": {
+          "0": [
+            314.1,
+            350.03,
+            316.87
+          ],
+          "1": [
+            396.47,
+            403.95,
+            409.3
+          ]
+        }
+      }
+    }
+  },
+  "groups": {
+    "middle": [
+      14,
+      16,
+      18,
+      20
+    ],
+    "late": [
+      28,
+      30,
+      32
+    ],
+    "both": [
+      14,
+      16,
+      18,
+      20,
+      28,
+      30,
+      32
+    ]
+  },
+  "method": [
+    "在固定原识别图中仅替换指定1乘1卷积的输入量化与校准权重。按原图38个卷积的拓扑顺序从零计数。使用前次已校准的INT8模型提供常量，原FP32预处理、宽度、解码器相同。核对CPU编译后的逐层实际运行精度。",
+    "两张密集页产生12个长行批次。每输入每方案预热一次、测量三次，固定种子交错顺序。逐页先加总当轮各批的推理与解码用时，再取三轮中位数。实验只处理原张量宽度大于320的批次，独立截图比较包含对应页的实际长行。数字分段使用逐行数字串，置信度跨线按不同阈值分别计算。结果差异均对照现版FP32，未人工裁定每个差异的正误。",
+    "另一实验对同一整宽FP32输入张量沿批维拆成两份。两流共享四个OpenVINO推理线程。离线先逐位对比全部原始概率，另在隔离Windows窗口用核显配置对每页两组各试三轮，以来源切页到两张正确卡片实际可见为首显。每轮核对分支、目标卡、整页观测与私人文件。整页像素指标取完整Qt绘制后捕获的首个匹配帧，包含捕获交付时间。",
+    "校正参数从本机既有校准录像的长行取样，分别编译原图和只替换一层的图，使用其偏置后输出、FP64统计量拟合7层每个通道的比例与偏移，目标是最小化该层激活均方误差。评估使用两张密集页、20张原生截图及其余19张参考图；仅汇总产生长行的张量，独立验证里跳过相同输入批次。"
+  ],
+  "limits": [
+    "单层与多层方案分别配有同期基线。模拟输出与原实现的差异不等于人工字符错误率。",
+    "当前回执中的半秒目标指正确页面内容实际可见。此次窗口只测密集藏品页，未测游戏同跑及动画地图。",
+    "常规启动与核显测试助手均使用原模型和调度。"
+  ],
+  "handoff": {
+    "state": "本批结束，等待用户恢复图像识别专项目标",
+    "production": "现版FP32，普通启动用CPU；核显仅测试助手",
+    "remaining": "在本机逐条核验12个文字差异与置信度跨线，明确玩家字段影响；达标后另做首次切页窗口验证和真人操作验证。",
+    "local_directory": ".local/live-timing-20261123",
+    "candidate": "conv-seven-calibrated.xml",
+    "weights": "conv-seven-calibrated.bin",
+    "local_differences": "conv-review-rows.json",
+    "recheck": "conv-calibrated-verify.py"
+  }
+}
