@@ -2,6 +2,7 @@
 from copy import deepcopy
 from hashlib import sha256
 import json
+from .core.json_eq import same as _same
 from . import current_battle_reference as battle
 PACK = 'research/p3-current-guest-knights-377'
 MANIFEST = PACK + '/runtime-manifest.json'
@@ -11,11 +12,6 @@ STAGES = ('ro6_n_5_3', 'ro6_n_5_3_dlc1', 'ro6_e_5_3', 'ro6_e_5_3_dlc1')
 TITLE = '恶意讨薪 · 双骑士联动与完整招式'
 NOTICE = '查看这份关卡中准确首领的招式、条件与形态。文献与固定配置分别保留；不认定本局已触发、实际时刻或最终面板。'
 UNAVAILABLE = '首领条件资料无法核对，旧选择、原文、图片与入口已清除；恢复后请手动重新选择。'
-def _same(a,b):
-    if type(a)is not type(b):return False
-    if type(a)is dict:return a.keys()==b.keys()and all(_same(a[k],b[k])for k in a)
-    if type(a)in(list,tuple):return len(a)==len(b)and all(_same(x,y)for x,y in zip(a,b))
-    return a==b
 def packet():
     try:
         raw=battle.version._file(MANIFEST).read_bytes()

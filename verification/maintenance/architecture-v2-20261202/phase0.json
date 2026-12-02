@@ -1,0 +1,158 @@
+{
+  "phase": 0,
+  "base": "e225e2e14b14cfb2d413b2a0639099b6f5badb8a",
+  "branch": "refactor/structure",
+  "feature_section": 473,
+  "former_scan": "runner and report watcher stopped; Windows process query found no matching runner, PID 23008 or pytest using its results directory",
+  "quick_gate": {
+    "passed": false,
+    "platform": "Windows",
+    "tests_run": 2792,
+    "skipped": 4,
+    "failures": 14,
+    "errors": 23,
+    "scope": "portable calculation regression; no Windows UI/capture or private state"
+  },
+  "seconds": 167.862,
+  "isolated": true,
+  "original_failure_ids": [
+    "ERROR: test_dangling_temporary_symlink_does_not_create_the_target (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_dangling_temporary_symlink_does_not_create_the_target) (kind='run', existing=False)",
+    "ERROR: test_dangling_temporary_symlink_does_not_create_the_target (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_dangling_temporary_symlink_does_not_create_the_target) (kind='run', existing=True)",
+    "ERROR: test_dangling_temporary_symlink_does_not_create_the_target (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_dangling_temporary_symlink_does_not_create_the_target) (kind='cache', existing=False)",
+    "ERROR: test_dangling_temporary_symlink_does_not_create_the_target (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_dangling_temporary_symlink_does_not_create_the_target) (kind='cache', existing=True)",
+    "ERROR: test_live_temporary_symlink_does_not_write_its_original_target (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_live_temporary_symlink_does_not_write_its_original_target) (kind='run', existing=False)",
+    "ERROR: test_live_temporary_symlink_does_not_write_its_original_target (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_live_temporary_symlink_does_not_write_its_original_target) (kind='run', existing=True)",
+    "ERROR: test_live_temporary_symlink_does_not_write_its_original_target (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_live_temporary_symlink_does_not_write_its_original_target) (kind='cache', existing=False)",
+    "ERROR: test_live_temporary_symlink_does_not_write_its_original_target (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_live_temporary_symlink_does_not_write_its_original_target) (kind='cache', existing=True)",
+    "ERROR: test_private_directory_name_collision_never_enters_an_old_namespace (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_private_directory_name_collision_never_enters_an_old_namespace) (kind='run', entry_kind='live_link')",
+    "ERROR: test_private_directory_name_collision_never_enters_an_old_namespace (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_private_directory_name_collision_never_enters_an_old_namespace) (kind='run', entry_kind='dangling_link')",
+    "ERROR: test_private_directory_name_collision_never_enters_an_old_namespace (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_private_directory_name_collision_never_enters_an_old_namespace) (kind='cache', entry_kind='live_link')",
+    "ERROR: test_private_directory_name_collision_never_enters_an_old_namespace (tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_private_directory_name_collision_never_enters_an_old_namespace) (kind='cache', entry_kind='dangling_link')",
+    "ERROR: test_unsafe_paths_symlinks_and_existing_receipts_are_preserved (tests.test_restore_public_validation_inputs_261.PublicSourceIndex261Tests.test_unsafe_paths_symlinks_and_existing_receipts_are_preserved)",
+    "ERROR: test_manual_reset_retains_relative_link_text_and_target_resolution (tests.test_persistence_initial_install.InitialInstallTests.test_manual_reset_retains_relative_link_text_and_target_resolution)",
+    "ERROR: test_raced_dangling_link_after_missing_load_survives_first_save (tests.test_persistence_initial_install.InitialInstallTests.test_raced_dangling_link_after_missing_load_survives_first_save) (kind='run')",
+    "ERROR: test_raced_dangling_link_after_missing_load_survives_first_save (tests.test_persistence_initial_install.InitialInstallTests.test_raced_dangling_link_after_missing_load_survives_first_save) (kind='cache')",
+    "ERROR: setUpClass (tests.test_map_projection_051.FixedGroundCandidateTests)",
+    "ERROR: test_all_options_and_extra_routes_match_pinned_levels (tests.test_spawn_reference_040.MovementReferenceTests.test_all_options_and_extra_routes_match_pinned_levels)",
+    "ERROR: test_visible_region_updates_and_survives_partial_pages_and_restart (tests.test_enemy_environment.EnemyEnvironmentTests.test_visible_region_updates_and_survives_partial_pages_and_restart)",
+    "ERROR: test_all_sources_match_pinned_skeleton_bytes_and_git_blob (tests.test_original_animation_048.OriginalAnimation048Tests.test_all_sources_match_pinned_skeleton_bytes_and_git_blob)",
+    "ERROR: test_bundle_and_primary_enemy_database_hashes_match_receipts (tests.test_enemy_skills_042.EnemySkillReferenceTests.test_bundle_and_primary_enemy_database_hashes_match_receipts)",
+    "ERROR: test_every_raw_definition_field_is_exact_and_unmerged (tests.test_enemy_skills_042.EnemySkillReferenceTests.test_every_raw_definition_field_is_exact_and_unmerged)",
+    "ERROR: test_term_receipt_lists_pinned_sources_and_no_new_numerical_model (tests.test_readable_battle_047.ReadableBattleTests.test_term_receipt_lists_pinned_sources_and_no_new_numerical_model)",
+    "FAIL: test_thirteen_unchanged_functions_keep_real_post047_ast (tests.test_readable_battle_047_current_guard.CurrentPresentationSourceGuard047Tests.test_thirteen_unchanged_functions_keep_real_post047_ast) (source='rouge/battle_preview.py', function='route_reference')",
+    "FAIL: test_thirteen_unchanged_functions_keep_real_post047_ast (tests.test_readable_battle_047_current_guard.CurrentPresentationSourceGuard047Tests.test_thirteen_unchanged_functions_keep_real_post047_ast) (source='rouge/battle_preview.py', function='hidden_group_reference')",
+    "FAIL: test_three_documented_extensions_keep_approved_section_ast (tests.test_readable_battle_047_current_guard.CurrentPresentationSourceGuard047Tests.test_three_documented_extensions_keep_approved_section_ast) (source='rouge/battle_preview.py', function='enemy_preview')",
+    "FAIL: test_remaining_work_file_contains_no_completed_batches_or_receipts (tests.test_enemy_skills_042.EnemySkillReferenceTests.test_remaining_work_file_contains_no_completed_batches_or_receipts)",
+    "FAIL: test_attack_rune_retains_its_original_native_error_priority (tests.test_public_scalar_types_114.PublicScalarTypes114Tests.test_attack_rune_retains_its_original_native_error_priority) (operator='mechanist', value=False)",
+    "FAIL: test_attack_rune_retains_its_original_native_error_priority (tests.test_public_scalar_types_114.PublicScalarTypes114Tests.test_attack_rune_retains_its_original_native_error_priority) (operator='mechanist', value=True)",
+    "FAIL: test_attack_rune_retains_its_original_native_error_priority (tests.test_public_scalar_types_114.PublicScalarTypes114Tests.test_attack_rune_retains_its_original_native_error_priority) (operator='char_002_amiya', value=False)",
+    "FAIL: test_attack_rune_retains_its_original_native_error_priority (tests.test_public_scalar_types_114.PublicScalarTypes114Tests.test_attack_rune_retains_its_original_native_error_priority) (operator='char_002_amiya', value=True)",
+    "FAIL: test_earlier_training_target_and_relic_errors_keep_priority (tests.test_public_scalar_types_114.PublicScalarTypes114Tests.test_earlier_training_target_and_relic_errors_keep_priority) (operator='mechanist', invalid={'elite': False})",
+    "FAIL: test_earlier_training_target_and_relic_errors_keep_priority (tests.test_public_scalar_types_114.PublicScalarTypes114Tests.test_earlier_training_target_and_relic_errors_keep_priority) (operator='mechanist', invalid={'target_enemy': {'stage_id': 'missing', 'enemy_id': 'missing', 'level': 0}})",
+    "FAIL: test_earlier_training_target_and_relic_errors_keep_priority (tests.test_public_scalar_types_114.PublicScalarTypes114Tests.test_earlier_training_target_and_relic_errors_keep_priority) (operator='mechanist', invalid={'char_buff_ids': True})",
+    "FAIL: test_earlier_training_target_and_relic_errors_keep_priority (tests.test_public_scalar_types_114.PublicScalarTypes114Tests.test_earlier_training_target_and_relic_errors_keep_priority) (operator='char_002_amiya', invalid={'elite': False})",
+    "FAIL: test_earlier_training_target_and_relic_errors_keep_priority (tests.test_public_scalar_types_114.PublicScalarTypes114Tests.test_earlier_training_target_and_relic_errors_keep_priority) (operator='char_002_amiya', invalid={'target_enemy': {'stage_id': 'missing', 'enemy_id': 'missing', 'level': 0}})",
+    "FAIL: test_earlier_training_target_and_relic_errors_keep_priority (tests.test_public_scalar_types_114.PublicScalarTypes114Tests.test_earlier_training_target_and_relic_errors_keep_priority) (operator='char_002_amiya', invalid={'char_buff_ids': True})"
+  ],
+  "symlink_privilege_error_subcases": 16,
+  "lookup_review": {
+    "scenario": {
+      "operator": "mechanist",
+      "skill": 1
+    },
+    "old_calls": [
+      "_prepare_damage",
+      "_skill_damage_base",
+      "_skill_damage_base",
+      "_skill_damage_base",
+      "_skill_damage_base"
+    ],
+    "current_calls": [
+      "_damage_selection",
+      "_evaluate_damage_once"
+    ],
+    "complete_result_equal": true,
+    "mechanism": "selected profile and skill reused across estimate windows; see 9ac3da601 and rouge/damage.py",
+    "accepted_maximum": 3
+  },
+  "licences": "5 distributed wheel license files compared byte-for-byte",
+  "phase1_preflight": {
+    "json_file_count": 173,
+    "input_json_bytes": 46425175,
+    "flat_python_files_containing_research_slash": 116,
+    "sqlite_version": "3.53.1",
+    "fts5_query": true,
+    "uri_mode_ro_rejects_insert": true,
+    "probe_sidecars": [],
+    "current_cave_existing_packet_valid": true
+  },
+  "public_fixture_controls": "six initial missing-public-data errors investigated, public evidence restored only in isolated checkout; 16/17 passed in rerun, remaining map projection module passed 12/12 after restoring its historical fit evidence",
+  "missing_game_sample": "run-map-empty.png: unverified",
+  "status": "Phase 0 applicable cases passed. Phase 1 started; knowledge-pack gate outstanding.",
+  "final_partitioned_gate": {
+    "suite": "scripts/verify_cloud.py MODULES",
+    "loaded_methods": 2805,
+    "ordinary_user": {
+      "run": 2799,
+      "passed": 2794,
+      "skipped": [
+        "tests.test_enemy_environment.EnemyEnvironmentTests.test_visible_region_from_native_client_sample",
+        "tests.test_run_persistence_099.RunPersistenceTests.test_actual_dangling_symlink_is_not_missing_until_explicit_manual_reset",
+        "tests.test_account_cache_093.AccountCache093Tests.test_dangling_symlink_file_not_found_is_not_genuinely_absent",
+        "tests.test_account_cache_093.AccountCache093Tests.test_symlink_to_damaged_file_retains_link_and_target_bytes",
+        "tests.test_relics.RelicMechanismTests.test_hp_curve_and_unverified_stacking_remain_explicit"
+      ],
+      "seconds": 145.832
+    },
+    "elevated": {
+      "methods": [
+        "tests.test_persistence_initial_install.InitialInstallTests.test_manual_reset_retains_relative_link_text_and_target_resolution",
+        "tests.test_persistence_initial_install.InitialInstallTests.test_raced_dangling_link_after_missing_load_survives_first_save",
+        "tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_dangling_temporary_symlink_does_not_create_the_target",
+        "tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_live_temporary_symlink_does_not_write_its_original_target",
+        "tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_private_directory_name_collision_never_enters_an_old_namespace",
+        "tests.test_restore_public_validation_inputs_261.PublicSourceIndex261Tests.test_unsafe_paths_symlinks_and_existing_receipts_are_preserved"
+      ],
+      "passed": 6,
+      "seconds": 1.362
+    },
+    "failures": 0,
+    "errors": 0,
+    "passed_total": 2803,
+    "method_count_change": "12 projection cases became runnable after public fixtures restored; screenshot and persistence now also have independent coverage.",
+    "additional_uac": {
+      "methods": [
+        "tests.test_run_persistence_099.RunPersistenceTests.test_actual_dangling_symlink_is_not_missing_until_explicit_manual_reset",
+        "tests.test_account_cache_093.AccountCache093Tests.test_dangling_symlink_file_not_found_is_not_genuinely_absent",
+        "tests.test_account_cache_093.AccountCache093Tests.test_symlink_to_damaged_file_retains_link_and_target_bytes"
+      ],
+      "passed": 3,
+      "seconds": 0.207
+    },
+    "remaining_skips": [
+      "private native-client map image absent",
+      "0.30 retired combat-only assertion; original skip retained"
+    ]
+  },
+  "targeted_repair_recheck": {
+    "run": 33,
+    "passed": 32,
+    "skipped_private_image": 1,
+    "seconds": 3.019
+  },
+  "phase0_commits": [
+    "4d0a34d17",
+    "49ad36c65"
+  ],
+  "phase1_start": {
+    "scope": "exact recursive comparisons in three guest boss data readers",
+    "test_modules": [
+      "test_current_guest_knights_377",
+      "test_current_guest_crystals_379",
+      "test_current_guest_material_380"
+    ],
+    "passed": 33,
+    "seconds": 23.159,
+    "phase_complete": false
+  }
+}
