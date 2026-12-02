@@ -9,6 +9,10 @@ import re
 import struct
 import unittest
 
+from rouge.catalog import CultivationInputError
+from rouge.condition_inputs import RunConditionError
+from rouge.deployment import NativeNumberError
+from rouge.enemy_environment import EnemyReferenceError
 from rouge.damage import calculate_damage
 from rouge.estimate import format_estimate
 from rouge.reporting import format_report
@@ -225,20 +229,20 @@ class PublicScalarTypes114Tests(unittest.TestCase):
                                   relic_ids=['rogue_6_relic_legacy_24'])
                 with self.subTest(operator=operator, value=value):
                     self.assertEqual(self.error_outcome(caller),
-                                     (ValueError, '费用计算参数需要有限数值。'))
+                                     (NativeNumberError, '费用计算参数需要有限数值。'))
 
     def test_earlier_training_target_and_relic_errors_keep_priority(self):
-        invalid = (({'elite': False}, '精英阶段需要为 0、1 或 2。'),
+        invalid = (({'elite': False}, CultivationInputError, '精英阶段需要为 0、1 或 2。'),
                    ({'target_enemy': {'stage_id': 'missing', 'enemy_id': 'missing', 'level': 0}},
-                    '目标关卡没有固定敌人档案。'),
-                   ({'char_buff_ids': True}, '干员定向强化需要已确认的ID列表。'))
+                    EnemyReferenceError, '目标关卡没有固定敌人档案。'),
+                   ({'char_buff_ids': True}, RunConditionError, '干员定向强化需要已确认的ID列表。'))
         for operator, skill, level in ROUTES:
-            for extra, message in invalid:
+            for extra, error_type, message in invalid:
                 caller = scenario(operator, skill, level, base_attack=True, **deepcopy(extra))
                 control = scenario(operator, skill, level, base_attack=1000, **deepcopy(extra))
                 with self.subTest(operator=operator, invalid=extra):
-                    self.assertEqual(self.error_outcome(caller), (ValueError, message))
-                    self.assertEqual(self.error_outcome(control), (ValueError, message))
+                    self.assertEqual(self.error_outcome(caller), (error_type, message))
+                    self.assertEqual(self.error_outcome(control), (error_type, message))
 
     def test_consumed_companion_rejects_bool_and_preserves_numeric_output(self):
         for value in (False, True):

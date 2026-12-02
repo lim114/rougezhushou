@@ -32,11 +32,22 @@ class EnemyEnvironmentTests(unittest.TestCase):
             self.assertTrue(any('区域深度尚未确认' in s for s in unknown['run_resolution']['pending']))
             with self.assertRaises(ValueError):calculate_damage({**args,'target_enemy':{'stage_id':'ro6_n_1_2','enemy_id':'not_a_real_enemy','level':0}})
 
-    def test_visible_region_updates_and_survives_partial_pages_and_restart(self):
+    def test_visible_region_from_native_client_sample(self):
         root=Path(__file__).resolve().parents[1]
-        image=cv2.imdecode(np.fromfile(root/'samples/native-client/run-map-empty.png',dtype=np.uint8),1)
+        sample = root/'samples/native-client/run-map-empty.png'
+        if not sample.is_file():
+            self.skipTest('缺少本机游戏截图 run-map-empty.png')
+        image=cv2.imdecode(np.fromfile(sample,dtype=np.uint8),1)
         observed=ScreenReader().read(image)['run']
         self.assertEqual(observed['config']['zone']['id'],'zone_1')
+        self.check_zone_persistence(observed)
+
+    def test_visible_region_updates_and_survives_partial_pages_and_restart(self):
+        observed = {'relics': {'ids': [], 'count': None, 'icons': []}, 'operators': [],
+                    'config': {'zone': {'id': 'zone_1', 'name': '玻利瓦尔肤层'}}}
+        self.check_zone_persistence(observed)
+
+    def check_zone_persistence(self, observed):
         with tempfile.TemporaryDirectory() as folder:
             memory=RunState(Path(folder)/'run.json');identity=memory.state['id']
             memory.apply(observed,time.time())

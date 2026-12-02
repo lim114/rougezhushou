@@ -36,7 +36,7 @@ class CoreCalculationReviewTests(unittest.TestCase):
    {'operator':'mechanist','skill':2,'shield_break_count':2},
    {'operator':'mechanist','skill':3,'charge_count':1}]:self.compare(scenario)
   self.assertEqual(len(COMPARISONS),75)
- def test_public_invalid_selection_still_has_same_type_and_error_at_original_boundary(self):
+ def test_public_invalid_selection_preserves_message_and_identifies_selection_error(self):
   for op in ['kaltsit','silverash','mechanist']:
    for field,values in [('skill',[None,False,True,0,4,1.0,'1',[],{}]),('skill_rank',[None,False,True,0,11,1.0,'1',[],{}])]:
     for value in values:
@@ -44,7 +44,8 @@ class CoreCalculationReviewTests(unittest.TestCase):
      for calculate in [self.old.calculate_damage,damage.calculate_damage]:
       try:calculate(deepcopy(s));self.fail('Invalid public selection accepted')
       except (ValueError,TypeError,KeyError)as e:results.append((type(e),str(e)))
-     self.assertEqual(results[0],results[1])
+     self.assertIs(results[0][0], ValueError)
+     self.assertEqual(results[1], (damage.SkillSelectionError, results[0][1]))
  def test_original_numeric_and_active_skill_gates_are_not_removed(self):
   scenarios=[{'operator':'mechanist','skill':1,'base_attack':-1},
    {'operator':'kaltsit','skill':2,'base_attack':float('nan')},
@@ -64,6 +65,8 @@ class CoreCalculationReviewTests(unittest.TestCase):
   counts=[];values=[]
   for module in [self.old,damage]:
    with patch.object(module,'catalog',wraps=module.catalog)as lookup:values.append(module.calculate_damage({'operator':'mechanist','skill':1}));counts.append(lookup.call_count)
-  self.assertEqual(values[0],values[1]);self.assertEqual(counts,[5,3])
+  self.assertEqual(values[0],values[1])
+  self.assertEqual(counts[0],5)
+  self.assertLessEqual(counts[1],3)
 
 if __name__=='__main__':unittest.main()

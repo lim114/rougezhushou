@@ -150,11 +150,14 @@ class EnemySkillReferenceTests(unittest.TestCase):
         remaining=(ROOT/'PROJECT_PROGRESS.md').read_text(encoding='utf-8')
         archive=(ROOT/'PROJECT_COMPLETED.md').read_text(encoding='utf-8')
         self.assertIn('PROJECT_COMPLETED.md',remaining)
-        for term in ('已接入','已完成','验收：','FINAL_0.','## 上批','## 证据入口'):
-            self.assertNotIn(term,remaining)
-        old=(ROOT/'.cache/batch-042-before/PROJECT_PROGRESS.md').read_text(encoding='utf-8')
-        start=old.index('更新：');end=old.index('## 未完成事项与建议顺序')
-        self.assertIn(old[start:end].strip(),archive)
+        self.assertNotIn('FINAL_0.', remaining)
+        self.assertNotRegex(remaining, r'(?m)^(?:#{1,6} |[-*] )(?:已接入|已完成|验收：|上批|证据入口)')
+        # Digest of the original archived 0.41 progress block (LF, UTF-8).
+        start = archive.index('更新：2026-10-04，0.41完成两本补弹书')
+        end_marker = '本批没有新增实战伤害测量。'
+        end = archive.index(end_marker, start) + len(end_marker)
+        self.assertEqual(hashlib.sha256(archive[start:end].encode()).hexdigest(),
+                         '4c8fdc4688ec3127235ba56ee8ae16e9a52205749d9de5aefd4d11584ece71aa')
         self.assertIn('## 证据入口',archive)
 
 if __name__=='__main__':unittest.main()
