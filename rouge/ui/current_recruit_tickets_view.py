@@ -4,9 +4,9 @@ from copy import deepcopy
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                               QComboBox, QLineEdit, QListWidget, QListWidgetItem,
-                              QTabWidget, QPlainTextEdit, QPushButton, QSplitter)
+                              QPushButton, QSplitter)
 from rouge.data_ref import current_recruit_tickets as model
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentRecruitTicketsPanel(QWidget):
@@ -43,14 +43,7 @@ class CurrentRecruitTicketsPanel(QWidget):
         self.entries = QListWidget()
         self.entries.setAccessibleName('招募券目录：原券与留存券按明确配对列出')
         splitter.addWidget(self.entries)
-        self.tabs = QTabWidget()
-        self.player = QPlainTextEdit()
-        self.technical = QPlainTextEdit()
-        for widget in (self.player, self.technical):
-            widget.setReadOnly(True)
-        self.tabs.addTab(self.player, '用途与留存规则')
-        self.tabs.addTab(self.technical, '原券、留存券与来源')
-        splitter.addWidget(self.tabs)
+        self.reader = CatalogDocument(self, "招募券"); splitter.addWidget(self.reader)
         splitter.setSizes([320, 760])
         layout.addWidget(splitter, 1)
         actions = QHBoxLayout()
@@ -87,8 +80,7 @@ class CurrentRecruitTicketsPanel(QWidget):
             self.entries.clear()
         finally:
             self.entries.blockSignals(blocked)
-        replace_text(self.player, '', preserve=False)
-        replace_text(self.technical, '', preserve=False)
+        self.reader.clear_document()
         self.count.setText(model.UNAVAILABLE)
         self.exit_button.setEnabled(False)
         self.rest_button.setEnabled(False)
@@ -136,10 +128,7 @@ class CurrentRecruitTicketsPanel(QWidget):
 
     def _show(self, result, *, preserve):
         self.result = deepcopy(result)
-        replace_text(self.player, model.player_text(result), preserve=preserve)
-        replace_text(self.technical, json.dumps(result, ensure_ascii=False, indent=2), preserve=preserve)
-        if not preserve:
-            self.tabs.setCurrentIndex(0)
+        self.reader.display(model.player_text(result), json.dumps(result, ensure_ascii=False, indent=2), preserve=preserve)
 
     def _selected(self, item, *_, preserve=False):
         identity = item.data(Qt.ItemDataRole.UserRole) if item is not None else None

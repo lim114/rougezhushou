@@ -1,8 +1,9 @@
 """Original fixed enemy itineraries, with separate unbound spawn references."""
+from rouge.ui.battle_reading import BattleReading
 from rouge.ui.chrome.navigation import navigation
 from copy import deepcopy
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QWidget,QDialog,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QPushButton,QTabWidget,QPlainTextEdit,QLineEdit
+from PySide6.QtWidgets import QWidget,QDialog,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QPushButton,QLineEdit
 from rouge.data_ref import current_route_itinerary as model
 from rouge.ui.current_map_position_view import FixedPositionPanel
 from rouge.ui.boss_hunt_view import _technical_json
@@ -39,11 +40,10 @@ class CurrentRouteItineraryPanel(QWidget):
         for w in(self.entries,self.steps,self.actions,self.unassigned):w.setMinimumContentsLength(14);w.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         layout.addWidget(QLabel('选择敌人行程及环节'));layout.addWidget(self.entries);layout.addWidget(self.steps);layout.addWidget(self.actions)
         self.other_records=QCollapsible('其他出怪记录',expandedIcon='−',collapsedIcon='+');self.other_records.setDuration(0);self.other_records.content().hide();self.other_records.toggled.connect(self.other_records.content().setVisible);self.other_records.addWidget(QLabel('尚未归入具体行程的记录'));self.other_records.addWidget(self.unassigned);layout.addWidget(self.other_records)
-        self.tabs=QTabWidget();self.player=QPlainTextEdit();self.technical=QPlainTextEdit()
-        from PySide6.QtWidgets import QSizePolicy
-        self.tabs.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
-        for w,n in((self.player,'完整行程与等待条件'),(self.technical,'原路线与准确来源')):w.setReadOnly(True);self.tabs.addTab(w,n)
-        layout.addWidget(self.tabs,1);bar=QHBoxLayout();self.action_button=QPushButton('查看准确出怪条目');self.position_button=QPushButton('查看所选环节的地图参考');bar.addWidget(self.action_button);bar.addWidget(self.position_button);layout.addLayout(bar)
+        self.reader = BattleReading(self, "完整行程与等待条件")
+        layout.addWidget(self.reader, 1)
+        bar=QHBoxLayout();self.action_button=QPushButton('查看准确出怪条目');self.position_button=QPushButton('查看所选环节的地图参考');bar.addWidget(self.action_button);bar.addWidget(self.position_button);layout.addLayout(bar)
+
         self.search.textChanged.connect(self._filter_changed);self.scope.currentIndexChanged.connect(self._filter_changed);self.entries.currentIndexChanged.connect(self._route_changed);self.steps.currentIndexChanged.connect(self._step_changed);self.actions.currentIndexChanged.connect(self.refresh_reference);self.unassigned.currentIndexChanged.connect(self._unassigned_changed);self.refresh_button.clicked.connect(self.refresh_reference);self.action_button.clicked.connect(self.follow_action);self.position_button.clicked.connect(self.open_position);self.refresh_reference()
     @staticmethod
     def _fill(widget,rows,selected=None,placeholder='请手动选择'):
@@ -56,7 +56,7 @@ class CurrentRouteItineraryPanel(QWidget):
     def clear_reference(self,*,notify=True):
         had=self.result is not None;self.close_children();self.result=None;self._view_key=None
         for w in(self.entries,self.steps,self.actions,self.unassigned):self._fill(w,[]);w.setEnabled(False)
-        self.action_button.setEnabled(False);self.position_button.setEnabled(False);replace_text(self.player,model.UNAVAILABLE,preserve=False);replace_text(self.technical,'',preserve=False);self.tabs.setCurrentIndex(0)
+        self.action_button.setEnabled(False);self.position_button.setEnabled(False);self.reader.clear()
         if notify and had:self.sourceInvalidated.emit()
     def _filter_changed(self,*_):
         self.close_children()
@@ -92,12 +92,17 @@ class CurrentRouteItineraryPanel(QWidget):
     def refresh_reference(self,*_):
         fresh=model.stage_reference(self.stage_id)
         if fresh is None:self.clear_reference();return False
-        keep=self.result is not None and self.result['source_identity']==fresh['source_identity']and self.result['stage_id']==fresh['stage_id'];keys=[w.currentData()if keep else None for w in(self.entries,self.steps,self.actions,self.unassigned)]
+        keep = self.result is not None
+        if keep and not (self.result['source_identity'] == fresh['source_identity'] and (self.result['stage_id'] == fresh['stage_id'])):
+            self.clear_reference()
+            return False
+        keys=[w.currentData()if keep else None for w in(self.entries,self.steps,self.actions,self.unassigned)]
         if not keep:self.close_children()
         query=self.search.text();scope=self.scope.currentData()
         self.result=fresh;routes=model.routes(fresh,query,scope);self._fill(self.entries,[(r['label']+(' · '+' / '.join(r['enemy_names'])if r['enemy_names']else''),r['key'])for r in routes],keys[0],'请选择原路线'if routes else'此范围未找到原路线');self.entries.setEnabled(bool(routes));route=self.selected_route();steps=route['steps']if route else[];actions=route['actions']if route else[];self._fill(self.steps,[(model.step_label(s),s['key'])for s in steps],keys[1],'请选择一处行程环节');self.steps.setEnabled(bool(steps));self._fill(self.actions,[(model.battle.action_label(a),a['key'])for a in actions],keys[2],'请选择准确引用此基础路线的主波次出怪'if actions else'未取得准确绑定的主波次出怪');self.actions.setEnabled(bool(actions));self._fill(self.unassigned,[(model.battle.action_label(a['action'])+' · '+a['reason'],a['action']['key'])for a in fresh['unassigned_actions']],keys[3]if route is None else None,'请选择路线未确认的出怪');self.unassigned.setEnabled(bool(fresh['unassigned_actions']));step=self.selected_step(route=route);action=self.selected_action(route=route);unbound=route is None and action is not None
-        view=(deepcopy(fresh['source_identity']),query,scope,route['key']if route else None,step['key']if step else None,action['key']if action else None,unbound);preserve=keep and view==self._view_key;full_text=model.player_text(fresh,route,step,action,unbound);text=full_text.replace(f"本关保留{len(fresh['entries'])}条原路线；不是实际采用条数。",f"行程资料：{len(fresh['entries'])}条。");replace_text(self.player,mechanism_copy(text,model.NOTICE,extra_detail_headings=('【重要边界】',))[0],preserve=preserve);replace_text(self.technical,_technical_json({'完整说明':full_text,'stage_id':fresh['stage_id'],'source_identity':fresh['source_identity'],'original_level_source':fresh['original_level_source'],'selected_route':route,'selected_step':step,'selected_action':action,'unbound_action_selected':unbound,'route_count':len(fresh['entries']),'unassigned_action_count':len(fresh['unassigned_actions']),'actual_route':None,'actual_path':None,'absolute_time':None}),preserve=preserve);self.action_button.setEnabled(action is not None);self.position_button.setEnabled(bool(step and step['spatial_reference_permitted']))
-        if not preserve:self.tabs.setCurrentIndex(0)
+        view=(deepcopy(fresh['source_identity']),query,scope,route['key']if route else None,step['key']if step else None,action['key']if action else None,unbound);preserve=keep and view==self._view_key;full_text=model.player_text(fresh,route,step,action,unbound);text=full_text.replace(f"本关保留{len(fresh['entries'])}条原路线；不是实际采用条数。",f"行程资料：{len(fresh['entries'])}条。");body = mechanism_copy(text,model.NOTICE,extra_detail_headings=('【重要边界】',))[0]
+        self.reader.render(body, _technical_json({'完整说明':full_text,'stage_id':fresh['stage_id'],'source_identity':fresh['source_identity'],'original_level_source':fresh['original_level_source'],'selected_route':route,'selected_step':step,'selected_action':action,'unbound_action_selected':unbound,'route_count':len(fresh['entries']),'unassigned_action_count':len(fresh['unassigned_actions']),'actual_route':None,'actual_path':None,'absolute_time':None}), preserve=preserve);self.action_button.setEnabled(action is not None);self.position_button.setEnabled(bool(step and step['spatial_reference_permitted']))
+
         if self.position_dialog is not None and self.position_dialog.isVisible():
             p=self.position_dialog.panel
             if route is None or step is None or(p.route_key,p.step_key)!=(route['key'],step['key'])or not p.refresh_reference():self.close_children()

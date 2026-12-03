@@ -1,14 +1,13 @@
 """Current exact enemy entry into four existing full documentary workflows."""
+from rouge.ui.battle_reading import BattleReading
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QPushButton, QComboBox, QTabWidget, QPlainTextEdit)
+    QPushButton, QComboBox)
 from rouge.ui.enemy_dialog import EnemyMechanismDialog, enemy_portrait, show_enemy_portrait
 from rouge.data_ref import current_boss_documents as model
 from rouge.ui.branch_choice import BranchChoice
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
-from rouge.ui.mechanism_reading import MechanismTextBrowser, replace_mechanism_text
 
 
 class CurrentBossDocumentsPanel(QWidget):
@@ -33,10 +32,9 @@ class CurrentBossDocumentsPanel(QWidget):
         bar = QHBoxLayout(); self.related = QComboBox(); self.related.setAccessibleName('本关明确关联的准确敌人条目')
         self.related_button = QPushButton('在本关敌人页查看'); bar.addWidget(self.related, 1); bar.addWidget(self.related_button)
         layout.addLayout(bar)
-        self.tabs = QTabWidget(); self.player = MechanismTextBrowser(); self.technical = QPlainTextEdit()
-        for area, title in ((self.player, '机制、条件与限制'), (self.technical, '原始资料（调试）')):
-            area.setReadOnly(True); self.tabs.addTab(area, title)
-        layout.addWidget(self.tabs, 1)
+        self.reader = BattleReading(self, "本关完整机制")
+        layout.addWidget(self.reader, 1)
+
         self.map_button = QPushButton('查看这关固定地图（不标记实际首领位置）'); layout.addWidget(self.map_button)
         self.status = QLabel(); self.status.setWordWrap(True); layout.addWidget(self.status)
         self.refresh_button.clicked.connect(self.refresh_reference)
@@ -62,13 +60,16 @@ class CurrentBossDocumentsPanel(QWidget):
             blocked = control.blockSignals(True); control.clear(); control.blockSignals(blocked)
         self.topic.setEnabled(False); self.related_button.setEnabled(False)
         self.map_button.setEnabled(False); self.portrait.clear(); self.portrait.hide()
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False); self.tabs.setCurrentIndex(0); self.status.clear()
+        self.reader.clear(self.notice); self.status.clear()
+
 
     def refresh_reference(self, *_):
         fresh = model.reference(self.stage_id, self.entry_key)
         if fresh is None: self.clear_reference(); return False
-        keep = self.result is not None and self.result['source_identity'] == fresh['source_identity']
+        keep = self.result is not None
+        if keep and not (self.result['source_identity'] == fresh['source_identity']):
+            self.clear_reference()
+            return False
         selected = self.enemy_combo.currentData() if keep else None
         if self._initial: selected = self.entry_key; self._initial = False
         self.result = fresh
@@ -123,16 +124,17 @@ class CurrentBossDocumentsPanel(QWidget):
         row = model.entity(self.result, self.selected_key) if prepared_entity is ... else prepared_entity
         identity = (self.result['source_identity'], self.selected_key, topic) if self.result else None
         keep = identity == self._view_key
-        replace_mechanism_text(self.player, model.player_text(self.result, self.selected_key, topic, prepared_entity=row, prepared_reference=prepared_reference), preserve=keep,
-            details=self.notice, follow_change=self.sender() is self.topic, heading='【' + self.topic.currentText() + '】' if topic is not None else None)
+        text = model.player_text(self.result, self.selected_key, topic, prepared_entity=row, prepared_reference=prepared_reference)
+        focus = ('【' + self.topic.currentText() + '】' if topic is not None else None) if self.sender() is self.topic and not keep else None
+
         technical = {'stage_id': self.stage_id, 'current_source_identity': self.result['source_identity'],
             'selected_current_reference_and_authentic_legacy_document': row,
             'current_level_source': self.result['source'], 'complete_level_qualification': self.result['qualification'],
             'fixed_document_revisions': self.result['documents'], 'related_exact_current_references': self.result['related'],
             'actual_phase': None, 'actual_skill_time': None, 'expected_stats': None,
             'actual_server_verified': False, 'numeric_model_added': False, 'run_updated': False} if self.result else {}
-        replace_text(self.technical, _technical_json(technical), preserve=keep)
-        if not keep: self.tabs.setCurrentIndex(0)
+        self.reader.mechanism(text, _technical_json(technical), self.notice, preserve=keep, focus=focus)
+
         self._view_key = identity
 
     def follow_entity(self):
@@ -160,9 +162,6 @@ class CurrentBossDocumentsPanel(QWidget):
 
     def closeEvent(self, event):
         self.clear_reference(); super().closeEvent(event)
-
-
-
 
 class CurrentBossDocumentsDialog(EnemyMechanismDialog):
     def __init__(self, stage_id, enemy_key=None, parent=None):

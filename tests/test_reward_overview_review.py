@@ -7,10 +7,11 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication,QHeaderView
+from PySide6.QtWidgets import QApplication
 from rouge.data_ref import current_reward_reference as model
 from rouge.ui.current_reward_view import CurrentRewardPanel
 from rouge.ui.current_battle_view import CurrentBattlePanel
+from tests.catalog_reading import player_text
 from rouge.ui.player_map_reader import make_reader
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -37,7 +38,7 @@ class RewardOverviewReviewTests(unittest.TestCase):
   for kind,label in(('device','宝箱与装置'),('moving','移动恶笼草'),('rare','稀有敌人')):
    self.assertTrue(p.choices.select_branch(label));self.qt.processEvents();self.assertIsNone(p.row_id);self.assertEqual({i.data(0,Qt.ItemDataRole.UserRole)for i in self.rows(p)},{r['id']for r in p.result['rows']if r['kind']==kind});self.assertTrue(p.overview.isVisible())
  def test_actual_click_opens_exact_existing_detail_and_conditions_without_sending_anything(self):
-  p=self.panel();item=self.rows(p)[0];key=item.data(0,Qt.ItemDataRole.UserRole);QTest.mouseClick(p.overview.viewport(),Qt.MouseButton.LeftButton,pos=p.overview.visualItemRect(item).center());self.qt.processEvents();row=next(r for r in p.result['rows']if r['id']==key);self.assertEqual(p.row_id,key);self.assertEqual(p.player.toPlainText(),self.prior.row_text(row));self.assertFalse(p.overview_section.isExpanded());self.assertTrue(p.source_button.isVisible());self.assertEqual([p.source_combo.itemData(i)for i in range(1,p.source_combo.count())],row['source_action_keys']);self.assertFalse(p.source_button.isEnabled())
+  p=self.panel();item=self.rows(p)[0];key=item.data(0,Qt.ItemDataRole.UserRole);QTest.mouseClick(p.overview.viewport(),Qt.MouseButton.LeftButton,pos=p.overview.visualItemRect(item).center());self.qt.processEvents();row=next(r for r in p.result['rows']if r['id']==key);self.assertEqual(p.row_id,key);self.assertEqual(player_text(p.reader),self.prior.row_text(row));self.assertFalse(p.overview_section.isExpanded());self.assertTrue(p.source_button.isVisible());self.assertEqual([p.source_combo.itemData(i)for i in range(1,p.source_combo.count())],row['source_action_keys']);self.assertFalse(p.source_button.isEnabled())
  def test_keyboard_browse_does_not_open_until_return_and_keeps_same_named_rows_distinct(self):
   p=self.panel();t=p.overview;item=self.rows(p)[1];t.setCurrentItem(item);t.setFocus();self.qt.processEvents();self.assertIsNone(p.row_id);key=item.data(0,Qt.ItemDataRole.UserRole);QTest.keyClick(t,Qt.Key.Key_Return);self.qt.processEvents();self.assertEqual(p.row_id,key)
  def test_images_reuse_verified_branch_icons_without_extra_reads_on_table_rebuild(self):
@@ -57,16 +58,16 @@ class RewardOverviewReviewTests(unittest.TestCase):
  def test_invalid_source_clears_all_old_rows_images_quantities_and_recovers_without_selection(self):
   p=self.panel();p.choices.select_value(p.result['rows'][0]['id'])
   with patch.object(model,'stage_rewards',return_value=None):self.assertFalse(p.refresh_reference())
-  self.assertEqual(self.rows(p),[]);self.assertEqual(p.reward_icons,{});self.assertFalse(p.overview_section.isExpanded());self.assertEqual(p.player.toPlainText(),model.UNAVAILABLE);self.assertTrue(p.refresh_reference());self.assertTrue(p.overview_section.isExpanded());self.assertIsNone(p.row_id);self.assertIsNone(p.source_combo.currentData())
+  self.assertEqual(self.rows(p),[]);self.assertEqual(p.reward_icons,{});self.assertFalse(p.overview_section.isExpanded());self.assertEqual(player_text(p.reader),model.UNAVAILABLE);self.assertTrue(p.refresh_reference());self.assertTrue(p.overview_section.isExpanded());self.assertIsNone(p.row_id);self.assertIsNone(p.source_combo.currentData())
  def test_empty_fixed_stage_does_not_claim_no_drop_or_borrow_another_stage(self):
-  p=self.panel('ro6_b_5');self.assertEqual(self.rows(p),[]);self.assertIn('0条奖励来源候选',p.overview_notice.text());self.assertIn('不能解释为不会掉落',p.player.toPlainText());self.assertIsNone(p.result['all_actual_rewards'])
+  p=self.panel('ro6_b_5');self.assertEqual(self.rows(p),[]);self.assertIn('0条奖励来源候选',p.overview_notice.text());self.assertIn('不能解释为不会掉落',player_text(p.reader));self.assertIsNone(p.result['all_actual_rewards'])
  def test_reward_table_row_heights_reflow_and_parent_main_categories_are_unchanged(self):
   p=CurrentBattlePanel('ro6_n_2_6');self.addCleanup(p.close);self.assertEqual([p.tabs.tabText(i)for i in range(4)],['地图与关卡','敌人和机制','出怪与条件','奖励与条件']);r=p.rewards;t=r.overview;item=max(self.rows(r),key=lambda i:len(i.text(1)));idx=t.indexFromItem(item,1);heights=[]
   for w in(120,450):t.setColumnWidth(1,w);t.doItemsLayout();self.qt.processEvents();heights.append(t.visualRect(idx).height())
-  self.assertGreater(heights[0],heights[1]);self.assertEqual(r.tabs.count(),2);self.assertEqual(r.sections.count(),2)
+  self.assertGreater(heights[0],heights[1]);self.assertTrue(r.reader.document.sections[-1].details);self.assertEqual(r.sections.count(),2)
  def test_sequential_actual_dialog_sizes_do_not_promote_page_preferred_height_to_window_minimum(self):
   d=make_reader('battle',{'id':'ro6_n_2_6','title':'公开固定资料'},None);self.addCleanup(d.close);d.show();d.panel.tabs.setCurrentWidget(d.panel.rewards)
-  for width,height in[(640,650),(760,720),(1250,720),(640,650)]:d.resize(width,height);QTest.qWait(60);self.assertEqual((d.width(),d.height()),(width,height));self.assertTrue(d.panel.rewards.overview.isVisible());self.assertTrue(d.panel.rewards.player.isVisible())
+  for width,height in[(640,650),(760,720),(1250,720),(640,650)]:d.resize(width,height);QTest.qWait(60);self.assertEqual((d.width(),d.height()),(width,height));self.assertTrue(d.panel.rewards.overview.isVisible());self.assertTrue(d.panel.rewards.reader.isVisible())
  def test_outer_scroll_preserves_real_reading_on_same_source_and_resets_on_loss(self):
   p=self.panel();p.resize(600,260);self.qt.processEvents();bar=p.body_scroll.verticalScrollBar();self.assertGreater(bar.maximum(),20);bar.setValue(20);self.assertTrue(p.refresh_reference());self.qt.processEvents();self.assertEqual(bar.value(),20)
   with patch.object(model,'stage_rewards',return_value=None):self.assertFalse(p.refresh_reference())

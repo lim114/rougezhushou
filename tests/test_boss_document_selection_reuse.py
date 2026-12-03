@@ -1,3 +1,4 @@
+from tests.battle_document_assertions import section_text
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
@@ -20,7 +21,7 @@ class BossSelectionReuseTests(unittest.TestCase):
         with patch.object(view.model, 'entity', wraps=view.model.entity) as lookup:
             panel.topic.setCurrentIndex(1)
             self.assertEqual(lookup.call_count, 1)
-        self.assertIn(panel.result['rows'][0]['enemy']['name'], panel.player.toPlainText())
+        self.assertIn(panel.result['rows'][0]['enemy']['name'], section_text(panel.reader))
 
     def test_independent_queries_still_resolve(self):
         result = view.model.reference('ro6_b_5')

@@ -1,8 +1,8 @@
 """Separate documented experience modes; no account or gameplay inputs."""
 import json
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QPushButton, QTabWidget, QPlainTextEdit,QScrollArea
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QPushButton, QScrollArea
 from rouge.data_ref import current_settlement_modes_reference as model
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentSettlementModesPanel(QWidget):
@@ -29,13 +29,7 @@ class CurrentSettlementModesPanel(QWidget):
         bar.addWidget(self.region)
         bar.addWidget(self.refresh_button)
         layout.addLayout(bar)
-        self.tabs = QTabWidget()
-        self.player = QPlainTextEdit()
-        self.technical = QPlainTextEdit()
-        for widget, title in ((self.player, '经验、源石锭与条件'), (self.technical, '完整原值与来源')):
-            widget.setReadOnly(True)
-            self.tabs.addTab(widget, title)
-        layout.addWidget(self.tabs, 1)
+        self.reader = CatalogDocument(self, "结算模式"); layout.addWidget(self.reader, 1)
         self.entry.currentIndexChanged.connect(self.refresh_reference)
         self.region.currentIndexChanged.connect(self.refresh_reference)
         self.refresh_button.clicked.connect(self.refresh_reference)
@@ -44,9 +38,8 @@ class CurrentSettlementModesPanel(QWidget):
 
     def clear_reference(self):
         self.result = None
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False)
-        self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
+
 
     def refresh_reference(self, *_):
         fresh = model.stage_reference(self.stage_id, self.entry.currentData(), self.region.currentData())
@@ -55,8 +48,6 @@ class CurrentSettlementModesPanel(QWidget):
             return False
         same = self.result is not None and self.result['source_identity'] == fresh['source_identity'] and self.result['stage_id'] == fresh['stage_id']
         self.result = fresh
-        replace_text(self.player, model.player_text(fresh), preserve=same)
-        replace_text(self.technical, json.dumps(fresh, ensure_ascii=False, indent=2), preserve=same)
-        if not same:
-            self.tabs.setCurrentIndex(0)
+        self.reader.display(model.player_text(fresh), json.dumps(fresh, ensure_ascii=False, indent=2), preserve=same)
+
         return True

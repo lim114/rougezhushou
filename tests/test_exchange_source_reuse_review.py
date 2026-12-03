@@ -33,11 +33,11 @@ class ExchangeSourceReuseTests(unittest.TestCase):
             read.assert_called_once_with()
             self.assertIs(panel.catalogue_dialog.panel.result, fresh)
         with patch.object(offers, 'packet', return_value=fresh) as read:
-            panel._update_specific(choice)
+            panel.refresh_reference()
             read.assert_called_once_with()
         child = panel.catalogue_dialog
         with patch.object(offers, 'packet', return_value=None) as read:
-            panel._update_specific(choice)
+            panel.refresh_reference()
             read.assert_called_once_with()
             self.assertIsNone(panel.catalogue_dialog)
             self.assertFalse(child.isVisible())

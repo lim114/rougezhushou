@@ -1,3 +1,4 @@
+from tests.catalog_reading import player_text, source_text
 from rouge.data_ref.knowledge_store import source_validation
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -35,7 +36,7 @@ class CurrentEventResourcesViewTests(TestCase):
     def test_resource_and_gain_filters_keep_cost_context(self):
         p = CurrentEventResourcesPanel(); p.resource.setCurrentIndex(p.resource.findData('processed')); p.kind.setCurrentIndex(p.kind.findData('item'))
         row = find(p.result, '货从口出'); select(p.entries, row['id'])
-        self.assertIn('源石锭：4', p.player.toPlainText()); self.assertIn('加工品：1件', p.player.toPlainText())
+        self.assertIn('源石锭：4', player_text(p.reader)); self.assertIn('加工品：1件', player_text(p.reader))
 
     def test_exact_original_entry_and_manual_unknowns(self):
         p = CurrentEventResourcesPanel(); row = find(p.result, '沉重的契约', '推翻石磨'); select(p.entries, row['id'])
@@ -58,7 +59,7 @@ class CurrentEventResourcesViewTests(TestCase):
             root = clone(folder); path = root / model.DATA; raw = path.read_bytes()
             with patch.object(model, 'ROOT', root):
                 path.write_bytes(raw + b'x'); self.assertFalse(p.refresh_reference()); self.assertIsNone(p.result)
-                self.assertEqual(p.entries.count(), 0); self.assertEqual(p.technical.toPlainText(), ''); self.assertIsNone(child.panel.result)
+                self.assertEqual(p.entries.count(), 0); self.assertEqual(source_text(p.reader), ''); self.assertIsNone(child.panel.result)
                 path.write_bytes(raw); self.assertTrue(p.refresh_reference()); self.assertIsNone(p.selected_key); self.assertFalse(p.open_button.isEnabled())
 
     def test_local_mutation_refuses_jump(self):

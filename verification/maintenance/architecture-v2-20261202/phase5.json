@@ -1,0 +1,295 @@
+{
+  "phase": 5,
+  "branch": "refactor/structure",
+  "base": "ef1d84f8dcce67b5a8e329dc697d4afe453f285a",
+  "section": 473,
+  "functional_section_incremented": false,
+  "next_phase": "测试、脚本与根目录归档治理",
+  "new_features": "Phase 7 合入 main 后从第 474 节开始",
+  "reading": {
+    "changed_adapters_and_routes": [
+      "rouge/ui/box_event_view.py",
+      "rouge/ui/current_agency_view.py",
+      "rouge/ui/current_bank_view.py",
+      "rouge/ui/current_battle_view.py",
+      "rouge/ui/current_boss_documents_view.py",
+      "rouge/ui/current_cannot_view.py",
+      "rouge/ui/current_cave_view.py",
+      "rouge/ui/current_critical_reward_origins_view.py",
+      "rouge/ui/current_elbert_view.py",
+      "rouge/ui/current_encounters_view.py",
+      "rouge/ui/current_enemy_spawns_view.py",
+      "rouge/ui/current_enemy_stage_index_view.py",
+      "rouge/ui/current_event_battles_view.py",
+      "rouge/ui/current_event_directory_view.py",
+      "rouge/ui/current_event_item_uses_view.py",
+      "rouge/ui/current_event_resources_view.py",
+      "rouge/ui/current_exchange_view.py",
+      "rouge/ui/current_exit_view.py",
+      "rouge/ui/current_hanko_view.py",
+      "rouge/ui/current_initial_recruit_view.py",
+      "rouge/ui/current_lake_view.py",
+      "rouge/ui/current_legacy_view.py",
+      "rouge/ui/current_lone_dog_view.py",
+      "rouge/ui/current_memory_tree_view.py",
+      "rouge/ui/current_node_readers_view.py",
+      "rouge/ui/current_non_event_origins_view.py",
+      "rouge/ui/current_peace_view.py",
+      "rouge/ui/current_portal_rules_view.py",
+      "rouge/ui/current_portal_view.py",
+      "rouge/ui/current_real_domain_view.py",
+      "rouge/ui/current_reconstruction_view.py",
+      "rouge/ui/current_recruit_tickets_view.py",
+      "rouge/ui/current_region_view.py",
+      "rouge/ui/current_resource_events_view.py",
+      "rouge/ui/current_rest_travel_view.py",
+      "rouge/ui/current_resting_view.py",
+      "rouge/ui/current_reward_origins_view.py",
+      "rouge/ui/current_reward_view.py",
+      "rouge/ui/current_ritual_view.py",
+      "rouge/ui/current_route_itinerary_view.py",
+      "rouge/ui/current_sand_view.py",
+      "rouge/ui/current_scout_view.py",
+      "rouge/ui/current_settlement_modes_view.py",
+      "rouge/ui/current_settlement_view.py",
+      "rouge/ui/current_shadow_view.py",
+      "rouge/ui/current_spawn_candidates_view.py",
+      "rouge/ui/current_stage_objects_view.py",
+      "rouge/ui/current_startup_view.py",
+      "rouge/ui/current_sun_boss_view.py",
+      "rouge/ui/current_terrain_directory_view.py",
+      "rouge/ui/current_unattended_shop_view.py",
+      "rouge/ui/current_upgrade_tickets_view.py",
+      "rouge/ui/current_vine_events_view.py",
+      "rouge/ui/documented_event_flow_view.py",
+      "rouge/ui/guest_mechanism_view.py"
+    ],
+    "merged_into_guest_mechanism_view": [
+      "rouge/ui/current_guest_crystals_view.py",
+      "rouge/ui/current_guest_knights_view.py",
+      "rouge/ui/current_guest_material_view.py"
+    ],
+    "retired_view_files": [
+      "rouge/ui/current_guest_crystals_view.py",
+      "rouge/ui/current_guest_knights_view.py",
+      "rouge/ui/current_guest_material_view.py"
+    ],
+    "retired_view_file_count": 3,
+    "retained_native": [
+      "探索地图透明叠加与连续性判定",
+      "工具条与轻量本局面板",
+      "游戏、地图及藏品悬停卡（5 秒）",
+      "固定地图交互格子、坐标与路线画布",
+      "计算、校准和 Markdown 笔记编辑及未保存拦截"
+    ],
+    "architecture": "资料正文、图像、动作与来源交由同一浏览器显示。需要选择条件、绑定父子身份、独立打开或承载原生画布的模块继续承担这些职责。两个无痕配置隔离本地通道和外部网页，退出时先解除视图绑定并销毁页面。",
+    "archive": [
+      "tests/archive/test_battle_document_review.py",
+      "tests/archive/test_battle_overview_sections_review.py",
+      "tests/archive/test_enemy_overview_review.py",
+      "tests/archive/test_enemy_table_reading_review.py",
+      "tests/archive/test_map_thumbnail_fit_review.py",
+      "tests/archive/test_mechanism_focus_review.py"
+    ],
+    "routes": [
+      "documented_readers",
+      "event_routes",
+      "current_node_readers_view",
+      "current_event_directory_view",
+      "battle_enemy_readers",
+      "battle_tool_readers"
+    ],
+    "retirement": "三份单独绑定来源和标题的文件已合并到 guest_mechanism_view。其余活跃入口承载原生选择、资料校验或独立诊断，继续使用。",
+    "shared_host": "rouge/ui/web_host",
+    "external": "rouge/ui/tomimi_view.py",
+    "source_routes": "rouge/ui/player_reference_links.py",
+    "native_canvas_examples": [
+      "current_map_position_view",
+      "current_action_positions_view",
+      "CurrentObjectPositionPanel",
+      "CurrentRouteStepPositionPanel",
+      "highland_top_view",
+      "battle_view"
+    ]
+  },
+  "startup": {
+    "method": "独立 Windows 进程，隔离副本。从进程启动前计时至工具条首次 Paint、启用后事件循环首次回调。操作系统文件缓存未强制清空。",
+    "unit": "秒",
+    "phase4": {
+      "paint": [
+        0.4995,
+        0.599,
+        0.4547
+      ],
+      "interactive": [
+        5.9221,
+        4.8236,
+        3.6265
+      ],
+      "median": [
+        0.4995,
+        4.8236
+      ]
+    },
+    "phase5": {
+      "paint": [
+        0.5112,
+        0.596,
+        0.4599
+      ],
+      "interactive": [
+        1.4095,
+        1.0279,
+        0.9834
+      ],
+      "median": [
+        0.5112,
+        1.0279
+      ]
+    },
+    "parallel_baseline": {
+      "paint": [
+        0.6285,
+        0.7458,
+        0.9031
+      ],
+      "interactive": [
+        6.3795,
+        5.2972,
+        10.3536
+      ],
+      "median": [
+        0.7458,
+        6.3795
+      ]
+    },
+    "earlier": [
+      {
+        "paint": [
+          0.8979,
+          0.8539,
+          1.0844
+        ],
+        "interactive": [
+          3.9085,
+          1.8784,
+          2.0998
+        ],
+        "median": [
+          0.8979,
+          2.0998
+        ]
+      },
+      {
+        "paint": [
+          0.7025,
+          0.8987,
+          0.9112
+        ],
+        "interactive": [
+          1.7702,
+          2.1079,
+          2.1144
+        ],
+        "median": [
+          0.8987,
+          2.1079
+        ]
+      },
+      {
+        "paint": [
+          1.0295,
+          0.664,
+          0.6337
+        ],
+        "interactive": [
+          1.934,
+          1.6023,
+          1.2137
+        ],
+        "median": [
+          0.664,
+          1.6023
+        ]
+      }
+    ],
+    "changes": "普通入口先挂接会话、工具条和采样。概况和设置首次打开时装入共用窗口，诊断预览首次读取时加载共享内存接口。完整工作区由明确入口创建。计时不包含识别模型预热或首次打开完整工作区。",
+    "discarded": "早期系统窗口轮询只量到可见。全局事件观察器干扰耗时或超时，直接替换绘制回调在新旧两版均异常。最终同口径只监听工具条事件，单独列出并发期间较慢的轮次。"
+  },
+  "gates": {
+    "imports": "6 kept, 0 broken",
+    "graph": "630 modules, 2373 edges, no import cycles",
+    "knowledge": "269 bundles, 12267520 bytes, 9ec724ca6d09612c41d59296176ce346c0e25c7d215a7ac3118012dfec71e1a5",
+    "windows_batches": {
+      "catalog": 192,
+      "battle": 302,
+      "events": 249,
+      "note": "分模块、分轮次复验，组间有交集，不合计为单次测试数。"
+    },
+    "web": "协议幂等、目录和图片摘要、双无痕配置、外页无通道、本地拒绝外部导航、同一视图切回、选区和滚动、目录分支、失效清空与子页回退、外页关闭再打开。",
+    "failures": "早期离屏图形环境和并发实窗出现图形资源错误、回收异常及重入。改为隐藏时移出共享视图，挂载结束后才认定为当前页，夹具释放自建窗口。以 Windows 原生复测验收。敌人正文初测仅容 2.99 行，增加高度后满足至少 4 行。合并三份视图后旧动态测试入口报错，改为按明确来源对照历史行为。",
+    "private_paths_unchanged": true,
+    "targeted": {
+      "工具条、地图叠加、悬停、笔记、诊断与预览边界": 70,
+      "网页、外部导航、计算目标": 26,
+      "延迟工作区、对局记录、藏品与计算页往返": 7,
+      "三类专属机制、事件、战斗、目录、浏览器跨页联验": 68
+    },
+    "diagnostic": "Windows --diagnostic 实窗记录 constructed 和 show，均为 DiagnosticWorkspace。",
+    "live": "普通工具条可见可用。熄日原图宽 512，点击进入原生格子后返回，单一浏览器视图，识别就绪。正常关闭后主进程及两级识别进程均已退出，无网页配置析构告警。",
+    "live_retry": "一次并发实窗将返回与识别就绪合并等待 12 秒超时。拆开观察后，返回时距识别启动 5.74 秒，识别已就绪。没有修改产品阈值。",
+    "visible_test_window": "公开隔离副本启动并核对工具条可见、已启用、响应窗口消息，识别子进程存在。",
+    "isolation": "本地与外部各自使用独立无痕配置。外页无本地处理器、无应用通道。外部切换测试使用 about:blank，不依赖网站网络状态。",
+    "layer_rule": "导入检查按外部顶层包识别，指定五个非界面包禁止直接或间接依赖整个 PySide6，包含所有 QtWebEngine 子模块。"
+  },
+  "binding": "enclosing_commit",
+  "next": "Phase 6 · 测试、脚本与根目录归档治理。Phase 7 稳定后统一维护 AOCI。",
+  "cloud": {
+    "command": "python scripts/verify_cloud.py",
+    "ordinary": {
+      "passed": false,
+      "platform": "Windows",
+      "tests_run": 2805,
+      "skipped": 5,
+      "failures": 0,
+      "errors": 16,
+      "scope": "portable calculation regression; no Windows UI/capture or private state"
+    },
+    "ordinary_passed": 2794,
+    "permission_detail": "16 个 1314 分项归属 6 个方法，另有 3 个方法在普通权限下跳过。一次 UAC 仅补这 9 个方法，全部通过。按方法去重。",
+    "elevated": [
+      "tests.test_persistence_initial_install.InitialInstallTests.test_manual_reset_retains_relative_link_text_and_target_resolution",
+      "tests.test_persistence_initial_install.InitialInstallTests.test_raced_dangling_link_after_missing_load_survives_first_save",
+      "tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_dangling_temporary_symlink_does_not_create_the_target",
+      "tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_live_temporary_symlink_does_not_write_its_original_target",
+      "tests.test_persistence_temporary_no_clobber_261.TemporaryRecordNoClobberTests.test_private_directory_name_collision_never_enters_an_old_namespace",
+      "tests.test_restore_public_validation_inputs_261.PublicSourceIndex261Tests.test_unsafe_paths_symlinks_and_existing_receipts_are_preserved",
+      "tests.test_run_persistence_099.RunPersistenceTests.test_actual_dangling_symlink_is_not_missing_until_explicit_manual_reset",
+      "tests.test_account_cache_093.AccountCache093Tests.test_dangling_symlink_file_not_found_is_not_genuinely_absent",
+      "tests.test_account_cache_093.AccountCache093Tests.test_symlink_to_damaged_file_retains_link_and_target_bytes"
+    ],
+    "combined_passed": 2803,
+    "remaining": [
+      "未入库的 run-map-empty.png",
+      "历史停用 0.30 用例"
+    ],
+    "unchanged_suite": true,
+    "passed": 2803,
+    "unverified": [
+      "缺公开副本未收录的 run-map-empty.png",
+      "0.30 已停用的战斗藏品断言"
+    ],
+    "combined_status": "2803 passed, 2 excluded. Ordinary command alone exits 1 on Windows 1314."
+  },
+  "limits": [
+    "真实连续对局、外站实时可用性与核显资源计数另验。",
+    "本阶段未运行全仓慢速扫描，未执行 AOCI 维护。",
+    "早期 offscreen 连续图形切换发生异常退出，最终图形门禁在 Windows 原生平台执行。",
+    "普通命令因 Windows 1314 单独返回非零，合并补验结果见 cloud。",
+    "旧脚本对退役私有控件的引用留给 Phase 6 归档治理。"
+  ],
+  "app_lines": [
+    2672,
+    1637
+  ]
+}

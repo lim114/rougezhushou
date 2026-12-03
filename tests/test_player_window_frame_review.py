@@ -61,7 +61,7 @@ class PlayerWindowFrameReview(unittest.TestCase):
  def test_layout_keeps_header_close_and_reading_inside_actual_sizes(self):
   d=self.event()
   for size in[(760,600),(900,650),(1000,720)]:
-   d.resize(*size);self.qt.processEvents();self.assertEqual((d.width(),d.height()),size);self.assertTrue(d.rect().contains(d.titleBar.geometry()));self.assertTrue(d.rect().contains(d.titleBar.closeBtn.geometry()));self.assertGreater(d.titleBar.closeBtn.x(),d.titleBar.geometry().right());self.assertLess(d.titleBar.geometry().bottom(),d.panel.geometry().top());self.assertGreater(d.panel.player.height(),80)
+   d.resize(*size);self.qt.processEvents();self.assertEqual((d.width(),d.height()),size);self.assertTrue(d.rect().contains(d.titleBar.geometry()));self.assertTrue(d.rect().contains(d.titleBar.closeBtn.geometry()));self.assertGreater(d.titleBar.closeBtn.x(),d.titleBar.geometry().right());self.assertLess(d.titleBar.geometry().bottom(),d.panel.geometry().top());self.assertGreater(d.web_host.web_view.height(),80)
  def test_seven_families_and_direct_battle_share_actual_external_frame(self):
   from rouge.ui.current_encounters_view import CurrentEncountersDialog
   from rouge.ui.current_resource_events_view import CurrentResourceEventsDialog

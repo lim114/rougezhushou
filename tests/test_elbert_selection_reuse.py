@@ -17,7 +17,7 @@ class ElbertSelectionReuseTests(unittest.TestCase):
             resolve.assert_called_once()
         self.assertEqual(panel.result['selected']['key'], panel.selected_key)
         self.assertIsNotNone(panel.result['selected'])
-        with patch.object(view.model, 'entity', wraps=view.model.entity) as resolve:
+        with patch.object(view.model, '_find_entity', wraps=view.model._find_entity) as resolve:
             panel.topic.setCurrentIndex(1)
             resolve.assert_called_once()
         self.assertEqual(panel.result['card'], panel.topic.currentData())

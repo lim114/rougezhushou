@@ -1,4 +1,5 @@
 """Continuous public lifecycle through real state, roster and calculation UI."""
+from rouge.engine import damage
 from copy import deepcopy
 from unittest.mock import patch
 import json,unittest
@@ -18,7 +19,7 @@ class RunLifecycleReviewTests(unittest.TestCase):
  def setUpClass(cls):cls.qt=QApplication.instance()or QApplication([])
  def apply(self,observed,label):
   w=self.window;before=deepcopy(observed);at=(w.run.state.get('last_read')or w.run.state['started_at'])+1
-  with patch.object(application,'calculate_damage',wraps=application.calculate_damage)as calculate:self.assertTrue(w.apply_run_observation(observed,at))
+  with patch.object(damage,'calculate_damage',wraps=damage.calculate_damage)as calculate:self.assertTrue(w.apply_run_observation(observed,at))
   self.assertEqual(observed,before);self.assertEqual(calculate.call_count,1)
   rows=crew_rows(w.run.state);scenario=deepcopy(w.damage_result['scenario'])
   TRANSITIONS.append({'scenario':label,'present_ids':[r['id']for r in rows],'operator':scenario['operator'],'elite':scenario['elite'],'level':scenario['level'],'skill':scenario['skill'],'skill_rank':scenario['skill_rank'],'char_buff_ids':scenario['char_buff_ids'],'char_buff_pending_ids':scenario['char_buff_pending_ids'],'recruitment_kind':scenario['recruitment_kind']})
@@ -57,7 +58,7 @@ class RunLifecycleReviewTests(unittest.TestCase):
   self.assertFalse(w.reset_run());self.assertNotEqual(w.run.state['id'],old_id);self.assertEqual(w.run.state['operators'],{});self.assertEqual(w.run.state['config'],{})
   # reset_run returns None on successful existing UI path, so assert effects.
   self.assertEqual(w.run.file,old_path);fresh=deepcopy(w.run.state);at=fresh['started_at']+1
-  with patch.object(application,'calculate_damage',wraps=application.calculate_damage)as calculate:self.assertFalse(w.apply_run_observation({**observation(),'config_reuse':{'run_id':old_id}},at))
+  with patch.object(damage,'calculate_damage',wraps=damage.calculate_damage)as calculate:self.assertFalse(w.apply_run_observation({**observation(),'config_reuse':{'run_id':old_id}},at))
   self.assertEqual(calculate.call_count,0);self.assertEqual(w.run.state,fresh)
 
 if __name__=='__main__':unittest.main()

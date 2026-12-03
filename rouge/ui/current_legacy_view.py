@@ -2,10 +2,10 @@
 from copy import deepcopy
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QLabel,
-    QComboBox, QPushButton, QListWidget, QListWidgetItem, QPlainTextEdit, QTabWidget)
+    QComboBox, QPushButton, QListWidget, QListWidgetItem)
 from rouge.data_ref import current_legacy as model
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentLegacyPanel(QWidget):
@@ -41,10 +41,7 @@ class CurrentLegacyPanel(QWidget):
         self.prior_claim_consumed = self._boolean('这次收取判定是否已消耗', '已消耗', '未消耗')
         claim.addWidget(self.prior_claim_consumed, 1); conditions.addLayout(claim)
         layout.addWidget(self.conditions)
-        self.tabs = QTabWidget(); self.player = QPlainTextEdit(); self.technical = QPlainTextEdit()
-        for widget, text in ((self.player, '用途、条件与提醒'), (self.technical, '准确原文与来源')):
-            widget.setReadOnly(True); self.tabs.addTab(widget, text)
-        layout.addWidget(self.tabs, 1)
+        self.reader = CatalogDocument(self, "遗产"); layout.addWidget(self.reader, 1)
         links = QHBoxLayout(); self.source_combo = QComboBox()
         self.source_combo.setAccessibleName('准确培育、后续支援、藏品与难度资料入口')
         self.source_button = QPushButton('查看所选资料')
@@ -96,8 +93,7 @@ class CurrentLegacyPanel(QWidget):
         block = self.entries.blockSignals(True); self.entries.clear(); self.entries.blockSignals(block)
         block = self.source_combo.blockSignals(True); self.source_combo.clear(); self.source_combo.blockSignals(block)
         self._reset_declarations(); self.conditions.hide(); self.source_button.setEnabled(False); self.link_status.clear()
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False); self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
 
     def _scope_changed(self, *_):
         self.selected_key = None; self._reset_declarations(); self._close_source(); self.refresh_reference()
@@ -153,13 +149,13 @@ class CurrentLegacyPanel(QWidget):
                 name: getattr(self, name).currentData() for name in
                 ('origin_mode', 'origin_grade', 'origin_failed', 'next_mode', 'next_grade', 'next_started', 'prior_claim_consumed')})
         view_key = (fresh['source_identity'], scope, key)
-        replace_text(self.player, model.player_text(fresh, key, condition), preserve=self._view_key == view_key)
+        player_text = model.player_text(fresh, key, condition)
         row = fresh['data']['rows'].get(key)
         technical = {'source_identity': fresh['source_identity'], 'row': row, 'condition': condition,
                      'public_documentation': fresh['data']['failure_support_documentation'] if key == model.HIDDEN else None,
                      'actual_received': None, 'run_updated': False}
-        replace_text(self.technical, _technical_json(technical), preserve=self._view_key == view_key)
-        if self._view_key != view_key: self.tabs.setCurrentIndex(0)
+        self.reader.display(player_text, _technical_json(technical), preserve=self._view_key == view_key)
+
         self._view_key = view_key
         old = self.source_combo.currentData(); block = self.source_combo.blockSignals(True); self.source_combo.clear()
         self.source_combo.addItem('请选择准确资料入口', None)
@@ -187,7 +183,7 @@ class CurrentLegacyPanel(QWidget):
             child = CurrentStartupDialog(resolved['target'], self)
         else:
             child = QDialog(self); child.setWindowTitle(request['label']); child.resize(860, 650)
-            layout = QVBoxLayout(child); tabs = QTabWidget(); layout.addWidget(tabs)
+            layout = QVBoxLayout(child); reader = CatalogDocument(child, request["label"]); layout.addWidget(reader)
             original = resolved['original']
             if kind == 'difficulty':
                 text = ('【保密等级' + str(original['grade']) + ' · 原条件】\n' +
@@ -197,8 +193,7 @@ class CurrentLegacyPanel(QWidget):
                 item = original['item']; text = ('【' + item['name'] + '】\n' +
                     model.version._plain(item.get('usage')) + '\n\n' + model.version._plain(item.get('description')) +
                     '\n\n准确原物品资料；不代表已持有、继承或领取，不向本局添加效果。')
-            for label, value in (('用途与适用范围', text), ('原文与来源', _technical_json(resolved))):
-                area = QPlainTextEdit(); area.setReadOnly(True); area.setPlainText(value); tabs.addTab(area, label)
+            reader.display(text, _technical_json(resolved), preserve=False)
         self.link_dialog = child; self._open_request = deepcopy(request); self._open_legacy = self.selected_key
         self.link_status.clear(); child.show(); return True
 

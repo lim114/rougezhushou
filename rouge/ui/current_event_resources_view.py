@@ -1,10 +1,10 @@
 """Resource-direction lookup; all context of the selected choice remains visible."""
 import json
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox, QListWidget, QListWidgetItem, QPlainTextEdit, QTabWidget, QPushButton
+from PySide6.QtWidgets import QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox, QListWidget, QListWidgetItem, QPushButton
 from rouge.data_ref import current_event_resources as model
 from rouge.ui.current_event_directory_view import make_event_dialog
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentEventResourcesPanel(QWidget):
@@ -20,10 +20,7 @@ class CurrentEventResourcesPanel(QWidget):
         self.refresh_button = QPushButton('重新核对资源原文'); layout.addWidget(self.refresh_button); self.count = QLabel(); self.count.setWordWrap(True); layout.addWidget(self.count)
         self.entries = QListWidget(); self.entries.setMaximumHeight(180); self.entries.setAccessibleName('准确事件中的资源变化记录'); layout.addWidget(self.entries)
         self.open_button = QPushButton('查看这一条的完整条件与对话'); layout.addWidget(self.open_button)
-        self.tabs = QTabWidget(); self.player = QPlainTextEdit(); self.technical = QPlainTextEdit()
-        for widget, label in ((self.player, '收益与代价'), (self.technical, '完整原文与依据')):
-            widget.setReadOnly(True); self.tabs.addTab(widget, label)
-        layout.addWidget(self.tabs, 1)
+        self.reader = CatalogDocument(self, "事件资源"); layout.addWidget(self.reader, 1)
         self.query.textChanged.connect(self._filters_changed); self.resource.currentIndexChanged.connect(self._filters_changed)
         self.kind.currentIndexChanged.connect(self._filters_changed); self.refresh_button.clicked.connect(self.refresh_reference)
         self.entries.currentItemChanged.connect(self._selected); self.open_button.clicked.connect(self.open_event); self.refresh_reference()
@@ -37,7 +34,7 @@ class CurrentEventResourcesPanel(QWidget):
         self._close_event(); self.result = None; self.selected_key = None
         blocked = self.entries.blockSignals(True); self.entries.clear(); self.entries.blockSignals(blocked)
         self.open_button.setEnabled(False); self.count.setText('资料暂未核对；不沿用旧数值。')
-        replace_text(self.player, model.UNAVAILABLE, preserve=False); replace_text(self.technical, '', preserve=False); self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
 
     def _filters(self): return {'resource': self.resource.currentData(), 'kind': self.kind.currentData(), 'query': self.query.text()}
 
@@ -69,9 +66,8 @@ class CurrentEventResourcesPanel(QWidget):
         if not keep: self._close_event()
         self.selected_key = key; row = next((r for r in self.result['rows'] if r['id'] == key), None); self.result['selected'] = row
         self.open_button.setEnabled(row is not None)
-        replace_text(self.player, model.player_text(self.result), preserve=keep)
-        replace_text(self.technical, json.dumps(row or {'scope': model.NOTICE}, ensure_ascii=False, indent=2), preserve=keep)
-        if not keep: self.tabs.setCurrentIndex(0)
+        self.reader.display(model.player_text(self.result), json.dumps(row or {'scope': model.NOTICE}, ensure_ascii=False, indent=2), preserve=keep)
+
 
     def open_event(self):
         target = model.destination(self.result)

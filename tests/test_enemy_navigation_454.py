@@ -1,8 +1,6 @@
 from copy import deepcopy
-from importlib import import_module
 from unittest.mock import patch
 import unittest
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QWidget
 from rouge.ui import battle_enemy_readers as readers
 from rouge.ui.current_battle_view import CurrentBattlePanel
@@ -15,7 +13,7 @@ class EnemyNavigationTests(unittest.TestCase):
         cls.qt = QApplication.instance() or QApplication([])
         cls.fixtures = []
         for name, spec in readers._READERS.items():
-            provider = import_module('rouge.data_ref.'+spec.provider)
+            provider = spec.provider
             stage = provider.STAGES[0]
             result = provider.reference(stage)
             row = (result.get('rows') or result.get('entities'))[0]
@@ -57,18 +55,14 @@ class EnemyNavigationTests(unittest.TestCase):
             self.assertIs(page.window(), self.host)
             self.assertEqual(int(self.host.winId()), handle)
             self.assertIsNone(getattr(parent, name+'_dialog', None))
-            page.panel.tabs.setCurrentWidget(page.panel.technical)
-            cursor = page.panel.technical.textCursor()
-            cursor.setPosition(3)
-            cursor.setPosition(14, cursor.MoveMode.KeepAnchor)
-            page.panel.technical.setTextCursor(cursor)
-            text = page.panel.player.toPlainText()
+            page.panel.reader.reading.update(expanded=["source"], scroll=37)
+            text = page.panel.reader.document
             self.owner.present(root)
             self.assertTrue(getattr(parent, 'open_'+name)())
             self.assertIs(self.host.pages.currentWidget(), page)
-            self.assertEqual(page.panel.player.toPlainText(), text)
-            self.assertEqual(page.panel.technical.textCursor().selectedText(), cursor.selectedText())
-            self.assertIs(page.panel.tabs.currentWidget(), page.panel.technical)
+            self.assertEqual(page.panel.reader.document, text)
+            self.assertEqual(page.panel.reader.reading["expanded"], ["source"])
+            self.assertEqual(page.panel.reader.reading["scroll"], 37)
 
     def test_five_fixed_maps_share_host_and_keep_selected_tile(self):
         count = 0

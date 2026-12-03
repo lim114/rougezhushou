@@ -1,9 +1,9 @@
 """Player-facing current offer catalogue and separate documented quantities."""
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget,QDialog,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QLineEdit,QListWidget,QListWidgetItem,QPlainTextEdit,QTabWidget,QPushButton,QSizePolicy
+from PySide6.QtWidgets import QWidget,QDialog,QVBoxLayout,QLabel,QComboBox,QLineEdit,QListWidget,QListWidgetItem,QTabWidget,QPushButton,QSizePolicy
 from rouge.data_ref import current_exchange_reference as model
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 from rouge.ui.reference_copy import mechanism_copy
 from rouge.ui.flow_layout import FlowLayout
 
@@ -20,10 +20,9 @@ class CurrentExchangePanel(QWidget):
         for text,value in(('本版本全部',None),('本次新增','added'),('已有改动','changed'),('未改动','unchanged')):self.change.addItem(text,value)
         for widget,name in((self.offer,'收藏品交出分类'),(self.rarity,'交换收藏品稀有度'),(self.change,'交换资料的更新范围'),(self.search,'交换收藏品中文检索')):widget.setAccessibleName(name);bar.addWidget(widget)
         body.addLayout(bar);self.count=QLabel();body.addWidget(self.count);self.items=QListWidget();self.items.setMaximumHeight(155);self.items.setAccessibleName('当前交换提供物');body.addWidget(self.items)
-        self.item_tabs=QTabWidget();self.item_player=QPlainTextEdit();self.item_technical=QPlainTextEdit();self.item_tabs.addTab(self.item_player,'能否交出与作用');self.item_tabs.addTab(self.item_technical,'原始物品与来源');body.addWidget(self.item_tabs,1);self.tabs.addTab(item_page,'收藏品能否交出')
-        doc_page=QWidget();body=QVBoxLayout(doc_page);self.groups=QListWidget();self.groups.setMaximumHeight(155);self.groups.setAccessibleName('交换条文与明确数量');body.addWidget(self.groups);self.doc_tabs=QTabWidget();self.doc_player=QPlainTextEdit();self.doc_technical=QPlainTextEdit();self.doc_tabs.addTab(self.doc_player,'选项与奖励');self.doc_tabs.addTab(self.doc_technical,'原文与资料说明');body.addWidget(self.doc_tabs,1);self.tabs.addTab(doc_page,'交换条文与奖励')
-        for tabs in(self.tabs,self.item_tabs,self.doc_tabs):tabs.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
-        for reader in(self.item_player,self.item_technical,self.doc_player,self.doc_technical):reader.setReadOnly(True)
+        self.item_reader=CatalogDocument(self, "提供物");body.addWidget(self.item_reader,1);self.tabs.addTab(item_page,'收藏品能否交出')
+        doc_page=QWidget();body=QVBoxLayout(doc_page);self.groups=QListWidget();self.groups.setMaximumHeight(155);self.groups.setAccessibleName('交换条文与明确数量');body.addWidget(self.groups);self.doc_reader=CatalogDocument(self, "条文与奖励");body.addWidget(self.doc_reader,1);self.tabs.addTab(doc_page,'交换条文与奖励')
+        self.tabs.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
         for widget in(self.offer,self.rarity,self.change):widget.currentIndexChanged.connect(self._filter_changed)
         self.search.textChanged.connect(self._filter_changed);self.items.currentItemChanged.connect(self._item_changed);self.groups.currentItemChanged.connect(self._group_changed);self.refresh_button.clicked.connect(self.refresh_reference)
         self.refresh_reference(source=initial_reference)
@@ -42,9 +41,9 @@ class CurrentExchangePanel(QWidget):
         for widget in(self.items,self.groups):
             block=widget.blockSignals(True);widget.clear();widget.blockSignals(block)
         self.count.setText(model.UNAVAILABLE)
-        for widget in(self.item_player,self.doc_player):replace_text(widget,model.UNAVAILABLE,preserve=False)
-        for widget in(self.item_technical,self.doc_technical):replace_text(widget,'',preserve=False)
-        for tabs in(self.tabs,self.item_tabs,self.doc_tabs):tabs.setCurrentIndex(0)
+        self.item_reader.clear_document()
+        self.doc_reader.clear_document()
+        self.tabs.setCurrentIndex(0)
 
     def refresh_reference(self,*_,source=...):
         fresh=model.packet() if source is ... else source
@@ -72,8 +71,7 @@ class CurrentExchangePanel(QWidget):
         if self.result is None:return
         row=next((r for r in self.result['data']['catalogue']if r['id']==key),None)
         text,notes=mechanism_copy(model.item_text(self.result,key,prepared_row=row),'',extra_detail_headings=('【范围与未知】',))
-        replace_text(self.item_player,text,preserve=keep);replace_text(self.item_technical,_technical_json({'资料说明':notes,'selected_item':row,'scope':self.result['data']['scope'],'source_identity':self.result['source_identity'],'source':self.result['data']['source']})if row else'',preserve=keep)
-        if not keep:self.item_tabs.setCurrentIndex(0)
+        self.item_reader.display(text, _technical_json({'资料说明':notes,'selected_item':row,'scope':self.result['data']['scope'],'source_identity':self.result['source_identity'],'source':self.result['data']['source']})if row else'', preserve=keep)
 
     def _group_changed(self,item,*_,preserve=False):
         key=item.data(Qt.ItemDataRole.UserRole)if item else None;keep=preserve and key==self.group_id;self.group_id=key
@@ -81,8 +79,7 @@ class CurrentExchangePanel(QWidget):
         row=next((r for r in self.result['data']['document_groups']if r['id']==key),None)
         originals={k:self.result['data']['original_choices'][k]for k in row['primary_candidate_ids']}if row else{}
         text,notes=mechanism_copy(model.document_text(self.result,key,prepared_row=row),'',extra_detail_headings=('【相同文案仍需分清】','【本局与奖励仍未知】'))
-        replace_text(self.doc_player,text,preserve=keep);replace_text(self.doc_technical,_technical_json({'资料说明':notes,'document_group':row,'complete_candidates':originals,'source_identity':self.result['source_identity'],'source':self.result['data']['source']})if row else'',preserve=keep)
-        if not keep:self.doc_tabs.setCurrentIndex(0)
+        self.doc_reader.display(text, _technical_json({'资料说明':notes,'document_group':row,'complete_candidates':originals,'source_identity':self.result['source_identity'],'source':self.result['data']['source']})if row else'', preserve=keep)
 
 
 class CurrentExchangeDialog(QDialog):

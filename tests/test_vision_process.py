@@ -22,7 +22,7 @@ def test_preview_mapping_disappears_after_notification(monkeypatch):
                   run=State(state={"started_at": 0}), sample_epoch=4)
     client = State(owner=owner, preview=True, stats={"generation": 3}, send=sent.append)
     opening = Mock(side_effect=FileNotFoundError)
-    monkeypatch.setattr(vision_client, "SharedMemory", opening)
+    monkeypatch.setattr("multiprocessing.shared_memory.SharedMemory", opening)
     event = v.PreviewFrameUpdated(1., "released", 1, 1, 3, 7, 4, 3)
     vision_client.VisionClient.accept(client, event)
     opening.assert_called_once_with(name="released")

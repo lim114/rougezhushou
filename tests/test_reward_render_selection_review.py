@@ -1,3 +1,4 @@
+from tests.catalog_reading import player_text
 from rouge.data_ref.knowledge_store import source_validation
 import unittest
 from pathlib import Path
@@ -40,7 +41,7 @@ class RewardRenderSelectionTests(unittest.TestCase):
                         panel.entries.setCurrentRow(index if key is not None else -1)
                         self.assertEqual(counted.iterations, 0)
                         self.assertEqual(panel.open_button.isEnabled(), key is not None)
-                        self.assertEqual(panel.player.toPlainText(), expected[key])
+                        self.assertEqual(player_text(panel.reader), expected[key])
 
     @source_validation()
     def test_packet_parses_the_data_bytes_it_has_already_verified(self):

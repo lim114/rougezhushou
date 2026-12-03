@@ -32,7 +32,7 @@ class NoteReferenceTests(unittest.TestCase):
         self.assertTrue(open_reference(self.window,self.elite));self.assertIs(self.host.pages.currentWidget(),page);self.window.reference_panel.assert_not_called()
     def test_scene_opens_exact_complete_event_directly(self):
         self.library(self.scene);self.assertTrue(open_reference(self.window,self.scene));page=self.host.pages.currentWidget();p=page.panel
-        self.assertEqual(p.scene_id,self.scene['event_id']);self.assertIs(page.source_parent,self.c.note_library_page);self.assertTrue(p.player.toPlainText());self.assertIs(page.window(),self.host)
+        self.assertEqual(p.scene_id,self.scene['event_id']);self.assertIs(page.source_parent,self.c.note_library_page);self.assertTrue(p.document.sections[1].cards[0].text);self.assertIs(page.window(),self.host)
     def test_scene_without_full_reader_still_shows_its_own_original(self):
         self.library(self.scene)
         with patch('rouge.ui.documented_readers.reader_plan',return_value=None):self.assertTrue(open_reference(self.window,self.scene))
@@ -67,13 +67,13 @@ class DocumentedReaderTests(unittest.TestCase):
         self.owner=owner=QWidget();owner.reference_window=ReferenceWindow(owner);self.addCleanup(owner.reference_window.close);self.addCleanup(owner.close)
         for case in data['cases']:
             with self.subTest(reader=case['class']):
-                plan=(case['view'],case['class'],tuple(case['args']));original=getattr(importlib.import_module('rouge.ui.'+case['view']),case['class'])(*case['args'])
+                plan=(case['view'],tuple(case['args']));original=getattr(importlib.import_module('rouge.ui.'+case['view']),case['class'])(*case['args'])
                 page=flows.make_flow_reader(plan,page_owner=owner);self.assertIsNotNone(page);self.assertEqual(page.panel.result,original.panel.result);self.assertEqual((page.panel.scene_id,page.panel.choice_id),(original.panel.scene_id,original.panel.choice_id));self.assertFalse(page.isWindow());page.close();page.deleteLater();original.close();original.deleteLater();self.qt.processEvents()
     def test_existing_locator_order_and_fallbacks_resolve_original_inputs(self):
         data=json.loads((Path(__file__).resolve().parents[1]/'research/note-references-458/reader-fixtures.json').read_bytes())
         for case in data['cases']:
             with self.subTest(reader=case['class']):
-                plan=flows.reader_plan(case['category'],case['identity']);self.assertIsNotNone(plan);self.assertEqual(plan[:2],(case['view'],case['class']));self.assertEqual(list(plan[2]),case['args'])
+                plan=flows.reader_plan(case['category'],case['identity']);self.assertIsNotNone(plan);self.assertEqual((plan[0],flows.EVENTS[plan[0]].dialog.__name__),(case['view'],case['class']));self.assertEqual(list(plan[1]),case['args'])
     def test_workspace_entry_still_opens_each_existing_reader(self):
         from rouge.ui.expansion_view import ExpansionUpdatePanel
         from rouge.data_ref import expansion_reference as model

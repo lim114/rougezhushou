@@ -1,9 +1,9 @@
+from tests.battle_document_assertions import check_reading, section_text
 import os
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from PySide6.QtGui import QTextCursor
 from rouge.data_ref import current_stage_objects as model
 from rouge.ui.current_stage_objects_view import CurrentStageObjectsPanel,CurrentStageObjectsDialog
 class CurrentStageObjectsView373Tests(unittest.TestCase):
@@ -37,15 +37,16 @@ class CurrentStageObjectsView373Tests(unittest.TestCase):
         p=CurrentStageObjectsPanel('ro6_n_2_2');p.kind.setCurrentIndex(p.kind.findData('card'));p.entries.setCurrentIndex(1);self.assertEqual(p.selected()['kind'],'card');self.assertFalse(p.position_button.isEnabled());self.assertFalse(p.action_button.isEnabled());p.deleteLater()
     def test_same_source_keeps_search_filters_selection_activation_and_two_readings(self):
         self.select();self.panel.activations.setCurrentIndex(1);key=self.panel.entries.currentData();action=self.panel.activations.currentData()
-        for reader in(self.panel.player,self.panel.technical):
-            self.panel.tabs.setCurrentWidget(reader);cursor=reader.textCursor();cursor.setPosition(12);cursor.setPosition(30,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(cursor);prior=(cursor.anchor(),cursor.position(),cursor.selectedText());tab=self.panel.tabs.currentIndex();self.assertTrue(self.panel.refresh_reference());now=reader.textCursor();self.assertEqual((now.anchor(),now.position(),now.selectedText()),prior);self.assertEqual(self.panel.tabs.currentIndex(),tab)
+        check_reading(self, self.panel)
         self.assertEqual(self.panel.entries.currentData(),key);self.assertEqual(self.panel.activations.currentData(),action)
+
+
     def test_changed_selection_clears_actual_owned_map(self):
         self.select();self.panel.open_position();d=self.panel.position_dialog;self.panel.entries.setCurrentIndex(2);self.assertFalse(d.isVisible());self.assertIsNone(d.panel.result);self.assertIsNone(self.panel.selected_action())
     def test_bad_source_clears_readers_and_owned_map(self):
         self.select();self.panel.open_position();d=self.panel.position_dialog
         with patch.object(model,'packet',return_value=None):self.assertFalse(self.panel.refresh_reference())
-        self.assertIsNone(self.panel.result);self.assertEqual(self.panel.technical.toPlainText(),'');self.assertFalse(d.isVisible());self.assertIsNone(d.panel.result)
+        self.assertIsNone(self.panel.result);self.assertEqual(section_text(self.panel.reader, "source"),'');self.assertFalse(d.isVisible());self.assertIsNone(d.panel.result)
     def test_source_recovery_requires_manual_reselection(self):
         self.select();self.panel.clear_reference();self.assertTrue(self.panel.refresh_reference());self.assertIsNone(self.panel.selected());self.assertIsNone(self.panel.selected_action())
     def test_forged_snapshot_cannot_jump_or_open_position(self):

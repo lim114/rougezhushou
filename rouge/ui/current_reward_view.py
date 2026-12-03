@@ -3,11 +3,11 @@ from rouge.ui.chrome.navigation import navigation
 from PySide6.QtCore import Signal,QSize
 from PySide6.QtGui import QIcon,QPixmap
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QPushButton,QTabWidget,QPlainTextEdit,QTreeWidget,QTreeWidgetItem,QHeaderView,QAbstractItemView,QScrollArea
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QPushButton,QTabWidget,QTreeWidget,QTreeWidgetItem,QHeaderView,QAbstractItemView,QScrollArea
 from rouge.data_ref import current_reward_reference as model
 from rouge.ui.branch_choice import BranchChoice
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentRewardPanel(QWidget):
@@ -41,7 +41,7 @@ class CurrentRewardPanel(QWidget):
         self.shop_vault_dialog=None
         self.shop_vault_button=QPushButton('查看这份保险柜的领取条件与商店后果');self.shop_vault_button.hide();self.shop_vault_button.setEnabled(False)
         layout.addWidget(self.shop_vault_button);self.shop_vault_button.clicked.connect(self.open_shop_vault)
-        self.tabs=QTabWidget();self.player=QPlainTextEdit();self.player.setReadOnly(True);self.technical=QPlainTextEdit();self.technical.setReadOnly(True);self.tabs.addTab(self.player,'奖励和条件');self.tabs.addTab(self.technical,'完整来源与候选');layout.addWidget(self.tabs,1)
+        self.reader = CatalogDocument(self, "奖励与条件"); layout.addWidget(self.reader,1)
         self.combo.currentIndexChanged.connect(self._selected);self.source_combo.currentIndexChanged.connect(self._source_changed);self.source_button.clicked.connect(self.follow_action);self.refresh_button.clicked.connect(self.refresh_reference)
         if load:self.refresh_reference()
 
@@ -52,7 +52,7 @@ class CurrentRewardPanel(QWidget):
         self.portrait.clear();self.portrait.hide()
         blocked=self.source_combo.blockSignals(True);self.source_combo.clear();self.source_combo.blockSignals(blocked);self.source_button.setEnabled(False)
         self.source_combo.hide();self.source_button.hide()
-        replace_text(self.player,model.UNAVAILABLE,preserve=False);replace_text(self.technical,'',preserve=False);self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
         self.body_scroll.verticalScrollBar().setValue(0)
 
     def refresh_reference(self):
@@ -69,7 +69,7 @@ class CurrentRewardPanel(QWidget):
         blocked=self.combo.blockSignals(True);self.choices.set_groups(groups,emit=False)
         if selected is not None:self.choices.select_value(selected,emit=False)
         self.combo.blockSignals(blocked);self._selected(preserve=keep)
-        if not keep:self.tabs.setCurrentIndex(0);self.body_scroll.verticalScrollBar().setValue(0)
+        if not keep:self.body_scroll.verticalScrollBar().setValue(0)
         return True
 
     def _selected(self,*_,preserve=False):
@@ -84,9 +84,8 @@ class CurrentRewardPanel(QWidget):
             raw=model.battle.picture_bytes(row['portrait']);pixmap=QPixmap()
             if raw and pixmap.loadFromData(raw,'PNG'):self.portrait.setPixmap(pixmap.scaled(74,74,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
             else:self.portrait.setText('此精确敌人引用的图片未取得；不借用同名单位图片。')
-        replace_text(self.player,(model.row_text(row)if row else model.summary_text(self.result))if self.result else model.UNAVAILABLE,preserve=keep)
-        replace_text(self.technical,_technical_json({'result':self.result,'selected_row':row})if self.result else'',preserve=keep)
-        if not keep:self.tabs.setCurrentIndex(0);self.body_scroll.verticalScrollBar().setValue(0)
+        self.reader.display((model.row_text(row)if row else model.summary_text(self.result))if self.result else model.UNAVAILABLE, _technical_json({'result':self.result,'selected_row':row})if self.result else'', preserve=keep)
+        if not keep:self.body_scroll.verticalScrollBar().setValue(0)
         blocked=self.source_combo.blockSignals(True);self.source_combo.clear();self.source_combo.addItem('选择一条已明确对应的出现条件',None)
         for a in row['source_actions']if row else[]:
             q=a['queue'];title=(f"主波次{q['wave']} · 第{q['fragment']}组"if q['kind']=='main'else f"条件分支{q['branch_index']} · 第{q['phase']}段")

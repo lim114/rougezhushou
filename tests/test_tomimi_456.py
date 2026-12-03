@@ -80,7 +80,11 @@ class BrowserNavigationTests(unittest.TestCase):
         self.qt.processEvents();self.assertNotIn(page,self.host.history);self.assertIs(self.host.pages.currentWidget(),self.root);self.assertIsNone(self.parent.result)
 
     def test_unsupported_dlc_does_not_open_another_map(self):
-        self.host.present(self.root);self.parent.stage_id='ro6_n_3_1_dlc1';self.assertTrue(self.parent.refresh_reference());self.assertFalse(self.parent.tomimi_button.isVisible());self.assertFalse(self.parent.open_tomimi());self.assertIs(self.host.pages.currentWidget(),self.root)
+        self.host.present(self.root);self.parent.stage_id='ro6_n_3_1_dlc1'
+        # Changing an already bound stage invalidates it before a fresh lookup.
+        self.assertFalse(self.parent.refresh_reference())
+        self.assertIsNone(self.parent.result)
+        self.assertTrue(self.parent.refresh_reference());self.assertFalse(self.parent.tomimi_button.isVisible());self.assertFalse(self.parent.open_tomimi());self.assertIs(self.host.pages.currentWidget(),self.root)
 
     def test_standalone_close_clears_once_and_reopening_uses_new_reader(self):
         from rouge.ui.tomimi_view import TomimiDialog

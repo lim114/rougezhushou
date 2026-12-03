@@ -1,8 +1,8 @@
-## 架构 v2 Phase 4 · 干员计算内核、策略与分段报告
+## 架构 v2 Phase 5 · 共用资料阅读窗口与按需加载工作区
 
-短期分支 `refactor/structure`。29 个编号共用 24 组攻击策略。732 份公开算例的完整结果、报告顺序及两种文字与 Phase 3 逐字节一致。预览通知到达后若共享内存已释放，跳过该帧并回执。[维护回执](verification/maintenance/architecture-v2-20261202/phase4.json)。
+短期分支 `refactor/structure`，仍为第 473 节。事件、作战与目录共用一个阅读窗口，本地资料与外部网页分开运行。普通启动按需加载完整工作区，保留原生格子、计算和笔记。[维护回执](verification/maintenance/architecture-v2-20261202/phase5.json)。
 
-架构 v2 下一步为 Phase 5，按最终产品规范整合主资料浮窗并精简主窗口。工具条首显后到可操作仍有等待。真实对局连续体验和核显资源计数待复测。面板最终值、技力回复属性仍缺当前版本的等价依据。[维护回执](verification/maintenance/architecture-v2-20261202/phase4.json)。
+下一步为架构 v2 Phase 6「测试、脚本与根目录归档治理」，包括旧窗口验收脚本中的控件引用。Phase 7 合入 main 后才从第 474 节补产品功能。真实对局连续体验和核显资源计数待复测。面板最终值、技力回复属性仍缺当前版本的等价依据。[维护回执](verification/maintenance/architecture-v2-20261202/phase5.json)。
 
 ## 图像识别专项 · 长行卷积局部量化、通道校正与双流首显对照
 

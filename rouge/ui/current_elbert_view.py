@@ -1,14 +1,13 @@
 """Current exact Elbert/independent Firebrand reader; no game or chat operations."""
+from rouge.ui.battle_reading import BattleReading
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,
-                              QComboBox,QPushButton,QPlainTextEdit,QTabWidget)
+                              QComboBox,QPushButton)
 from rouge.ui.enemy_dialog import EnemyMechanismDialog, enemy_portrait, show_enemy_portrait
 from rouge.data_ref import current_elbert_reference as model
 from rouge.ui.branch_choice import BranchChoice,OVERVIEW
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
-from rouge.ui.mechanism_reading import MechanismTextBrowser, replace_mechanism_text
 
 
 class CurrentElbertPanel(QWidget):
@@ -27,10 +26,10 @@ class CurrentElbertPanel(QWidget):
         layout.addWidget(self.reading_header)
         bar=QHBoxLayout();self.topic=QComboBox();self.topic.setAccessibleName('所选实体的机制分支')
         self.related_button=QPushButton('查看本关的关联实体');bar.addWidget(self.topic,1);bar.addWidget(self.related_button);layout.addLayout(bar)
-        self.tabs=QTabWidget();self.player=MechanismTextBrowser();self.technical=QPlainTextEdit()
-        for area,label in((self.player,'条件、效果与本关区别'),(self.technical,'原始资料（调试）')):
-            area.setReadOnly(True);self.tabs.addTab(area,label)
-        layout.addWidget(self.tabs,1);self.status=QLabel();self.status.setWordWrap(True);layout.addWidget(self.status)
+        self.reader = BattleReading(self, "埃尔伯特与火种")
+        layout.addWidget(self.reader, 1)
+        self.status=QLabel();self.status.setWordWrap(True);layout.addWidget(self.status)
+
         self.refresh_button.clicked.connect(self.refresh_reference);self.entity_combo.currentIndexChanged.connect(self._entity_changed)
         self.topic.currentIndexChanged.connect(self._topic_changed);self.related_button.clicked.connect(self.follow_related)
         self.refresh_reference()
@@ -43,13 +42,17 @@ class CurrentElbertPanel(QWidget):
         try:self.topic.clear()
         finally:self.topic.blockSignals(blocked)
         self.topic.hide();self.related_button.hide();self.related_button.setEnabled(False)
-        self.portrait.clear();self.portrait.hide();self.status.clear()
-        replace_text(self.player,model.UNAVAILABLE,preserve=False);replace_text(self.technical,'',preserve=False);self.tabs.setCurrentIndex(0)
+        self.portrait.clear();self.portrait.hide()
+        self.reader.clear(self.notice)
+        self.status.setText(model.UNAVAILABLE)
 
     def refresh_reference(self,*_):
         fresh=model.reference(self.stage_id,self.entry_key if self._initial else None)
         if fresh is None:self.clear_reference();return False
-        keep=self.base is not None and self.source_identity==fresh['source_identity']
+        keep = self.base is not None
+        if keep and not (self.source_identity == fresh['source_identity']):
+            self.clear_reference()
+            return False
         key=self.entity_combo.currentData()if keep else None
         if self._initial:key=self.entry_key;self._initial=False
         self.base=fresh;self.source_identity=fresh['source_identity']
@@ -103,8 +106,9 @@ class CurrentElbertPanel(QWidget):
         identity=(self.source_identity,self.stage_id,self.selected_key,topic);keep=identity==self._view_key
         heading = {'summon': '火种从哪里来', 'blink': '闪现', 'staff': '退场后留下的法杖',
                    'collision': '碰撞与爆炸', 'configuration': '默认文献如何变化'}.get(topic)
-        replace_mechanism_text(self.player, model.player_text(self.result), preserve=keep,
-            details=self.notice, follow_change=self.sender() is self.topic, heading='【' + heading + '】' if heading else None)
+        text = model.player_text(self.result)
+        focus = ('【' + heading + '】' if heading else None) if self.sender() is self.topic and not keep else None
+
         row=self.result['selected'];card=model.selected_card(self.result,self.selected_key,prepared_entity=row)
         original={'source_identity':self.source_identity,'battle_source_identity':self.result['battle_source_identity'],
                   'exact_stage':self.result['stage'],'exact_selected_entity':row,
@@ -112,8 +116,8 @@ class CurrentElbertPanel(QWidget):
                   'full_original_game_and_documentary_prose_kept_separately':True,
                   'actual_fire_direction':None,'actual_staff_position':None,'actual_damage':None,
                   'actual_clock':None,'run_updated':False,'numerical_model_applied':False}
-        replace_text(self.technical,_technical_json(original),preserve=keep)
-        if not keep:self.tabs.setCurrentIndex(0)
+        self.reader.mechanism(text, _technical_json(original), self.notice, preserve=keep, focus=focus)
+
         self._view_key=identity
 
     def follow_related(self):
@@ -121,9 +125,6 @@ class CurrentElbertPanel(QWidget):
         if target is None:
             self.clear_reference();self.status.setText('关联入口不能重新核对，旧实体资料已清除；恢复后请手动重新选择。');return False
         return self.entities.select_value(target['enemy_key'])
-
-
-
 
 class CurrentElbertDialog(EnemyMechanismDialog):
     def __init__(self,stage_id,enemy_key=None,parent=None):

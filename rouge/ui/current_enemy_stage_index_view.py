@@ -1,14 +1,14 @@
 """Player-facing reverse lookup with exact stage/enemy navigation."""
+from rouge.ui.battle_reading import BattleReading
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                               QLineEdit, QComboBox, QListWidget, QListWidgetItem,
-                              QPlainTextEdit, QTabWidget, QPushButton, QSplitter)
+                              QPushButton, QSplitter)
 from rouge.data_ref import current_enemy_stage_index as model
 from rouge.data_ref import current_stage_directory as directory
 from rouge.data_ref import current_battle_reference as battle
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
 
 
 class CurrentEnemyStageIndexPanel(QWidget):
@@ -37,9 +37,10 @@ class CurrentEnemyStageIndexPanel(QWidget):
         right = QWidget(); body = QVBoxLayout(right); split.addWidget(right); split.setSizes([490, 620])
         self.portrait = QLabel(); self.portrait.setMinimumHeight(90); self.portrait.setAlignment(Qt.AlignmentFlag.AlignCenter); body.addWidget(self.portrait)
         self.open_button = QPushButton('打开对应关卡并定位这条敌人资料'); body.addWidget(self.open_button)
-        self.tabs = QTabWidget(); self.player = QPlainTextEdit(); self.player.setReadOnly(True)
-        self.technical = QPlainTextEdit(); self.technical.setReadOnly(True)
-        self.tabs.addTab(self.player, '关联关卡与适用范围'); self.tabs.addTab(self.technical, '完整原值与来源'); body.addWidget(self.tabs, 1)
+        self.reader = BattleReading(self, "关联关卡与适用范围")
+        body.addWidget(self.reader, 1)
+
+
         self.search.textChanged.connect(self._filter_changed)
         for widget in (self.tier, self.floor, self.kind, self.scope): widget.currentIndexChanged.connect(self._filter_changed)
         self.entries.currentItemChanged.connect(self._selected)
@@ -65,8 +66,12 @@ class CurrentEnemyStageIndexPanel(QWidget):
     def _clear_detail(self, text=None):
         self.close_owned(); self.result = None; self.selected_key = None; self.open_button.setEnabled(False)
         blocked = self.entries.blockSignals(True); self.entries.setCurrentRow(-1); self.entries.blockSignals(blocked)
-        self.portrait.clear(); replace_text(self.player, text or model.player_text(None), preserve=False)
-        replace_text(self.technical, '', preserve=False); self.tabs.setCurrentIndex(0)
+        self.portrait.clear()
+        if self.reference is None:
+            self.reader.clear()
+        else:
+            self.reader.render(text or model.player_text(None), preserve=False)
+
 
     def _unavailable(self):
         self.reference = None; self.source_identity = None
@@ -118,7 +123,10 @@ class CurrentEnemyStageIndexPanel(QWidget):
         fresh = model.packet()
         if fresh is None:
             self._unavailable(); return False
-        keep = self.source_identity == fresh['source_identity'] and self.reference is not None
+        keep = self.reference is not None
+        if keep and not (self.source_identity == fresh['source_identity']):
+            self._unavailable()
+            return False
         if not keep: self._clear_detail()
         self.reference = fresh; self.source_identity = fresh['source_identity']
         self._populate(preserve=keep)
@@ -153,13 +161,13 @@ class CurrentEnemyStageIndexPanel(QWidget):
         keep = preserve and self.selected_key == key
         if not keep: self.close_owned()
         self.selected_key = key; self.result = info; self.open_button.setEnabled(True)
-        replace_text(self.player, model.player_text(info), preserve=keep)
-        replace_text(self.technical, _technical_json(info), preserve=keep)
+        body = model.player_text(info)
+        self.reader.render(body, _technical_json(info), preserve=keep)
         self.portrait.clear(); pix = QPixmap(); raw = battle.picture_for_enemy(info['row'])
         if raw and pix.loadFromData(raw, 'PNG'):
             self.portrait.setPixmap(pix.scaled(92, 92, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
         else: self.portrait.setText('此精确引用未取得可核对的图片。')
-        if not keep: self.tabs.setCurrentIndex(0)
+
 
     def open_battle(self):
         target = model.exact_target(self.result)

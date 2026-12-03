@@ -13,7 +13,7 @@ from copy import deepcopy
 class NotesDialog(QDialog):
     openReference=Signal(object)
     def __init__(self,folder,parent=None):
-        super().__init__(parent);self.store=NoteStore(folder);self.key=None;self.digest=None;self.dirty=False;self.content=None
+        super().__init__(parent);self.store=folder if isinstance(folder,NoteStore) else NoteStore(folder);self.key=None;self.digest=None;self.dirty=False;self.content=None
         from rouge.ui.player_note_style import NOTE_STYLE
         from rouge.ui.chrome.player_theme import apply_theme
         self.setObjectName('sceneNotesEditor');apply_theme(self,extra=NOTE_STYLE)

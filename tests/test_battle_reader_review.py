@@ -83,8 +83,7 @@ class ReaderReviewTests(unittest.TestCase):
         for cls, child in ((CurrentRewardPanel, panel.rewards), (CurrentSettlementModesPanel, panel.settlement)):
             standalone = cls(panel.stage_id); self.addCleanup(standalone.close)
             self.assertEqual(child.result, standalone.result)
-            self.assertEqual(child.player.toPlainText(), standalone.player.toPlainText())
-            self.assertEqual(child.technical.toPlainText(), standalone.technical.toPlainText())
+            self.assertEqual(child.reader.document, standalone.reader.document)
 
     def test_focus_across_queue_types_rebuilds_once_and_selects_exact_action(self):
         panel = self.panel()

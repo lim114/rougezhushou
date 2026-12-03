@@ -1,4 +1,5 @@
 """Temporary Qt widgets only; no actual main window, account, or game state."""
+from tests.catalog_reading import mark_reading
 from unittest.mock import patch
 import unittest
 
@@ -34,15 +35,10 @@ class CurrentBankView356Tests(unittest.TestCase):
         panel.select_reward('bank_reward_4')
         panel.cumulative.setValue(250)
         panel.peak_balance.setValue(249)
-        panel.tabs.setCurrentIndex(1)
-        self.app.processEvents()
-        panel.technical.verticalScrollBar().setValue(12)
-        old_scroll = panel.technical.verticalScrollBar().value()
-        self.assertGreater(old_scroll, 0)
+        before = mark_reading(panel.reader)
         panel.refresh_reference()
         self.assertEqual(panel.selected_id(), 'bank_reward_4')
-        self.assertEqual(panel.tabs.currentIndex(), 1)
-        self.assertEqual(panel.technical.verticalScrollBar().value(), old_scroll)
+        self.assertEqual(before, (panel.reader.document, panel.reader.reading))
         self.assertEqual(panel.values(), {'cumulative': 250, 'peak_balance': 249})
         self.assertTrue(panel.peak_row.isVisible())
         panel.select_reward('bank_reward_3')
@@ -56,15 +52,12 @@ class CurrentBankView356Tests(unittest.TestCase):
         child = panel.item_dialog
         self.assertEqual(child.panel.result['target'], {'category': 'relics', 'key': model.ITEM_ID})
         self.assertIsNotNone(child.panel.image_raw)
-        child.panel.tabs.setCurrentIndex(1)
-        self.app.processEvents()
-        child.panel.technical.verticalScrollBar().setValue(8)
-        scroll = child.panel.technical.verticalScrollBar().value()
+        before = mark_reading(child.panel.reader)
         self.assertTrue(panel.open_item())
         self.assertIs(panel.item_dialog, child)
-        self.assertEqual(child.panel.tabs.currentIndex(), 1)
+        self.assertEqual(before, (child.panel.reader.document, child.panel.reader.reading))
         panel.refresh_reference()
-        self.assertEqual(child.panel.technical.verticalScrollBar().value(), scroll)
+        self.assertEqual(before, (child.panel.reader.document, child.panel.reader.reading))
         with patch.object(model, 'packet', return_value=None):
             self.assertFalse(panel.refresh_reference())
             self.assertIsNone(panel.result)

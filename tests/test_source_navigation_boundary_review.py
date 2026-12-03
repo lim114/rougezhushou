@@ -31,7 +31,7 @@ class SourceNavigationBoundaryReview(unittest.TestCase):
 
     def test_related_target_present_closes_then_opens_exact_scene(self):
         calls = []
-        owner = SimpleNamespace(_recheck=lambda:True, _close_related=lambda:calls.append('close'))
+        owner = SimpleNamespace(window=lambda:None,_recheck=lambda:True, _close_related=lambda:calls.append('close'))
         child = SimpleNamespace(show=lambda:calls.append('show'))
         with patch('rouge.data_ref.box_event_reference.locate', return_value={'scene_id':'scene_ro6_end2_enter'}), patch('rouge.ui.box_event_view.BoxEventDialog', return_value=child) as dialog:
             self.assertTrue(CurrentSandPanel.open_related(owner))

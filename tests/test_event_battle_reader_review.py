@@ -1,4 +1,5 @@
 """Exact event links retain their data while using the shared player window."""
+from tests.battle_document_assertions import section_text
 from tests.archived_imports import compile_previous
 from pathlib import Path
 from copy import deepcopy
@@ -33,7 +34,7 @@ class EventBattleReaderReviewTests(unittest.TestCase):
     values=[]
     for instance in [prior,p]:
      self.choose(instance,row['id'],sid);self.assertTrue(instance.open_battle());child=instance.battle_dialog
-     values.append(deepcopy((instance.result,(instance.player if instance is prior else instance.reference_notes).toPlainText(),instance.technical.toPlainText(),child.panel.result,child.panel.rewards.result,child.panel.settlement.result)))
+     values.append(deepcopy((instance.result,instance.player.toPlainText() if instance is prior else section_text(instance.reader,"notes"),instance.technical.toPlainText() if instance is prior else section_text(instance.reader,"source"),child.panel.result,child.panel.rewards.result,child.panel.settlement.result)))
      instance._close_battle()
     self.assertEqual(values[0],values[1]);COMPARISONS.append({'choice_id':row['id'],'stage_id':sid,'full_parent_and_child_reference_and_text_equal':True,'result_sha256':sha256(json.dumps(values[1],ensure_ascii=False,sort_keys=True,default=str).encode('utf8')).hexdigest()})
   self.assertEqual(len(COMPARISONS),20);self.assertEqual(len({v['stage_id']for v in COMPARISONS}),17)
@@ -59,10 +60,10 @@ class EventBattleReaderReviewTests(unittest.TestCase):
  def test_event_source_failure_clears_nested_readers_recovery_needs_new_choice(self):
   p=self.panel('鸭托邦','choice_ro6_bat3_3');self.choose(p,'choice_ro6_bat3_3','ro6_t_3');p.open_battle();d=p.battle_dialog;self.assertTrue(d.panel.open_event_origins());nested=d.panel.event_origins_dialog
   with patch.object(events,'reference',return_value=None):self.assertFalse(p.open_battle())
-  self.assertIsNone(p.result);self.assertIsNone(p.battle_dialog);self.assertFalse(d.isVisible());self.assertFalse(nested.isVisible());self.assertEqual(p.technical.toPlainText(),'')
+  self.assertIsNone(p.result);self.assertIsNone(p.battle_dialog);self.assertFalse(d.isVisible());self.assertFalse(nested.isVisible());self.assertIsNone(p.reader.document)
   self.assertTrue(p.refresh_reference());self.assertIsNone(p.choice_id);self.assertIsNone(p.stages.currentData());self.assertFalse(p.open_battle())
  def test_dialog_reject_closes_owned_battle_and_full_flow_without_discarding_parent_reading(self):
-  d=CurrentEventBattlesDialog('鸭托邦','choice_ro6_bat3_3');d.show();self.addCleanup(d.close);p=d.panel;self.choose(p,'choice_ro6_bat3_3','ro6_t_3');p.open_battle();child=p.battle_dialog;self.assertTrue(p.open_full_flow());flow=p.flow_dialog;reading=p.player.toPlainText();d.reject()
-  self.assertIsNone(p.battle_dialog);self.assertFalse(child.isVisible());self.assertFalse(flow.isVisible());self.assertEqual(p.player.toPlainText(),reading)
+  d=CurrentEventBattlesDialog('鸭托邦','choice_ro6_bat3_3');d.show();self.addCleanup(d.close);p=d.panel;self.choose(p,'choice_ro6_bat3_3','ro6_t_3');p.open_battle();child=p.battle_dialog;self.assertTrue(p.open_full_flow());flow=p.flow_dialog;reading=section_text(p.reader);d.reject()
+  self.assertIsNone(p.battle_dialog);self.assertFalse(child.isVisible());self.assertFalse(flow.isVisible());self.assertEqual(section_text(p.reader),reading)
 
 if __name__=='__main__':unittest.main()

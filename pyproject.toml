@@ -13,6 +13,7 @@ dependencies = ["mistune==3.4.0", "msgspec==0.19.0", "pynput==1.8.1; sys_platfor
 include = ["rouge*", "third_party.qframelesswindow*"]
 
 [tool.setuptools.package-data]
+"rouge.ui.web_host" = ["*.js", "*.css", "*.html"]
 "rouge.data_ref" = ["knowledge.sha256"]
 rouge = ["data/knowledge.sqlite","data/map-art/*.png","data/map-art/*.json","data/map-event-art/*.png","data/map-event-art/*.json","data/part-icons/*.png","data/relic-display-icons/*.png","data/expansion-maps/*.png","data/current-enemies/*.png","data/*.json","data/*.txt","data/ui-icons/*.png","data/relic-icons/*.png","data/run-badges/*.webp","data/battle-maps/*.png","data/portraits/*.png","data/skill-icons/*.png","data/profession-icons/*.png","data/page-features/*.json","data/page-features/*.npz","data/page-features/*.png","data/visual-anchors/*.json","data/visual-anchors/*.png","data/player-theme/*.qss","data/player-theme/*.json","data/player-theme/*.txt","data/player-theme/icons/*.svg"]
 "rouge.platform.bridge" = ["*.cjs"]
@@ -55,3 +56,13 @@ name = "Only the recognition process may load vision libraries"
 type = "forbidden"
 source_modules = ["rouge.app", "rouge.ui", "rouge.engine", "rouge.data_ref", "rouge.storage"]
 forbidden_modules = ["rouge.vision", "cv2", "openvino", "rapidocr_onnxruntime", "windows_capture"]
+
+[[tool.importlinter.contracts]]
+name = "WebEngine stays in the UI process (all PySide6 submodules)"
+type = "forbidden"
+source_modules = ["rouge.core", "rouge.data_ref", "rouge.storage", "rouge.engine", "rouge.vision"]
+# External libraries are indexed by their top-level package. This includes every QtWebEngine module.
+forbidden_modules = ["PySide6"]
+
+[tool.pytest.ini_options]
+addopts = "--ignore=tests/archive"

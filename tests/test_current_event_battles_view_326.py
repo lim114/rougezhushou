@@ -1,3 +1,4 @@
+from tests.battle_document_assertions import check_reading, section_text
 from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -5,7 +6,6 @@ from unittest.mock import Mock, patch
 from rouge.ui.chrome.navigation import navigation
 import unittest
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 from rouge.data_ref import current_event_battles as model
 from rouge.ui.current_event_battles_view import CurrentEventBattlesPanel
@@ -56,28 +56,30 @@ class CurrentEventBattlesView326Tests(unittest.TestCase):
             for sid in c['stage_ids']:
                 p.stages.setCurrentIndex(p.stages.findData(sid));self.assertTrue(p.open_battle());old=p.battle_dialog;self.assertEqual(old.panel.stage_id,sid);self.assertTrue(old.isVisible());p.stages.setCurrentIndex(0);self.assertFalse(old.isVisible())
     def test_emergency_only_one_map_black_six_and_repeated_lake_single_choice(self):
-        p=self.panel('鸭托邦','choice_ro6_bat3_5');self.assertEqual(p.stages.count(),2);self.assertEqual(p.stages.itemData(1),'ro6_e_t_3');self.assertIn('已排除',p.player.toPlainText());self.assertIsNone(p.stages.currentData())
-        p=self.panel('黑诞','choice_ro6_normal2_2');self.assertEqual(p.stages.count(),7);self.assertIn('此选项关联多场作战',p.player.toPlainText());self.assertIn('多个作战名称',p.reference_notes.toPlainText());p=self.panel('湖中仙女');self.assertEqual(p.choices.count(),2)
+        p=self.panel('鸭托邦','choice_ro6_bat3_5');self.assertEqual(p.stages.count(),2);self.assertEqual(p.stages.itemData(1),'ro6_e_t_3');self.assertIn('已排除',section_text(p.reader, "reading"));self.assertIsNone(p.stages.currentData())
+        p=self.panel('黑诞','choice_ro6_normal2_2');self.assertEqual(p.stages.count(),7);self.assertIn('此选项关联多场作战',section_text(p.reader, "reading"));self.assertIn('多个作战名称',section_text(p.reader, "notes"));p=self.panel('湖中仙女');self.assertEqual(p.choices.count(),2)
     def test_reverse_stage_excludes_false_emergency_link_and_preserves_own_stage_filter(self):
         for sid,count in(('ro6_t_3',1),('ro6_e_t_3',2)):
-            p=CurrentBattlePanel(sid);p.show();self.addCleanup(p.close);p.map_details.expand(animate=False);self.qt.processEvents();p.overview_scroll.ensureWidgetVisible(p.event_origins_button);self.assertTrue(p.event_origins_button.isVisible());self.assertTrue(p.open_event_origins());child=p.event_origins_dialog;self.assertEqual(child.panel.stage_id,sid);self.assertEqual(child.panel.choices.count(),count);self.assertTrue(p.refresh_reference());self.assertTrue(child.isVisible());p.close();self.assertFalse(child.isVisible())
+            p=CurrentBattlePanel(sid);p.show();self.addCleanup(p.close);self.assertTrue(p.overview.document.allows("events"));self.assertTrue(p.overview.activate("events"));child=p.event_origins_dialog;self.assertEqual(child.panel.stage_id,sid);self.assertEqual(child.panel.choices.count(),count);self.assertTrue(p.refresh_reference());self.assertTrue(child.isVisible());p.close();self.assertFalse(child.isVisible())
     def test_two_nonzero_readers_stage_and_nested_owned_reader_keep_refresh(self):
         p=self.panel('鸭托邦','choice_ro6_bat3_3');p.resize(850,360);p.stages.setCurrentIndex(p.stages.findData('ro6_t_3'));p.open_battle();child=p.battle_dialog;child.panel.open_event_origins();grandchild=child.panel.event_origins_dialog
-        for reader in(p.player,p.technical):
-            reader.setFixedHeight(reader.fontMetrics().lineSpacing() * 2)
-            p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(15,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));before=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.choice_id,p.stages.currentData());self.assertTrue(p.refresh_reference());self.qt.processEvents();c=reader.textCursor();self.assertEqual(before,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.choice_id,p.stages.currentData()));self.assertTrue(child.isVisible());self.assertTrue(grandchild.isVisible())
+        before = p.choice_id, p.stages.currentData()
+        check_reading(self, p)
+        self.assertEqual(before, (p.choice_id, p.stages.currentData()))
+        self.assertTrue(child.isVisible());self.assertTrue(grandchild.isVisible())
         self.select(p,'choice_ro6_bat3_5');self.assertFalse(child.isVisible());self.assertFalse(grandchild.isVisible())
+
     @source_validation()
     def test_actual_source_damage_clear_all_old_children_recovery_manual(self):
         p=self.panel('黑诞','choice_ro6_normal2_2');p.stages.setCurrentIndex(1);p.open_battle();child=p.battle_dialog;child.panel.open_event_origins();grandchild=child.panel.event_origins_dialog
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);f=root/model.DATA;raw=f.read_bytes()
             with patch.object(model,'ROOT',root):
-                f.write_bytes(raw+b' ');self.assertFalse(p.refresh_reference());self.assertIsNone(p.result);self.assertFalse(child.isVisible());self.assertFalse(grandchild.isVisible());self.assertEqual(p.technical.toPlainText(),'');f.write_bytes(raw);self.assertTrue(p.refresh_reference());self.assertIsNone(p.choice_id);self.assertFalse(p.open_battle())
+                f.write_bytes(raw+b' ');self.assertFalse(p.refresh_reference());self.assertIsNone(p.result);self.assertFalse(child.isVisible());self.assertFalse(grandchild.isVisible());self.assertEqual(section_text(p.reader, "source"),'');f.write_bytes(raw);self.assertTrue(p.refresh_reference());self.assertIsNone(p.choice_id);self.assertFalse(p.open_battle())
     def test_optional_event_source_failure_keeps_core_battle_image_and_other_pages(self):
-        p=CurrentBattlePanel('ro6_t_3');p.show();self.addCleanup(p.close);p.open_event_origins();child=p.event_origins_dialog;raw=p.summary.toPlainText()
+        p=CurrentBattlePanel('ro6_t_3');p.show();self.addCleanup(p.close);p.open_event_origins();child=p.event_origins_dialog;raw=p.overview.document.sections[1].cards[0].text
         with patch.object(model,'packet',return_value=None):
-            self.assertTrue(p.refresh_reference());self.assertIsNotNone(p.result);self.assertEqual(p.summary.toPlainText(),raw);self.assertFalse(p.event_origins_button.isVisible());self.assertIsNone(child.panel.result);self.assertFalse(p.open_event_origins());self.assertFalse(child.isVisible())
+            self.assertTrue(p.refresh_reference());self.assertIsNotNone(p.result);self.assertEqual(p.overview.document.sections[1].cards[0].text,raw);self.assertFalse(p.overview.document.allows("events"));self.assertIsNone(child.panel.result);self.assertFalse(p.open_event_origins());self.assertFalse(child.isVisible())
     def test_real_update_scene_context_only_choice_exact_and_parent_lifecycle(self):
         p=ExpansionUpdatePanel();p.show();self.addCleanup(p.close);p.scope.setCurrentIndex(p.scope.findData(False));d=model.packet()['data']
         for cat,key in(('scenes','scene_ro6_normal2_enter'),('choices','choice_ro6_normal2_2'),('choices','choice_ro6_bat3_5')):

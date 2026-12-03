@@ -1,11 +1,11 @@
 """Terrain-to-stage lookup with an exact cell jump and guarded owned map."""
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget,QDialog,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,
-    QComboBox,QListWidget,QListWidgetItem,QPlainTextEdit,QTabWidget,QPushButton,QSplitter)
+    QComboBox,QListWidget,QListWidgetItem,QPushButton,QSplitter)
 from rouge.data_ref import current_terrain_directory as model
 from rouge.data_ref import current_stage_directory as directory
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 class CurrentTerrainDirectoryPanel(QWidget):
     def __init__(self,parent=None):
@@ -25,8 +25,7 @@ class CurrentTerrainDirectoryPanel(QWidget):
         right=QWidget();body=QVBoxLayout(right);split.addWidget(right);split.setSizes([430,700])
         cells=QHBoxLayout();self.cells=QComboBox();self.cells.setAccessibleName('这份地形的准确地图格');self.open_button=QPushButton('在对应地图上查看这个格子')
         cells.addWidget(self.cells,1);cells.addWidget(self.open_button);body.addLayout(cells)
-        self.tabs=QTabWidget();self.player=QPlainTextEdit();self.player.setReadOnly(True);self.technical=QPlainTextEdit();self.technical.setReadOnly(True)
-        self.tabs.addTab(self.player,'地形、效果与限制');self.tabs.addTab(self.technical,'完整原值与来源');body.addWidget(self.tabs,1)
+        self.reader = CatalogDocument(self, "地形"); body.addWidget(self.reader,1)
         self.search.textChanged.connect(self._filter_changed)
         for widget in (self.kind,self.floor,self.play_kind):widget.currentIndexChanged.connect(self._filter_changed)
         self.entries.currentItemChanged.connect(self._selected);self.cells.currentIndexChanged.connect(self._cell_changed)
@@ -44,7 +43,10 @@ class CurrentTerrainDirectoryPanel(QWidget):
         self.close_owned();self.result=None;self.selected_key=None
         blocked=self.entries.blockSignals(True);self.entries.setCurrentRow(-1);self.entries.blockSignals(blocked)
         blocked=self.cells.blockSignals(True);self.cells.clear();self.cells.blockSignals(blocked);self.cells.setEnabled(False);self.open_button.setEnabled(False)
-        replace_text(self.player,text or model.player_text(None),preserve=False);replace_text(self.technical,'',preserve=False);self.tabs.setCurrentIndex(0)
+        if self.reference is None:
+            self.reader.clear_document(text)
+        else:
+            self.reader.display(text or model.player_text(None), '', preserve=False)
 
     def clear_reference(self):
         self.reference=None;blocked=self.entries.blockSignals(True);self.entries.clear();self.entries.blockSignals(blocked)
@@ -99,8 +101,8 @@ class CurrentTerrainDirectoryPanel(QWidget):
         for row,col in info['row']['cells']:self.cells.addItem(f'第{row+1}行 · 第{col+1}列',(row,col))
         self.cells.setCurrentIndex(next((i for i in range(self.cells.count()) if tuple(self.cells.itemData(i))==tuple(cell)),-1) if cell is not None else -1);self.cells.blockSignals(blocked);self.cells.setEnabled(True)
         self.open_button.setEnabled(self.cells.currentData() is not None)
-        replace_text(self.player,model.player_text(info),preserve=keep);replace_text(self.technical,_technical_json(info),preserve=keep)
-        if not keep:self.tabs.setCurrentIndex(0)
+        self.reader.display(model.player_text(info), _technical_json(info), preserve=keep)
+
 
     def _cell_changed(self,*_):
         self.close_owned();self.open_button.setEnabled(self.result is not None and self.cells.currentData() is not None)

@@ -2,18 +2,38 @@
 from rouge.engine.current_enemy_forecast import _forecasts
 from rouge.ui.chrome.reference_style import readable
 from rouge.ui.chrome.navigation import navigation
-import json
 from copy import deepcopy
-from PySide6.QtCore import Qt,QSize,QEvent,QSignalBlocker
+from PySide6.QtCore import Qt,QSize,QSignalBlocker
 from PySide6.QtGui import QPixmap,QIcon
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QPlainTextEdit,QPushButton,QTabWidget,QSplitter,QListWidget,QListWidgetItem,QDialog,QLineEdit,QCheckBox,QStackedWidget,QScrollArea,QListView,QAbstractItemView,QSizePolicy
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QPushButton,QTabWidget,QSplitter,QListWidget,QListWidgetItem,QLineEdit,QCheckBox,QStackedWidget,QScrollArea,QListView,QAbstractItemView,QSizePolicy
 from rouge.data_ref import current_battle_reference as model,expansion_reference as version
 from rouge.ui.branch_choice import BranchChoice
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
 from rouge.ui.reference_copy import mechanism_copy
-from rouge.ui.reference_image import ReferenceImage
+from rouge.ui.battle_reading import BattleReading
+from rouge.ui.enemy_overview import enemy_sections, verified_image
+from rouge.ui.web_host.documents import DocumentAction, DocumentCard, DocumentPage, DocumentSection
 from rouge.ui.battle_enemy_readers import close_reader, sync_reader, open_reader
+
+
+class BattleOverview(BattleReading):
+    """Navigate by exact keys in the current stage, never by display name."""
+
+    def activate(self, key):
+        if key == "map":
+            return self.source_reader.open_map_positions()
+        if key == "objects":
+            return self.source_reader.open_stage_objects()
+        if key == "events":
+            return self.source_reader.open_event_origins()
+        if key.startswith("enemy:") and self.document.allows(key):
+            if model.stage_reference(self.source_reader.stage_id) != self.source_reader.result:
+                self.source_reader._clear()
+                return False
+            if self.source_reader.enemy_choices.select_value(key.removeprefix("enemy:")):
+                self.source_reader.tabs.setCurrentIndex(1)
+                return True
+        return False
 
 
 class CurrentBattlePanel(QWidget):
@@ -47,49 +67,13 @@ class CurrentBattlePanel(QWidget):
         self.reading_stack.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
         self.tabs = QTabWidget()
         self.reading_stack.addWidget(self.tabs)
-        self.technical = QPlainTextEdit()
-        self.technical.setReadOnly(True)
-        self.technical.setAccessibleName('本关完整原始资料与来源')
+        self.technical = BattleReading(self, "本关完整原始资料与来源")
         self.reading_stack.addWidget(self.technical)
         layout.addWidget(self.reading_stack, 1)
         self.source_toggle.toggled.connect(lambda checked: self.reading_stack.setCurrentWidget(self.technical if checked else self.tabs))
-        from rouge.ui.collapsible_section import QCollapsible
-        self.overview_scroll = QScrollArea()
-        self.overview_scroll.setObjectName('battleOverviewScroll');self.overview_scroll.setWidgetResizable(True);self.overview_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        self.overview_scroll.viewport().setObjectName('battleOverviewViewport')
-        overview = QWidget();overview.setObjectName('battleOverviewBody');body=QVBoxLayout(overview);body.setContentsMargins(0,0,0,0);self.overview_scroll.setWidget(overview)
-        self.map_section=QCollapsible('地图预览',expandedIcon='−',collapsedIcon='+')
-        self.quick_section=QCollapsible('敌人速览',expandedIcon='−',collapsedIcon='+')
-        self.map_details=QCollapsible('关卡说明与机关',expandedIcon='−',collapsedIcon='+')
-        for section in (self.map_section,self.quick_section,self.map_details):
-            section.setObjectName('battleOverviewSection');section.setDuration(0);section.layout().setContentsMargins(0,0,0,0)
-            section.content().setObjectName('battleOverviewContent');section.content().hide();section.toggled.connect(section.content().setVisible)
-            section.content().layout().setContentsMargins(0,4,0,8)
-            section.toggleButton().setStyleSheet('text-align:left;background:transparent;color:#ededed;border:0;border-bottom:1px solid #585858;border-radius:0;padding:8px 2px;font-weight:600;')
-            body.addWidget(section)
-        body.addStretch()
-        self.overview_scroll.setStyleSheet('#battleOverviewScroll,#battleOverviewViewport{background:#262528;border:0;} #battleOverviewBody,#battleOverviewContent,QFrame#battleOverviewSection{background:transparent;border:0;} QListView#battleQuickEnemies{background:#262528;color:#ededed;border:0;} QListView#battleQuickEnemies::item:selected{background:#3d5e55;}')
-        self.map_image = ReferenceImage()
-        self.map_image.setMinimumSize(300, 80)
-        self.map_image.setMaximumHeight(270)
-        self.map_image.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.map_section.addWidget(self.map_image)
-        self.position_button = QPushButton('放大地图 · 查看格子与原图对照')
-        self.map_section.addWidget(self.position_button)
-        self.position_button.clicked.connect(self.open_map_positions)
-        self.overview_scroll.viewport().installEventFilter(self)
-        self.event_origins_button = QPushButton('查看与本关对应的事件选项')
-        self.map_details.addWidget(self.event_origins_button)
-        self.event_origins_button.clicked.connect(self.open_event_origins)
+        self.overview = BattleOverview(self, "地图与关卡")
         self.stage_objects_dialog = None
-        self.stage_objects_button = QPushButton('查看本关物件与机关')
-        self.map_details.addWidget(self.stage_objects_button)
-        self.stage_objects_button.clicked.connect(self.open_stage_objects)
-        self.summary = QPlainTextEdit()
-        self.summary.setReadOnly(True)
-        self.summary.setMinimumHeight(160);self.summary.setMaximumHeight(240)
-        self.map_details.addWidget(self.summary)
-        self.tabs.addTab(self.overview_scroll, '地图与关卡')
+        self.tabs.addTab(self.overview, "地图与关卡")
         enemies = QWidget()
         body = QVBoxLayout(enemies)
         self.enemy_scroll=QScrollArea();self.enemy_scroll.setWidgetResizable(True);self.enemy_scroll.setFrameShape(QScrollArea.Shape.NoFrame);self.enemy_scroll.setWidget(enemies)
@@ -111,14 +95,6 @@ class CurrentBattlePanel(QWidget):
         self.enemy_grid.setMinimumHeight(124)
         self.enemy_grid.setMaximumHeight(132)
         body.addWidget(self.enemy_grid)
-        # Two native views share the original items, icons and exact selection.
-        self.quick_enemies=QListView();self.quick_enemies.setObjectName('battleQuickEnemies');self.quick_enemies.setAccessibleName('关卡首页敌人候选速览；点击查看完整机制')
-        self.quick_enemies.setViewMode(QListView.ViewMode.IconMode);self.quick_enemies.setMovement(QListView.Movement.Static);self.quick_enemies.setFlow(QListView.Flow.LeftToRight);self.quick_enemies.setWrapping(False)
-        self.quick_enemies.setIconSize(QSize(48,48));self.quick_enemies.setGridSize(QSize(98,96));self.quick_enemies.setSpacing(3);self.quick_enemies.setWordWrap(True);self.quick_enemies.setUniformItemSizes(True)
-        self.quick_enemies.setMinimumHeight(116);self.quick_enemies.setMaximumHeight(126);self.quick_enemies.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.quick_enemies.setModel(self.enemy_grid.model());self.quick_enemies.setSelectionModel(self.enemy_grid.selectionModel());self._quick_scope=None
-        self.quick_enemies.clicked.connect(lambda _index:self.tabs.setCurrentIndex(1));self.quick_enemies.activated.connect(lambda _index:self.tabs.setCurrentIndex(1))
-        self.quick_notice=QLabel();self.quick_notice.setWordWrap(True);self.quick_section.addWidget(self.quick_enemies);self.quick_section.addWidget(self.quick_notice)
         self.enemy_grid.hide()
         self.enemy_grid_toggle.toggled.connect(self._show_enemy_grid)
         self.enemy_grid.currentItemChanged.connect(self._enemy_grid_selected)
@@ -169,27 +145,24 @@ class CurrentBattlePanel(QWidget):
         related.addWidget(self.guest_material_button)
         self.guest_material_button.clicked.connect(self.open_guest_material)
         related.addStretch(1)
-        from rouge.ui.mechanism_reading import MechanismTextBrowser
-        self.enemy_player = MechanismTextBrowser()
-        self.enemy_player.setObjectName('enemyMechanismText')
-        self.enemy_player.setStyleSheet('QTextBrowser#enemyMechanismText {border:0;padding:0;}')
-        self.enemy_topics=QComboBox();self.enemy_topics.setAccessibleName('跳转到敌人资料分组');self.enemy_topics.addItem('总览',None)
-        self.enemy_topics.currentIndexChanged.connect(lambda:self.enemy_player.scrollToAnchor(self.enemy_topics.currentData()or'mechanism-block-0'))
-        self.enemy_player.setReadOnly(True)
+        self.enemy_player = BattleReading(self, "敌人机制")
+        self.enemy_topics = QComboBox()
+        self.enemy_topics.setAccessibleName("跳转到敌人资料分组")
+        self.enemy_topics.addItem("总览", "")
+        self.enemy_topics.currentIndexChanged.connect(self._focus_enemy_topic)
         enemy_detail = QHBoxLayout()
         enemy_detail.addWidget(self.enemy_portrait, 0, Qt.AlignmentFlag.AlignTop)
-        reading=QVBoxLayout();reading.setContentsMargins(0,0,0,0);reading.addWidget(self.enemy_topics);reading.addWidget(self.enemy_player,1)
-        enemy_detail.addLayout(reading,1)
-        self.enemy_details=QWidget();self.enemy_details.setLayout(enemy_detail);enemy_detail.setContentsMargins(0,0,0,0)
-        from rouge.ui.enemy_overview import EnemyOverview
-        self.enemy_overview=EnemyOverview();self.enemy_overview.selected.connect(self.enemy_choices.select_value)
-        self.quick_table=self.enemy_overview.preview;self.quick_table.setMinimumHeight(280);self.quick_table.setMaximumHeight(440)
-        self.quick_table_notice=QLabel(self.enemy_overview.notice.text());self.quick_table_notice.setWordWrap(True)
-        self.quick_section.addWidget(self.quick_table_notice);self.quick_section.addWidget(self.quick_table)
-        self.quick_table.clicked.connect(self._preview_enemy_selected);self.quick_table.activated.connect(self._preview_enemy_selected)
+        reading = QVBoxLayout()
+        reading.addWidget(self.enemy_topics)
+        reading.addWidget(self.enemy_player, 1)
+        enemy_detail.addLayout(reading, 1)
+        self.enemy_details = QWidget()
+        self.enemy_details.setLayout(enemy_detail)
+        self.enemy_overview = BattleOverview(self, "本关敌人候选")
         self.enemy_reading_stack=QStackedWidget();self.enemy_reading_stack.addWidget(self.enemy_overview);self.enemy_reading_stack.addWidget(self.enemy_details)
         self.enemy_reading_stack.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
-        self.enemy_player.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
+        # Keep room for the web search field and body in a short dialog.
+        self.enemy_reading_stack.setMinimumHeight(self.enemy_topics.sizeHint().height() + 210)
         body.addWidget(self.enemy_reading_stack,1)
         self.tabs.addTab(self.enemy_scroll, '敌人和机制')
         wave = QWidget()
@@ -219,9 +192,8 @@ class CurrentBattlePanel(QWidget):
         from rouge.ui.wrapped_item_delegate import WrappedItemDelegate
         self.actions.setItemDelegate(WrappedItemDelegate(self.actions,(0,)))
         split.addWidget(self.actions)
-        self.action_player = MechanismTextBrowser()
+        self.action_player = BattleReading(self, "出怪与条件")
         self.action_player.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
-        self.action_player.setReadOnly(True)
         split.addWidget(self.action_player)
         split.setSizes([350, 650])
         body.addWidget(split, 1)
@@ -252,14 +224,6 @@ class CurrentBattlePanel(QWidget):
         self.actions.currentItemChanged.connect(self._action_changed)
         self.refresh_reference()
 
-    def eventFilter(self,watched,event):
-        if watched is self.overview_scroll.viewport()and event.type()==QEvent.Type.Resize:
-            outer=self.map_section.layout();content=self.map_section.content().layout()
-            margins=outer.contentsMargins();inside=content.contentsMargins()
-            overhead=margins.top()+margins.bottom()+inside.top()+inside.bottom()+outer.spacing()+content.spacing()+self.map_section.toggleButton().sizeHint().height()+self.position_button.sizeHint().height()
-            self.map_image.setFixedHeight(max(80,min(270,event.size().height()-overhead)))
-        return super().eventFilter(watched,event)
-
     def resizeEvent(self,event):
         super().resizeEvent(event)
         split=self.action_split
@@ -276,6 +240,9 @@ class CurrentBattlePanel(QWidget):
         self._action_changed(self.actions.currentItem(),preserve=True)
 
     def _clear(self):
+        self.map_asset = self.stage_summary = ""
+        self._enemy_images = {}
+        self.has_origins = False
         self._close_tomimi();self.tomimi_button.hide();self.tomimi_button.setEnabled(False)
         self._close_guest_material()
         self.guest_material_button.hide()
@@ -289,7 +256,7 @@ class CurrentBattlePanel(QWidget):
         self._close_route_itinerary()
         self.route_itinerary_button.setEnabled(False)
         self._close_stage_objects()
-        self.stage_objects_button.setEnabled(False)
+
         self._close_enemy_spawns()
         self.enemy_spawns_button.hide()
         self.enemy_spawns_button.setEnabled(False)
@@ -311,10 +278,10 @@ class CurrentBattlePanel(QWidget):
         self._close_spawn_candidates()
         self.spawn_candidates_button.setEnabled(False)
         self._close_event_origins()
-        self.event_origins_button.setEnabled(False)
-        self.event_origins_button.hide()
+
+
         self._close_map_positions()
-        self.position_button.setEnabled(False)
+
         self.action_position_button.setEnabled(False)
         self.result = None
         self.enemy_forecasts = {}
@@ -323,8 +290,8 @@ class CurrentBattlePanel(QWidget):
         self.action_key = None
         self._enemy_icons = {}
         self._action_object_names = {}
-        self.map_image.clear()
-        self.map_image.setText(model.UNAVAILABLE)
+
+
         self.enemy_portrait.clear()
         self.enemy_search_notice.setText('暂无关卡资料。');self.enemy_search_notice.show()
         self.enemy_choices.set_groups([], emit=False)
@@ -336,8 +303,8 @@ class CurrentBattlePanel(QWidget):
         group_blocked=self.action_group.blockSignals(True);self.action_group.clear();self.action_group.addItem('全部分组',None);self.action_group.blockSignals(group_blocked)
         self.actions.blockSignals(blocked)
         self.details_toggle.setChecked(False)
-        for widget in (self.summary, self.enemy_player, self.action_player, self.technical):
-            replace_text(widget, '', preserve=False)
+        for reader in (self.overview, self.enemy_overview, self.enemy_player, self.action_player, self.technical):
+            reader.clear()
         self.rewards.clear_reference()
         self.settlement.clear_reference()
         self.source_toggle.setChecked(False)
@@ -350,7 +317,10 @@ class CurrentBattlePanel(QWidget):
         if fresh is None:
             self._clear()
             return False
-        keep = self.result is not None and self.source_identity == fresh['source_identity'] and (self.result['id'] == fresh['id'])
+        keep = self.result is not None
+        if keep and not (self.source_identity == fresh['source_identity'] and (self.result['id'] == fresh['id'])):
+            self._clear()
+            return False
         if not keep:
             self._close_tomimi()
             self._close_event_origins()
@@ -364,27 +334,37 @@ class CurrentBattlePanel(QWidget):
         from rouge.data_ref.tomimi_reference import target
         has_tomimi = target(fresh) is not None
         self.tomimi_button.setVisible(has_tomimi);self.tomimi_button.setEnabled(has_tomimi)
+        from rouge.data_ref.enemy_portrait_supplement import portrait
         self._enemy_icons = {}
-        for enemy in fresh['enemies']:
-            picture=QPixmap();raw=model.picture_for_enemy(enemy)
-            self._enemy_icons[enemy['key']]=QIcon(picture) if raw and picture.loadFromData(raw,'PNG') else QIcon()
+        self._enemy_images = {}
+        for enemy in fresh["enemies"]:
+            raw = model.picture_for_enemy(enemy)
+            picture = QPixmap()
+            icon = QIcon()
+            if raw and picture.loadFromData(raw, "PNG"):
+                icon = QIcon(picture)
+                info = enemy["portrait"] if enemy.get("portrait") is not None else portrait(enemy)
+                self._enemy_images[enemy["key"]] = verified_image(info)
+            self._enemy_icons[enemy["key"]] = icon
         if not keep:
             from rouge.engine.current_enemy_environment import stage_environment_reference
             self.enemy_forecasts = _forecasts(fresh, self.run_config, stage_environment_reference)
         from rouge.data_ref.current_event_battles import stage_has_reference
-        has_origins = stage_has_reference(self.stage_id)
-        self.event_origins_button.setVisible(has_origins)
-        self.event_origins_button.setEnabled(has_origins)
+        self.has_origins = stage_has_reference(self.stage_id)
         origin = getattr(self, 'event_origins_dialog', None)
         if keep and origin is not None and origin.isVisible():
             origin.panel.refresh_reference()
-        self.position_button.setEnabled(True)
+
         self.spawn_candidates_button.setEnabled(True)
         self.settlement.refresh_reference()
-        replace_text(self.summary, model.summary_text(fresh), preserve=keep)
-        replace_text(self.technical, _technical_json(fresh), preserve=keep)
-        raw = version.image_bytes(fresh['image'])
-        self.map_image.set_data(raw, '本关固定原图无法核对，不借用同名关卡图片。')
+        self.technical.render(_technical_json(fresh), preserve=keep)
+        raw = version.image_bytes(fresh["image"])
+        self.map_asset = verified_image(fresh["image"]) if raw and QPixmap().loadFromData(raw, "PNG") else ""
+        self.stage_summary = model.summary_text(fresh)
+        if not keep:
+            tiers = ["tier-" + key for key in model.TIERS]
+            self.overview.reading = dict(query="", scroll=0, expanded=["map", *tiers])
+            self.enemy_overview.reading = dict(query="", scroll=0, expanded=tiers)
         self.install_enemy_choices(old_enemy)
         self._enemy_changed(preserve=keep, update_actions=False)
         if not keep:
@@ -392,7 +372,7 @@ class CurrentBattlePanel(QWidget):
         self._actions_changed(preserve=keep)
         if not keep:
             self.tabs.setCurrentIndex(0)
-            self.map_section.expand(animate=False);self.quick_section.expand(animate=False);self.map_details.collapse(animate=False)
+
             self.source_toggle.setChecked(False)
             self.details_toggle.setChecked(False)
             self.rewards.sections.setCurrentIndex(0)
@@ -492,8 +472,6 @@ class CurrentBattlePanel(QWidget):
     def _sync_enemy_grid(self, *_):
         key = self.enemy_combo.currentData()
         offset = self.enemy_grid.verticalScrollBar().value()
-        scope=(self.stage_id,self.source_identity)if self.result else None
-        quick_offset=self.quick_enemies.horizontalScrollBar().value()if self._quick_scope==scope else 0
         names = {e['key']: e['name'] for e in (self.result or {}).get('enemies', [])}
         blocked = self.enemy_grid.blockSignals(True)
         self.enemy_grid.clear()
@@ -509,19 +487,28 @@ class CurrentBattlePanel(QWidget):
         self.enemy_grid.verticalScrollBar().setValue(offset)
         self.enemy_grid.blockSignals(blocked)
         self.enemy_grid._selected(self.enemy_grid.currentItem())
-        self.quick_enemies.doItemsLayout();self.quick_enemies.horizontalScrollBar().setValue(quick_offset);self._quick_scope=scope
-        self.quick_notice.setText(f'敌人资料 {self.enemy_grid.count()} / {len(self.result["enemies"])}'if self.result else'暂无敌人资料。')
-        self.enemy_overview.set_rows((self.result or {}).get('enemies',[]),self.enemy_choices.entries(),(self.stage_id,self.source_identity)if self.result else None,self.enemy_forecasts)
-        self.quick_table_notice.setText(self.enemy_overview.notice.text())
+        if self.result is None:
+            return
+        groups = enemy_sections(self.result["enemies"], self.enemy_choices.entries(),
+                                self.enemy_forecasts, self._enemy_images, model.TIERS)
+        count = f"敌人候选 {self.enemy_grid.count()} / {len(self.result['enemies'])}"
+        notice = DocumentSection("count", count, (DocumentCard("", "候选条目不代表实际出场数量。完整面板待补齐本局修正。"),))
+        self.enemy_overview.publish(DocumentPage(count, (notice, *groups)))
+        buttons = [DocumentAction("map", "查看格子与原图对照"), DocumentAction("objects", "物件与机关")]
+        if self.has_origins:
+            buttons.append(DocumentAction("events", "关联事件选项"))
+        overview = (
+            DocumentSection("map", "固定地图", (DocumentCard("",
+                "" if self.map_asset else "本关固定原图无法核对，不借用同名关卡图片。",
+                self.map_asset, tuple(buttons)),), True),
+            DocumentSection("stage", "关卡说明与机关", (DocumentCard("", self.stage_summary),), True),
+            notice,
+        )
+        self.overview.publish(DocumentPage(self.result["name"], overview + groups))
 
     def _enemy_grid_selected(self, item, *_):
         if item is not None:
             self.enemy_choices.select_value(item.data(Qt.ItemDataRole.UserRole))
-
-    def _preview_enemy_selected(self,index):
-        key=index.siblingAtColumn(0).data(Qt.ItemDataRole.UserRole)
-        if key is not None:
-            self.enemy_choices.select_value(key);self.tabs.setCurrentIndex(1)
 
     def _select_enemy_tile(self, key):
         current = self.enemy_grid.currentItem()
@@ -550,16 +537,15 @@ class CurrentBattlePanel(QWidget):
         if not self.details_toggle.isChecked():
             text, _ = mechanism_copy(text, model.NOTICE, extra_detail_headings=('【适用提醒】',))
         topic=self.enemy_topics.currentText()if keep else'总览'
-        if replace_text(self.enemy_player, text, preserve=keep):
-            with QSignalBlocker(self.enemy_topics):
-                self.enemy_topics.clear();self.enemy_topics.addItem('总览',None)
-                block=self.enemy_player.document().firstBlock()
-                while block.isValid():
-                    heading=block.text()
-                    if heading.startswith('【')and heading.endswith('】'):
-                        self.enemy_topics.addItem(heading[1:-1],'mechanism-block-'+str(block.blockNumber()))
-                    block=block.next()
-                self.enemy_topics.setCurrentIndex(max(0,self.enemy_topics.findText(topic)))
+        with QSignalBlocker(self.enemy_topics):
+            self.enemy_topics.clear()
+            self.enemy_topics.addItem("总览", "")
+            for heading in text.splitlines():
+                if heading.startswith("【") and heading.endswith("】"):
+                    self.enemy_topics.addItem(heading[1:-1], heading)
+            self.enemy_topics.setCurrentIndex(max(0, self.enemy_topics.findText(topic)))
+        if self.result is not None:
+            self.enemy_player.render(text, preserve=keep, focus=self.enemy_topics.currentData())
         self.enemy_reading_stack.setCurrentWidget(self.enemy_details if enemy is not None or self.result is None else self.enemy_overview)
         self.enemy_portrait.clear()
         pix = QPixmap()
@@ -578,6 +564,11 @@ class CurrentBattlePanel(QWidget):
         self._sync_guest_knights(keep)
         self._sync_guest_crystals(keep)
         self._sync_guest_material(keep)
+
+    def _focus_enemy_topic(self):
+        if self.enemy_player.document is not None:
+            text = self.enemy_player.document.sections[0].cards[0].text
+            self.enemy_player.render(text, preserve=False, focus=self.enemy_topics.currentData() or "")
 
     def _actions_changed(self,*_,preserve=False):
         from rouge.ui.player_spawn_filters import action_rows,group_key,group_label,record_text
@@ -631,7 +622,8 @@ class CurrentBattlePanel(QWidget):
                 text=item.text().splitlines()[0]+'\n'+text.partition('\n')[2]
                 count=model.number(action['raw'].get('count'))
                 text=text.replace('同条目配置数量：'+count+'（可能是候选，不能直接累计）','本条配置数量：'+count)
-        replace_text(self.action_player,text,preserve=keep)
+        if self.result is not None:
+            self.action_player.render(text, preserve=keep)
         self.action_position_button.setEnabled(action is not None and action['raw'].get('actionType')in('SPAWN','ACTIVATE_PREDEFINED'))
 
     def _close_map_positions(self):
@@ -762,7 +754,11 @@ class CurrentBattlePanel(QWidget):
         if self.result is None:return False
         if model.stage_reference(self.stage_id)!=self.result:self._clear();return False
         from rouge.data_ref.current_event_battles import stage_has_reference
-        if not stage_has_reference(self.stage_id):self._close_event_origins();self.event_origins_button.hide();return False
+        if not stage_has_reference(self.stage_id):
+            self._close_event_origins()
+            self.has_origins = False
+            self._sync_enemy_grid()
+            return False
         opened=navigation.open("open_event_origins", self)
         if opened is not None:return opened
         self._close_event_origins();self.event_origins_dialog=navigation.open("CurrentEventBattlesDialog", stage_id=self.stage_id,parent=self);self.event_origins_dialog.show();return True
@@ -794,7 +790,12 @@ class CurrentBattlePanel(QWidget):
         self.rewards._close_shop_vault()
         self._close_elbert()
         self._close_hanko()
-        self.settlement.clear_reference()
+        from rouge.ui.player_reference_window import ReferenceWindow
+        window = self.window()
+        # A history switch retains its source. Clearing settlement here would
+        # invalidate the newly registered grid while it is still being shown.
+        if not isinstance(window, ReferenceWindow) or not window.switching:
+            self.settlement.clear_reference()
         self._close_spawn_candidates()
         self._close_map_positions()
         self._close_event_origins()
@@ -888,7 +889,7 @@ class CurrentBattlePanel(QWidget):
         if child is not None:child.panel.clear_reference(notify=False);child.close()
         self.stage_objects_dialog=None
     def _sync_stage_objects(self,keep):
-        self.stage_objects_button.setEnabled(self.result is not None)
+
         child=getattr(self,'stage_objects_dialog',None)
         if child is not None and child.isVisible():
             if not keep:self._close_stage_objects()

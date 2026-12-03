@@ -1,9 +1,8 @@
+from tests.battle_document_assertions import section_text
 import unittest,json
 from unittest.mock import patch
-from copy import deepcopy
 from types import SimpleNamespace
 from PySide6.QtCore import Qt,QRect
-from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication,QWidget
 from rouge.ui.player_reference_window import ReferenceWindow
 from rouge.ui.player_map_reader import make_reader
@@ -42,9 +41,9 @@ class BattleToolReaderTests(unittest.TestCase):
  def test_direct_map_and_action_map_use_host_and_only_action_selection_binds_action_map(self):
   root,p=self.battle('ro6_n_2_3');self.assertTrue(p.open_map_positions());grid=self.host.pages.currentWidget();self.assertIs(grid.source_parent,root);self.assertEqual(grid.panel.stage_id,p.stage_id);self.back(root);p.actions.setCurrentRow(next(i for i in range(p.actions.count())if p.actions.item(i).data(Qt.ItemDataRole.UserRole)=='1'));self.assertTrue(p.open_action_positions());action=self.host.pages.currentWidget();self.assertIs(action.source_parent,root);self.assertEqual(action.panel.action_key,'1');self.back(root);p.actions.setCurrentRow(next(i for i in range(p.actions.count())if p.actions.item(i).data(Qt.ItemDataRole.UserRole)=='2'));self.host.navigate(self.host.cursor+1);self.assertNotIn(action,self.host.history);self.assertIsNone(getattr(p,'position_dialog',None));self.assertIsNone(getattr(p,'action_position_dialog',None))
  def test_same_tool_reopen_preserves_query_tab_and_selection_without_constructor(self):
-  root,p=self.battle();page=self.tool(p,'stage_objects');r=page.panel;r.search.setText('支援');r.entries.setCurrentIndex(1);r.tabs.setCurrentIndex(1);cursor=r.technical.textCursor();cursor.setPosition(4);cursor.setPosition(18,QTextCursor.MoveMode.KeepAnchor);r.technical.setTextCursor(cursor);selected=cursor.selectedText();key=r.entries.currentData();self.back(root)
+  root,p=self.battle();page=self.tool(p,'stage_objects');r=page.panel;r.search.setText('支援');r.entries.setCurrentIndex(1);r.reader.reading.update(expanded=["source"],scroll=19);selected=r.reader.document;key=r.entries.currentData();self.back(root)
   with patch('rouge.ui.current_stage_objects_view.CurrentStageObjectsPanel',side_effect=AssertionError('same reader must be retained')):self.assertIs(self.tool(p,'stage_objects'),page)
-  self.assertEqual((r.search.text(),r.entries.currentData(),r.tabs.currentIndex()),('支援',key,1));self.assertEqual(r.technical.textCursor().selectedText(),selected)
+  self.assertEqual((r.search.text(),r.entries.currentData(),r.reader.reading["expanded"]),("支援",key,["source"]));self.assertEqual(r.reader.document,selected);self.assertEqual(r.reader.reading["scroll"],19)
  def test_missing_destination_source_clears_tool_and_dependent_map(self):
   root,p=self.battle();page=self.tool(p,'stage_objects');page.panel.entries.setCurrentIndex(1);page.panel.open_position();position=self.host.pages.currentWidget();self.back(root)
   with patch('rouge.data_ref.current_stage_objects.stage_reference',return_value=None):self.host.navigate(self.host.cursor+1)
@@ -57,6 +56,6 @@ class BattleToolReaderTests(unittest.TestCase):
  def test_copy_keeps_full_original_notes_and_fields_in_details(self):
   root,p=self.battle();p.enemy_choices.select_value('5',emit=True)
   for name in ['spawn_candidates','enemy_spawns','stage_objects','route_itinerary']:
-   self.back(root);page=self.tool(p,name);r=page.panel;raw=json.loads(r.technical.toPlainText());self.assertIn('完整说明',raw);self.assertTrue(raw['完整说明']);self.assertNotIn('【重要边界】',r.player.toPlainText());self.assertNotIn('【使用提醒】',r.player.toPlainText());self.assertEqual(r.result['battle_source_identity'],p.result['source_identity'])
+   self.back(root);page=self.tool(p,name);r=page.panel;raw=json.loads(section_text(r.reader,"source"));self.assertIn('完整说明',raw);self.assertTrue(raw['完整说明']);self.assertNotIn('【重要边界】',section_text(r.reader));self.assertNotIn('【使用提醒】',section_text(r.reader));self.assertEqual(r.result['battle_source_identity'],p.result['source_identity'])
 
 if __name__=='__main__':unittest.main()

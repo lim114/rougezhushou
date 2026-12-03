@@ -1,8 +1,8 @@
+from tests.catalog_reading import mark_reading
 import unittest
 from copy import deepcopy
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from PySide6.QtGui import QTextCursor
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from rouge.data_ref import current_terrain_directory as model
@@ -91,11 +91,11 @@ class TerrainDirectory378Tests(unittest.TestCase):
         item=next(p.entries.item(i) for i in range(p.entries.count()) if tuple(p.entries.item(i).data(Qt.ItemDataRole.UserRole))==tuple(row['key']))
         p.entries.setCurrentItem(item);self.assertEqual(p.selected_key,tuple(row['key']));self.assertEqual(p.cells.currentIndex(),-1)
         p.cells.setCurrentIndex(0);p.open_map();child=p.map_dialog
-        p.tabs.setCurrentWidget(p.technical);c=p.technical.textCursor();c.setPosition(4);c.setPosition(20,QTextCursor.MoveMode.KeepAnchor);p.technical.setTextCursor(c)
-        self.app.processEvents();p.technical.verticalScrollBar().setValue(2)
-        expected=(p.selected_key,p.cells.currentData(),p.technical.textCursor().selectedText(),p.technical.verticalScrollBar().value(),p.tabs.currentIndex())
+        before = mark_reading(p.reader)
+        expected = (p.selected_key, p.cells.currentData())
         self.assertTrue(p.refresh_reference());self.app.processEvents()
-        self.assertEqual(expected,(p.selected_key,p.cells.currentData(),p.technical.textCursor().selectedText(),p.technical.verticalScrollBar().value(),p.tabs.currentIndex()))
+        self.assertEqual(expected, (p.selected_key, p.cells.currentData()))
+        self.assertEqual(before, (p.reader.document, p.reader.reading))
         self.assertIs(p.map_dialog,child);self.assertTrue(child.isVisible())
         self.assertEqual(filters,(p.search.text(),p.kind.currentData(),p.floor.currentData(),p.play_kind.currentData()))
 

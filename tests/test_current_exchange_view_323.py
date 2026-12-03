@@ -1,10 +1,10 @@
+from tests.catalog_reading import player_text, source_text, mark_reading
 from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
 from rouge.data_ref import current_exchange_reference as model
@@ -22,25 +22,26 @@ class CurrentExchangeView323Tests(unittest.TestCase):
     def test_all_item_flags_filtered_separately_and_cross_filters_clear_hidden_selection(self):
         p=self.panel();self.assertEqual(p.items.count(),284);self.assertIsNone(p.item_id);self.assertEqual(p.groups.count(),9)
         p.offer.setCurrentIndex(p.offer.findData(False));self.assertEqual(p.items.count(),25);p.change.setCurrentIndex(p.change.findData('added'));self.assertEqual(p.items.count(),4)
-        p._select(p.items,'rogue_6_relic_final_8');self.assertIn('不可交出',p.item_player.toPlainText());self.assertIn('不能说明能否换到',p.item_technical.toPlainText());self.assertNotIn('不能说明能否换到',p.item_player.toPlainText())
-        p.offer.setCurrentIndex(p.offer.findData(True));self.assertEqual(p.items.count(),8);self.assertIsNone(p.item_id);self.assertNotIn('祭日之契',p.item_player.toPlainText());self.assertEqual(p.item_technical.toPlainText(),'')
+        p._select(p.items,'rogue_6_relic_final_8');self.assertIn('不可交出',player_text(p.item_reader));self.assertIn('不能说明能否换到',source_text(p.item_reader));self.assertNotIn('不能说明能否换到',player_text(p.item_reader))
+        p.offer.setCurrentIndex(p.offer.findData(True));self.assertEqual(p.items.count(),8);self.assertIsNone(p.item_id);self.assertNotIn('祭日之契',player_text(p.item_reader));self.assertEqual(source_text(p.item_reader),'')
         p.search.setText('不存在');self.assertEqual(p.items.count(),0);self.assertIn('0件',p.count.text())
 
     def test_explicit_target_selection_and_all_nine_doc_groups_no_actual_reward(self):
         p=self.panel(model.target_entry('relics','rogue_6_relic_final_7'));self.assertEqual(p.item_id,'rogue_6_relic_final_7');self.assertEqual(p.tabs.currentIndex(),0)
         for i in range(p.groups.count()):
-            p.groups.setCurrentRow(i);self.assertIn(p.result['data']['document_groups'][i]['title'],p.doc_player.toPlainText());self.assertIsNone(p.result['actual_reward_pool']);self.assertFalse(p.result['run_updated'])
-        p=self.panel(model.target_entry('choices','choice_ro6_sacrifice2_23'));self.assertEqual(p.tabs.currentIndex(),1);self.assertEqual(p.group_id,'3');self.assertIn('1件零件',p.doc_player.toPlainText())
-        p=self.panel(model.target_entry('scenes','scene_ro6_sacrifice1_enter'));self.assertEqual(p.tabs.currentIndex(),1);self.assertIsNone(p.group_id)
+            p.groups.setCurrentRow(i);self.assertIn(p.result['data']['document_groups'][i]['title'],player_text(p.doc_reader));self.assertIsNone(p.result['actual_reward_pool']);self.assertFalse(p.result['run_updated'])
+        p=self.panel(model.target_entry('choices','choice_ro6_sacrifice2_23'));self.assertEqual(p.group_id,'3');self.assertIn('1件零件',player_text(p.doc_reader))
+        p=self.panel(model.target_entry('scenes','scene_ro6_sacrifice1_enter'));self.assertIsNone(p.group_id)
 
     def test_same_source_all_four_nonzero_readers_filters_and_selections_survive_refresh(self):
         p=self.panel();p.resize(850,460)
-        # Constrain the viewport so even the concise player text exercises real scrolling.
-        for reader in(p.item_player,p.item_technical,p.doc_player,p.doc_technical):reader.setFixedHeight(60)
         p.offer.setCurrentIndex(p.offer.findData(False));p.change.setCurrentIndex(p.change.findData('added'));p._select(p.items,'rogue_6_relic_final_8');p.groups.setCurrentRow(3)
-        for outer,inner,reader in((0,p.item_tabs,p.item_player),(0,p.item_tabs,p.item_technical),(1,p.doc_tabs,p.doc_player),(1,p.doc_tabs,p.doc_technical)):
-            p.tabs.setCurrentIndex(outer);inner.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(2);c.setPosition(13,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));before=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),inner.currentIndex(),p.item_id,p.group_id,p.offer.currentData(),p.change.currentData())
-            self.assertTrue(p.refresh_reference());self.qt.processEvents();c=reader.textCursor();self.assertEqual(before,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),inner.currentIndex(),p.item_id,p.group_id,p.offer.currentData(),p.change.currentData()))
+        for index, reader in enumerate((p.item_reader, p.doc_reader)):
+            p.tabs.setCurrentIndex(index)
+            before = mark_reading(reader), p.item_id, p.group_id, p.offer.currentData(), p.change.currentData()
+            self.assertTrue(p.refresh_reference())
+            self.assertEqual(p.tabs.currentIndex(), index)
+            self.assertEqual(before, ((reader.document, reader.reading), p.item_id, p.group_id, p.offer.currentData(), p.change.currentData()))
 
     @source_validation()
     def test_actual_file_damage_clears_both_lists_and_readers_recovery_needs_selection(self):
@@ -48,7 +49,7 @@ class CurrentExchangeView323Tests(unittest.TestCase):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);f=root/model.DATA;raw=f.read_bytes()
             with patch.object(model,'ROOT',root):
-                f.write_bytes(raw+b' ');self.assertFalse(p.refresh_reference());self.assertIsNone(p.result);self.assertEqual(p.items.count(),0);self.assertEqual(p.groups.count(),0);self.assertEqual(p.item_technical.toPlainText(),'');self.assertEqual(p.doc_technical.toPlainText(),'');f.write_bytes(raw);self.assertTrue(p.refresh_reference());self.assertIsNone(p.item_id);self.assertIsNone(p.group_id)
+                f.write_bytes(raw+b' ');self.assertFalse(p.refresh_reference());self.assertIsNone(p.result);self.assertEqual(p.items.count(),0);self.assertEqual(p.groups.count(),0);self.assertEqual(source_text(p.item_reader),'');self.assertEqual(source_text(p.doc_reader),'');f.write_bytes(raw);self.assertTrue(p.refresh_reference());self.assertIsNone(p.item_id);self.assertIsNone(p.group_id)
 
     def test_actual_update_entries_item_scene_choice_and_owned_repeat_close(self):
         p=ExpansionUpdatePanel();p.show();self.addCleanup(p.close);p.scope.setCurrentIndex(p.scope.findData(False))

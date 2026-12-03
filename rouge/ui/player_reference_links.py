@@ -11,10 +11,6 @@ def open_overlay_web(companion,target,area):
         reader=TomimiPanel(target)
         page=ToolPage(target.get('provider','Tomimi')+' · '+target['name'],reader,companion,object_name='mapReferenceWindow')
         page.panel=reader;page.resize(min(1100,round(area.width()*.65)),min(680,round(area.height()*.65)))
-        reader.layout().removeWidget(reader.navigation);reader.layout().removeWidget(reader.address)
-        reader.navigation_bar.insertWidget(3,reader.address,1);reader.title.hide();reader.environment.hide()
-        reader.navigation.setObjectName('overlayWebNav');reader.navigation.setStyleSheet('#overlayWebNav{background:#f2f3f5;border-radius:6px;} #overlayWebNav QLineEdit{color:#252a30;background:#ffffff;border:0;border-radius:6px;padding:4px;} #overlayWebNav QToolButton{background:transparent;border:0;padding:3px;} #overlayWebNav QLabel{color:#44505b;background:transparent;}')
-        page.title_label.hide();page.header_bar.addWidget(reader.navigation,1)
         page.setProperty('mapOverlayWebPage',True);page.setProperty('playerOpened',True);companion.overlay_web_pages[target['url']]=page
     companion.present(page)
     host=companion.reference_window;host.resize(page.preferred_size);host.move(area.center()-host.rect().center())
@@ -157,8 +153,7 @@ def open_material_source(panel, source):
         target = target_entry('choices', source['source_choice_id'])
         if target is None:
             panel._close_material()
-            panel.material_button.hide()
-            panel.material_button.setEnabled(False)
+            panel.remove_material_link()
             return False
     else:
         raise ValueError('未支持的材料来源类型：'+str(source['kind']))

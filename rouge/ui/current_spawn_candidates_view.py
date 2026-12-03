@@ -1,12 +1,12 @@
 """Manual current candidate memberships with exact parent-owned action links."""
+from rouge.ui.battle_reading import BattleReading
 from copy import deepcopy
 from PySide6.QtCore import Signal, Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QLabel,
-                              QComboBox, QPushButton, QPlainTextEdit, QTabWidget)
+                              QComboBox, QPushButton)
 from rouge.data_ref import current_spawn_candidates as model
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
 from rouge.ui.reference_copy import mechanism_copy
 
 
@@ -44,11 +44,9 @@ class CurrentSpawnCandidatesPanel(QWidget):
         self.portrait = QLabel(); self.portrait.setFixedHeight(76)
         self.portrait.setAlignment(Qt.AlignmentFlag.AlignCenter); self.portrait.hide()
         layout.addWidget(self.portrait)
-        self.tabs = QTabWidget()
-        self.player = QPlainTextEdit(); self.technical = QPlainTextEdit()
-        for control, name in ((self.player, '候选和出现条件'), (self.technical, '原始成员与来源')):
-            control.setReadOnly(True); self.tabs.addTab(control, name)
-        layout.addWidget(self.tabs, 1)
+        self.reader = BattleReading(self, "候选和出现条件")
+        layout.addWidget(self.reader, 1)
+
         buttons = QHBoxLayout()
         self.action_button = QPushButton('查看这条出怪或物件记录')
         self.position_button = QPushButton('查看本条已有地图参考')
@@ -82,9 +80,9 @@ class CurrentSpawnCandidatesPanel(QWidget):
         self.relation_combo.setEnabled(False); self.member_combo.setEnabled(False)
         self.portrait.clear(); self.portrait.hide()
         self.action_button.setEnabled(False); self.position_button.setEnabled(False)
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False)
-        self.tabs.setCurrentIndex(0)
+        self.reader.clear()
+
+
         if notify and had_reference:
             self.sourceInvalidated.emit()
 
@@ -136,9 +134,10 @@ class CurrentSpawnCandidatesPanel(QWidget):
         fresh = model.stage_reference(self.stage_id, self.origin_action_key)
         if fresh is None:
             self.clear_reference(); return False
-        keep = (self.result is not None and self.result['stage_id'] == fresh['stage_id']
-                and self.result['origin_action_key'] == fresh['origin_action_key']
-                and self.result['source_identity'] == fresh['source_identity'])
+        keep = self.result is not None
+        if keep and not (self.result['stage_id'] == fresh['stage_id'] and (self.result['origin_action_key'] == fresh['origin_action_key']) and (self.result['source_identity'] == fresh['source_identity'])):
+            self.clear_reference()
+            return False
         relation_key = self.relation_combo.currentData() if keep else None
         member_key = self.member_combo.currentData() if keep else None
         self.result = fresh
@@ -161,7 +160,7 @@ class CurrentSpawnCandidatesPanel(QWidget):
         text=full_text
         if relation:text=text.replace(f"这份资料列有{len(relation['members'])}条记录，包含空白与未具名项；不能累加为实际敌人数。",f"分组记录：{len(relation['members'])}条（含空白与未具名项）。")
         if member:text=text.replace('；这是单条配置，不能当作实际生成数量。','（单条记录）。')
-        replace_text(self.player,mechanism_copy(text,model.NOTICE,extra_detail_headings=('【仍未确认】',))[0],preserve=preserve)
+        body = mechanism_copy(text,model.NOTICE,extra_detail_headings=('【仍未确认】',))[0]
         technical = {'完整说明':full_text,'stage_id': fresh['stage_id'], 'origin_action_key': fresh['origin_action_key'],
                      'source_identity': fresh['source_identity'], 'level_key': fresh['level_key'],
                      'original_level_source': fresh['source'], 'selected_relation': relation,
@@ -169,12 +168,12 @@ class CurrentSpawnCandidatesPanel(QWidget):
                      'counts': {'groups': len(fresh['groups']), 'packages': len(fresh['packages'])},
                      'actual_selection': None, 'probabilities': None,
                      'notes': '组与包分别保留；原键仅在此页查看，引用等级不是普通/精英/领袖档次。'}
-        replace_text(self.technical, _technical_json(technical), preserve=preserve)
+        self.reader.render(body, _technical_json(technical), preserve=preserve)
         self._show_portrait(member)
         self.action_button.setEnabled(member is not None)
         self.position_button.setEnabled(bool(member and member['can_request_position']))
-        if not preserve:
-            self.tabs.setCurrentIndex(0)
+
+
         self._view_key = key
         return True
 

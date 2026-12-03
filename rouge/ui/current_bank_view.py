@@ -4,21 +4,10 @@ import json
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-                               QSpinBox, QListWidget, QListWidgetItem, QPlainTextEdit,
-                               QTabWidget, QPushButton)
+                               QSpinBox, QListWidget, QListWidgetItem, QPushButton)
 
 from rouge.data_ref import current_bank_reference as model
-from rouge.ui.ui_state import replace_text
-
-
-def _reader_tabs():
-    tabs = QTabWidget()
-    player = QPlainTextEdit()
-    technical = QPlainTextEdit()
-    for widget, title in ((player, '条件与用途'), (technical, '完整原值与来源')):
-        widget.setReadOnly(True)
-        tabs.addTab(widget, title)
-    return tabs, player, technical
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentBankItemPanel(QWidget):
@@ -37,8 +26,8 @@ class CurrentBankItemPanel(QWidget):
         heading.addWidget(self.icon)
         heading.addWidget(self.name, 1)
         layout.addLayout(heading)
-        self.tabs, self.player, self.technical = _reader_tabs()
-        layout.addWidget(self.tabs, 1)
+        self.reader = CatalogDocument(self, "投资解锁")
+        layout.addWidget(self.reader, 1)
         self.refresh_reference()
 
     def clear_reference(self):
@@ -46,9 +35,8 @@ class CurrentBankItemPanel(QWidget):
         self.image_raw = None
         self.icon.clear()
         self.name.clear()
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False)
-        self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
+
 
     def refresh_reference(self):
         fresh = model.item_reference(self.reward_id)
@@ -66,8 +54,7 @@ class CurrentBankItemPanel(QWidget):
         self.name.setText(fresh['item']['name'] + ' · 投资解锁说明，实际获得未知')
         self.icon.setPixmap(pixmap.scaled(96, 96, Qt.AspectRatioMode.KeepAspectRatio,
                                          Qt.TransformationMode.SmoothTransformation))
-        replace_text(self.player, model.item_player_text(fresh), preserve=same)
-        replace_text(self.technical, json.dumps(fresh, ensure_ascii=False, indent=2), preserve=same)
+        self.reader.display(model.item_player_text(fresh), json.dumps(fresh, ensure_ascii=False, indent=2), preserve=same)
         return True
 
 
@@ -124,8 +111,8 @@ class CurrentBankPanel(QWidget):
         self.item_button = QPushButton('查看金酒之杯：效果与原解锁说明')
         self.item_button.hide()
         layout.addWidget(self.item_button)
-        self.tabs, self.player, self.technical = _reader_tabs()
-        layout.addWidget(self.tabs, 1)
+        self.reader = CatalogDocument(self, "投资解锁")
+        layout.addWidget(self.reader, 1)
         self.entries.currentItemChanged.connect(self._selected)
         self.cumulative.valueChanged.connect(self.refresh_reference)
         self.peak_balance.valueChanged.connect(self.refresh_reference)
@@ -172,9 +159,8 @@ class CurrentBankPanel(QWidget):
         self.item_button.hide()
         self.item_button.setEnabled(False)
         self.cumulative.setEnabled(False)
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False)
-        self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
+
 
     def refresh_reference(self, *_):
         fresh = model.reference(**self.values())
@@ -218,8 +204,7 @@ class CurrentBankPanel(QWidget):
         self.peak_row.setVisible(is_item)
         self.item_button.setVisible(is_item)
         self.item_button.setEnabled(is_item)
-        replace_text(self.player, model.player_text(self.result, reward_id), preserve=preserve)
-        replace_text(self.technical, json.dumps({'selected': row, 'reference': self.result},
+        self.reader.display(model.player_text(self.result, reward_id), json.dumps({'selected': row, 'reference': self.result},
                      ensure_ascii=False, indent=2), preserve=preserve)
 
     def _selected(self, item, *_):

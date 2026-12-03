@@ -1,4 +1,5 @@
 """Temporary local widgets; no actual game, run, or account access."""
+from tests.catalog_reading import player_text, source_text, mark_reading
 from unittest.mock import patch
 import unittest
 
@@ -53,26 +54,16 @@ class CurrentRegionView359Tests(unittest.TestCase):
         panel.action_points.setValue(0)
         panel.goal_completed.setCurrentIndex(2)
         panel.wings.setCurrentIndex(1)
-        panel.tabs.setCurrentIndex(1)
-        self.app.processEvents()
-        panel.technical.verticalScrollBar().setValue(15)
-        position = panel.technical.verticalScrollBar().value()
-        self.assertGreater(position, 0)
+        before = mark_reading(panel.reader)
         self.assertTrue(panel.refresh_reference())
         self.assertEqual(panel.selected_id(), 'zone_1')
-        self.assertEqual(panel.tabs.currentIndex(), 1)
-        self.assertEqual(panel.technical.verticalScrollBar().value(), position)
+        self.assertEqual(before, (panel.reader.document, panel.reader.reading))
         self.assertEqual(panel.selected_result['declared'], {'action_points': 0, 'goal_completed': False, 'wings': True})
         self.assertIs(panel.selected_result['exhaustion_description_conditions_match'], True)
         self.assertIsNone(panel.selected_result['actual_exhaustion_triggered'])
-        panel.tabs.setCurrentIndex(0)
-        self.app.processEvents()
-        panel.player.verticalScrollBar().setValue(5)
-        position = panel.player.verticalScrollBar().value()
-        self.assertGreater(position, 0)
+        panel.reader.reading["expanded"] = []
         panel.refresh_reference()
-        self.assertEqual(panel.tabs.currentIndex(), 0)
-        self.assertEqual(panel.player.verticalScrollBar().value(), position)
+        self.assertEqual(panel.reader.reading["expanded"], [])
 
     def test_selection_change_and_bad_source_clear_stale_information(self):
         panel = self.panel
@@ -82,15 +73,15 @@ class CurrentRegionView359Tests(unittest.TestCase):
         panel.select_region('zone_7')
         self.assertEqual(panel.action_points.value(), -1)
         self.assertIsNone(panel.selected_result['declared']['goal_completed'])
-        self.assertIn('盲目者所见', panel.player.toPlainText())
+        self.assertIn('盲目者所见', player_text(panel.reader))
         with patch.object(model, 'packet', return_value=None):
             self.assertFalse(panel.refresh_reference())
             self.assertIsNone(panel.result)
             self.assertIsNone(panel.selected_result)
             self.assertEqual(panel.entries.count(), 0)
             self.assertFalse(panel.declarations.isVisible())
-            self.assertEqual(panel.technical.toPlainText(), '')
-            self.assertNotIn('盲目者所见', panel.player.toPlainText())
+            self.assertEqual(source_text(panel.reader), '')
+            self.assertNotIn('盲目者所见', player_text(panel.reader))
         self.assertTrue(panel.refresh_reference())
         self.assertIsNone(panel.selected_id())
         self.assertIsNone(panel.selected_result)

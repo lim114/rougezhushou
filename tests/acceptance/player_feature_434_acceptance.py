@@ -20,5 +20,5 @@ def check(window,gui,require):
  require(p.action_focus.currentData()is None and p.action_group.currentData()is None and p.action_key==target['key'],'revealed_action_has_exact_identity_after_filter_reset')
  require(p.open_action_positions(),'filtered_action_can_open_existing_fixed_map_position_reference');gui.processEvents()
  require(p.action_position_dialog.isVisible(),'actual_fixed_position_dialog_visible');p.action_position_dialog.close()
- require('不证明实际触发'in p.action_filter_notice.text()and'准确时刻：未知'in p.action_player.toPlainText(),'configuration_filters_do_not_invent_absolute_spawn_clock')
+ require('不证明实际触发'in p.action_filter_notice.text()and'准确时刻：未知'in p.action_player.document.sections[0].cards[0].text,'configuration_filters_do_not_invent_absolute_spawn_clock')
  window.player_validation_target=dialog

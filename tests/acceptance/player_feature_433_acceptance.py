@@ -9,7 +9,7 @@ def check(window,gui,require):
  require(not p.enemy_combo.isEnabled(),'empty_branch_cannot_select_different_tier')
  p.enemy_choices.select_branch('普通');p.enemy_choices.select_value(enemy['key']);gui.processEvents()
  require(p.enemy_key==enemy['key']and not p.enemy_portrait.pixmap().isNull(),'exact_recovered_portrait_visible_in_selected_enemy_reader')
- require('不以白值替代'in p.enemy_player.toPlainText(),'portrait_recovery_does_not_invent_predicted_stats')
+ require('不以白值替代'in p.enemy_player.document.sections[0].cards[0].text,'portrait_recovery_does_not_invent_predicted_stats')
  p.refresh_reference();gui.processEvents();require(p.enemy_search.text()==enemy['name']and p.enemy_key==enemy['key'],'ordinary_refresh_keeps_enemy_query_and_exact_reference')
  p.enemy_search.setText('不存在的未公开机制');gui.processEvents()
  require(p.enemy_combo.currentData()is None and p.enemy_key is None and '未匹配不表示没有'in p.enemy_search_notice.text(),'no_match_is_not_proof_of_mechanism_absence')

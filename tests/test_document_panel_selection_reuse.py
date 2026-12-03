@@ -1,3 +1,4 @@
+from tests.battle_document_assertions import section_text
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
@@ -18,7 +19,7 @@ class DocumentPanelSelectionTests(unittest.TestCase):
         with patch.object(hanko.model, 'entity', wraps=hanko.model.entity) as lookup:
             panel.topic.setCurrentIndex(1)
             lookup.assert_called_once()
-        self.assertEqual(panel.player.toPlainText(), mechanism_copy(hanko.model.player_text(panel.result, panel.selected_key, panel.topic.currentData()), panel.notice.property('referenceBaseText'))[0])
+        self.assertEqual(section_text(panel.reader), mechanism_copy(hanko.model.player_text(panel.result, panel.selected_key, panel.topic.currentData()), panel.notice.property('referenceBaseText'))[0])
 
     def test_sun_selection_topic_and_card_lookup_once(self):
         panel = sun.CurrentSunBossPanel('ro6_b_7')
@@ -32,4 +33,4 @@ class DocumentPanelSelectionTests(unittest.TestCase):
         with patch.object(sun.model, 'entity', wraps=sun.model.entity) as lookup:
             panel.card.setCurrentIndex(1)
             lookup.assert_called_once()
-        self.assertEqual(panel.player.toPlainText(), mechanism_copy(sun.model.player_text(panel.result, panel.selected_key, panel.topic.currentData(), panel.card.currentData()), panel.notice.property('referenceBaseText'))[0])
+        self.assertEqual(section_text(panel.reader), mechanism_copy(sun.model.player_text(panel.result, panel.selected_key, panel.topic.currentData(), panel.card.currentData()), panel.notice.property('referenceBaseText'))[0])

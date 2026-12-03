@@ -1,4 +1,5 @@
 """Temporary local widget checks; prepared, not run in the delegated cache task."""
+from tests.catalog_reading import source_text, mark_reading
 from unittest.mock import patch
 import unittest
 
@@ -79,25 +80,15 @@ class CurrentInitialRecruitView364Tests(unittest.TestCase):
         panel.other_exploration.setCurrentIndex(1)
         panel.related.setCurrentRow(8)
         related = panel.related.currentItem().data(Qt.ItemDataRole.UserRole)
-        panel.tabs.setCurrentIndex(1)
-        self.app.processEvents()
-        panel.technical.verticalScrollBar().setValue(18)
-        technical_position = panel.technical.verticalScrollBar().value()
-        self.assertGreater(technical_position, 0)
+        before = mark_reading(panel.reader)
         self.assertTrue(panel.refresh_reference())
         self.assertEqual(panel.selected_target(), target)
-        self.assertEqual(panel.tabs.currentIndex(), 1)
-        self.assertEqual(panel.technical.verticalScrollBar().value(), technical_position)
+        self.assertEqual(before, (panel.reader.document, panel.reader.reading))
         self.assertEqual(panel.related.currentItem().data(Qt.ItemDataRole.UserRole), related)
         self.assertIs(panel.selected_result['listed_unlock_description_matches'], True)
-        panel.tabs.setCurrentIndex(0)
-        self.app.processEvents()
-        panel.player.verticalScrollBar().setValue(6)
-        position = panel.player.verticalScrollBar().value()
-        self.assertGreater(position, 0)
+        panel.reader.reading["expanded"] = []
         self.assertTrue(panel.refresh_reference())
-        self.assertEqual(panel.tabs.currentIndex(), 0)
-        self.assertEqual(panel.player.verticalScrollBar().value(), position)
+        self.assertEqual(panel.reader.reading["expanded"], [])
 
     def test_bad_source_deselection_recovery_and_dialog_close_clear_all(self):
         panel = self.panel
@@ -112,7 +103,7 @@ class CurrentInitialRecruitView364Tests(unittest.TestCase):
             self.assertEqual(panel.related.count(), 0)
             self.assertFalse(panel.declaration_row.isVisible())
             self.assertFalse(panel.open_related_button.isEnabled())
-            self.assertEqual(panel.technical.toPlainText(), '')
+            self.assertEqual(source_text(panel.reader), '')
         self.assertTrue(panel.refresh_reference())
         self.assertIsNone(panel.selected_target())
         panel.navigate_to({'kind': 'group', 'key': model.RANDOM})

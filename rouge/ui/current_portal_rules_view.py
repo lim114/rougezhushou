@@ -2,10 +2,10 @@
 from copy import deepcopy
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QLabel,
-    QComboBox, QPushButton, QListWidget, QListWidgetItem, QPlainTextEdit, QTabWidget)
+    QComboBox, QPushButton, QListWidget, QListWidgetItem)
 from rouge.data_ref import current_portal_rules as model
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentPortalRulesPanel(QWidget):
@@ -46,10 +46,7 @@ class CurrentPortalRulesPanel(QWidget):
         self.completed_shop = self._boolean_combo('商店完成状态', '已完成', '未完成')
         shop_row.addWidget(self.completed_shop); query.addWidget(self.shop_controls)
         layout.addWidget(self.refresh_controls)
-        self.tabs = QTabWidget(); self.player = QPlainTextEdit(); self.technical = QPlainTextEdit()
-        for widget, text in ((self.player, '规则、条件与例外'), (self.technical, '原文与来源')):
-            widget.setReadOnly(True); self.tabs.addTab(widget, text)
-        layout.addWidget(self.tabs, 1)
+        self.reader = CatalogDocument(self, "秘境规则"); layout.addWidget(self.reader, 1)
         links = QHBoxLayout(); self.source_combo = QComboBox()
         self.source_combo.setAccessibleName('准确对应的对话、节点或标志资料')
         self.source_button = QPushButton('查看所选原资料')
@@ -89,8 +86,7 @@ class CurrentPortalRulesPanel(QWidget):
         for control in (self.floor, self.node_type, self.moved, self.passed, self.completed_shop): self._set(control, None)
         self.floor_controls.hide(); self.refresh_controls.hide(); self.shop_controls.hide()
         self.source_button.setEnabled(False); self.link_status.clear()
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False); self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
 
     def _scope_changed(self, *_):
         self.selected_key = None; self._close_source(); self.refresh_reference()
@@ -143,12 +139,12 @@ class CurrentPortalRulesPanel(QWidget):
                self.completed_shop.currentData() if self.node_type.currentData() == 'BATTLE_SHOP' else None)
         preserve = keep and key == self._view_key
         text = model.player_text(fresh, self.selected_key, fog=fog, main_floor=self.floor.currentData(), condition=condition) if branch == 'rules' else model.refresh_table_text(fresh, self.selected_key)
-        replace_text(self.player, text, preserve=preserve)
+        player_text = text
         technical = {'source_identity': fresh['source_identity'], 'branch': branch, 'fog_filter': fog,
                      'selected': row if branch == 'rules' else fresh['data']['original_portal_zones'].get(self.selected_key),
                      'original_refresh_table': fresh['data']['original_roll_node_data'].get(self.selected_key),
                      'condition_comparison': condition, 'all_actual_outcomes_unknown': True}
-        replace_text(self.technical, _technical_json(technical), preserve=preserve)
+        self.reader.display(player_text, _technical_json(technical), preserve=preserve)
         previous_source = self.source_combo.currentData() if preserve else None
         candidates = model.links(fresh, self.selected_key if branch == 'rules' else None,
                                  self.selected_key if branch == 'refresh' else None)
@@ -156,7 +152,7 @@ class CurrentPortalRulesPanel(QWidget):
         for source in candidates: self.source_combo.addItem(source['label'], source)
         self.source_combo.setCurrentIndex(max(0, self.source_combo.findData(previous_source))); self.source_combo.blockSignals(blocked)
         self._source_changed(); self.link_status.clear()
-        if not preserve: self.tabs.setCurrentIndex(0)
+
         child_panel = getattr(self.link_dialog, 'panel', None)
         if keep and child_panel is not None and self.link_dialog.isVisible():
             child_panel.refresh_reference()
@@ -181,22 +177,20 @@ class CurrentPortalRulesPanel(QWidget):
                 self.link_status.setText('溯源对话资料暂时无法核对；没有借用其它雾色。'); return False
             from rouge.ui.current_portal_view import CurrentPortalDialog
             dialog = CurrentPortalDialog(parent=self)
-            index = dialog.panel.scene.findData('fog:' + key)
-            if index < 0: dialog.close(); return False
-            dialog.panel.scene.setCurrentIndex(index)
+            if not dialog.panel.select_scene('fog:' + key):
+                dialog.close()
+                return False
         else:
             raw = selected['original']; dialog = QDialog(self)
             dialog.setWindowTitle(request['label']); dialog.resize(850, 620)
-            layout = QVBoxLayout(dialog); tabs = QTabWidget(); layout.addWidget(tabs)
-            player = QPlainTextEdit(); player.setReadOnly(True)
+            layout = QVBoxLayout(dialog); reader = CatalogDocument(dialog, dialog.windowTitle()); layout.addWidget(reader)
             if request['kind'] == 'node_type':
                 text = raw['name'] + '\n\n' + raw['description'] + '\n\n这里只查看准确节点类型的原说明，不表示本局已出现、受影响或包含所有同类事件。'
             elif request['kind'] == 'item':
                 text = raw['name'] + ' · 地图标志\n\n' + version_plain(raw.get('usage')) + '\n\n这是居民标志原项，不是收藏品，也不代表本局已有标志或已触发战斗。'
             else:
                 text = raw['name'] + '\n\n' + raw['description'] + '\n\n' + version_plain(raw.get('endingDescription')) + '\n\n同名原区域分别保留；实际雾色、地图与当前进入情况仍未知。'
-            player.setPlainText(text); tabs.addTab(player, '原说明与范围')
-            technical = QPlainTextEdit(); technical.setReadOnly(True); technical.setPlainText(_technical_json(selected)); tabs.addTab(technical, '准确原项与来源')
+            reader.display(text, _technical_json(selected), preserve=False)
         self.link_dialog = dialog; dialog.show(); return True
 
     def closeEvent(self, event):

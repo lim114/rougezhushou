@@ -1,3 +1,4 @@
+from tests.catalog_reading import player_text, mark_reading
 import copy
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -38,7 +39,7 @@ class CurrentLegacyView361Tests(unittest.TestCase):
         self.select(model.HIDDEN); self.assertFalse(self.panel.conditions.isHidden())
         self.set_data(self.panel.group, 'cat'); self.select('rogue_6_legacy_01')
         self.assertTrue(self.panel.conditions.isHidden())
-        self.assertNotIn('产生助力的那局', self.panel.player.toPlainText())
+        self.assertNotIn('产生助力的那局', player_text(self.panel.reader))
 
     def test_origin_and_receipt_controls_are_independent_and_other_modes_hide_grade(self):
         self.select(model.HIDDEN)
@@ -62,16 +63,11 @@ class CurrentLegacyView361Tests(unittest.TestCase):
         self.set_data(self.panel.origin_mode, 'NORMAL'); self.set_data(self.panel.origin_grade, 3)
         self.set_data(self.panel.origin_failed, True); self.set_data(self.panel.next_grade, 4)
         self.app.processEvents()
-        positions = []
-        for index, area in enumerate((self.panel.player, self.panel.technical)):
-            self.panel.tabs.setCurrentIndex(index); self.app.processEvents()
-            area.verticalScrollBar().setValue(min(9, area.verticalScrollBar().maximum()))
-            positions.append(area.verticalScrollBar().value())
-        self.assertTrue(all(value > 0 for value in positions))
+        before = mark_reading(self.panel.reader)
         self.panel.refresh_reference(); self.app.processEvents()
-        self.assertEqual(self.panel.selected_key, model.HIDDEN); self.assertEqual(self.panel.tabs.currentIndex(), 1)
+        self.assertEqual(self.panel.selected_key, model.HIDDEN)
         self.assertEqual(self.panel.origin_grade.currentData(), 3); self.assertEqual(self.panel.next_grade.currentData(), 4)
-        self.assertEqual([a.verticalScrollBar().value() for a in (self.panel.player, self.panel.technical)], positions)
+        self.assertEqual(before, (self.panel.reader.document, self.panel.reader.reading))
 
     def test_source_failure_closes_owned_original_window_and_manual_recovery(self):
         self.select(model.HIDDEN)
@@ -83,7 +79,7 @@ class CurrentLegacyView361Tests(unittest.TestCase):
         child = self.panel.link_dialog; self.assertTrue(child.isVisible())
         with patch.object(model, 'reference', return_value=None): self.panel.refresh_reference()
         self.app.processEvents(); self.assertFalse(child.isVisible()); self.assertIsNone(self.panel.link_dialog)
-        self.assertEqual(self.panel.entries.count(), 0); self.assertIn('旧条目', self.panel.player.toPlainText())
+        self.assertEqual(self.panel.entries.count(), 0); self.assertIn('旧条目', player_text(self.panel.reader))
         self.panel.refresh_reference(); self.app.processEvents()
         self.assertEqual(self.panel.entries.count(), 14); self.assertIsNone(self.panel.selected_key)
         self.assertIsNone(self.panel.origin_grade.currentData())

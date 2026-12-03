@@ -1,4 +1,5 @@
 """Candidate UI selection/readback tests; run only after authorized installation."""
+from tests.battle_document_assertions import check_reading, section_text
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
@@ -6,8 +7,7 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QPlainTextEdit
+from PySide6.QtWidgets import QApplication
 from rouge.data_ref import current_spawn_candidates as model
 from rouge.ui.current_spawn_candidates_view import CurrentSpawnCandidatesPanel
 
@@ -46,7 +46,7 @@ class CurrentSpawnCandidatesView355Tests(unittest.TestCase):
         self.assertIsNone(self.widget.member_combo.currentData())
         self.assertFalse(self.widget.action_button.isEnabled())
         self.assertFalse(self.widget.position_button.isEnabled())
-        self.assertIn('选择分组，再选择成员记录', self.widget.player.toPlainText()); self.assertIn('请手动选择', self.widget.technical.toPlainText())
+        self.assertIn('选择分组，再选择成员记录', section_text(self.widget.reader, "reading")); self.assertIn('请手动选择', section_text(self.widget.reader, "source"))
 
     def test_source_member_and_origin_action_navigation_emit_exact_action_keys(self):
         relation, member = self.select_member(lambda m: m['action_type'] == 'SPAWN')
@@ -56,8 +56,8 @@ class CurrentSpawnCandidatesView355Tests(unittest.TestCase):
                 'member': deepcopy(member)}):
             self.assertTrue(self.widget.follow_action())
         self.assertEqual(received, [member['action_key']])
-        self.assertIn(member['name'], self.widget.player.toPlainText())
-        self.assertIn(member['source_selector'], self.widget.technical.toPlainText())
+        self.assertIn(member['name'], section_text(self.widget.reader, "reading"))
+        self.assertIn(member['source_selector'], section_text(self.widget.reader, "source"))
 
     def test_position_navigation_delegates_and_does_not_open_a_new_window(self):
         relation, member = self.select_member(lambda m: m['can_request_position'])
@@ -73,39 +73,20 @@ class CurrentSpawnCandidatesView355Tests(unittest.TestCase):
 
     def test_empty_and_unnamed_device_have_different_reading_and_map_availability(self):
         _, empty = self.select_member(lambda m: m['action_type'] == 'EMPTY')
-        self.assertIn('空白记录', self.widget.player.toPlainText())
+        self.assertIn('空白记录', section_text(self.widget.reader, "reading"))
         self.assertFalse(self.widget.position_button.isEnabled())
-        self.assertIn('本条不提供地图位置入口', self.widget.player.toPlainText())
-        self.assertNotIn('可用下方按钮', self.widget.player.toPlainText())
+        self.assertIn('本条不提供地图位置入口', section_text(self.widget.reader, "reading"))
+        self.assertNotIn('可用下方按钮', section_text(self.widget.reader, "reading"))
         _, device = self.select_member(lambda m: m['action_type'] == 'ACTIVATE_PREDEFINED' and not m['action']['raw'].get('key'))
         self.assertNotEqual(empty['name'], device['name'])
-        self.assertIn('未指定启用目标', self.widget.player.toPlainText())
+        self.assertIn('未指定启用目标', section_text(self.widget.reader, "reading"))
         self.assertTrue(self.widget.position_button.isEnabled())
 
     def test_same_source_refresh_preserves_selection_tab_two_nonzero_readings(self):
         relation, member = self.select_member(lambda m: m['action_type'] == 'SPAWN')
-        self.widget.player.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
-        self.widget.technical.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
-        self.widget.resize(500, 310); self.app.processEvents()
-        readings = []
-        for tab, reader in enumerate((self.widget.player, self.widget.technical)):
-            self.widget.tabs.setCurrentIndex(tab); self.app.processEvents()
-            bar = reader.verticalScrollBar()
-            self.assertGreater(bar.maximum(), 0)
-            bar.setValue(max(1, bar.maximum() // 2))
-            cursor = reader.textCursor(); cursor.setPosition(3); cursor.setPosition(12, cursor.MoveMode.KeepAnchor)
-            reader.setTextCursor(cursor)
-            # Set scroll after changing cursor, which can reveal its position.
-            bar.setValue(max(1, bar.maximum() // 2))
-            readings.append((bar.value(), reader.textCursor().selectionStart(), reader.textCursor().selectionEnd()))
-        self.assertEqual(self.widget.tabs.currentIndex(), 1)
-        self.assertTrue(self.widget.refresh_reference()); self.app.processEvents()
+        check_reading(self, self.widget)
         self.assertEqual(self.widget.relation_combo.currentData(), relation['key'])
         self.assertEqual(self.widget.member_combo.currentData(), member['action_key'])
-        self.assertEqual(self.widget.tabs.currentIndex(), 1)
-        for reader, expected in zip((self.widget.player, self.widget.technical), readings):
-            self.assertEqual((reader.verticalScrollBar().value(), reader.textCursor().selectionStart(),
-                              reader.textCursor().selectionEnd()), expected)
 
     def test_relation_and_queue_filters_are_real_branches_and_clear_inapplicable_members(self):
         self.select_member()
@@ -129,8 +110,8 @@ class CurrentSpawnCandidatesView355Tests(unittest.TestCase):
         self.assertFalse(self.widget.action_button.isEnabled())
         self.assertFalse(self.widget.position_button.isEnabled())
         self.assertTrue(self.widget.portrait.isHidden())
-        self.assertEqual(self.widget.technical.toPlainText(), '')
-        self.assertEqual(self.widget.player.toPlainText(), model.UNAVAILABLE)
+        self.assertEqual(section_text(self.widget.reader, "source"), '')
+        self.assertIsNone(self.widget.reader.document)
         self.assertEqual(invalidated, [True])
         self.assertTrue(self.widget.refresh_reference())
         self.assertIsNone(self.widget.relation_combo.currentData())

@@ -1,12 +1,11 @@
 """Named event-to-battle references and reverse lookup with owned dialogs."""
+from rouge.ui.battle_reading import BattleReading
 from rouge.ui.chrome.reference_style import prepare_reference_window
 from rouge.ui.chrome.navigation import navigation
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QComboBox,QListWidget,QListWidgetItem,QPlainTextEdit,QPushButton,QTabWidget,QLabel
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QComboBox,QListWidget,QListWidgetItem,QPushButton,QLabel
 from rouge.data_ref import current_event_battles as model
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
-from rouge.ui.collapsible_section import QCollapsible
 from rouge.ui.reference_copy import mechanism_copy
 
 class CurrentEventBattlesPanel(QWidget):
@@ -15,12 +14,9 @@ class CurrentEventBattlesPanel(QWidget):
         layout=QVBoxLayout(self);notice=QLabel('选择事件选项，查看关联作战。');notice.setWordWrap(True)
         header=QHBoxLayout();header.addWidget(notice,1);self.refresh_button=QPushButton('刷新资料');header.addWidget(self.refresh_button);layout.addLayout(header)
         self.choices=QListWidget();self.choices.setMaximumHeight(180);self.choices.setAccessibleName('文献中的作战选项');layout.addWidget(self.choices)
-        self.tabs=QTabWidget();self.player=QPlainTextEdit();self.technical=QPlainTextEdit()
-        for v in(self.player,self.technical):v.setReadOnly(True)
-        self.tabs.addTab(self.player,'选项与作战');self.tabs.addTab(self.technical,'原文与依据');layout.addWidget(self.tabs,1)
-        self.scope=QCollapsible('资料说明',expandedIcon='−',collapsedIcon='+');self.scope.setDuration(0)
-        self.reference_notes=QPlainTextEdit();self.reference_notes.setReadOnly(True);self.reference_notes.setMaximumHeight(150);self.scope.addWidget(self.reference_notes)
-        self.scope.content().hide();self.scope.toggled.connect(self.scope.content().setVisible);layout.addWidget(self.scope)
+        self.reader = BattleReading(self, "选项与关联作战")
+        layout.addWidget(self.reader, 1)
+
         self.flow_button=QPushButton('查看这一选项的完整对话与代价');self.flow_button.hide();layout.addWidget(self.flow_button);self.flow_button.clicked.connect(self.open_full_flow)
         row=QHBoxLayout();self.stages=QComboBox();self.stages.setAccessibleName('查阅的具体作战配置');self.open_button=QPushButton('打开这份固定作战预览');row.addWidget(self.stages,1);row.addWidget(self.open_button);layout.addLayout(row)
         self.choices.currentItemChanged.connect(self._selected);self.stages.currentIndexChanged.connect(self._stage_changed);self.open_button.clicked.connect(self.open_battle);self.refresh_button.clicked.connect(self.refresh_reference);self.refresh_reference(initial_choice=choice_id)
@@ -32,12 +28,16 @@ class CurrentEventBattlesPanel(QWidget):
     def clear_reference(self):
         self._close_battle();self._close_flow();self.flow_button.hide();self.result=None;self.choice_id=None
         for v in(self.choices,self.stages):b=v.blockSignals(True);v.clear();v.blockSignals(b)
-        self.open_button.setEnabled(False);replace_text(self.player,model.UNAVAILABLE,preserve=False);replace_text(self.technical,'',preserve=False);replace_text(self.reference_notes,'',preserve=False);self.scope.collapse(animate=False);self.tabs.setCurrentIndex(0)
+        self.open_button.setEnabled(False);self.reader.clear()
 
     def refresh_reference(self,*_,initial_choice=None):
         fresh=model.reference(self.event_id,self.stage_id)
         if fresh is None:self.clear_reference();return False
-        keep=self.result is not None and self.result['source_identity']==fresh['source_identity'];selected=self.choice_id if keep else initial_choice
+        keep = self.result is not None
+        if keep and not (self.result['source_identity'] == fresh['source_identity']):
+            self.clear_reference()
+            return False
+        selected=self.choice_id if keep else initial_choice
         self.result=fresh;b=self.choices.blockSignals(True);self.choices.clear()
         for c in fresh['rows']:
             item=QListWidgetItem(c['event_id']+' · '+c['title']);item.setData(Qt.ItemDataRole.UserRole,c['id']);self.choices.addItem(item)
@@ -59,13 +59,13 @@ class CurrentEventBattlesPanel(QWidget):
         self.flow_button.setVisible(target is not None);self.flow_button.setEnabled(target is not None)
         if keep and target is None:self._close_flow()
         full_text=model.player_text(self.result,cid,prepared_choice=c)
-        replace_text(self.player,mechanism_copy(full_text,'',extra_detail_headings=('【从固定关卡反查】','【重复记载】','【仍需区分】'))[0],preserve=keep);replace_text(self.reference_notes,full_text,preserve=keep)
-        replace_text(self.technical,_technical_json({'choice':c,'source':self.result['data']['source'],'identity':self.result['source_identity']})if c else'',preserve=keep)
+        body = mechanism_copy(full_text,'',extra_detail_headings=('【从固定关卡反查】','【重复记载】','【仍需区分】'))[0]
+        self.reader.render(body, _technical_json({'choice':c,'source':self.result['data']['source'],'identity':self.result['source_identity']})if c else'', preserve=keep, notes=full_text)
         b=self.stages.blockSignals(True);self.stages.clear();self.stages.addItem('选择作战配置',None)
         rows=model.stage_rows(self.result,cid,prepared_choice=c)
         for row in rows:self.stages.addItem(model.stage_label(self.result,cid,row['id'],prepared_rows=rows),row['id'])
         self.stages.setCurrentIndex(max(0,self.stages.findData(sid)));self.stages.blockSignals(b);self.open_button.setEnabled(self.stages.currentData()is not None)
-        if not keep:self.tabs.setCurrentIndex(0);self.scope.collapse(animate=False)
+
 
     def _stage_changed(self,*_):self._close_battle();self.open_button.setEnabled(self.stages.currentData()is not None)
 

@@ -4,10 +4,9 @@ from copy import deepcopy
 import json
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget,QDialog,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,
-                              QLineEdit,QListWidget,QListWidgetItem,QPlainTextEdit,
-                              QTabWidget,QPushButton,QSplitter)
+                              QLineEdit,QListWidget,QListWidgetItem,QPushButton,QSplitter)
 from rouge.data_ref import current_non_event_origins as model
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentNonEventOriginsPanel(QWidget):
@@ -26,10 +25,7 @@ class CurrentNonEventOriginsPanel(QWidget):
         for control in(self.kind,self.timing,self.search,self.refresh_button):filters.addWidget(control)
         layout.addLayout(filters);self.count=QLabel();self.count.setWordWrap(True);layout.addWidget(self.count)
         splitter=QSplitter();self.entries=QListWidget();self.entries.setAccessibleName('非事件取得资料：每个准确来源单独列出')
-        splitter.addWidget(self.entries);self.tabs=QTabWidget();self.player=QPlainTextEdit();self.technical=QPlainTextEdit()
-        for reader in(self.player,self.technical):reader.setReadOnly(True)
-        self.tabs.addTab(self.player,'能获得什么、来源与时点');self.tabs.addTab(self.technical,'完整原值与来源')
-        splitter.addWidget(self.tabs);splitter.setSizes([340,790]);layout.addWidget(splitter,1)
+        splitter.addWidget(self.entries);self.reader = CatalogDocument(self, "其他奖励来源"); splitter.addWidget(self.reader);splitter.setSizes([340,790]);layout.addWidget(splitter,1)
         actions=QHBoxLayout();self.source_button=QPushButton('查看准确来源原文');self.item_button=QPushButton('查看对应物品原文')
         for button in(self.source_button,self.item_button):button.hide();actions.addWidget(button)
         layout.addLayout(actions)
@@ -58,7 +54,7 @@ class CurrentNonEventOriginsPanel(QWidget):
         blocked=self.entries.blockSignals(True)
         try:self.entries.clear()
         finally:self.entries.blockSignals(blocked)
-        replace_text(self.player,'',preserve=False);replace_text(self.technical,'',preserve=False)
+        self.reader.clear_document()
         for button in(self.source_button,self.item_button):button.hide();button.setEnabled(False)
         self.count.setText(model.UNAVAILABLE)
 
@@ -90,14 +86,13 @@ class CurrentNonEventOriginsPanel(QWidget):
     def refresh_reference(self):return self._populate(preserve=True)
 
     def _show(self,fresh,*,preserve):
-        self.result=deepcopy(fresh);replace_text(self.player,model.player_text(fresh),preserve=preserve)
-        replace_text(self.technical,json.dumps(fresh,ensure_ascii=False,indent=2),preserve=preserve)
+        self.result=deepcopy(fresh);self.reader.display(model.player_text(fresh), json.dumps(fresh,ensure_ascii=False,indent=2), preserve=preserve)
         selected=fresh['selected']
         for button in(self.source_button,self.item_button):button.setVisible(selected is not None);button.setEnabled(selected is not None)
         if selected:
             self.source_button.setText('查看'+selected['source_name']+'的准确原文')
             self.item_button.setText('查看'+selected['item_name']+('说明与留存规则' if selected['item_category']=='recruit_tickets' else '完整用途'))
-        if not preserve:self.tabs.setCurrentIndex(0)
+
 
     def _selected(self,item,*_,preserve=False):
         identity=item.data(Qt.ItemDataRole.UserRole) if item else None

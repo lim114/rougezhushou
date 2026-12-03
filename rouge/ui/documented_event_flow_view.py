@@ -1,166 +1,347 @@
-"""Step-by-step reference for three documented events; owned read-only windows."""
-from rouge.ui.chrome.reference_style import prepare_reference_window, readable
-from rouge.ui.chrome.navigation import navigation
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QSyntaxHighlighter,QTextCharFormat,QFont
-from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
-                               QListWidget, QListWidgetItem, QPlainTextEdit, QTabWidget, QPushButton)
+"""Source-bound event documents. Only editable comparisons remain native."""
+
+from hashlib import sha256
+from urllib.parse import quote
+
+from PySide6.QtGui import QImage
+from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
+
 from rouge.data_ref import documented_event_flows as model
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
+from rouge.ui.chrome.navigation import navigation
+from rouge.ui.chrome.player_window_frame import PlayerDialog
+from rouge.ui.chrome.reference_style import prepare_reference_window
 from rouge.ui.collapsible_section import QCollapsible
 from rouge.ui.reference_copy import mechanism_copy
+from rouge.ui.web_host.documents import (
+    DocumentAction,
+    DocumentCard,
+    DocumentPage,
+    DocumentSection,
+)
+from rouge.ui.web_host.panel import WebPanel
 
 
-class EventHeadingHighlighter(QSyntaxHighlighter):
-    def highlightBlock(self,text):
-        end=text.find('】')
-        if text.startswith('【')and end>0:
-            style=QTextCharFormat();style.setFontWeight(QFont.Weight.Bold)
-            self.setFormat(0,end+1,style)
+def verified_image(title, raw, path):
+    if raw is None or QImage.fromData(raw).isNull():
+        return DocumentCard(title, "图片暂缺")
+    image = quote(path.removeprefix("rouge/data/")) + "?sha256=" + sha256(raw).hexdigest()
+    return DocumentCard(title, image=image)
 
 
-class DocumentedEventFlowPanel(QWidget):
-    def __init__(self, event_id, scene_id=None, parent=None, *, reference_model=None, defer_initial_refresh=False):
+class DocumentedEventFlowPanel(WebPanel):
+    """Scene and choice IDs are checked against the selected event, never list positions."""
+
+    requested_choice = None
+    reward_title = None
+
+    def __init__(
+        self, event_id, scene_id=None, parent=None, *, reference_model=None, defer_initial_refresh=False
+    ):
         super().__init__(parent)
         self.reference_model = reference_model or model
-        self.event_id = event_id; self.result = None; self.scene_id = None; self.choice_id = None
-        self.battle_dialog = None
-        layout = QVBoxLayout(self)
-        notice = QLabel('查看事件选项、奖励与后续。')
-        notice.setWordWrap(True);header=QWidget();header.setObjectName('eventFlowHeader');heading=QVBoxLayout(header);heading.setContentsMargins(0,0,0,0);heading.addWidget(notice)
-        header.setStyleSheet('#eventFlowHeader,#eventFlowConditions,#eventFlowConditionContent,QWidget#eventFlowConditionRow{background:transparent;border:0;}')
-        self.conditions=QCollapsible('仅本页对照条件',expandedIcon='▼',collapsedIcon='▶');self.conditions.setObjectName('eventFlowConditions');self.conditions.content().setObjectName('eventFlowConditionContent');self.conditions.setDuration(0);self.conditions.content().hide();self.conditions.toggled.connect(self.conditions.content().setVisible);self.conditions.setAccessibleName('仅对照资料，不修改本局的条件');self.conditions.toggleButton().setToolTip('展开或收起本页条件；只对照资料，不改变本局记录。');self.conditions.hide();heading.addWidget(self.conditions);layout.addWidget(header)
-        row = QHBoxLayout(); self.scene = QComboBox(); self.scene.setAccessibleName('文献中的事件情景')
-        self.refresh_button = QPushButton('重新核对流程'); row.addWidget(self.scene, 1); row.addWidget(self.refresh_button); layout.addLayout(row)
-        self.choices = QListWidget(); self.choices.setAccessibleName('当前文献情景的选项'); self.choices.setWordWrap(True);self.choices.setMaximumHeight(115); layout.addWidget(self.choices)
-        self.tabs = QTabWidget(); self.player = QPlainTextEdit(); self.technical = QPlainTextEdit()
-        for reader in (self.player, self.technical): reader.setReadOnly(True)
-        self.heading_highlighter=EventHeadingHighlighter(self.player.document())
-        self.tabs.addTab(self.player, '选项与结果'); self.tabs.addTab(self.technical, '资料与依据'); layout.addWidget(self.tabs, 1)
-        self.reference_scope=QCollapsible('资料说明',expandedIcon='−',collapsedIcon='+');self.reference_scope.setDuration(0)
-        self.reference_notes=QPlainTextEdit();self.reference_notes.setReadOnly(True);self.reference_notes.setMaximumHeight(150);self.reference_scope.addWidget(self.reference_notes)
-        self.reference_scope.content().hide();self.reference_scope.toggled.connect(self.reference_scope.content().setVisible);layout.addWidget(self.reference_scope)
-        row = QHBoxLayout(); self.start_button = QPushButton('回到最初情景'); self.next_button = QPushButton('查看后续情景')
-        self.battle_button = QPushButton('查看灰坑固定作战资料')
-        for button in (self.start_button, self.next_button, self.battle_button): row.addWidget(button)
-        layout.addLayout(row)
-        self.scene.currentIndexChanged.connect(self._scene_changed); self.choices.currentItemChanged.connect(self._choice_changed)
-        self.refresh_button.clicked.connect(self.refresh_reference); self.start_button.clicked.connect(self.go_start)
-        self.next_button.clicked.connect(self.follow_scene); self.battle_button.clicked.connect(self.open_battle)
+        self.event_id = event_id
+        self.result = self.scene_id = self.choice_id = self.battle_dialog = None
+        self.notice = QLabel()
+        self.notice.setWordWrap(True)
+        self.retry = QPushButton("重新核对流程")
+        self.retry.clicked.connect(self.refresh_reference)
+        for widget in (self.notice, self.retry):
+            self.layout().addWidget(widget)
+            widget.hide()
+        self.conditions = None
+        self.links = {}
         if not defer_initial_refresh:
             self.refresh_reference(initial_scene=scene_id, initial=True)
 
-    def add_condition_row(self,row):
-        widget=QWidget();widget.setObjectName('eventFlowConditionRow');row.setContentsMargins(0,0,0,0);widget.setLayout(row)
-        self.conditions.addWidget(widget);self.conditions.show()
+    def add_condition_row(self, row):
+        if self.conditions is None:
+            self.conditions = QCollapsible("仅本页对照条件", expandedIcon="▼", collapsedIcon="▶")
+            self.conditions.setDuration(0)
+            self.conditions.content().hide()
+            self.conditions.toggled.connect(self.conditions.content().setVisible)
+            self.conditions.setAccessibleName("仅对照资料，不修改本局的条件")
+            self.layout().addWidget(self.conditions)
+        widget = QWidget()
+        row.setContentsMargins(0, 0, 0, 0)
+        widget.setLayout(row)
+        self.conditions.addWidget(widget)
 
     def _close_battle(self):
-        if self.battle_dialog is not None: self.battle_dialog.close()
+        if self.battle_dialog is not None:
+            self.battle_dialog.close()
+
+    def close_dependents(self):
+        self._close_battle()
 
     def clear_reference(self):
-        self._close_battle(); self.result = None; self.scene_id = None; self.choice_id = None
-        for widget in (self.scene, self.choices):
-            blocked = widget.blockSignals(True); widget.clear(); widget.blockSignals(blocked)
-        self.scene.setEnabled(False)
-        for button in (self.start_button, self.next_button, self.battle_button): button.hide(); button.setEnabled(False)
-        replace_text(self.player, self.reference_model.UNAVAILABLE, preserve=False); replace_text(self.technical, '', preserve=False); replace_text(self.reference_notes,'',preserve=False);self.reference_scope.collapse(animate=False);self.tabs.setCurrentIndex(0)
+        self.close_dependents()
+        self.result = self.scene_id = self.choice_id = None
+        self.links.clear()
+        self.notice.setText(self.reference_model.UNAVAILABLE)
+        self.notice.show()
+        self.retry.show()
+        self.update_conditions(None)
+        self.publish(None)
 
     def _fresh_reference(self):
         return self.reference_model.reference(self.event_id)
 
     def refresh_reference(self, *_, initial_scene=None, initial=False):
         fresh = self._fresh_reference()
-        if fresh is None: self.clear_reference(); return False
-        keep = self.result is not None and self.result['source_identity'] == fresh['source_identity']
-        selected = self.scene_id if keep else None
+        if fresh is None or (
+            self.result is not None and self.result["source_identity"] != fresh["source_identity"]
+        ):
+            self.clear_reference()
+            return False
+        self.notice.hide()
+        self.retry.hide()
+        self.result = fresh
         if initial:
-            selected = initial_scene if initial_scene in fresh['scenes'] else fresh['event']['entry_scene_id']
-        if not keep: self._close_battle()
-        self.result = fresh; blocked = self.scene.blockSignals(True); self.scene.clear(); self.scene.addItem('请选择情景', None)
-        for sid in fresh['event']['scene_ids']: self.scene.addItem(self.reference_model.scene_label(fresh, sid), sid)
-        self.scene.setCurrentIndex(max(0, self.scene.findData(selected))); self.scene.setEnabled(True); self.scene.blockSignals(blocked)
-        self._scene_changed(preserve=keep); return True
+            self.scene_id = (
+                initial_scene if initial_scene in fresh["scenes"] else fresh["event"]["entry_scene_id"]
+            )
+        if self.scene_id not in fresh["event"]["scene_ids"]:
+            self.scene_id = None
+        if self.choice_id not in self.choice_ids():
+            self.choice_id = None
+        return self.render()
 
-    def _scene_changed(self, *_, preserve=False):
-        sid = self.scene.currentData(); keep = preserve and self.scene_id == sid
-        selected = self.choice_id if keep else None
-        if not keep: self._close_battle()
-        self.scene_id = sid; blocked = self.choices.blockSignals(True); self.choices.clear()
-        scene = self.result['scenes'].get(sid) if self.result else None
-        for cid in scene['choice_ids'] if scene else []:
-            title = self.result['choices'][cid].get('title')
-            if title is None: title = self.result['data']['originals']['choices'][cid]['title']
-            item = QListWidgetItem(model.version._plain(title)); item.setData(Qt.ItemDataRole.UserRole, cid); self.choices.addItem(item)
-            if cid == selected: self.choices.setCurrentItem(item)
-        self.choices.setMaximumHeight(min(115,sum(self.choices.sizeHintForRow(i)for i in range(self.choices.count()))+2*self.choices.frameWidth()))
-        self.choices.blockSignals(blocked)
-        if selected is None: self.choices.setCurrentRow(-1)
-        self._choice_changed(self.choices.currentItem(), preserve=keep)
+    def choice_ids(self):
+        if self.result is None or self.scene_id is None:
+            return ()
+        return self.result["scenes"][self.scene_id]["choice_ids"]
 
-    def _choice_changed(self, item, *_, preserve=False):
-        cid = item.data(Qt.ItemDataRole.UserRole) if item else None
-        keep = preserve and cid == self.choice_id
-        if not keep: self._close_battle()
-        self.choice_id = cid
-        if self.result is None: return
-        choice = self.reference_model.choice_reference(self.result, self.scene_id, cid)
-        full_text=self.reference_model.player_text(self.result,self.scene_id,cid,prepared_choice=choice)
-        replace_text(self.player,mechanism_copy(full_text,'',extra_detail_headings=('【范围与未知】',))[0],preserve=keep)
-        replace_text(self.reference_notes,full_text,preserve=keep)
-        if not keep:self.reference_scope.collapse(animate=False)
-        replace_text(self.technical, _technical_json({'reference': self.result, 'scene': self.scene_id, 'choice': choice}), preserve=keep)
-        self.start_button.setVisible(self.scene_id != self.result['event']['entry_scene_id']); self.start_button.setEnabled(True)
-        allowed = bool(choice and choice.get('listed_condition_match') is not False)
-        if not allowed: self._close_battle()
-        self.next_button.setVisible(bool(choice and choice['next_scene_id'])); self.next_button.setEnabled(bool(allowed and choice['next_scene_id']))
-        self.battle_button.setVisible(bool(choice and choice['stage_ids'])); self.battle_button.setEnabled(bool(allowed and choice['stage_ids']))
-        if choice and len(choice['stage_ids']) == 1:
-            self.battle_button.setText('查看' + self.result['data']['originals']['stages'][choice['stage_ids'][0]]['name'] + '固定作战资料')
-        if not keep: self.tabs.setCurrentIndex(0)
-        return choice
+    def select_scene(self, sid, cid=None):
+        if self.result is None or (sid is not None and sid not in self.result["event"]["scene_ids"]):
+            return False
+        ids = self.result["scenes"][sid]["choice_ids"] if sid is not None else ()
+        if cid is not None and ids.count(cid) != 1:
+            return False
+        self.close_dependents()
+        self.scene_id = sid
+        self.choice_id = (
+            cid if cid is not None else self.requested_choice if self.requested_choice in ids else None
+        )
+        return self.render()
+
+    def select_choice(self, cid):
+        return cid is not None and self.select_scene(self.scene_id, cid)
+
+    def select_original(self):
+        ids = self.choice_ids()
+        return len(ids) == 1 and self.select_choice(ids[0])
+
+    def update_conditions(self, choice):
+        """Specialized readers expose their own editable comparison parameters."""
+
+    def add_link(self, key, label, callback, *, enabled=True):
+        self.links[key] = (DocumentAction(key, label, enabled=enabled), callback)
+
+    def extra_cards(self, choice):
+        return ()
+
+    def reward_available(self, choice):
+        return self.reference_model.shows_reward(self.result, self.scene_id, self.choice_id, choice=choice)
+
+    def battle_link(self, choice, allowed):
+        stages = choice["stage_ids"] if choice else ()
+        if stages:
+            originals = self.result["data"]["originals"]["stages"]
+            known = len(stages) == 1 and stages[0] in originals
+            label = "查看" + originals[stages[0]]["name"] + "固定作战资料" if known else "关卡待确认"
+            self.add_link("battle", label, type(self).open_battle, enabled=allowed and known)
+        if not allowed:
+            self._close_battle()
+
+    def link_context(self, key):
+        if key not in self.links:
+            return None
+        return self.result["source_identity"], self.event_id, self.scene_id, self.choice_id
+
+    def next_label(self, choice):
+        return "查看后续情景"
+
+    def render(self):
+        result = self.result
+        event = result["event"]
+        ref = self.reference_model
+        choice = ref.choice_reference(result, self.scene_id, self.choice_id)
+        self.update_conditions(choice)
+        self.links.clear()
+        if self.scene_id != event["entry_scene_id"]:
+            self.add_link("start", "回到最初情景", type(self).go_start)
+        allowed = bool(choice and choice.get("listed_condition_match") is not False)
+        if choice and choice["next_scene_id"]:
+            self.add_link("next", self.next_label(choice), type(self).follow_scene, enabled=allowed)
+        self.battle_link(choice, allowed)
+        cards = list(self.extra_cards(choice))
+        if self.reward_title and self.reward_available(choice):
+            cards.append(
+                verified_image(self.reward_title, ref.icon_bytes(), result["data"]["icon_reference"]["file"])
+            )
+        text = ref.player_text(result, self.scene_id, self.choice_id, prepared_choice=choice)
+        summary = mechanism_copy(text, "", extra_detail_headings=("【范围与未知】",))[0]
+        if self.scene_id is None and self.requested_choice in result["choices"]:
+            summary = ref.phase_prompt(result, self.requested_choice)
+        scene_actions = tuple(
+            DocumentAction("scene:" + sid, ref.scene_label(result, sid), sid == self.scene_id)
+            for sid in event["scene_ids"]
+        )
+        choices = []
+        for cid in self.choice_ids():
+            title = result["choices"][cid].get("title")
+            if title is None:
+                title = result["data"]["originals"]["choices"][cid]["title"]
+            choices.append(
+                DocumentAction("choice:" + cid, model.version._plain(title), cid == self.choice_id)
+            )
+        detail = _technical_json({"reference": result, "scene": self.scene_id, "choice": choice})
+        links = tuple(action for action, _ in self.links.values())
+        return self.publish(
+            DocumentPage(
+                event["title"],
+                (
+                    DocumentSection(
+                        "scene",
+                        "情景与选项",
+                        (
+                            DocumentCard("", actions=scene_actions),
+                            DocumentCard("", actions=tuple(choices)),
+                        ),
+                    ),
+                    DocumentSection(
+                        "result", "选项与结果", (DocumentCard("", summary, actions=links), *cards)
+                    ),
+                    DocumentSection(
+                        "sources",
+                        "来源与技术详情",
+                        (DocumentCard("资料说明", text), DocumentCard("核对依据", detail)),
+                        details=True,
+                    ),
+                ),
+                (DocumentAction("refresh", "重新核对流程"),),
+            )
+        )
+
+    def activate(self, key):
+        if self.document is None or not self.document.allows(key):
+            return False
+        if key == "refresh":
+            return self.refresh_reference()
+        if key.startswith(("scene:", "choice:")):
+            if not self._recheck():
+                return False
+            kind, value = key.split(":", 1)
+            return self.select_scene(value) if kind == "scene" else self.select_choice(value)
+        return self.links[key][1](self)
 
     def _recheck(self):
         if self.result is None or self._fresh_reference() != self.result:
-            self.clear_reference(); return False
+            self.clear_reference()
+            return False
         return True
 
     def go_start(self):
-        if not self._recheck(): return False
-        self.scene.setCurrentIndex(self.scene.findData(self.result['event']['entry_scene_id'])); return True
+        return self._recheck() and self.select_scene(self.result["event"]["entry_scene_id"])
 
     def follow_scene(self):
-        if not self._recheck(): return False
+        if not self._recheck():
+            return False
         choice = self.reference_model.choice_reference(self.result, self.scene_id, self.choice_id)
-        if choice is None or choice['next_scene_id'] is None or choice.get('listed_condition_match') is False: return False
-        self.scene.setCurrentIndex(self.scene.findData(choice['next_scene_id'])); return True
+        if choice is None or choice["next_scene_id"] is None or choice.get("listed_condition_match") is False:
+            return False
+        return self.select_scene(choice["next_scene_id"])
 
     def open_battle(self):
-        if not self._recheck(): return False
+        if not self._recheck():
+            return False
         choice = self.reference_model.choice_reference(self.result, self.scene_id, self.choice_id)
-        if choice is None or len(choice['stage_ids']) != 1 or choice.get('listed_condition_match') is False: return False
-        sid = choice['stage_ids'][0]
-        if sid not in self.result['data']['originals']['stages']: return False
+        if choice is None or len(choice["stage_ids"]) != 1 or choice.get("listed_condition_match") is False:
+            return False
+        sid = choice["stage_ids"][0]
+        if sid not in self.result["data"]["originals"]["stages"]:
+            return False
         opened = navigation.open("open_stage", self, sid)
-        if opened is not None: return opened
-        self._close_battle(); self.battle_dialog = navigation.open("CurrentBattleDialog", sid, self); self.battle_dialog.show(); return True
+        if opened is not None:
+            return opened
+        self._close_battle()
+        self.battle_dialog = navigation.open("CurrentBattleDialog", sid, self)
+        self.battle_dialog.show()
+        return True
 
     def closeEvent(self, event):
-        self._close_battle(); super().closeEvent(event)
+        self.close_dependents()
+        super().closeEvent(event)
 
 
-from rouge.ui.chrome.player_window_frame import PlayerDialog
+class ConfiguredBattleFlow(DocumentedEventFlowPanel):
+    def battle_link(self, choice, allowed):
+        hint = bool(choice and choice["has_documented_battle_link"])
+        target = (
+            self.reference_model.battle_target(self.result, self.scene_id, self.choice_id, choice=choice)
+            if hint
+            else None
+        )
+        if hint:
+            self.add_link(
+                "battle",
+                "查看本选项的作战配置与固定地图",
+                type(self).open_battle,
+                enabled=allowed and target is not None,
+            )
+        if target is None or not allowed:
+            self._close_battle()
+        elif self.battle_dialog is not None and self.battle_dialog.isVisible():
+            self.battle_dialog.panel.refresh_reference()
+
+    def open_battle(self):
+        if not self._recheck():
+            return False
+        target = self.reference_model.battle_target(self.result, self.scene_id, self.choice_id)
+        if target is None:
+            self._close_battle()
+            self.render()
+            return False
+        opened = navigation.open("open_event_battles", self, target["event_id"], target["choice_id"])
+        if opened is not None:
+            return opened
+        self._close_battle()
+        self.battle_dialog = navigation.open(
+            "CurrentEventBattlesDialog", target["event_id"], target["choice_id"], parent=self
+        )
+        self.battle_dialog.show()
+        return True
 
 
-def prepare_event_dialog(dialog):
-    prepare_reference_window(dialog,760,600)
+def install_event_dialog(dialog, title, panel):
+    dialog.setWindowTitle(title)
+    dialog.panel = panel
+    QVBoxLayout(dialog).addWidget(panel)
+    dialog.finished.connect(panel.close_dependents)
+    if isinstance(dialog, PlayerDialog):
+        prepare_reference_window(dialog, 760, 600)
+    else:
+        from rouge.ui.chrome.reference_style import readable
+
+        dialog.resize(1100, 820)
+        readable(dialog)
+
+
+def event_page(owner, title, panel):
+    from rouge.ui.chrome.reference_style import REFERENCE_STYLE
+    from rouge.ui.player_reference_window import ToolPage
+
+    page = ToolPage(title, panel, owner, object_name="mapReferenceWindow", extra_style=REFERENCE_STYLE)
+    page.panel = panel
+    page.finished.connect(panel.close_dependents)
+    page.resize(760, 600)
+    for button in panel.findChildren(QPushButton):
+        button.setAutoDefault(False)
+    return page
 
 
 class DocumentedEventFlowDialog(PlayerDialog):
     def __init__(self, event_id, scene_id=None, parent=None):
-        super().__init__(parent); self.setWindowTitle('事件选项、奖励与后续'); self.resize(1050, 810)
-        layout = QVBoxLayout(self); self.panel = DocumentedEventFlowPanel(event_id, scene_id, self); layout.addWidget(self.panel)
-        readable(self)
-
-    def closeEvent(self, event):
-        self.panel._close_battle(); super().closeEvent(event)
+        super().__init__(parent)
+        install_event_dialog(self, "事件选项、奖励与后续", DocumentedEventFlowPanel(event_id, scene_id, self))

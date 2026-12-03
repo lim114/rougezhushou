@@ -1,8 +1,8 @@
 """Source-qualified environmental subtotals never claim full current panels."""
+from tests.battle_document_assertions import section_text
 from copy import deepcopy
 from unittest.mock import patch
 import unittest
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 from rouge.data_ref import current_battle_reference as model
 from rouge.engine.current_enemy_forecast import forecasts
@@ -26,7 +26,7 @@ class CurrentEnemyForecastReviewTests(unittest.TestCase):
         self.addCleanup(panel.close)
         panel.set_context(self.config())
         expected = forecasts(panel.result, self.config())
-        panel.source_identity = None
+        panel._clear()
         with patch.object(source, 'qualify_current', wraps=source.qualify_current) as recheck:
             self.assertTrue(panel.refresh_reference())
             recheck.assert_not_called()
@@ -104,16 +104,14 @@ class CurrentEnemyForecastReviewTests(unittest.TestCase):
 
     def test_table_numbers_change_without_resetting_branch_fold_or_selected_enemy(self):
         p=CurrentBattlePanel(self.stage['id']);self.addCleanup(p.close)
-        p.set_context(self.config());tree=p.enemy_overview.tree
-        group=tree.topLevelItem(0);group.setExpanded(False)
+        p.set_context(self.config());p.enemy_overview.reading["expanded"]=[]
         enemy=p.result['enemies'][0];p.enemy_choices.select_value(enemy['key'])
-        before=p.enemy_player.toPlainText();p.set_context(self.config(zone='zone_2'))
-        self.assertEqual(p.enemy_key,enemy['key']);self.assertNotEqual(before,p.enemy_player.toPlainText())
-        self.assertFalse(tree.topLevelItem(0).isExpanded())
+        before=section_text(p.enemy_player);p.set_context(self.config(zone='zone_2'))
+        self.assertEqual(p.enemy_key,enemy['key']);self.assertNotEqual(before,section_text(p.enemy_player))
+        self.assertEqual(p.enemy_overview.reading["expanded"],[])
         p.enemy_combo.setCurrentIndex(0)
-        rows=[tree.topLevelItem(i).child(j)for i in range(tree.topLevelItemCount())for j in range(tree.topLevelItem(i).childCount())]
-        item=next(row for row in rows if row.data(0,Qt.ItemDataRole.UserRole)==enemy['key'])
-        self.assertNotEqual(item.text(1),'未知')
+        item=next(c for g in p.enemy_overview.document.sections if g.key.startswith("tier-") for c in g.cards if c.actions[0].key=="enemy:"+enemy["key"])
+        self.assertIn("生命 ",item.text)
 
     def test_source_loss_clears_subtotals_and_recovery_uses_current_conditions(self):
         p=CurrentBattlePanel(self.stage['id']);self.addCleanup(p.close);p.set_context(self.config())

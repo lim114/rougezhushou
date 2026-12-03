@@ -10,7 +10,7 @@ class Harness(QWidget):
  open_operators=CompactAssistant.open_operators
  open_chat=CompactAssistant.open_chat
  def __init__(self):
-  super().__init__();self.owner=QMainWindow();self.owner.diagnostic_layout=False;self.owner.workspace=PlayerWorkspace();self.owner.setCentralWidget(self.owner.workspace);self.workspace_popup=None;self.reference_window=ReferenceWindow(self);self.active_popup=None
+  super().__init__();self.owner=QMainWindow();self.owner.ensure_workspace=lambda:None;self.owner.diagnostic_layout=False;self.owner.workspace=PlayerWorkspace();self.owner.setCentralWidget(self.owner.workspace);self.workspace_popup=None;self.reference_window=ReferenceWindow(self);self.active_popup=None
  def present(self,p):
   shown=self.reference_window.present(p)
   if shown:self.active_popup=p

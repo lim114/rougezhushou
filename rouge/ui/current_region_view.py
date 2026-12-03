@@ -3,11 +3,10 @@ import json
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-                               QSpinBox, QListWidget, QListWidgetItem, QPlainTextEdit,
-                               QTabWidget, QPushButton, QComboBox)
+                               QSpinBox, QListWidget, QListWidgetItem, QPushButton, QComboBox)
 
 from rouge.data_ref import current_region_reference as model
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 def _truth_combo(name):
@@ -73,13 +72,7 @@ class CurrentRegionPanel(QWidget):
         wings.addWidget(self.wings, 1)
         declarations.addWidget(self.wings_row)
         layout.addWidget(self.declarations)
-        self.tabs = QTabWidget()
-        self.player = QPlainTextEdit()
-        self.technical = QPlainTextEdit()
-        for widget, title in ((self.player, '行动力与区域目标'), (self.technical, '完整原值与来源')):
-            widget.setReadOnly(True)
-            self.tabs.addTab(widget, title)
-        layout.addWidget(self.tabs, 1)
+        self.reader = CatalogDocument(self, "区域"); layout.addWidget(self.reader, 1)
         self.group.currentIndexChanged.connect(self._group_changed)
         self.entries.currentItemChanged.connect(self._selected)
         self.action_points.valueChanged.connect(self._declaration_changed)
@@ -133,9 +126,8 @@ class CurrentRegionPanel(QWidget):
         self.declarations.hide()
         self.goal_row.hide()
         self.wings_row.hide()
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False)
-        self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
+
 
     def refresh_reference(self, *_):
         fresh = model.catalog(self.group.currentData())
@@ -147,7 +139,7 @@ class CurrentRegionPanel(QWidget):
         if not same:
             self._reset_declarations()
             self.last_id = None
-            self.tabs.setCurrentIndex(0)
+
         self.result = fresh
         previous = self.entries.blockSignals(True)
         try:
@@ -182,8 +174,7 @@ class CurrentRegionPanel(QWidget):
                     '请选择区域，查看其入区行动力资料分项、文献印证与耗尽条件。\n'
                     '同名区域以“资料序号”区分；这不是地图层数，也不是自动识别到的当前区域。\n\n'
                     '资料数值不等于完整实际入区行动力。不会替换现有预算器，也不会改变本局记录或选择路线。')
-            replace_text(self.player, text, preserve=preserve)
-            replace_text(self.technical, json.dumps(self.result, ensure_ascii=False, indent=2), preserve=preserve)
+            self.reader.display(text, json.dumps(self.result, ensure_ascii=False, indent=2), preserve=preserve)
             return True
         fresh = model.reference(zone_id, **self._declaration_values(row))
         if fresh is None or fresh['source_identity'] != self.result['source_identity']:
@@ -194,8 +185,7 @@ class CurrentRegionPanel(QWidget):
         self.goal_row.setVisible(row['group'] != 'return')
         self.goal_label.setText('仅本页：已击败险路恶敌' if row['group'] == 'boss' else '仅本页：已抵达险路尽头')
         self.wings_row.setVisible(row['wings_applicable_reference'])
-        replace_text(self.player, model.player_text(fresh), preserve=preserve)
-        replace_text(self.technical, json.dumps(fresh, ensure_ascii=False, indent=2), preserve=preserve)
+        self.reader.display(model.player_text(fresh), json.dumps(fresh, ensure_ascii=False, indent=2), preserve=preserve)
         return True
 
     def _selected(self, item, *_):

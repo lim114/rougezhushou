@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def dispatch(module, tree):
-    """Mirror the eight catalogues whose keys are chosen by the player."""
+    """Include data providers still selected dynamically. UI routes use explicit imports."""
     tables = {node.targets[0].id: node.value for node in tree.body
               if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)}
     name = module.rsplit('.', 1)[-1]
@@ -21,31 +21,6 @@ def dispatch(module, tree):
         loop = next(n for n in loader.body if isinstance(n, ast.For))
         for _, filename in ast.literal_eval(loop.iter):
             yield 'rouge.data_ref.' + Path(filename).stem
-    elif name == 'battle_enemy_readers':
-        for entry in tables['_READERS'].values:
-            provider = ast.literal_eval(entry.args[0])
-            yield 'rouge.data_ref.' + provider
-            yield 'rouge.ui.' + provider.removesuffix('_reference') + '_view'
-    elif name == 'battle_tool_readers':
-        for key in ('TOOLS', 'POSITIONS'):
-            for entry in ast.literal_eval(tables[key]).values():
-                yield 'rouge.ui.' + entry[0]
-    elif name == 'documented_readers':
-        for provider, _, _ in ast.literal_eval(tables['READERS']):
-            yield 'rouge.data_ref.' + provider
-            yield 'rouge.ui.' + provider.removesuffix('_reference') + '_view'
-        yield 'rouge.ui.documented_event_flow_view'
-        yield 'rouge.ui.box_event_view'
-    elif name in ('current_node_readers_view', 'current_event_directory_view'):
-        if name == 'current_event_directory_view':
-            yield 'rouge.ui.documented_event_flow_view'
-            sibling = ROOT / 'rouge/ui/current_node_readers_view.py'
-            table = next(n.value for n in ast.parse(sibling.read_bytes()).body
-                         if isinstance(n, ast.Assign) and n.targets[0].id == 'READERS')
-        else:
-            table = tables['READERS']
-        for entry in ast.literal_eval(table).values():
-            yield 'rouge.ui.' + entry[0]
     elif name in ('current_node_readers', 'current_event_directory', 'current_named_reward_origins'):
         key = 'PROVIDER_MODULES' if name == 'current_named_reward_origins' else 'PROVIDERS'
         for provider in ast.literal_eval(tables[key]).values():

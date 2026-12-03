@@ -3,11 +3,10 @@ import json
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QComboBox, QDialog, QHBoxLayout, QLabel, QLineEdit,
-                               QListWidget, QListWidgetItem, QPlainTextEdit,
-                               QPushButton, QTabWidget, QVBoxLayout, QWidget)
+                               QListWidget, QListWidgetItem, QPushButton, QVBoxLayout, QWidget)
 
 from rouge.data_ref import current_initial_recruit as model
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentInitialRecruitPanel(QWidget):
@@ -53,13 +52,7 @@ class CurrentInitialRecruitPanel(QWidget):
             self.other_exploration.addItem(label, value)
         declaration.addWidget(self.other_exploration)
         layout.addWidget(self.declaration_row)
-        self.tabs = QTabWidget()
-        self.player = QPlainTextEdit()
-        self.technical = QPlainTextEdit()
-        for reader, label in ((self.player, '招募内容与条件'), (self.technical, '原值与来源')):
-            reader.setReadOnly(True)
-            self.tabs.addTab(reader, label)
-        layout.addWidget(self.tabs, 1)
+        self.reader = CatalogDocument(self, "初次招募"); layout.addWidget(self.reader, 1)
         self.related_box = QWidget()
         related_layout = QVBoxLayout(self.related_box)
         related_layout.setContentsMargins(0, 0, 0, 0)
@@ -123,9 +116,8 @@ class CurrentInitialRecruitPanel(QWidget):
         self._reset_declaration()
         self.declaration_row.hide()
         self._clear_related()
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False)
-        self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
+
 
     def refresh_reference(self, *_):
         fresh = model.catalog(self.kind.currentData(), self.scope.currentData(), self.search.text())
@@ -140,7 +132,7 @@ class CurrentInitialRecruitPanel(QWidget):
         if not same or selected is None:
             self._reset_declaration()
             self.last_target = None
-            self.tabs.setCurrentIndex(0)
+
         self.result = fresh
         old = self.entries.blockSignals(True)
         try:
@@ -166,14 +158,11 @@ class CurrentInitialRecruitPanel(QWidget):
             self._reset_declaration()
             self.declaration_row.hide()
             self._clear_related()
-            replace_text(self.player,
-                         '请选择开局配置或招募组合。\n\n'
+            self.reader.display('请选择开局配置或招募组合。\n\n'
                          '开局配置可打开原资料明确列出的组合；组合可返回所有明确引用它的开局配置。\n'
                          '常规行动按保密等级分开，实践者列表按原记录的年份、月份和名称分开。\n'
                          '当前21份初始配置只引用14份组合中的10份；另外4份支援作战保留在“尚未关联”分支，不能猜作未来月份。\n\n'
-                         '黑流树海的“随心所欲”说明为5星临时招募保证，通用攻略旧4星说法单独保留。实际账户解锁与随机人选仍需游戏确认。',
-                         preserve=preserve)
-            replace_text(self.technical, '', preserve=preserve)
+                         '黑流树海的“随心所欲”说明为5星临时招募保证，通用攻略旧4星说法单独保留。实际账户解锁与随机人选仍需游戏确认。', '', preserve=preserve)
             return True
         if (type(target) is not dict or set(target) != {'kind', 'key'}
                 or target['kind'] != self.kind.currentData()
@@ -191,7 +180,7 @@ class CurrentInitialRecruitPanel(QWidget):
         self.declaration_row.setVisible(random)
         if not random:
             self._reset_declaration()
-        replace_text(self.player, model.player_text(fresh), preserve=preserve)
+        player_text = model.player_text(fresh)
         technical = {'target': fresh['target'], 'row': fresh['row'], 'related': fresh['related'],
                      'source_identity': fresh['source_identity'], 'source_scope': fresh['data']['source_scope'],
                      'actual_unlocked': fresh['actual_unlocked'], 'actual_eligible': fresh['actual_eligible'],
@@ -199,7 +188,7 @@ class CurrentInitialRecruitPanel(QWidget):
                      'listed_unlock_description_matches': fresh['listed_unlock_description_matches']}
         if random:
             technical['separate_original_documents'] = fresh['documents']
-        replace_text(self.technical, json.dumps(technical, ensure_ascii=False, indent=2), preserve=preserve)
+        self.reader.display(player_text, json.dumps(technical, ensure_ascii=False, indent=2), preserve=preserve)
         self.related.clear()
         for row in fresh['related']:
             item = QListWidgetItem(row['label'])
@@ -266,7 +255,7 @@ class CurrentInitialRecruitPanel(QWidget):
         target = self.selected_target()
         if target != self.last_target:
             self._reset_declaration()
-            self.tabs.setCurrentIndex(0)
+
         self.last_target = target
         self._render(target, preserve=False)
 

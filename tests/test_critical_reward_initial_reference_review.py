@@ -1,3 +1,4 @@
+from tests.catalog_reading import player_text, source_text
 import unittest
 from unittest.mock import patch
 
@@ -29,8 +30,8 @@ class CriticalRewardInitialReferenceTests(unittest.TestCase):
         self.addCleanup(panel.close)
         self.assertEqual(read.call_count, 1)
         self.assertIsNone(panel.result)
-        self.assertEqual(panel.player.toPlainText(), model.UNAVAILABLE)
-        self.assertEqual(panel.technical.toPlainText(), '')
+        self.assertEqual(player_text(panel.reader), model.UNAVAILABLE)
+        self.assertEqual(source_text(panel.reader), '')
         self.assertFalse(panel.flow_button.isEnabled())
 
     def test_later_refresh_reads_current_source_and_clears_previous_result(self):
@@ -41,7 +42,7 @@ class CriticalRewardInitialReferenceTests(unittest.TestCase):
             self.assertFalse(panel.refresh_reference())
         read.assert_called_once_with('relics', panel.item_id, panel.values())
         self.assertIsNone(panel.result)
-        self.assertEqual(panel.technical.toPlainText(), '')
+        self.assertEqual(source_text(panel.reader), '')
         self.assertFalse(panel.flow_button.isEnabled())
 
 

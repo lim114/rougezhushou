@@ -1,4 +1,5 @@
 """Manual rule/region branches, relevant controls, reading and source recovery."""
+from tests.catalog_reading import player_text, source_text, mark_reading
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from copy import deepcopy
@@ -40,14 +41,14 @@ class CurrentPortalRulesView358Tests(unittest.TestCase):
         self.widget.fog.setCurrentIndex(self.widget.fog.findData('红雾'))
         self.assertEqual(self.widget.entries.count(), 4)
         self.assertIsNone(self.widget.selected_key)
-        self.assertIn('四种候选之一', self.widget.player.toPlainText())
+        self.assertIn('四种候选之一', player_text(self.widget.reader))
 
     def test_rule_specific_conditions_never_appear_on_unrelated_rules(self):
         self.choose('variation_7')
         self.assertFalse(self.widget.floor_controls.isHidden())
         self.assertTrue(self.widget.refresh_controls.isHidden())
         self.widget.floor.setCurrentIndex(self.widget.floor.findData(3))
-        self.assertIn('不在文献列出的', self.widget.player.toPlainText())
+        self.assertIn('不在文献列出的', player_text(self.widget.reader))
         self.choose('variation_5')
         self.assertTrue(self.widget.floor_controls.isHidden())
         self.assertFalse(self.widget.refresh_controls.isHidden())
@@ -55,7 +56,7 @@ class CurrentPortalRulesView358Tests(unittest.TestCase):
         self.widget.node_type.setCurrentIndex(self.widget.node_type.findData('BATTLE_SHOP'))
         self.assertFalse(self.widget.shop_controls.isHidden())
         self.widget.completed_shop.setCurrentIndex(self.widget.completed_shop.findData(True))
-        self.assertIn('不参加这条刷新规则', self.widget.player.toPlainText())
+        self.assertIn('不参加这条刷新规则', player_text(self.widget.reader))
         self.choose('variation_1')
         self.assertTrue(self.widget.floor_controls.isHidden())
         self.assertTrue(self.widget.refresh_controls.isHidden())
@@ -64,26 +65,21 @@ class CurrentPortalRulesView358Tests(unittest.TestCase):
         self.choose('variation_8')
         self.widget.floor.setCurrentIndex(self.widget.floor.findData(4))
         self.widget.resize(620, 350); self.app.processEvents()
-        before = []
-        for index, reader in enumerate((self.widget.player, self.widget.technical)):
-            self.widget.tabs.setCurrentIndex(index); self.app.processEvents()
-            bar = reader.verticalScrollBar(); self.assertGreater(bar.maximum(), 0)
-            bar.setValue(max(1, bar.maximum() // 2)); before.append(bar.value())
+        before = mark_reading(self.widget.reader)
         self.assertTrue(self.widget.refresh_reference()); self.app.processEvents()
         self.assertEqual(self.widget.selected_key, 'variation_8')
         self.assertEqual(self.widget.floor.currentData(), 4)
-        self.assertEqual(self.widget.tabs.currentIndex(), 1)
-        self.assertEqual([reader.verticalScrollBar().value() for reader in (self.widget.player, self.widget.technical)], before)
+        self.assertEqual(before, (self.widget.reader.document, self.widget.reader.reading))
 
     def test_region_branch_preserves_all_nineteen_names_and_three_tables_without_fog(self):
         self.widget.branch.setCurrentIndex(self.widget.branch.findData('refresh'))
         self.assertEqual(self.widget.entries.count(), 19)
         self.assertTrue(self.widget.fog.isHidden())
         self.choose('zone_portal_normal_5_1')
-        self.assertIn('不期而遇', self.widget.player.toPlainText())
-        self.assertIn('不是所有乌托邦的通用节点池', self.widget.player.toPlainText())
+        self.assertIn('不期而遇', player_text(self.widget.reader))
+        self.assertIn('不是所有乌托邦的通用节点池', player_text(self.widget.reader))
         self.choose('zone_portal_normal_1_1')
-        self.assertIn('未列独立刷新表', self.widget.player.toPlainText())
+        self.assertIn('未列独立刷新表', player_text(self.widget.reader))
         self.assertTrue(self.widget.floor_controls.isHidden())
 
     def test_source_loss_closes_owned_source_and_recovery_requires_manual_choice(self):
@@ -98,7 +94,7 @@ class CurrentPortalRulesView358Tests(unittest.TestCase):
         self.app.processEvents()
         self.assertFalse(child.isVisible())
         self.assertIsNone(self.widget.result)
-        self.assertEqual(self.widget.technical.toPlainText(), '')
+        self.assertEqual(source_text(self.widget.reader), '')
         self.assertFalse(self.widget.source_button.isEnabled())
         self.assertTrue(self.widget.refresh_reference())
         self.assertIsNone(self.widget.selected_key)

@@ -2,7 +2,7 @@ from copy import deepcopy
 from unittest.mock import patch,Mock
 import unittest
 from PySide6.QtWidgets import QPushButton
-from PySide6.QtGui import QTextCursor
+from tests.test_web_reference_host import js, wait
 from rouge.data_ref import current_battle_reference as model
 from rouge.ui import player_calculation_target as route
 from tests import test_state_calculation_updates as fixture
@@ -18,13 +18,24 @@ class CalculationTargetTests(unittest.TestCase):
  def opened(self):
   self.assertTrue(self.window.open_calculation_target());self.qt.processEvents();return self.window.compact_window.reference_window.pages.currentWidget()
  def test_exact_target_enemy_opens_in_shared_host_without_changing_calculation(self):
-  w=self.window;e=self.target();before=deepcopy(w.damage_result);state=deepcopy(w.run.state);page=self.opened();c=w.compact_window;self.assertIs(page.source_parent,c.workspace_popup);self.assertEqual(page.panel.stage_id,'ro6_n_2_3');self.assertEqual(page.panel.enemy_key,e['key']);self.assertEqual(page.panel.tabs.currentIndex(),1);self.assertEqual(page.panel.run_config,{});self.assertGreaterEqual(page.panel.enemy_player.viewport().visibleRegion().boundingRect().height(),4*page.panel.enemy_player.fontMetrics().lineSpacing());self.assertEqual(w.damage_result,before);self.assertEqual(w.run.state,state)
+  w=self.window;e=self.target();before=deepcopy(w.damage_result);state=deepcopy(w.run.state);page=self.opened();c=w.compact_window;self.assertIs(page.source_parent,c.workspace_popup);self.assertEqual(page.panel.stage_id,'ro6_n_2_3');self.assertEqual(page.panel.enemy_key,e['key']);self.assertEqual(page.panel.tabs.currentIndex(),1);self.assertEqual(page.panel.run_config,{});host=c.reference_window.web_host
+  self.assertIs(host.active,page.panel.enemy_player)
+  self.assertTrue(host.web_view.isVisible())
+  wait(self.qt,lambda:js(self.qt,host.local_page,"!!document.querySelector('article p')"))
+  lines=js(self.qt,host.local_page,"(innerHeight-document.querySelector('header').offsetHeight)/parseFloat(getComputedStyle(document.querySelector('article p')).lineHeight)")
+  self.assertGreaterEqual(lines,4)
+  self.assertEqual(w.damage_result,before);self.assertEqual(w.run.state,state)
   next(b for b in page.header.findChildren(QPushButton)if b.text()=='返回计算').click();self.assertIs(c.reference_window.pages.currentWidget(),c.workspace_popup);self.assertIs(w.workspace.currentWidget(),w.damage_page);self.assertEqual(w.damage_result,before)
  def test_enemy_default_copy_is_short_and_full_notes_can_be_opened(self):
-  self.target();p=self.opened().panel;text=p.enemy_player.toPlainText();self.assertIn('预计面板：待补齐当前版本修正。',text);self.assertNotIn('【适用提醒】',text);self.assertNotIn('不代表被击倒',text)
-  enemy=next(e for e in p.result['enemies']if e['key']==p.enemy_key);full=model.enemy_text(enemy,p.enemy_forecasts.get(p.enemy_key));p.details_toggle.setChecked(True);self.assertEqual(p.enemy_player.toPlainText(),full);self.assertIn('【适用提醒】',p.enemy_player.toPlainText());p.details_toggle.setChecked(False);self.assertEqual(p.enemy_player.toPlainText(),text)
+  self.target();p=self.opened().panel;text=p.enemy_player.document.sections[0].cards[0].text;self.assertIn('预计面板：待补齐当前版本修正。',text);self.assertNotIn('【适用提醒】',text);self.assertNotIn('不代表被击倒',text)
+  enemy=next(e for e in p.result['enemies']if e['key']==p.enemy_key);full=model.enemy_text(enemy,p.enemy_forecasts.get(p.enemy_key));p.details_toggle.setChecked(True);self.assertEqual(p.enemy_player.document.sections[0].cards[0].text,full);self.assertIn('【适用提醒】',p.enemy_player.document.sections[0].cards[0].text);p.details_toggle.setChecked(False);self.assertEqual(p.enemy_player.document.sections[0].cards[0].text,text)
  def test_reopen_keeps_original_reader_query_manual_enemy_and_reading(self):
-  w=self.window;self.target();page=self.opened();p=page.panel;other=p.result['enemies'][1];p.enemy_choices.select_value(other['key'],emit=True);p.enemy_search.setText(other['name']);p.tabs.setCurrentIndex(1);cursor=p.enemy_player.textCursor();cursor.setPosition(2);cursor.setPosition(5,QTextCursor.MoveMode.KeepAnchor);p.enemy_player.setTextCursor(cursor);selected=cursor.selectedText();w.compact_window.open_full(w.damage_page);self.assertIs(self.opened(),page);self.assertEqual(p.enemy_search.text(),other['name']);self.assertEqual(p.enemy_key,other['key']);self.assertEqual(p.enemy_player.textCursor().selectedText(),selected)
+  w=self.window;self.target();page=self.opened();p=page.panel;other=p.result['enemies'][1];p.enemy_choices.select_value(other['key'],emit=True);p.enemy_search.setText(other['name']);p.tabs.setCurrentIndex(1);web=w.compact_window.reference_window.web_host.local_page
+  wait(self.qt,lambda:js(self.qt,web,"!!document.querySelector('article p')"))
+  selected=js(self.qt,web,"(()=>{const n=document.querySelector('article p').firstChild,s=getSelection();s.setBaseAndExtent(n,2,n,5);return s.toString()})()")
+  self.assertTrue(selected)
+  wait(self.qt,lambda:bool(p.enemy_player.reading.get("selection")))
+  w.compact_window.open_full(w.damage_page);self.assertIs(self.opened(),page);self.assertEqual(p.enemy_search.text(),other['name']);self.assertEqual(p.enemy_key,other['key']);wait(self.qt,lambda:js(self.qt,web,"getSelection().toString()")==selected)
  def test_target_change_expires_reference_and_map_descendant(self):
   w=self.window;self.target();page=self.opened();self.assertTrue(page.panel.open_map_positions());mapped=w.compact_window.reference_window.pages.currentWidget();w.compact_window.open_full(w.damage_page);self.target('ro6_n_1_1');host=w.compact_window.reference_window;host.navigate(host.cursor-1);self.assertNotIn(page,host.history);self.assertNotIn(mapped,host.history);self.assertIs(host.pages.currentWidget(),w.compact_window.workspace_popup)
  def test_calculation_mode_change_expires_target_reader(self):

@@ -1,4 +1,3 @@
-from importlib import import_module
 from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
@@ -13,14 +12,14 @@ class MechanismReaderWindowsReview(unittest.TestCase):
  def setUpClass(cls):
   cls.qt=QApplication.instance()or QApplication([]);cls.fixtures=[]
   for name,spec in readers._READERS.items():
-   model=import_module('rouge.data_ref.'+spec.provider);sid=model.STAGES[0];ref=model.reference(sid);row=(ref.get('rows')or ref.get('entities'))[0];key=row['enemy_key']if name=='boss_documents'else row['key'];view=import_module('rouge.ui.'+spec.provider.removesuffix('_reference')+'_view');cls.fixtures.append((name,getattr(view,spec.dialog),sid,key))
+   model=spec.provider;sid=model.STAGES[0];ref=model.reference(sid);row=(ref.get('rows')or ref.get('entities'))[0];key=row['enemy_key']if name=='boss_documents'else row['key'];cls.fixtures.append((name,spec.dialog,sid,key))
  def dialog(self,fixture,show=True):
   _,ctor,sid,key=fixture;d=ctor(sid,key);self.addCleanup(d.deleteLater)
   if show:d.show();QTest.qWait(20)
   return d
  def test_all_seven_actual_dialogs_share_frame_theme_size_and_four_readable_lines(self):
   for fixture in self.fixtures:
-   d=self.dialog(fixture);self.assertIsInstance(d,PlayerDialog);self.assertEqual(d.objectName(),'mapReferenceWindow');area=d.screen().availableGeometry();self.assertEqual((d.width(),d.height()),(min(760,area.width()-40),min(600,area.height()-40)));self.assertTrue(d.rect().contains(d.titleBar.closeBtn.geometry()));self.assertTrue(all(not b.autoDefault()for b in d.findChildren(QPushButton)));self.assertIsNotNone(d.panel.result);self.assertGreaterEqual(d.panel.player.viewport().visibleRegion().boundingRect().height(),4*d.panel.player.fontMetrics().lineSpacing());d.reject()
+   d=self.dialog(fixture);self.assertIsInstance(d,PlayerDialog);self.assertEqual(d.objectName(),'mapReferenceWindow');area=d.screen().availableGeometry();self.assertEqual((d.width(),d.height()),(min(760,area.width()-40),min(600,area.height()-40)));self.assertTrue(d.rect().contains(d.titleBar.closeBtn.geometry()));self.assertTrue(all(not b.autoDefault()for b in d.findChildren(QPushButton)));self.assertIsNotNone(d.panel.result);self.assertGreaterEqual(d.web_host.web_view.height(),4*d.panel.reader.fontMetrics().lineSpacing());d.reject()
  def test_normal_close_and_hidden_owner_close_each_clear_exactly_once(self):
   for fixture in self.fixtures:
    for route in('close','owner_hidden'):

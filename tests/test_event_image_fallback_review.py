@@ -1,10 +1,15 @@
-from types import SimpleNamespace
-from unittest.mock import patch
 import unittest
-from PySide6.QtCore import QByteArray, QBuffer, QIODevice
+from hashlib import sha256
+from unittest.mock import patch
+
+from PySide6.QtCore import QBuffer, QByteArray, QIODevice
 from PySide6.QtGui import QImage
-from PySide6.QtWidgets import QApplication, QLabel, QWidget
-from rouge.ui import current_agency_view as agency, current_peace_view as peace, current_scout_view as scout, current_shadow_view as shadow
+from PySide6.QtWidgets import QApplication
+
+from rouge.ui import current_agency_view as agency
+from rouge.ui import current_peace_view as peace
+from rouge.ui import current_scout_view as scout
+from rouge.ui import current_shadow_view as shadow
 
 
 class ImageFallbackReviewTests(unittest.TestCase):
@@ -12,86 +17,69 @@ class ImageFallbackReviewTests(unittest.TestCase):
     def setUpClass(cls):
         cls.qt = QApplication.instance() or QApplication([])
         image = QImage(8, 8, QImage.Format.Format_ARGB32)
-        image.fill(0xffeeeeee)
+        image.fill(0xFFEEEEEE)
         data = QByteArray()
         buffer = QBuffer(data)
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
-        image.save(buffer, 'PNG')
+        image.save(buffer, "PNG")
         cls.png = bytes(data)
 
     def test_reward_cards_valid_bad_missing_and_hidden(self):
-        cases = ((peace, peace.CurrentPeacePanel._update_specific, 'shows_reward', 'reward_icon', 'reward_card'),
-                 (scout, scout.CurrentScoutPanel._update_return_card, 'shows_return_item', 'return_icon', 'return_card'),
-                 (shadow, shadow.CurrentShadowPanel._update_reward, 'shows_reward', 'reward_icon', 'reward_card'))
-        for module, update, predicate, icon_name, card_name in cases:
-            label, card = QLabel(), QWidget()
-            panel = SimpleNamespace(result={'test': True}, scene_id='scene', choice_id='choice', completion_controls=QWidget())
-            setattr(panel, icon_name, label)
-            setattr(panel, card_name, card)
-            for raw in (self.png, b'broken image', None):
-                with self.subTest(module=module.__name__, raw=raw is None), patch.object(module.model, predicate, return_value=True), patch.object(module.model, 'icon_bytes', return_value=raw) as read:
-                    update(panel, {'role': 'join'})
+        from rouge.ui import current_reconstruction_view as reconstruction
+        from rouge.ui import current_resting_view as resting
+        from tests.event_document_checks import pictures
+
+        for module, cls, predicate in (
+            (peace, peace.CurrentPeacePanel, "shows_reward"),
+            (scout, scout.CurrentScoutPanel, "shows_return_item"),
+            (shadow, shadow.CurrentShadowPanel, "shows_reward"),
+            (reconstruction, reconstruction.CurrentReconstructionPanel, "shows_reward"),
+            (resting, resting.CurrentRestingPanel, "shows_reward"),
+        ):
+            panel = cls()
+            self.addCleanup(panel.close)
+            for raw in (self.png, b"broken image", None):
+                with (
+                    self.subTest(reader=cls.__name__, missing=raw is None),
+                    patch.object(module.model, predicate, return_value=True),
+                    patch.object(module.model, "icon_bytes", return_value=raw) as read,
+                ):
+                    panel.render()
                     read.assert_called_once_with()
-                    self.assertFalse(card.isHidden())
-                    if raw == self.png:
-                        self.assertFalse(label.pixmap().isNull())
+                    (card,) = pictures(panel)
+                    self.assertTrue(card.title)
+                    self.assertEqual(bool(card.image), raw == self.png)
+                    if card.image:
+                        self.assertTrue(card.image.endswith("?sha256=" + sha256(raw).hexdigest()))
                     else:
-                        self.assertIn('图片暂缺', label.text())
-                        self.assertTrue(label.pixmap().isNull())
-            with patch.object(module.model, predicate, return_value=False), patch.object(module.model, 'icon_bytes') as read:
-                update(panel, None)
+                        self.assertIn("图片暂缺", card.text)
+            with (
+                patch.object(module.model, predicate, return_value=False),
+                patch.object(module.model, "icon_bytes") as read,
+            ):
+                panel.render()
                 read.assert_not_called()
-                self.assertTrue(card.isHidden())
-                self.assertEqual(label.text(), '')
+                self.assertFalse(pictures(panel))
 
     def test_profession_pair_valid_bad_missing_and_hidden(self):
-        panel = SimpleNamespace(offer_controls=QWidget(), pair_icons=[QLabel(), QLabel()], pair_label=QLabel())
-        choice = {'role': 'promoted', 'profession_pair': ['先锋', '近卫']}
-        for raw in (self.png, b'broken image', None):
-            with self.subTest(raw=raw is None), patch.object(agency.model, 'icon_bytes', return_value=raw) as read:
-                agency.CurrentAgencyPanel._update_professions(panel, choice)
+        panel = agency.CurrentAgencyPanel()
+        self.addCleanup(panel.close)
+        choice = {"role": "promoted", "profession_pair": ["先锋", "近卫"]}
+        for raw in (self.png, b"broken image", None):
+            with (
+                self.subTest(missing=raw is None),
+                patch.object(agency.model, "icon_bytes", return_value=raw) as read,
+            ):
+                label, *cards = panel.extra_cards(choice)
                 self.assertEqual(read.call_count, 2)
-                self.assertIn('先锋或近卫', panel.pair_label.text())
-                for label in panel.pair_icons:
-                    if raw == self.png:
-                        self.assertFalse(label.pixmap().isNull())
+                self.assertIn("先锋或近卫", label.title)
+                self.assertEqual([c.title for c in cards], choice["profession_pair"])
+                for card in cards:
+                    self.assertEqual(bool(card.image), raw == self.png)
+                    if card.image:
+                        self.assertTrue(card.image.endswith("?sha256=" + sha256(raw).hexdigest()))
                     else:
-                        self.assertIn('图标暂缺', label.text())
-                        self.assertTrue(label.pixmap().isNull())
-        with patch.object(agency.model, 'icon_bytes') as read:
-            agency.CurrentAgencyPanel._update_professions(panel, None)
+                        self.assertIn("图片暂缺", card.text)
+        with patch.object(agency.model, "icon_bytes") as read:
+            self.assertFalse(panel.extra_cards(None))
             read.assert_not_called()
-            self.assertTrue(panel.offer_controls.isHidden())
-            self.assertEqual(panel.pair_label.text(), '')
-            self.assertTrue(all(label.text() == '' for label in panel.pair_icons))
-
-    def test_reconstruction_and_resting_reward_images_follow_visibility(self):
-        from PySide6.QtWidgets import QPushButton
-        from rouge.ui import current_reconstruction_view as reconstruction, current_resting_view as resting
-        for module, cls, gate in ((reconstruction, reconstruction.CurrentReconstructionPanel, 'catalogue_allowed'),
-                                  (resting, resting.CurrentRestingPanel, 'conflicting_original_target')):
-            panel = SimpleNamespace(result={'fixture': True}, scene_id='scene', choice_id='choice',
-                natural_controls=QWidget(), reward_icon=QLabel(), reward_card=QWidget(),
-                catalogue_button=QPushButton(), catalogue_dialog=None,
-                allow_original_popup=True, original_button=QPushButton(), original_dialog=None,
-                next_button=QPushButton())
-            choice = {'role': 'restore', 'explicit_next_conflict': False}
-            with patch.object(module.model, gate, return_value=False):
-                for raw in (self.png, b'broken image', None):
-                    with self.subTest(module=module.__name__, missing=raw is None), \
-                         patch.object(module.model, 'shows_reward', return_value=True), \
-                         patch.object(module.model, 'icon_bytes', return_value=raw) as read:
-                        cls._update_specific(panel, choice)
-                        read.assert_called_once_with()
-                        self.assertFalse(panel.reward_card.isHidden())
-                        if raw == self.png:
-                            self.assertFalse(panel.reward_icon.pixmap().isNull())
-                        else:
-                            self.assertIn('图片暂缺', panel.reward_icon.text())
-                            self.assertTrue(panel.reward_icon.pixmap().isNull())
-                with patch.object(module.model, 'shows_reward', return_value=False), \
-                     patch.object(module.model, 'icon_bytes') as read:
-                    cls._update_specific(panel, None)
-                    read.assert_not_called()
-                    self.assertTrue(panel.reward_card.isHidden())
-                    self.assertEqual(panel.reward_icon.text(), '')

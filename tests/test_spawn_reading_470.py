@@ -1,14 +1,13 @@
 """Readable original spawn settings and keyboard-to-map navigation."""
+from tests.battle_document_assertions import section_text
 from copy import deepcopy
 from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QTextCursor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from rouge.data_ref import current_battle_reference as model
 from rouge.ui.current_battle_view import CurrentBattlePanel
-from rouge.ui.mechanism_reading import MechanismTextBrowser
 from rouge.ui.player_spawn_filters import record_text
 
 
@@ -38,12 +37,12 @@ class SpawnReadingTests(unittest.TestCase):
         self.assertEqual(a,before)
 
     def test_short_body_and_complete_original_notes_keep_the_same_parameters(self):
-        p=self.panel();p.actions.setCurrentRow(0);self.assertIsInstance(p.action_player,MechanismTextBrowser)
-        action=next(a for a in p.result['actions']if a['key']==p.action_key);short=p.action_player.toPlainText();full=model.action_text(action)
+        p=self.panel();p.actions.setCurrentRow(0);self.assertIsNotNone(p.action_player.document)
+        action=next(a for a in p.result['actions']if a['key']==p.action_key);short=section_text(p.action_player);full=model.action_text(action)
         self.assertLess(len(short),len(full));self.assertIn('开场后的出怪时刻：待核对。',short)
         self.assertIn('本条配置数量：'+model.number(action['raw'].get('count')),short)
-        p.details_toggle.setChecked(True);self.assertEqual(p.action_player.toPlainText(),full)
-        p.details_toggle.setChecked(False);self.assertEqual(p.action_player.toPlainText(),short)
+        p.details_toggle.setChecked(True);self.assertEqual(section_text(p.action_player),full)
+        p.details_toggle.setChecked(False);self.assertEqual(section_text(p.action_player),short)
 
     def test_keyboard_activation_opens_exact_selected_action_positions(self):
         p=self.panel();i=next(i for i,a in enumerate(p.result['actions'])if a['raw']['actionType']=='SPAWN')
@@ -53,15 +52,15 @@ class SpawnReadingTests(unittest.TestCase):
         self.assertTrue(child.isVisible());self.assertEqual((child.panel.stage_id,child.panel.action_key),(p.stage_id,key))
 
     def test_same_source_refresh_keeps_action_reading_and_split_sizes(self):
-        p=self.panel();p.actions.setCurrentRow(0);cursor=p.action_player.textCursor();cursor.setPosition(2);cursor.setPosition(8,QTextCursor.MoveMode.KeepAnchor);p.action_player.setTextCursor(cursor);p.action_player.verticalScrollBar().setValue(4)
-        before=(p.action_key,cursor.selectedText(),p.action_player.verticalScrollBar().value(),p.action_split.sizes())
+        p=self.panel();p.actions.setCurrentRow(0);p.action_player.reading["scroll"]=4
+        before=(p.action_key,p.action_player.document,p.action_player.reading["scroll"],p.action_split.sizes())
         self.assertTrue(p.refresh_reference());self.qt.processEvents()
-        self.assertEqual(before,(p.action_key,p.action_player.textCursor().selectedText(),p.action_player.verticalScrollBar().value(),p.action_split.sizes()))
+        self.assertEqual(before,(p.action_key,p.action_player.document,p.action_player.reading["scroll"],p.action_split.sizes()))
 
     def test_details_open_source_loss_clears_text_selection_and_position_entry(self):
         p=self.panel();p.actions.setCurrentRow(0);p.details_toggle.setChecked(True)
         with patch.object(model,'stage_reference',return_value=None):self.assertFalse(p.refresh_reference())
-        self.assertEqual(p.action_player.toPlainText(),'');self.assertIsNone(p.action_key);self.assertEqual(p.actions.count(),0);self.assertFalse(p.action_position_button.isEnabled())
+        self.assertEqual(section_text(p.action_player),'');self.assertIsNone(p.action_key);self.assertEqual(p.actions.count(),0);self.assertFalse(p.action_position_button.isEnabled())
         self.assertTrue(p.refresh_reference());self.assertIsNone(p.actions.currentItem())
 
     def test_filters_still_select_separate_main_branch_and_random_ranges(self):
@@ -78,7 +77,7 @@ class SpawnReadingTests(unittest.TestCase):
         self.assertEqual(reference['battle_source_identity'],p.result['source_identity'])
         i=next(i for i,a in enumerate(p.result['actions'])if len(a['predefined_candidates'])==1 and a['predefined_candidates'][0]['source_selector']in names)
         a=p.result['actions'][i];name=names[a['predefined_candidates'][0]['source_selector']]
-        self.assertIn(name,p.actions.item(i).text());p.actions.setCurrentRow(i);self.assertIn(name,p.action_player.toPlainText().splitlines()[0])
+        self.assertIn(name,p.actions.item(i).text());p.actions.setCurrentRow(i);self.assertIn(name,section_text(p.action_player).splitlines()[0])
         duplicate=deepcopy(a);duplicate['predefined_candidates']*=2
         self.assertEqual(record_text(duplicate,names).splitlines()[0],model.action_label(duplicate))
 

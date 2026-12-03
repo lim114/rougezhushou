@@ -5,9 +5,9 @@ import json
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                               QComboBox, QLineEdit, QListWidget, QListWidgetItem,
-                              QTabWidget, QPlainTextEdit, QPushButton, QSplitter)
+                              QPushButton, QSplitter)
 from rouge.data_ref import current_upgrade_tickets as model
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentUpgradeTicketsPanel(QWidget):
@@ -35,11 +35,7 @@ class CurrentUpgradeTicketsPanel(QWidget):
         splitter = QSplitter(); self.entries = QListWidget()
         self.entries.setAccessibleName('18份进阶券原项目录，同名券分别保留')
         splitter.addWidget(self.entries)
-        self.tabs = QTabWidget(); self.player = QPlainTextEdit(); self.technical = QPlainTextEdit()
-        for control in (self.player, self.technical): control.setReadOnly(True)
-        self.tabs.addTab(self.player, '用途、范围与取得说明')
-        self.tabs.addTab(self.technical, '完整原值与来源')
-        splitter.addWidget(self.tabs); splitter.setSizes([340, 780]); layout.addWidget(splitter, 1)
+        self.reader = CatalogDocument(self, "进阶券"); splitter.addWidget(self.reader); splitter.setSizes([340, 780]); layout.addWidget(splitter, 1)
         actions = QHBoxLayout()
         self.source_button = QPushButton('查看准确来源原文'); self.source_button.hide()
         self.recruit_button = QPushButton('另查招募券：用途、留存与取出')
@@ -66,7 +62,7 @@ class CurrentUpgradeTicketsPanel(QWidget):
         blocked = self.entries.blockSignals(True)
         try: self.entries.clear()
         finally: self.entries.blockSignals(blocked)
-        replace_text(self.player, '', preserve=False); replace_text(self.technical, '', preserve=False)
+        self.reader.clear_document()
         self.source_button.hide(); self.source_button.setEnabled(False); self.recruit_button.setEnabled(False)
         self.count.setText(model.UNAVAILABLE)
 
@@ -103,13 +99,12 @@ class CurrentUpgradeTicketsPanel(QWidget):
 
     def _show(self, fresh, *, preserve):
         self.result = deepcopy(fresh)
-        replace_text(self.player, model.player_text(fresh), preserve=preserve)
-        replace_text(self.technical, json.dumps(fresh, ensure_ascii=False, indent=2), preserve=preserve)
+        self.reader.display(model.player_text(fresh), json.dumps(fresh, ensure_ascii=False, indent=2), preserve=preserve)
         link = model.destination(self.ticket_id) if self.ticket_id else None
         self.source_button.setVisible(link is not None); self.source_button.setEnabled(link is not None)
         if link:
             self.source_button.setText('查看'+link['name']+'完整原文' if link['reader'] == 'relic' else '查看安全角落：查看无人机原文')
-        if not preserve: self.tabs.setCurrentIndex(0)
+
 
     def _refresh_children(self):
         for child in (self.source_dialog, self.recruit_dialog):

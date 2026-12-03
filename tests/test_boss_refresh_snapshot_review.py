@@ -1,3 +1,4 @@
+from tests.battle_document_assertions import section_text
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import unittest
@@ -17,15 +18,15 @@ class BossRefreshSnapshotReview(unittest.TestCase):
             panel = CurrentBossDocumentsPanel('ro6_b_6', '0')
             self.addCleanup(panel.close)
             self.assertEqual(read.call_count, 1)
-            before = panel.player.toPlainText()
+            before = section_text(panel.reader)
             read.reset_mock()
             self.assertTrue(panel.refresh_reference())
             self.assertEqual(read.call_count, 1)
-            self.assertEqual(panel.player.toPlainText(), before)
+            self.assertEqual(section_text(panel.reader), before)
         with patch.object(model, 'reference', return_value=None) as read:
             panel._render()
             read.assert_called_once()
-            self.assertEqual(panel.player.toPlainText(), model.UNAVAILABLE)
+            self.assertEqual(section_text(panel.reader), model.UNAVAILABLE)
 
     def test_document_family_dispatch_is_exact_and_unknown_is_error(self):
         from rouge.data_ref import boss_phase_reference, boss_cycle_reference, boss_hunt_reference, gold_boss_reference

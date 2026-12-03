@@ -1,4 +1,5 @@
 """Video-style floating toolbar, with persistent read-only panels opened on demand."""
+from functools import cached_property
 from rouge.core.resources import PROJECT as PACKAGE_PROJECT_ROOT
 from PySide6.QtCore import Qt,QPoint,Signal
 from PySide6.QtGui import QRegion
@@ -33,17 +34,16 @@ class CompactAssistant(QDialog):
 
     def attach(self,owner,hotkey_path):
         from rouge.ui.player_overview import overview_facts
-        from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
         if self.owner is None:
             self.owner=owner
             self.setParent(owner,self.windowFlags())
         by_name=self.actions_by_name
-        self.reference_window=ReferenceWindow(self)
+        self._reference_window=None
         self.overlay_web_pages={}
-        overview=QWidget();layout=QVBoxLayout(overview);self.context=QLabel();self.context.setWordWrap(True);layout.addWidget(self.context);grid=QGridLayout();self.cards={}
+        overview=QWidget(self);overview.hide();layout=QVBoxLayout(overview);self.context=QLabel();self.context.setWordWrap(True);layout.addWidget(self.context);grid=QGridLayout();self.cards={}
         for i,name in enumerate(overview_facts(owner.run.state)):
             value=QLabel();value.setWordWrap(True);self.cards[name]=value;grid.addWidget(QLabel(name),i//2*2,i%2);grid.addWidget(value,i//2*2+1,i%2)
-        layout.addLayout(grid);self.scene_button=QPushButton('最近节点 · 事件、关卡与敌人资料');self.scene_button.clicked.connect(self.open_scene_battle);layout.addWidget(self.scene_button);self.scene_popup=None;self.exchange_popup=None;self.replay_popup=None;self.replay_button=QPushButton('查看本局读取记录');self.replay_button.clicked.connect(self.open_replay);layout.addWidget(self.replay_button);self.team_popup=None;self.team_button=QPushButton('本局队伍 · 职业与培养');self.team_button.clicked.connect(self.open_team);layout.addWidget(self.team_button);self.overview_popup=ToolPage('本局概况',overview,self,on_show=self.refresh);self.overview_popup.resize(460,350)
+        layout.addLayout(grid);self.scene_button=QPushButton('最近节点 · 事件、关卡与敌人资料');self.scene_button.clicked.connect(self.open_scene_battle);layout.addWidget(self.scene_button);self.scene_popup=None;self.exchange_popup=None;self.replay_popup=None;self.replay_button=QPushButton('查看本局读取记录');self.replay_button.clicked.connect(self.open_replay);layout.addWidget(self.replay_button);self.team_popup=None;self.team_button=QPushButton('本局队伍 · 职业与培养');self.team_button.clicked.connect(self.open_team);layout.addWidget(self.team_button);self.overview_content=overview
         settings=QWidget();layout=QVBoxLayout(settings);self.pin=QCheckBox('保持置顶');self.pin.setChecked(True);self.pin.toggled.connect(self.set_pinned);layout.addWidget(self.pin)
         self.expand=QPushButton('展开完整助手');self.expand.clicked.connect(self.open_full);layout.addWidget(self.expand)
         from rouge.ui.player_hotkey import GlobalHotkey,load_preferences,DEFAULT
@@ -65,7 +65,7 @@ class CompactAssistant(QDialog):
         stat=QPushButton('节点历史统计');stat.clicked.connect(self.open_statistics);layout.addWidget(stat)
         self.note_library=None;self.note_library_page=None;self.note_library_button=QPushButton('查找本机场景笔记');self.note_library_button.clicked.connect(self.open_note_library);layout.addWidget(self.note_library_button)
         close=QPushButton('退出助手');close.clicked.connect(self.exit_application);layout.addWidget(close)
-        self.settings_scroll=QScrollArea();self.settings_scroll.setWidgetResizable(True);self.settings_scroll.setWidget(settings);self.settings_popup=ToolPage('工具设置',self.settings_scroll,self,on_show=self.refresh);self.settings_popup.resize(420,570)
+        self.settings_scroll=QScrollArea(self);self.settings_scroll.hide();self.settings_scroll.setWidgetResizable(True);self.settings_scroll.setWidget(settings)
         self.recent_notes_popup=None
         # Retain programmatic shortcut compatibility; statistics lives in the settings menu.
         self.buttons['节点统计']=stat
@@ -74,12 +74,12 @@ class CompactAssistant(QDialog):
         self.game_binding=GameWindowBinding(self,owner);self.binding_enabled.toggled.connect(self.game_binding.set_enabled)
         from rouge.ui.player_game_hover import GameHover
         self.game_hover=GameHover(self,owner);self.game_hover_enabled.toggled.connect(self.game_hover.set_enabled)
-        from rouge.ui.player_game_map import GameMapOverlay
         from pathlib import Path
         from rouge.ui.player_overlay_settings import OverlayPreferences
         self.overlay_preferences=OverlayPreferences(Path(hotkey_path).with_name('player-map-overlay.json')if hotkey_path is not None else None)
-        self.game_overlay=GameMapOverlay(self,owner,statistics_source=owner.node_statistics_source());self.map_overlay_enabled=QCheckBox('游戏地图显示所选节点类型（只读）');layout.addWidget(self.map_overlay_enabled)
-        self.map_overlay_enabled.setChecked(self.overlay_preferences.enabled);self.game_overlay.set_enabled(self.overlay_preferences.enabled)
+        self._game_overlay=None
+        self.map_overlay_enabled=QCheckBox('游戏地图显示所选节点类型（只读）');layout.addWidget(self.map_overlay_enabled)
+        self.map_overlay_enabled.setChecked(self.overlay_preferences.enabled)
         self.map_overlay_enabled.setToolTip(self.overlay_preferences.warning or '自动保存开关；仅在已确认的当前游戏地图显示。')
         self.map_overlay_enabled.toggled.connect(self.set_map_overlay_enabled)
         from PySide6.QtWidgets import QSystemTrayIcon,QMenu
@@ -93,6 +93,37 @@ class CompactAssistant(QDialog):
         self.tray.setContextMenu(self.tray_menu)
         self.tray.activated.connect(lambda reason:self._open_from_tray(by_name['本局概况'][1])if reason==QSystemTrayIcon.ActivationReason.Trigger else None)
         self.tray.show()
+
+    @property
+    def reference_window(self):
+        if self._reference_window is None:
+            from rouge.ui.player_reference_window import ReferenceWindow
+            self._reference_window = ReferenceWindow(self)
+        return self._reference_window
+
+    @cached_property
+    def overview_popup(self):
+        from rouge.ui.player_reference_window import ToolPage
+        page = ToolPage('本局概况', self.overview_content, self, on_show=self.refresh)
+        page.resize(460, 350)
+        return page
+
+    @cached_property
+    def settings_popup(self):
+        from rouge.ui.player_reference_window import ToolPage
+        page = ToolPage('工具设置', self.settings_scroll, self, on_show=self.refresh)
+        page.resize(420, 570)
+        return page
+
+    @property
+    def game_overlay(self):
+        # First sampling configuration or first map interaction needs the overlay.
+        if self._game_overlay is None:
+            from rouge.ui.player_game_map import GameMapOverlay
+            self._game_overlay=GameMapOverlay(self,self.owner,statistics_source=self.owner.node_statistics_source())
+            self._game_overlay.set_enabled(self.map_overlay_enabled.isChecked())
+        return self._game_overlay
+
     def set_map_overlay_enabled(self,value):
         self.game_overlay.set_enabled(value)
         warning=self.overlay_preferences.save(value)
@@ -242,8 +273,8 @@ class CompactAssistant(QDialog):
         for popup in (self.map_popup,self.scene_popup,self.team_popup,self.replay_popup):
             if popup and popup.isVisible():popup.panel.refresh()
         if self.archive_popup is not None and self.archive_popup.isVisible():self.archive_popup.panel.reload_local()
-        page=self.reference_window.pages.currentWidget()
-        if self.reference_window.isVisible():
+        if self._reference_window is not None and self._reference_window.isVisible():
+            page=self._reference_window.pages.currentWidget()
             if page is not None and page.source_parent is not None:page.prepare()
             elif self.map_popup is not None and not self.map_popup.isVisible() and self.map_popup.panel.reference_popup is not None:self.map_popup.panel.refresh()
         if self.exchange_popup and self.exchange_popup.isVisible():
@@ -261,12 +292,17 @@ class CompactAssistant(QDialog):
             self.exchange_popup=ToolPage('失与得 · 提供物与换入候选',panel,self,on_show=self.refresh);self.exchange_popup.panel=panel;self.exchange_popup.resize(830,670)
         self.exchange_popup.panel.bind(source.source_index.data if source.source_index else None,version,identity,source.source_signature)
         return self.present(self.exchange_popup)
+    @cached_property
+    def inventory_reader(self):
+        from rouge.ui.player_inventory import InventoryPanel
+        return InventoryPanel(self.owner.run,self.owner.inventory_cache)
+
     def open_replay(self):
         from rouge.ui.player_reference_notes import open_note
         from rouge.ui.player_replay import HISTORY_STYLE, ReplayPanel
         from rouge.ui.player_reference_window import ToolPage
         if self.replay_popup is None:
-            panel=ReplayPanel(self.owner.run,source_panel=self.owner.inventory_panel)
+            panel=ReplayPanel(self.owner.run,source_panel=self.inventory_reader)
             panel.noteRequested.connect(lambda content:open_note(self.owner,content));self.replay_popup=ToolPage('对局记录',panel,self,on_show=self.refresh,theme='light',extra_style=HISTORY_STYLE,object_name='historyWindow');self.replay_popup.panel=panel
             panel.tabs.setCurrentWidget(panel.archive_page)
             self.replay_popup.resize(640,650)
@@ -320,8 +356,7 @@ class CompactAssistant(QDialog):
         from rouge.ui.player_shop_memory import ShopMemoryPanel
         from rouge.ui.player_reference_window import ToolPage
         if self.inventory_popup is None:
-            from rouge.ui.player_inventory import InventoryPanel
-            panel=InventoryPanel(self.owner.run,self.owner.inventory_panel.public_cache);panel.openReference.connect(self.open_inventory_reference)
+            panel=self.inventory_reader;panel.openReference.connect(self.open_inventory_reference)
             panel.openPoolReference.connect(self.open_archive_pool)
             from rouge.ui.player_parts import PartsPanel
             from rouge.ui.player_tools import ToolsPanel
@@ -418,6 +453,7 @@ class CompactAssistant(QDialog):
     def open_full(self,page=None,*,group=None):
         from rouge.ui.chrome.reference_style import REFERENCE_STYLE
         from rouge.ui.player_reference_window import ToolPage
+        self.owner.ensure_workspace()
         workspace=self.owner.workspace
         if self.owner.diagnostic_layout:
             if page is not None and not isinstance(page,bool):workspace.setCurrentWidget(page)
@@ -446,7 +482,8 @@ class CompactAssistant(QDialog):
         if self.owner is None:
             event.accept()
             return
-        if self.owner.closing:self.tray.hide();self.tray_menu.close();self.hotkey.close();self.game_binding.close();self.game_hover.close();self.game_overlay.close()
+        if self.owner.closing:self.tray.hide();self.tray_menu.close();self.hotkey.close();self.game_binding.close();self.game_hover.close()
+        if self.owner.closing and self._game_overlay is not None:self._game_overlay.close()
         if not self.owner.closing:self.open_full()
-        else:self.reference_window.close()
+        elif self._reference_window is not None:self._reference_window.close()
         event.accept()

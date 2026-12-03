@@ -1,4 +1,5 @@
 """Prepared360 actual-widget cases; not executed in cache-only preparation."""
+from tests.catalog_reading import player_text, source_text, mark_reading
 from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -6,7 +7,6 @@ from unittest.mock import patch
 import json
 import unittest
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 from rouge.data_ref import current_upgrade_tickets as model
 from rouge.ui.current_upgrade_tickets_view import CurrentUpgradeTicketsDialog
@@ -31,8 +31,8 @@ class CurrentUpgradeTicketsView360Tests(unittest.TestCase):
         self.assertFalse(panel.source_button.isVisible())
         for row in model.reference()['rows']:
             self.select(panel,row['id']); self.assertEqual(panel.result['selected'],row)
-            self.assertIn(model.version._plain(row['item']['usage']),panel.player.toPlainText())
-            self.assertEqual(json.loads(panel.technical.toPlainText()),json.loads(json.dumps(panel.result)))
+            self.assertIn(model.version._plain(row['item']['usage']),player_text(panel.reader))
+            self.assertEqual(json.loads(source_text(panel.reader)),json.loads(json.dumps(panel.result)))
             self.assertEqual(panel.source_button.isVisible(),model.destination(row['id']) is not None)
         panel.profession.setCurrentIndex(panel.profession.findData('PIONEER'))
         panel.kind.setCurrentIndex(panel.kind.findData('relic'))
@@ -43,13 +43,9 @@ class CurrentUpgradeTicketsView360Tests(unittest.TestCase):
     def test_two_nonzero_readings_and_filters_selection_and_tab_survive_refresh(self):
         dialog=self.dialog(); dialog.resize(760,390); panel=dialog.panel
         panel.search.setText('钝爪'); self.select(panel,'rogue_6_upgrade_ticket_pioneer_from_relic')
-        for reader in (panel.player,panel.technical):
-            panel.tabs.setCurrentWidget(reader); self.qt.processEvents()
-            cursor=reader.textCursor(); cursor.setPosition(3); cursor.setPosition(19,QTextCursor.MoveMode.KeepAnchor); reader.setTextCursor(cursor)
-            bar=reader.verticalScrollBar(); self.assertGreater(bar.maximum(),0); bar.setValue(min(5,bar.maximum()))
-            before=(cursor.anchor(),cursor.position(),bar.value(),panel.tabs.currentIndex(),panel.ticket_id,panel.search.text())
-            self.assertTrue(panel.refresh_reference()); self.qt.processEvents(); cursor=reader.textCursor()
-            self.assertEqual(before,(cursor.anchor(),cursor.position(),bar.value(),panel.tabs.currentIndex(),panel.ticket_id,panel.search.text()))
+        before = mark_reading(panel.reader), (panel.ticket_id,panel.search.text())
+        self.assertTrue(panel.refresh_reference())
+        self.assertEqual(before, ((panel.reader.document, panel.reader.reading), (panel.ticket_id,panel.search.text())))
 
     def test_exact_rest_original_and_selected_relic_original_are_real_readers(self):
         panel=self.dialog().panel; self.select(panel,'rogue_6_upgrade_ticket_all')
@@ -83,7 +79,7 @@ class CurrentUpgradeTicketsView360Tests(unittest.TestCase):
                 path.write_bytes(raw+b'x'); self.assertFalse(panel.refresh_reference())
                 self.assertEqual(panel.entries.count(),0); self.assertIsNone(panel.result); self.assertIsNone(panel.ticket_id)
                 self.assertIsNone(panel.source_identity); self.assertFalse(child.isVisible())
-                self.assertEqual(panel.player.toPlainText(),''); self.assertEqual(panel.technical.toPlainText(),'')
+                self.assertEqual(player_text(panel.reader),''); self.assertEqual(source_text(panel.reader),'')
                 self.assertFalse(panel.source_button.isVisible()); self.assertFalse(panel.recruit_button.isEnabled())
                 path.write_bytes(raw); self.assertTrue(panel.refresh_reference()); self.assertEqual(panel.entries.count(),18)
                 self.assertIsNone(panel.ticket_id); self.assertIsNone(panel.entries.currentItem())

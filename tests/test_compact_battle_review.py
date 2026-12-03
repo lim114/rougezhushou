@@ -1,9 +1,9 @@
 """Four player categories, one refresh and optional detail without losing data."""
+from tests.battle_document_assertions import section_text
 from copy import deepcopy
 import json
 import unittest
 from unittest.mock import patch
-from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 from rouge.ui.current_battle_view import CurrentBattlePanel
 from rouge.ui.current_reward_view import CurrentRewardPanel
@@ -24,7 +24,7 @@ class CompactBattleReviewTests(unittest.TestCase):
         self.assertEqual([p.rewards.sections.tabText(i)for i in range(2)],['可能获得','通关收入'])
         self.assertIs(p.rewards.sections.widget(1),p.settlement)
         self.assertEqual(p.result,battle.stage_reference(p.stage_id))
-        self.assertNotIn('待迁移',p.summary.toPlainText())
+        self.assertNotIn('待迁移',p.overview.document.sections[1].cards[0].text)
         self.assertEqual(p.rewards.result,rewards.stage_rewards(p.stage_id))
         self.assertEqual(p.settlement.result,settlement.stage_reference(p.stage_id,p.settlement.entry.currentData(),p.settlement.region.currentData()))
 
@@ -47,11 +47,11 @@ class CompactBattleReviewTests(unittest.TestCase):
     def test_raw_source_is_optional_and_same_source_refresh_preserves_reading_and_player_page(self):
         p=self.panel();p.tabs.setCurrentWidget(p.rewards);p.rewards.sections.setCurrentWidget(p.settlement)
         p.details_toggle.setChecked(True);p.source_toggle.setChecked(True);self.qt.processEvents()
-        self.assertIs(p.reading_stack.currentWidget(),p.technical);self.assertEqual(json.loads(p.technical.toPlainText()),p.result)
-        cursor=p.technical.textCursor();cursor.setPosition(4);cursor.setPosition(20,QTextCursor.MoveMode.KeepAnchor);p.technical.setTextCursor(cursor)
-        p.technical.verticalScrollBar().setValue(30);before=(cursor.anchor(),cursor.position(),p.technical.verticalScrollBar().value())
-        self.assertTrue(p.refresh_reference());self.qt.processEvents();cursor=p.technical.textCursor()
-        self.assertEqual(before,(cursor.anchor(),cursor.position(),p.technical.verticalScrollBar().value()))
+        self.assertIs(p.reading_stack.currentWidget(),p.technical);self.assertEqual(json.loads(section_text(p.technical)),p.result)
+        p.technical.reading.update(query="资料",scroll=30)
+        before=(p.technical.document,dict(p.technical.reading))
+        self.assertTrue(p.refresh_reference());self.qt.processEvents()
+        self.assertEqual(before,(p.technical.document,p.technical.reading))
         self.assertTrue(p.source_toggle.isChecked());self.assertTrue(p.details_toggle.isChecked())
         p.source_toggle.setChecked(False);self.assertIs(p.tabs.currentWidget(),p.rewards);self.assertIs(p.rewards.sections.currentWidget(),p.settlement)
 
@@ -78,14 +78,16 @@ class CompactBattleReviewTests(unittest.TestCase):
         p.rewards.sections.setCurrentWidget(p.settlement)
         with patch.object(battle,'stage_reference',return_value=None):
             self.assertFalse(p.refresh_reference());self.assertIsNone(p.result);self.assertIsNone(p.rewards.result);self.assertIsNone(p.settlement.result)
-            self.assertEqual(p.technical.toPlainText(),'');self.assertFalse(p.source_toggle.isChecked());self.assertFalse(p.details_toggle.isChecked())
+            self.assertEqual(section_text(p.technical),'');self.assertFalse(p.source_toggle.isChecked());self.assertFalse(p.details_toggle.isChecked())
         self.assertTrue(p.refresh_reference());self.assertEqual(p.rewards.sections.currentIndex(),0);self.assertIsNone(p.rewards.combo.currentData())
 
     def test_exact_action_jump_returns_from_raw_source_to_player_action_page(self):
         p=self.panel();p.source_toggle.setChecked(True);action=p.result['actions'][0]
         self.assertTrue(p.focus_action(action));self.assertEqual(p.action_key,action['key'])
         self.assertFalse(p.source_toggle.isChecked());self.assertIs(p.reading_stack.currentWidget(),p.tabs)
-        self.assertEqual(p.tabs.currentIndex(),2);self.assertIn('准确时刻：未知',p.action_player.toPlainText())
+        self.assertEqual(p.tabs.currentIndex(),2);self.assertIn('开场后的出怪时刻：待核对',section_text(p.action_player))
+        p.details_toggle.setChecked(True)
+        self.assertIn('准确时刻：未知',section_text(p.action_player))
 
 
 if __name__=='__main__':unittest.main()

@@ -4,11 +4,11 @@ from rouge.ui.chrome.navigation import navigation
 import json
 
 from PySide6.QtCore import Qt,QSignalBlocker
-from PySide6.QtWidgets import (QComboBox, QDialog, QHBoxLayout, QLabel, QListWidget,
-                               QListWidgetItem, QPlainTextEdit, QPushButton,
-                               QTabWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QListWidget,
+                               QListWidgetItem, QPushButton,
+                               QVBoxLayout, QWidget)
 from rouge.data_ref import current_cannot_reference as model
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 from rouge.ui.reference_copy import mechanism_copy
 
 
@@ -36,13 +36,7 @@ class CurrentCannotPanel(QWidget):
         entry_layout.addWidget(QLabel('本关内容'))
         self.entries = QComboBox(); self.entries.setAccessibleName('当前关卡的坎诺特或保险柜引用')
         entry_layout.addWidget(self.entries,1); layout.addWidget(self.entries_row)
-        self.tabs = QTabWidget();
-        from PySide6.QtWidgets import QSizePolicy
-        self.tabs.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
-        self.player = QPlainTextEdit(); self.technical = QPlainTextEdit()
-        for reader,title in ((self.player,'机制与奖励'),(self.technical,'资料说明')):
-            reader.setReadOnly(True); self.tabs.addTab(reader,title)
-        layout.addWidget(self.tabs,1)
+        self.reader = CatalogDocument(self, "坎诺特"); layout.addWidget(self.reader,1)
         layout.addWidget(QLabel('关联资料'))
         self.related = QListWidget(); self.related.setAccessibleName('坎诺特与保险柜的准确关联入口'); self.related.setMaximumHeight(160); layout.addWidget(self.related)
         self.open_button = QPushButton('打开选中的关联资料'); self.open_button.setEnabled(False); layout.addWidget(self.open_button)
@@ -66,8 +60,8 @@ class CurrentCannotPanel(QWidget):
         with QSignalBlocker(self.entries):self.entries.clear()
         self.related.clear(); self.open_button.setEnabled(False)
         self.entries_row.hide(); self.floor_row.hide()
-        replace_text(self.player,model.UNAVAILABLE,preserve=False); replace_text(self.technical,'',preserve=False)
-        self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
+
 
     def refresh_reference(self,*_):
         floor = self.floor.currentData() if type(self.target) is dict and self.target.get('kind') == 'shop' else None
@@ -77,7 +71,7 @@ class CurrentCannotPanel(QWidget):
             if self.battle_dialog is not None and self.battle_dialog.isVisible():self.battle_dialog.panel.refresh_reference()
             return True
         same = self.result is not None and model.same(self.result['source_identity'],fresh['source_identity']) and self.result['target'] == fresh['target']
-        if not same:self._close_battle();self.tabs.setCurrentIndex(0)
+        if not same:self._close_battle()
         self.result = fresh
         self.floor_row.setVisible(fresh['target']['kind'] == 'shop')
         self.entries_row.setVisible(fresh['stage_id'] is not None)
@@ -110,13 +104,13 @@ class CurrentCannotPanel(QWidget):
                 text=text.replace('在文献记载的干员成功拾取路径中，对应'+count+'个零价格栏位；这不是实际已领取数量。','干员成功拾取后：增加'+count+'个免费商品栏位。')
         else:
             text=text.replace('文献层数对照：未知，保留两份条件候选','按层数查阅：全部层数').replace('；仅本页对照','').replace('。当前账户是否满足挑战条件仍未知。','。')
-        replace_text(self.player,mechanism_copy(text,model.NOTICE,extra_detail_headings=('【不会据此给出的结果】',))[0],preserve=preserve)
+        player_text = mechanism_copy(text,model.NOTICE,extra_detail_headings=('【不会据此给出的结果】',))[0]
         # Full DOM is preserved for audit, including hidden tooltips; default player text avoids raw keys and white values.
         technical = {'完整说明':full_text,'target':self.result['target'],'source_identity':self.result['source_identity'],
                      'selected':self.result['selected'],'stages':self.result['stages'],
                      'originals':self.result['data']['originals'],'documents':self.result['documents'],
                      'actual_free_slots':None,'actual_goods':None,'actual_gold_lost':None}
-        replace_text(self.technical,json.dumps(technical,ensure_ascii=False,indent=2),preserve=preserve)
+        self.reader.display(player_text, json.dumps(technical,ensure_ascii=False,indent=2), preserve=preserve)
         self.related.clear()
         for link in model.links(self.result):
             item=QListWidgetItem(link['label']);item.setData(Qt.ItemDataRole.UserRole,link['target']);self.related.addItem(item)

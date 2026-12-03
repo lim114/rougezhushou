@@ -1,3 +1,4 @@
+from tests.battle_document_assertions import check_reading, section_text
 import copy
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -29,7 +30,7 @@ class CurrentSunBossView368Tests(unittest.TestCase):
     def topic(self, key): self.panel.topic.setCurrentIndex(self.panel.topic.findData(key)); self.app.processEvents()
 
     def test_default_and_exact_enemy_entry_keep_form_selection_distinct_from_actual_state(self):
-        self.assertIsNone(self.panel.selected_key); self.assertIn('“形态”与“阶段”是两回事', self.panel.player.toPlainText())
+        self.assertIsNone(self.panel.selected_key); self.assertIn('“形态”与“阶段”是两回事', section_text(self.panel.reader, "reading"))
         self.assertEqual(len(self.panel.forms.groups), 2)
         other = CurrentSunBossPanel('ro6_b_7', self.keys['sun'])
         self.assertEqual(other.selected_key, self.keys['sun']); self.assertIsNone(other.result['actual_form']); other.close()
@@ -45,15 +46,9 @@ class CurrentSunBossView368Tests(unittest.TestCase):
 
     def test_same_refresh_preserves_form_topic_card_tab_and_two_nonzero_reading_positions(self):
         self.select('sun'); self.topic('skills'); self.panel.card.setCurrentIndex(self.panel.card.findData(5)); self.app.processEvents()
-        positions = []
-        for index, area in enumerate((self.panel.player, self.panel.technical)):
-            self.panel.tabs.setCurrentIndex(index); self.app.processEvents()
-            area.verticalScrollBar().setValue(min(9, area.verticalScrollBar().maximum())); positions.append(area.verticalScrollBar().value())
-        self.assertTrue(all(value > 0 for value in positions))
-        self.panel.refresh_reference(); self.app.processEvents()
+        check_reading(self, self.panel)
         self.assertEqual(self.panel.selected_key, self.keys['sun']); self.assertEqual(self.panel.topic.currentData(), 'skills')
-        self.assertEqual(self.panel.card.currentData(), 5); self.assertEqual(self.panel.tabs.currentIndex(), 1)
-        self.assertEqual([area.verticalScrollBar().value() for area in (self.panel.player, self.panel.technical)], positions)
+        self.assertEqual(self.panel.card.currentData(), 5)
 
     def test_related_form_keeps_exact_reference_and_resets_foreign_card(self):
         self.select('normal'); self.panel.related.setCurrentIndex(1)
@@ -93,7 +88,7 @@ class CurrentSunBossView368Tests(unittest.TestCase):
         self.assertTrue(dialog.panel.open_map()); child = dialog.panel.map_dialog
         dialog.close(); self.app.processEvents()
         self.assertFalse(dialog.isVisible()); self.assertIsNone(dialog.panel.result); self.assertIsNone(dialog.panel.selected_key)
-        self.assertIsNone(dialog.panel.map_dialog); self.assertEqual(dialog.panel.technical.toPlainText(), '')
+        self.assertIsNone(dialog.panel.map_dialog); self.assertEqual(section_text(dialog.panel.reader, "source"), '')
         self.assertFalse(child.isVisible()); self.assertIsNone(child.panel.result); self.assertIsNone(child.panel.image_raw)
         self.assertTrue(child.panel.original.pixmap.isNull()); self.assertTrue(dialog.panel.portrait.isHidden())
 
@@ -103,7 +98,7 @@ class CurrentSunBossView368Tests(unittest.TestCase):
         self.assertTrue(dialog.panel.open_map()); child = dialog.panel.map_dialog
         dialog.reject(); self.app.processEvents()
         self.assertFalse(dialog.isVisible()); self.assertIsNone(dialog.panel.result); self.assertIsNone(dialog.panel.selected_key)
-        self.assertIsNone(dialog.panel.map_dialog); self.assertEqual(dialog.panel.technical.toPlainText(), '')
+        self.assertIsNone(dialog.panel.map_dialog); self.assertEqual(section_text(dialog.panel.reader, "source"), '')
         self.assertFalse(child.isVisible()); self.assertIsNone(child.panel.result); self.assertIsNone(child.panel.image_raw)
         self.assertTrue(child.panel.original.pixmap.isNull())
 
@@ -124,7 +119,8 @@ class CurrentSunBossView368Tests(unittest.TestCase):
             if fresh is not None: fresh['source_identity'] = ('different-reviewed-source',)
             return fresh
         with patch.object(model, 'reference', side_effect=changed):
-            self.assertTrue(self.panel.refresh_reference())
+            self.assertFalse(self.panel.refresh_reference())
+            self.assertIsNone(self.panel.reader.document)
         self.assertIsNone(self.panel.selected_key); self.assertIsNone(self.panel.form_combo.currentData())
         self.assertIsNone(self.panel.map_dialog); self.assertFalse(child.isVisible()); self.assertIsNone(child.panel.result)
 

@@ -1,4 +1,5 @@
 """UI state/lifecycle candidates. Parent runs actual native validation later."""
+from tests.battle_document_assertions import check_reading, section_text
 import os
 from copy import deepcopy
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -23,23 +24,16 @@ class CurrentBossDocumentsView369Tests(unittest.TestCase):
         self.app.processEvents()
         self.panel.enemies.select_branch(model.LABELS['phase'])
         self.panel.topic.setCurrentIndex(1); self.app.processEvents()
-        positions = []
-        for area in (self.panel.player, self.panel.technical):
-            scroll = area.verticalScrollBar(); self.assertGreater(scroll.maximum(), 0)
-            scroll.setValue(max(1, scroll.maximum() // 2)); positions.append(scroll.value())
-        self.panel.tabs.setCurrentIndex(1)
         expected = (self.panel.enemy_combo.currentData(), self.panel.enemies.branch.currentData(), self.panel.topic.currentData())
-        self.assertTrue(self.panel.refresh_reference()); self.app.processEvents()
+        check_reading(self, self.panel)
         self.assertEqual((self.panel.enemy_combo.currentData(), self.panel.enemies.branch.currentData(), self.panel.topic.currentData()), expected)
-        self.assertEqual(self.panel.tabs.currentIndex(), 1)
-        self.assertEqual([a.verticalScrollBar().value() for a in (self.panel.player, self.panel.technical)], positions)
 
     def test_bad_source_clears_content_and_recovery_requires_manual_selection(self):
         self.panel = CurrentBossDocumentsPanel('ro6_b_5', '0')
         with patch.object(model, 'reference', return_value=None): self.assertFalse(self.panel.refresh_reference())
         self.assertIsNone(self.panel.result); self.assertIsNone(self.panel.selected_key)
-        self.assertEqual(self.panel.player.toPlainText(), model.UNAVAILABLE)
-        self.assertEqual(self.panel.technical.toPlainText(), '')
+        self.assertIsNone(self.panel.reader.document)
+        self.assertEqual(section_text(self.panel.reader, "source"), '')
         self.assertFalse(self.panel.map_button.isEnabled()); self.assertFalse(self.panel.related_button.isEnabled())
         self.assertTrue(self.panel.refresh_reference()); self.assertIsNone(self.panel.enemy_combo.currentData())
         self.assertTrue(self.panel.enemies.select_value('1')); self.assertEqual(self.panel.selected_key, '1')
@@ -73,7 +67,7 @@ class CurrentBossDocumentsView369Tests(unittest.TestCase):
         self.assertTrue(dialog.panel.open_map()); child = dialog.panel.map_dialog
         dialog.close(); self.app.processEvents()
         self.assertFalse(dialog.isVisible()); self.assertIsNone(dialog.panel.result); self.assertIsNone(dialog.panel.selected_key)
-        self.assertIsNone(dialog.panel.map_dialog); self.assertEqual(dialog.panel.technical.toPlainText(), '')
+        self.assertIsNone(dialog.panel.map_dialog); self.assertEqual(section_text(dialog.panel.reader, "source"), '')
         self.assertFalse(child.isVisible()); self.assertIsNone(child.panel.result); self.assertIsNone(child.panel.image_raw)
         self.assertTrue(child.panel.original.pixmap.isNull()); self.assertEqual(dialog.panel.topic.count(), 0)
 
@@ -82,7 +76,7 @@ class CurrentBossDocumentsView369Tests(unittest.TestCase):
         self.assertTrue(dialog.panel.open_map()); child = dialog.panel.map_dialog
         dialog.reject(); self.app.processEvents()
         self.assertFalse(dialog.isVisible()); self.assertIsNone(dialog.panel.result); self.assertIsNone(dialog.panel.selected_key)
-        self.assertIsNone(dialog.panel.map_dialog); self.assertEqual(dialog.panel.technical.toPlainText(), '')
+        self.assertIsNone(dialog.panel.map_dialog); self.assertEqual(section_text(dialog.panel.reader, "source"), '')
         self.assertFalse(child.isVisible()); self.assertIsNone(child.panel.result); self.assertIsNone(child.panel.image_raw)
         self.assertTrue(child.panel.original.pixmap.isNull()); self.assertEqual(dialog.panel.related.count(), 0)
 

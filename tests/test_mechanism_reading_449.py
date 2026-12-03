@@ -1,5 +1,5 @@
 """Player topic navigation, exact original prose, and stable native reading state."""
-from importlib import import_module
+from tests.battle_document_assertions import check_reading,section_text
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QTextCursor
@@ -38,22 +38,21 @@ class MechanismReadingTests(unittest.TestCase):
  def test_seven_real_topic_choices_reveal_their_own_section_and_keep_refresh_reading(self):
   expected={'hanko':'【完整文献参考 · 闪现】','elbert':'【闪现】','sun_boss':'【文献中的信仰、状态与阶段】','boss_documents':'【第一形态】','guest_knights':'【另一位离场时的强化】','guest_crystals':'【捕杀另一晶兽】','guest_material':'【屏障与隐匿条件】'}
   for name,spec in readers._READERS.items():
-   model=import_module('rouge.data_ref.'+spec.provider);sid=model.STAGES[0];ref=model.reference(sid);row=(ref.get('rows')or ref.get('entities'))[0];key=row['enemy_key'] if name=='boss_documents' else row['key']
-   view=import_module('rouge.ui.'+spec.provider.removesuffix('_reference')+'_view');d=getattr(view,spec.dialog)(sid,key);self.addCleanup(d.deleteLater);d.show();QTest.qWait(20);p=d.panel
+   model=spec.provider;sid=model.STAGES[0];ref=model.reference(sid);row=(ref.get('rows')or ref.get('entities'))[0];key=row['enemy_key'] if name=='boss_documents' else row['key']
+   d=spec.dialog(sid,key);self.addCleanup(d.deleteLater);d.show();QTest.qWait(20);p=d.panel
    index=p.topic.findData('blink') if name in ('hanko','elbert') else p.topic.findData('faith') if name=='sun_boss' else 1
    if name=='elbert':
     p.topic.setCurrentIndex(p.topic.findData('summon'));self.qt.processEvents()
-    self.assertEqual(p.player.textCursor().block().text(),'【火种从哪里来】')
+    self.assertEqual(p.reader.document.focus,'【火种从哪里来】')
    p.topic.setFocus();QTest.keyClick(p.topic,Qt.Key.Key_Home)
    for _ in range(index):QTest.keyClick(p.topic,Qt.Key.Key_Down)
-   self.qt.processEvents();self.assertEqual(p.player.textCursor().block().text(),expected[name],name)
-   self.assertTrue(p.player.viewport().rect().intersects(p.player.cursorRect()),name)
+   self.qt.processEvents();self.assertEqual(p.reader.document.focus,expected[name],name)
+   self.assertTrue(p.reader.document.focus in section_text(p.reader),name)
    self.assertEqual(p.reading_header.scope.toggleButton().text(),'资料说明')
-   self.assertEqual(p.tabs.tabText(1),'原始资料（调试）')
-   cursor=p.player.textCursor();cursor.movePosition(QTextCursor.MoveOperation.NextCharacter,QTextCursor.MoveMode.KeepAnchor);p.player.setTextCursor(cursor)
-   before=(p.player.toPlainText(),p.technical.toPlainText(),p.topic.currentData(),cursor.selectedText(),p.player.verticalScrollBar().value())
-   QTest.mouseClick(p.refresh_button,Qt.MouseButton.LeftButton);self.qt.processEvents()
-   self.assertEqual((p.player.toPlainText(),p.technical.toPlainText(),p.topic.currentData(),p.player.textCursor().selectedText(),p.player.verticalScrollBar().value()),before,name);d.reject()
+   self.assertTrue(section_text(p.reader,"source"))
+   before=p.topic.currentData()
+   check_reading(self,p)
+   self.assertEqual(p.topic.currentData(),before,name);d.reject()
 
  def test_sun_skill_card_keyboard_choice_reveals_exact_complete_card(self):
   from rouge.data_ref import current_sun_boss as model
@@ -62,7 +61,7 @@ class MechanismReadingTests(unittest.TestCase):
   p.topic.setCurrentIndex(p.topic.findData('skills'));self.qt.processEvents();self.assertGreater(p.card.count(),1)
   p.card.setFocus();QTest.keyClick(p.card,Qt.Key.Key_Home);QTest.keyClick(p.card,Qt.Key.Key_Down);self.qt.processEvents()
   selected=model.card(p.result,key,p.card.currentData())
-  self.assertEqual(p.player.textCursor().block().text(),'【完整文献原项 · '+selected['title']+'】')
+  self.assertEqual(p.reader.document.focus,'【完整文献原项 · '+selected['title']+'】')
   from rouge.ui.reference_copy import mechanism_copy
-  self.assertEqual(p.player.toPlainText(),mechanism_copy(model.player_text(p.result,key,'skills',p.card.currentData()),model.NOTICE)[0])
-  self.assertTrue(p.player.viewport().rect().intersects(p.player.cursorRect()));d.reject()
+  self.assertEqual(section_text(p.reader),mechanism_copy(model.player_text(p.result,key,'skills',p.card.currentData()),model.NOTICE)[0])
+  self.assertTrue(p.reader.document.focus in section_text(p.reader));d.reject()

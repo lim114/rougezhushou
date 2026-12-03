@@ -1,11 +1,11 @@
 """Candidate357 view tests; preparation is not claimed native validation."""
+from tests.catalog_reading import player_text, source_text, mark_reading
 from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,unittest
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 from rouge.data_ref import current_real_domain as model
 from rouge.ui.current_real_domain_view import CurrentRealDomainDialog
@@ -24,8 +24,8 @@ class CurrentRealDomainView357Tests(unittest.TestCase):
         panel=self.dialog().panel;self.assertEqual(panel.entries.count(),34);self.assertIsNone(panel.row_id);self.assertTrue(panel.conditions.isHidden())
         for row in model.reference()['rows']:
             self.select(panel,row['id']);self.assertEqual(panel.result['selected'],row)
-            self.assertIn(row['original']['functionDesc'],panel.player.toPlainText())
-            self.assertEqual(json.loads(panel.technical.toPlainText()),json.loads(json.dumps({'reference':panel.result,'opening_source':panel.source_request})))
+            self.assertIn(row['original']['functionDesc'],player_text(panel.reader))
+            self.assertEqual(json.loads(source_text(panel.reader)),json.loads(json.dumps({'reference':panel.result,'opening_source':panel.source_request})))
         panel.kind.setCurrentIndex(panel.kind.findData('policy'));self.qt.processEvents();self.assertEqual(panel.entries.count(),4);self.assertEqual(panel.type_filter.count(),5);self.assertIsNone(panel.row_id)
         panel.kind.setCurrentIndex(panel.kind.findData('idea'));panel.type_filter.setCurrentIndex(panel.type_filter.findData('rogue_6_weather_5'))
         self.assertEqual(panel.entries.count(),3);self.assertIsNone(panel.row_id)
@@ -40,11 +40,9 @@ class CurrentRealDomainView357Tests(unittest.TestCase):
     def test_two_actual_nonzero_readings_manual_fields_selection_and_tab_preserved(self):
         dialog=self.dialog();dialog.resize(760,450);panel=dialog.panel
         panel.search.setText('希望的沃土');self.select(panel,'rogue_6_weather_8_c');panel.mode.setCurrentIndex(panel.mode.findData('NORMAL'));panel.difficulty.setValue(12);panel.paired.setCurrentIndex(panel.paired.findData(model.GAIN))
-        for reader in(panel.player,panel.technical):
-            panel.tabs.setCurrentWidget(reader);self.qt.processEvents();cursor=reader.textCursor();cursor.setPosition(3);cursor.setPosition(17,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(cursor)
-            bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));old=(cursor.anchor(),cursor.position(),bar.value(),panel.tabs.currentIndex(),panel.row_id,panel.search.text(),panel.difficulty.value(),panel.paired.currentData())
-            self.assertTrue(panel.refresh_reference());self.qt.processEvents();cursor=reader.textCursor()
-            self.assertEqual(old,(cursor.anchor(),cursor.position(),bar.value(),panel.tabs.currentIndex(),panel.row_id,panel.search.text(),panel.difficulty.value(),panel.paired.currentData()))
+        before = mark_reading(panel.reader), (panel.row_id,panel.search.text(),panel.mode.currentData(),panel.difficulty.value(),panel.paired.currentData())
+        self.assertTrue(panel.refresh_reference())
+        self.assertEqual(before, ((panel.reader.document, panel.reader.reading), (panel.row_id,panel.search.text(),panel.mode.currentData(),panel.difficulty.value(),panel.paired.currentData())))
 
     def test_exact_source_target_filters_three_phases_without_auto_phase_or_values(self):
         target=model.locate('choices','choice_ro6_normal3_1');panel=self.dialog(target).panel
@@ -70,7 +68,7 @@ class CurrentRealDomainView357Tests(unittest.TestCase):
             root=Path(folder);clone(root);path=root/model.DATA;raw=path.read_bytes()
             with patch.object(model,'ROOT',root):
                 path.write_bytes(raw+b'x');self.assertFalse(panel.refresh_reference());self.assertIsNone(panel.result);self.assertIsNone(panel.row_id)
-                self.assertEqual(panel.entries.count(),0);self.assertEqual(panel.player.toPlainText(),'');self.assertEqual(panel.technical.toPlainText(),'');self.assertFalse(child.isVisible())
+                self.assertEqual(panel.entries.count(),0);self.assertEqual(player_text(panel.reader),'');self.assertEqual(source_text(panel.reader),'');self.assertFalse(child.isVisible())
                 path.write_bytes(raw);self.assertTrue(panel.refresh_reference());self.assertEqual(panel.entries.count(),34);self.assertIsNone(panel.row_id)
                 self.assertIsNone(panel.entries.currentItem());self.assertTrue(panel.conditions.isHidden())
 

@@ -3,6 +3,9 @@ from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from rouge.platform import chat
+from rouge.ui import chat_workspace
+from rouge.engine import damage
 import unittest
 
 import numpy as np
@@ -50,7 +53,7 @@ class StateCalculationUpdateTests(unittest.TestCase):
             self.enterContext(patch.object(GameCapture, name, side_effect=fail(name)))
         for name in ('start', 'request'):
             self.enterContext(patch.object(backend, name, side_effect=fail('desktop_'+name)))
-        for owner, name in ((module, 'stream_chat'), (module, 'read_key'),
+        for owner, name in ((chat, 'stream_chat'), (chat_workspace, 'read_key'),
                             (public_archive, 'fetch'), (public_node_statistics, 'fetch')):
             self.enterContext(patch.object(owner, name, side_effect=fail(name)))
         self.window = module.MainWindow()
@@ -63,7 +66,7 @@ class StateCalculationUpdateTests(unittest.TestCase):
     def test_run_update_calculates_final_inputs_once_before_return(self):
         incoming = observation()
         before = deepcopy(incoming)
-        with patch.object(module, 'calculate_damage', wraps=module.calculate_damage) as calculate:
+        with patch.object(damage, 'calculate_damage', wraps=damage.calculate_damage) as calculate:
             self.assertTrue(self.window.apply_run_observation(incoming, 1001))
         self.assertEqual(calculate.call_count, 1)
         self.assertEqual(incoming, before)
@@ -81,7 +84,7 @@ class StateCalculationUpdateTests(unittest.TestCase):
         w.skill.setCurrentIndex(w.skill.findData(2))
         incoming = observation()
         incoming['operators'][0]['fields']['level'] = 72
-        with patch.object(module, 'calculate_damage', wraps=module.calculate_damage) as calculate:
+        with patch.object(damage, 'calculate_damage', wraps=damage.calculate_damage) as calculate:
             w.apply_run_observation(incoming, 1002)
         self.assertEqual(calculate.call_count, 1)
         self.assertEqual((w.level.value(), w.skill.currentData()), (75, 2))
@@ -93,7 +96,7 @@ class StateCalculationUpdateTests(unittest.TestCase):
         self.assertFalse(w.skill_rank_selection()['known'])
         self.assertNotIn('2', w.run.state['operators']['mechanist']['skill_ranks'])
         w.select_operator('silverash')
-        with patch.object(module, 'calculate_damage', wraps=module.calculate_damage) as calculate:
+        with patch.object(damage, 'calculate_damage', wraps=damage.calculate_damage) as calculate:
             w.apply_run_observation(incoming, 1003)
         self.assertEqual(calculate.call_count, 1)
         self.assertEqual(w.operator.currentData(), 'silverash')
@@ -106,7 +109,7 @@ class StateCalculationUpdateTests(unittest.TestCase):
                    'skill_ranks': {'1': 10}}
         frame = {'captured_at': 1001, 'page': 'operator_detail', 'nodes': [],
                  'run': incoming, 'operator': account}
-        with patch.object(module, 'calculate_damage', wraps=module.calculate_damage) as calculate:
+        with patch.object(damage, 'calculate_damage', wraps=damage.calculate_damage) as calculate:
             self.window.sample_received((np.zeros((64, 96, 3), dtype=np.uint8), frame))
         self.assertEqual(calculate.call_count, 1)
         self.assertEqual(self.window.damage_result['scenario']['level'], 80)
@@ -131,7 +134,7 @@ class StateCalculationUpdateTests(unittest.TestCase):
         self.assertNotEqual(w.run.state['id'], old_id)
         self.assertEqual(w.run.state['operators'], {})
         self.assertEqual(w.run.state['config'], {})
-        with patch.object(module, 'calculate_damage', wraps=module.calculate_damage) as calculate:
+        with patch.object(damage, 'calculate_damage', wraps=damage.calculate_damage) as calculate:
             self.assertFalse(w.apply_run_observation(observation(), 1002))
         self.assertEqual(calculate.call_count, 0)
 
@@ -139,7 +142,7 @@ class StateCalculationUpdateTests(unittest.TestCase):
         w = self.window
         w.apply_run_observation(observation(), 1001)
         previous = w.damage_result
-        with patch.object(module, 'calculate_damage', wraps=module.calculate_damage) as calculate:
+        with patch.object(damage, 'calculate_damage', wraps=damage.calculate_damage) as calculate:
             with self.assertRaisesRegex(ValueError, 'public failure'):
                 with calculation_batch(w):
                     with calculation_batch(w):

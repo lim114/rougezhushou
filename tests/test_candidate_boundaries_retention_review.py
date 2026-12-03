@@ -1,3 +1,4 @@
+from tests.battle_document_assertions import section_text
 from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
@@ -54,14 +55,14 @@ class CandidateDisplayRetentionTests(TestCase):
 
     def test_missing_and_bad_image_clear_old_picture_without_clearing_text(self):
         member={'action_type':'SPAWN','enemy_candidates':[{'portrait':{'file':'test'}}]}
-        self.panel.player.setPlainText('keep useful text')
+        self.panel.reader.render("keep useful text",preserve=False)
         for raw in (None,b'not png'):
             with self.subTest(raw=raw),patch.object(model.battle,'picture_bytes',return_value=raw):
                 self.panel.portrait.setPixmap(QPixmap(4,4))
                 self.panel._show_portrait(member)
                 self.assertTrue(self.panel.portrait.pixmap().isNull())
                 self.assertIn('图片无法核对',self.panel.portrait.text())
-                self.assertEqual(self.panel.player.toPlainText(),'keep useful text')
+                self.assertEqual(section_text(self.panel.reader),'keep useful text')
         for member in (None,{'action_type':'EMPTY'}, {'action_type':'SPAWN','enemy_candidates':[]},
                        {'action_type':'SPAWN','enemy_candidates':[{'portrait':None}]},
                        {'action_type':'SPAWN','enemy_candidates':[{'portrait':{}},{'portrait':{'other':1}}]}):

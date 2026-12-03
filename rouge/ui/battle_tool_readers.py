@@ -1,20 +1,27 @@
 """Source-bound tool and position readers within the shared reference window."""
-from importlib import import_module
+from rouge.ui.current_spawn_candidates_view import CurrentSpawnCandidatesPanel
+from rouge.ui.current_enemy_spawns_view import CurrentEnemySpawnsPanel
+from rouge.ui.current_stage_objects_view import CurrentStageObjectsPanel
+from rouge.ui.current_route_itinerary_view import CurrentRouteItineraryPanel
+from rouge.ui.current_map_position_view import CurrentMapPositionPanel
+from rouge.ui.current_action_positions_view import CurrentActionPositionsPanel
+from rouge.ui.current_stage_objects_view import CurrentObjectPositionPanel
+from rouge.ui.current_route_itinerary_view import CurrentRouteStepPositionPanel
 from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
 from rouge.ui.chrome.reference_style import REFERENCE_STYLE
 
 
 TOOLS = {
-    'spawn_candidates': ('current_spawn_candidates_view', 'CurrentSpawnCandidatesPanel', '出怪候选与关联记录', '_spawn_action_selected'),
-    'enemy_spawns': ('current_enemy_spawns_view', 'CurrentEnemySpawnsPanel', '所选敌人的出怪记录', '_enemy_spawns_action_selected'),
-    'stage_objects': ('current_stage_objects_view', 'CurrentStageObjectsPanel', '本关物件与机关', '_stage_objects_action_selected'),
-    'route_itinerary': ('current_route_itinerary_view', 'CurrentRouteItineraryPanel', '敌人行程与停留条件', '_route_itinerary_action_selected'),
+    'spawn_candidates': (CurrentSpawnCandidatesPanel, '出怪候选与关联记录', '_spawn_action_selected'),
+    'enemy_spawns': (CurrentEnemySpawnsPanel, '所选敌人的出怪记录', '_enemy_spawns_action_selected'),
+    'stage_objects': (CurrentStageObjectsPanel, '本关物件与机关', '_stage_objects_action_selected'),
+    'route_itinerary': (CurrentRouteItineraryPanel, '敌人行程与停留条件', '_route_itinerary_action_selected'),
 }
 POSITIONS = {
-    'map': ('current_map_position_view', 'CurrentMapPositionPanel', '固定地图 · 地形与格子'),
-    'action': ('current_action_positions_view', 'CurrentActionPositionsPanel', '出怪与装置 · 地图位置'),
-    'object': ('current_stage_objects_view', 'CurrentObjectPositionPanel', '物件 · 地图位置'),
-    'route': ('current_route_itinerary_view', 'CurrentRouteStepPositionPanel', '行程环节 · 地图位置'),
+    'map': (CurrentMapPositionPanel, '固定地图 · 地形与格子'),
+    'action': (CurrentActionPositionsPanel, '出怪与装置 · 地图位置'),
+    'object': (CurrentObjectPositionPanel, '物件 · 地图位置'),
+    'route': (CurrentRouteStepPositionPanel, '行程环节 · 地图位置'),
 }
 
 
@@ -22,7 +29,7 @@ def open_tool(parent, name):
     host = parent.window()
     if not isinstance(host, ReferenceWindow):
         return None
-    module, panel_name, title, action_handler = TOOLS[name]
+    panel_type, title, action_handler = TOOLS[name]
     args = (parent.stage_id, parent.enemy_key) if name == 'enemy_spawns' else (parent.stage_id,)
     def context():
         if parent.result is None:
@@ -32,7 +39,7 @@ def open_tool(parent, name):
     def qualified(reader):
         return reader.result is not None and reader.result['battle_source_identity'] == parent.result['source_identity']
     def create(owner):
-        reader = getattr(import_module('.'+module, __package__), panel_name)(*args)
+        reader = panel_type(*args)
         if not qualified(reader):
             reader.deleteLater()
             return None
@@ -56,12 +63,12 @@ def open_position(parent, kind, args, *, context=None, initial_reference=...):
     host = parent.window()
     if not isinstance(host, ReferenceWindow):
         return None
-    module, panel_name, title = POSITIONS[kind]
+    panel_type, title = POSITIONS[kind]
     def selected_context():
         return (parent.result['source_identity'], parent._view_key) if parent.result else None
     def create(owner):
         options={} if initial_reference is ... else {'initial_reference':initial_reference}
-        reader = getattr(import_module('.'+module, __package__), panel_name)(*args,**options)
+        reader = panel_type(*args,**options)
         if reader.result is None:
             reader.deleteLater()
             return None

@@ -1,12 +1,12 @@
 """Existing guest-boss widgets shared by three exact source adapters."""
+from rouge.data_ref import current_guest_crystals, current_guest_knights, current_guest_material
+from rouge.ui.battle_reading import BattleReading
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QComboBox, QPushButton, QPlainTextEdit, QTabWidget)
+    QComboBox, QPushButton)
 from rouge.ui.branch_choice import BranchChoice
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
-from rouge.ui.mechanism_reading import MechanismTextBrowser, replace_mechanism_text
 
 
 class GuestMechanismPanel(QWidget):
@@ -30,10 +30,9 @@ class GuestMechanismPanel(QWidget):
         self.related = QComboBox(); self.related.setAccessibleName('本关独立关联实体')
         self.related_button = QPushButton('查看这份关联实体')
         bar.addWidget(self.topic, 1); bar.addWidget(self.related, 1); bar.addWidget(self.related_button); layout.addLayout(bar)
-        self.tabs = QTabWidget(); self.player = MechanismTextBrowser(); self.technical = QPlainTextEdit()
-        for area, label in ((self.player, '怎样触发、效果与限制'), (self.technical, '原始资料（调试）')):
-            area.setReadOnly(True); self.tabs.addTab(area, label)
-        layout.addWidget(self.tabs, 1)
+        self.reader = BattleReading(self, "本关专属机制")
+        layout.addWidget(self.reader, 1)
+
         self.map_dialog=None
         self.map_button=QPushButton('查看本关固定地图与格子');layout.addWidget(self.map_button);self.map_button.clicked.connect(self.open_map)
         self.status = QLabel(); self.status.setWordWrap(True); layout.addWidget(self.status)
@@ -51,13 +50,16 @@ class GuestMechanismPanel(QWidget):
         for control in (self.topic, self.related):
             block = control.blockSignals(True); control.clear(); control.blockSignals(block)
         self.related_button.setEnabled(False); self.portrait.clear(); self.portrait.hide(); self.status.clear()
-        replace_text(self.player, self.model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False); self.tabs.setCurrentIndex(0)
+        self.reader.clear(self.notice)
+
 
     def refresh_reference(self, *_):
         fresh = self.model.reference(self.stage_id, self.entry_key)
         if fresh is None: self.clear_reference(); return False
-        keep = self.result is not None and self.result['source_identity'] == fresh['source_identity']
+        keep = self.result is not None
+        if keep and not (self.result['source_identity'] == fresh['source_identity']):
+            self.clear_reference()
+            return False
         key = self.entity_combo.currentData() if keep else None
         if self._initial: key = self.entry_key; self._initial = False
         self.result = fresh
@@ -110,8 +112,9 @@ class GuestMechanismPanel(QWidget):
         row = self.model.entity(self.result, self.selected_key); topic = self.topic.currentData()
         identity = (self.result['source_identity'], self.stage_id, self.selected_key, topic) if self.result else None
         keep = identity == self._view_key
-        replace_mechanism_text(self.player, self.model.player_text(self.result, self.selected_key, topic), preserve=keep,
-            details=self.notice, follow_change=self.sender() is self.topic, heading='【' + self.topic.currentText() + '】' if topic is not None else None)
+        text = self.model.player_text(self.result, self.selected_key, topic)
+        focus = ('【' + self.topic.currentText() + '】' if topic is not None else None) if self.sender() is self.topic and not keep else None
+
         technical = {'stage_id': self.stage_id, 'level_key': self.result['level_key'],
                      'source_identity': self.result['source_identity'], 'current_reference': row,
                      'current_complete_stage': self.result['data']['originals']['stages'][self.stage_id],
@@ -119,8 +122,8 @@ class GuestMechanismPanel(QWidget):
                      'complete_actor_source_cards': self.result['data']['materials'].get(row['actor']) if row else None,
                      **self._technical_extra(row, topic),
                      'actual_form':None,'actual_shield':None,'actual_partner_retired':None, 'actual_skill_time': None, 'numeric_model_added': False} if self.result else {}
-        replace_text(self.technical, _technical_json(technical), preserve=keep)
-        if not keep: self.tabs.setCurrentIndex(0)
+        self.reader.mechanism(text, _technical_json(technical), self.notice, preserve=keep, focus=focus)
+
         self._view_key = identity
 
     def close_owned_map(self):
@@ -153,8 +156,6 @@ class GuestMechanismPanel(QWidget):
         if not self.entities.select_value(target['enemy_key']): return False
         return True
 
-
-
 from rouge.ui.enemy_dialog import EnemyMechanismDialog
 
 
@@ -165,3 +166,37 @@ class GuestMechanismDialog(EnemyMechanismDialog):
         from rouge.ui.chrome.reference_style import prepare_reference_window
         prepare_reference_window(self,760,600)
 
+
+
+class CurrentGuestKnightsPanel(GuestMechanismPanel):
+    model = current_guest_knights
+
+    def _technical_extra(self, row, topic):
+        return {
+            'documentation_limits_original': self.result['data']['limits'],
+            'complete_original_enemy_database': self.result['data']['originals']['enemy_definitions'].get(row['entity_id']) if row else None,
+            'timing_interpretation_note': '原始ChargeAttack黑板duration=4仅是原参数；未证明完整蓄力或命中相位，不换算成4秒蓄力或技能周期。原编目topic_text中固定数据另记蓄力4秒的解释已撤出默认说明，原件留存供审计。',
+        }
+
+
+class CurrentGuestKnightsDialog(GuestMechanismDialog):
+    title = '恶意讨薪 · 双骑士联动与完整招式'
+    panel_type = CurrentGuestKnightsPanel
+
+
+class CurrentGuestCrystalsPanel(GuestMechanismPanel):
+    model = current_guest_crystals
+
+
+class CurrentGuestCrystalsDialog(GuestMechanismDialog):
+    title = '晶矿惊蝗 · 双晶兽的护盾与捕杀'
+    panel_type = CurrentGuestCrystalsPanel
+
+
+class CurrentGuestMaterialPanel(GuestMechanismPanel):
+    model = current_guest_material
+
+
+class CurrentGuestMaterialDialog(GuestMechanismDialog):
+    title = '“物欲拮抗者” · 指令、屏障与斯第奇'
+    panel_type = CurrentGuestMaterialPanel

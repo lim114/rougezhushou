@@ -1,14 +1,13 @@
 """Manual form/document reading and an exact fixed-terrain child window."""
+from rouge.ui.battle_reading import BattleReading
 from PySide6.QtGui import QIcon
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QComboBox, QPushButton, QTabWidget, QPlainTextEdit)
+    QComboBox, QPushButton)
 from rouge.ui.enemy_dialog import EnemyMechanismDialog, enemy_portrait, show_enemy_portrait
 from rouge.data_ref import current_sun_boss as model
 from rouge.ui.branch_choice import BranchChoice
 from rouge.ui.boss_hunt_view import _technical_json
-from rouge.ui.ui_state import replace_text
-from rouge.ui.mechanism_reading import MechanismTextBrowser, replace_mechanism_text
 
 
 class CurrentSunBossPanel(QWidget):
@@ -32,10 +31,9 @@ class CurrentSunBossPanel(QWidget):
         self.related_button = QPushButton('切换查阅的形态资料')
         bar.addWidget(self.topic, 1); bar.addWidget(self.related, 1); bar.addWidget(self.related_button); layout.addLayout(bar)
         self.card = QComboBox(); self.card.setAccessibleName('当前形态完整原招式与天赋'); layout.addWidget(self.card)
-        self.tabs = QTabWidget(); self.player = MechanismTextBrowser(); self.technical = QPlainTextEdit()
-        for area, label in ((self.player, '机制、条件与限制'), (self.technical, '原始资料（调试）')):
-            area.setReadOnly(True); self.tabs.addTab(area, label)
-        layout.addWidget(self.tabs, 1)
+        self.reader = BattleReading(self, "沉沦之人")
+        layout.addWidget(self.reader, 1)
+
         self.map_button = QPushButton('查看本关固定地形（不预测二阶段）'); layout.addWidget(self.map_button)
         self.status = QLabel(); self.status.setWordWrap(True); layout.addWidget(self.status)
         self.refresh_button.clicked.connect(self.refresh_reference)
@@ -64,13 +62,16 @@ class CurrentSunBossPanel(QWidget):
         self.topic.setEnabled(False); self.related.setEnabled(False)
         self.card.hide(); self.map_button.hide(); self.related_button.setEnabled(False)
         self.portrait.clear(); self.portrait.hide(); self.status.clear()
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False); self.tabs.setCurrentIndex(0)
+        self.reader.clear(self.notice)
+
 
     def refresh_reference(self, *_):
         fresh = model.reference(self.stage_id, self.entry_key)
         if fresh is None: self.clear_reference(); return False
-        keep = self.result is not None and self.result['source_identity'] == fresh['source_identity']
+        keep = self.result is not None
+        if keep and not (self.result['source_identity'] == fresh['source_identity']):
+            self.clear_reference()
+            return False
         key = self.form_combo.currentData() if keep else None
         if self._initial: key = self.entry_key; self._initial = False
         self.result = fresh
@@ -136,8 +137,9 @@ class CurrentSunBossPanel(QWidget):
         heading = {'faith': '文献中的信仰、状态与阶段', 'terrain': '第二阶段',
                    'altar': '陨石与祭台 · 首领文献原项'}.get(topic)
         if topic == 'skills' and selected_card: heading = '完整文献原项 · ' + selected_card['title']
-        replace_mechanism_text(self.player, model.player_text(self.result, self.selected_key, topic, index, prepared_entity=row, prepared_card=selected_card), preserve=keep,
-            details=self.notice, follow_change=self.sender() in (self.topic, self.card), heading='【' + heading + '】' if heading else None)
+        text = model.player_text(self.result, self.selected_key, topic, index, prepared_entity=row, prepared_card=selected_card)
+        focus = ('【' + heading + '】' if heading else None) if self.sender() in (self.topic, self.card) and not keep else None
+
         technical = {'stage_id': self.stage_id, 'source_identity': self.result['source_identity'],
             'selected_current_reference': row,
             'complete_selected_document_card': selected_card,
@@ -146,8 +148,8 @@ class CurrentSunBossPanel(QWidget):
             'linked_original_ids_without_independent_current_records': self.result['data']['missing_linked_ids'],
             'actual_form': None, 'actual_phase': None, 'actual_terrain': None,
             'actual_altar_cells': None, 'numeric_model_added': False} if self.result else {}
-        replace_text(self.technical, _technical_json(technical), preserve=keep)
-        if not keep: self.tabs.setCurrentIndex(0)
+        self.reader.mechanism(text, _technical_json(technical), self.notice, preserve=keep, focus=focus)
+
         self._view_key = identity
 
     def follow_form(self):
@@ -175,9 +177,6 @@ class CurrentSunBossPanel(QWidget):
 
     def closeEvent(self, event):
         self.clear_reference(); super().closeEvent(event)
-
-
-
 
 class CurrentSunBossDialog(EnemyMechanismDialog):
     def __init__(self, stage_id, enemy_key=None, parent=None):

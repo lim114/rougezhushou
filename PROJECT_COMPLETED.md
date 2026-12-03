@@ -1,3 +1,7 @@
+## 架构 v2 Phase 5 · 共用资料阅读窗口与按需加载工作区
+
+短期分支 `refactor/structure`，仍为第 473 节。事件、作战与目录共用一个阅读窗口，本地资料与外部网页分开运行。普通启动按需加载完整工作区，保留原生格子、计算和笔记。[维护回执](verification/maintenance/architecture-v2-20261202/phase5.json)。
+
 ## 架构 v2 Phase 4 · 干员计算内核、策略与分段报告
 
 短期分支 `refactor/structure`。29 个编号共用 24 组攻击策略。732 份公开算例的完整结果、报告顺序及两种文字与 Phase 3 逐字节一致。预览通知到达后若共享内存已释放，跳过该帧并回执。[维护回执](verification/maintenance/architecture-v2-20261202/phase4.json)。

@@ -33,7 +33,6 @@ def open_reference(window,content):
     panel.entries.setCurrentRow(-1);return False
 
 def install(window):
-    notes=window.player_notes;notes.openReference.connect(lambda content:open_reference(window,content))
     if window.diagnostic_layout:return
     def context(reader):
         row=(reader.result or{}).get('row',{});return note_for(row.get('category'),row.get('id'))

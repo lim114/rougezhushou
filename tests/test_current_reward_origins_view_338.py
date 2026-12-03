@@ -1,10 +1,10 @@
+from tests.catalog_reading import source_text, mark_reading
 from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 from rouge.data_ref import current_reward_origins as model
 from rouge.ui.current_reward_origins_view import CurrentRewardOriginsDialog
@@ -32,11 +32,9 @@ class CurrentRewardOriginsView338Tests(unittest.TestCase):
                 if index == 1: self.assertFalse(hasattr(child, 'action_points')); self.assertFalse(hasattr(child, 'gold'))
     def test_same_source_refresh_keeps_choice_two_real_nonzero_readers_and_child(self):
         d = self.dialog(); d.resize(720, 390); p = d.panel; p.entries.setCurrentRow(1); self.assertTrue(p.open_event()); child = p.event_dialog; child.panel.processed_parts.setValue(2)
-        for reader in (p.player, p.technical):
-            p.tabs.setCurrentWidget(reader); self.qt.processEvents(); cursor = reader.textCursor(); cursor.setPosition(3); cursor.setPosition(15, QTextCursor.MoveMode.KeepAnchor); reader.setTextCursor(cursor)
-            bar = reader.verticalScrollBar(); self.assertGreater(bar.maximum(), 0); bar.setValue(min(3, bar.maximum()))
-            old = (cursor.anchor(), cursor.position(), bar.value(), p.tabs.currentIndex(), p.entries.currentRow())
-            self.assertTrue(p.refresh_reference()); cursor = reader.textCursor(); self.assertEqual(old, (cursor.anchor(), cursor.position(), bar.value(), p.tabs.currentIndex(), p.entries.currentRow()))
+        before = mark_reading(p.reader), p.entries.currentRow()
+        self.assertTrue(p.refresh_reference())
+        self.assertEqual(before, ((p.reader.document, p.reader.reading), p.entries.currentRow()))
         self.assertIs(p.event_dialog, child); self.assertTrue(child.isVisible()); self.assertEqual(child.panel.processed_parts.value(), 2)
     def test_changed_choice_and_repeated_open_close_owned_child(self):
         p = self.dialog().panel; p.entries.setCurrentRow(0); p.open_event(); old = p.event_dialog; p.open_event(); self.assertFalse(old.isVisible()); old = p.event_dialog; p.entries.setCurrentRow(2); self.assertFalse(old.isVisible()); self.assertIsNone(p.event_dialog)
@@ -46,7 +44,7 @@ class CurrentRewardOriginsView338Tests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             root = Path(folder); clone(root); file = root / model.DATA; raw = file.read_bytes()
             with patch.object(model, 'ROOT', root):
-                file.write_bytes(raw + b' '); self.assertFalse(p.refresh_reference()); self.assertFalse(old.isVisible()); self.assertIsNone(p.result); self.assertEqual(p.entries.count(), 0); self.assertEqual(p.technical.toPlainText(), '')
+                file.write_bytes(raw + b' '); self.assertFalse(p.refresh_reference()); self.assertFalse(old.isVisible()); self.assertIsNone(p.result); self.assertEqual(p.entries.count(), 0); self.assertEqual(source_text(p.reader), '')
                 file.write_bytes(raw); self.assertTrue(p.refresh_reference()); self.assertIsNone(p.entries.currentItem()); self.assertFalse(p.open_event())
     def test_forged_selected_result_is_rejected_before_open(self):
         p = self.dialog().panel; p.entries.setCurrentRow(0); p.result['rows'][0]['choice']['title'] = 'changed'; self.assertFalse(p.open_event()); self.assertIsNone(p.result)

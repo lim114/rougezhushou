@@ -4,7 +4,6 @@ import queue
 import subprocess
 import sys
 import threading
-from multiprocessing.shared_memory import SharedMemory
 
 import pywintypes, win32job
 from PySide6.QtCore import QObject, QTimer, Signal
@@ -170,6 +169,8 @@ class VisionClient(QObject):
                 and event.epoch == w.sample_epoch
                 and event.generation == self.stats["generation"]
             ):
+                from multiprocessing.shared_memory import SharedMemory
+
                 try:
                     slot = SharedMemory(name=event.shm_name)
                 except FileNotFoundError:

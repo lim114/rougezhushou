@@ -1,4 +1,5 @@
 """Existing enemy branches and image identities also drive the visible atlas."""
+from tests.battle_document_assertions import section_text
 from copy import deepcopy
 from unittest.mock import patch
 import unittest
@@ -35,8 +36,8 @@ class EnemyAtlasReviewTests(unittest.TestCase):
                 self.assertEqual(p.enemy_combo.currentData(),key)
                 from rouge.ui.reference_copy import mechanism_copy
                 full=model.enemy_text(next(e for e in p.result['enemies']if e['key']==key))
-                self.assertEqual(p.enemy_player.toPlainText(),mechanism_copy(full,model.NOTICE,extra_detail_headings=('【适用提醒】',))[0])
-                p.details_toggle.setChecked(True);self.assertEqual(p.enemy_player.toPlainText(),full);p.details_toggle.setChecked(False)
+                self.assertEqual(section_text(p.enemy_player),mechanism_copy(full,model.NOTICE,extra_detail_headings=('【适用提醒】',))[0])
+                p.details_toggle.setChecked(True);self.assertEqual(section_text(p.enemy_player),full);p.details_toggle.setChecked(False)
         p.enemy_choices.select_branch('__overview__');p.enemy_combo.setCurrentIndex(p.enemy_combo.count()-1)
         self.assertEqual(p.enemy_grid.currentItem().data(Qt.ItemDataRole.UserRole),p.enemy_combo.currentData())
 
@@ -56,7 +57,7 @@ class EnemyAtlasReviewTests(unittest.TestCase):
         p=self.panel();p.enemy_grid.setCurrentRow(0);self.assertIsNotNone(p.enemy_key)
         p.enemy_search.setText('此文本不是敌人名称也不是图鉴能力__no_match')
         self.assertEqual(p.enemy_grid.count(),0);self.assertIsNone(p.enemy_key)
-        self.assertEqual(p.enemy_player.toPlainText(),'请选择敌人或关联实体。')
+        self.assertEqual(section_text(p.enemy_player),'请选择敌人或关联实体。')
         p.enemy_search.clear();self.assertIsNone(p.enemy_grid.currentItem());self.assertEqual(len(self.keys(p)),len(p.result['enemies']))
 
     def test_same_source_refresh_preserves_branch_selection_and_collapsed_state(self):

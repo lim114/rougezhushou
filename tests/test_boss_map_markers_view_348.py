@@ -1,3 +1,4 @@
+import json
 from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,7 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
-from rouge.data_ref import boss_map_markers as model,current_action_positions as actions,current_battle_reference as battle
+from rouge.data_ref import boss_map_markers as model,current_battle_reference as battle
 from rouge.ui.current_map_position_view import CurrentMapPositionDialog
 from rouge.ui.current_action_positions_view import CurrentActionPositionsDialog
 from rouge.ui.current_battle_view import CurrentBattleDialog
@@ -23,8 +24,8 @@ class BossMapMarkersView348Tests(unittest.TestCase):
             for w,h in[(850,440),(1300,900)]:
                 d.resize(w,h);self.qt.processEvents()
                 for q in p.result['points']:
-                    p.select_cell(q['row'],q['col']);actual=p.original.point_center();rect=p.original.image_rect();self.assertAlmostEqual(actual.x(),rect.left()+q['pixel'][0]*rect.width()/512);self.assertAlmostEqual(actual.y(),rect.top()+q['pixel'][1]*rect.height()/286);self.assertIn('不是敌人实际脚点',p.player.toPlainText());self.assertIn('标志',p.combo.currentText())
-            unknown=next((r,c)for r in range(p.result['rows'])for c in range(p.result['cols'])if not any(q['row']==r and q['col']==c for q in p.result['points']));self.assertTrue(p.select_cell(*unknown));self.assertIsNone(p.original.point_center());QTest.mouseClick(p.original,Qt.MouseButton.LeftButton,pos=p.original.image_rect().center().toPoint());self.assertEqual(p.selected,unknown);d.close()
+                    p.select_cell(q['row'],q['col']);actual=p.original.point_center();rect=p.original.image_rect();self.assertAlmostEqual(actual.x(),rect.left()+q['pixel'][0]*rect.width()/512);self.assertAlmostEqual(actual.y(),rect.top()+q['pixel'][1]*rect.height()/286);self.assertIn('不是敌人实际脚点',json.loads(p.technical.toPlainText())['完整说明']);self.assertIn('标志',p.combo.currentText())
+            unknown=next((r,c)for r in range(p.result['rows'])for c in range(p.result['cols'])if not any(q['row']==r and q['col']==c for q in p.result['points']));self.assertTrue(p.select_cell(*unknown));self.assertIsNone(p.original.point_center());QTest.mouseClick(p.original,Qt.MouseButton.LeftButton,pos=p.original.image_rect().topLeft().toPoint());self.assertEqual(p.selected,unknown);d.close()
     def test_same_parent_refresh_keeps_two_nonzero_readers_and_visible_marker(self):
         d=CurrentBattleDialog('ro6_b_4');self.addCleanup(d.close);d.show();self.qt.processEvents();self.assertTrue(d.panel.open_map_positions());child=d.panel.position_dialog;child.resize(850,440);p=child.panel;p.select_cell(6,0);p.player.setFixedHeight(52);p.technical.setFixedHeight(52);self.qt.processEvents()
         for reader in(p.player,p.technical):
@@ -38,6 +39,6 @@ class BossMapMarkersView348Tests(unittest.TestCase):
             with patch.object(model,'ROOT',root):
                 file.write_bytes(raw+b' ');self.assertFalse(p.refresh_reference());self.assertIsNone(p.result);self.assertIsNone(p.grid.result);self.assertTrue(p.original.pixmap.isNull());self.assertEqual(p.technical.toPlainText(),'');file.write_bytes(raw);self.assertTrue(p.refresh_reference());self.assertIsNone(p.selected);self.assertIsNone(p.original.point_center())
     def test_action_position_target_symbol_own_scope_and_repeated_window_close(self):
-        sid='ro6_b_1';a=next(a for a in battle.stage_reference(sid)['actions']if a['raw']['actionType']=='SPAWN'and a['queue']['kind']=='main');d=CurrentActionPositionsDialog(sid,a['key']);self.addCleanup(d.close);d.show();self.qt.processEvents();p=d.panel;entry=next(e for e in p.result['entries']if e['label']=='终点参考格');p.combo.setCurrentIndex(p.combo.findData(entry['key']));self.assertIsNotNone(p.original.point_center());self.assertIn('原图可见标志位置',p.player.toPlainText());self.assertIsNone(p.result['actual_path'])
-        parent=CurrentBattleDialog(sid);self.addCleanup(parent.close);parent.show();self.qt.processEvents();parent.panel.open_map_positions();old=parent.panel.position_dialog;parent.panel.open_map_positions();self.assertFalse(old.isVisible());child=parent.panel.position_dialog;parent.close();self.assertFalse(child.isVisible())
+        sid='ro6_b_1';a=next(a for a in battle.stage_reference(sid)['actions']if a['raw']['actionType']=='SPAWN'and a['queue']['kind']=='main');d=CurrentActionPositionsDialog(sid,a['key']);self.addCleanup(d.close);d.show();self.qt.processEvents();p=d.panel;entry=next(e for e in p.result['entries']if e['label']=='终点参考格');p.combo.setCurrentIndex(p.combo.findData(entry['key']));self.assertIsNotNone(p.original.point_center());self.assertIn('原图可见标志位置',json.loads(p.technical.toPlainText())['完整说明']);self.assertIsNone(p.result['actual_path'])
+        parent=CurrentBattleDialog(sid);self.addCleanup(parent.close);parent.show();self.qt.processEvents();parent.panel.open_map_positions();old=parent.panel.position_dialog;parent.panel.open_map_positions();child=parent.panel.position_dialog;self.assertIs(child,old);self.assertTrue(child.isVisible());parent.close();self.assertFalse(child.isVisible())
 if __name__=='__main__':unittest.main()

@@ -1,3 +1,4 @@
+from tests.catalog_reading import player_text, source_text, mark_reading
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
@@ -25,26 +26,19 @@ class CurrentSettlementModesView362Tests(unittest.TestCase):
         self.assertEqual(panel.result['conditional_base_experience'], 10)
         self.assertEqual(panel.result['conditional_full_technology_experience'], 13)
         self.assertIsNone(panel.result['actual_player_technology'])
-        self.assertIn('基础指挥经验：10 点', panel.player.toPlainText())
-        self.assertIn('满级生命游戏的经验参考：13 点', panel.player.toPlainText())
-        self.assertNotIn('1013', panel.player.toPlainText())
-        self.assertNotIn('is-fulltech', panel.player.toPlainText())
+        self.assertIn('基础指挥经验：10 点', player_text(panel.reader))
+        self.assertIn('满级生命游戏的经验参考：13 点', player_text(panel.reader))
+        self.assertNotIn('1013', player_text(panel.reader))
+        self.assertNotIn('is-fulltech', player_text(panel.reader))
 
     def test_two_readers_nonzero_scroll_and_context_survive_same_source_refresh(self):
         panel = self.panel('ro6_t_16')
         panel.entry.setCurrentIndex(panel.entry.findData('event'))
-        for reader in (panel.player, panel.technical):
-            panel.tabs.setCurrentWidget(reader)
-            self.app.processEvents()
-            reader.verticalScrollBar().setValue(5)
-            position = reader.verticalScrollBar().value()
-            self.assertGreater(position, 0)
-            index = panel.tabs.currentIndex()
-            self.assertTrue(panel.refresh_reference())
-            self.assertEqual(reader.verticalScrollBar().value(), position)
-            self.assertEqual(panel.tabs.currentIndex(), index)
-            self.assertEqual(panel.entry.currentData(), 'event')
-            self.assertEqual(panel.result['conditional_base_experience'], 30)
+        before = mark_reading(panel.reader), panel.entry.currentData()
+        self.assertTrue(panel.refresh_reference())
+        self.assertEqual(before, ((panel.reader.document, panel.reader.reading), panel.entry.currentData()))
+        self.assertEqual(panel.entry.currentData(), 'event')
+        self.assertEqual(panel.result['conditional_base_experience'], 30)
 
     def test_crystal_entry_region_and_source_changes_do_not_keep_stale_totals(self):
         panel = self.panel('ro6_c_9')
@@ -58,8 +52,8 @@ class CurrentSettlementModesView362Tests(unittest.TestCase):
         with patch.object(model, 'packet', return_value=None):
             self.assertFalse(panel.refresh_reference())
             self.assertIsNone(panel.result)
-            self.assertEqual(panel.technical.toPlainText(), '')
-            self.assertNotIn('39', panel.player.toPlainText())
+            self.assertEqual(source_text(panel.reader), '')
+            self.assertNotIn('39', player_text(panel.reader))
         self.assertTrue(panel.refresh_reference())
         self.assertIsNone(panel.result['conditional_base_experience'])
 

@@ -1,9 +1,9 @@
 """Player-readable acquisition list with explicit, separately owned event windows."""
 import json
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QWidget, QVBoxLayout, QLabel, QListWidget, QListWidgetItem, QPlainTextEdit, QTabWidget, QPushButton
+from PySide6.QtWidgets import QDialog, QWidget, QVBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton
 from rouge.data_ref import current_reward_origins as model
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 class CurrentRewardOriginsPanel(QWidget):
     def __init__(self, category, item_id, parent=None):
@@ -11,10 +11,7 @@ class CurrentRewardOriginsPanel(QWidget):
         layout = QVBoxLayout(self); self.notice = QLabel(model.NOTICE); self.notice.setWordWrap(True); layout.addWidget(self.notice)
         self.entries = QListWidget(); self.entries.setAccessibleName('物品已核对的取得选项'); self.entries.setMaximumHeight(120); layout.addWidget(self.entries)
         self.open_button = QPushButton('查看这条选项的条件与后续'); layout.addWidget(self.open_button)
-        self.tabs = QTabWidget(); self.player = QPlainTextEdit(); self.technical = QPlainTextEdit()
-        for reader, label in ((self.player, '取得方式'), (self.technical, '来源原件')):
-            reader.setReadOnly(True); self.tabs.addTab(reader, label)
-        layout.addWidget(self.tabs, 1); self.entries.currentItemChanged.connect(self._selected); self.open_button.clicked.connect(self.open_event)
+        self.reader = CatalogDocument(self, "奖励来源"); layout.addWidget(self.reader, 1); self.entries.currentItemChanged.connect(self._selected); self.open_button.clicked.connect(self.open_event)
         self.refresh_reference()
 
     def _close_event(self):
@@ -24,8 +21,7 @@ class CurrentRewardOriginsPanel(QWidget):
     def _clear(self):
         self._close_event(); self.result = None
         blocked = self.entries.blockSignals(True); self.entries.clear(); self.entries.blockSignals(blocked)
-        self.open_button.setEnabled(False); replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False); self.tabs.setCurrentIndex(0)
+        self.open_button.setEnabled(False); self.reader.clear_document(model.UNAVAILABLE)
 
     def refresh_reference(self):
         fresh = model.reference(self.category, self.item_id)
@@ -40,7 +36,7 @@ class CurrentRewardOriginsPanel(QWidget):
             if row['key'] == selected: self.entries.setCurrentItem(item)
         if selected is None: self.entries.setCurrentRow(-1)
         self.entries.blockSignals(blocked); self._render(same)
-        if selected is None: self.player.setFocus(Qt.FocusReason.OtherFocusReason)
+        if selected is None: self.reader.setFocus(Qt.FocusReason.OtherFocusReason)
         if same and self.event_dialog is not None and self.event_dialog.isVisible(): self.event_dialog.panel.refresh_reference()
         return True
 
@@ -49,8 +45,7 @@ class CurrentRewardOriginsPanel(QWidget):
         index = self.entries.currentRow()
         row = rows[index] if index >= 0 else None
         self.open_button.setEnabled(row is not None)
-        replace_text(self.player, model.player_text(self.result, row=row), preserve=preserve)
-        replace_text(self.technical, json.dumps(row or {'scope': model.NOTICE}, ensure_ascii=False, indent=2), preserve=preserve)
+        self.reader.display(model.player_text(self.result, row=row), json.dumps(row or {'scope': model.NOTICE}, ensure_ascii=False, indent=2), preserve=preserve)
 
     def _selected(self, item, *_):
         self._close_event(); self._render(False)

@@ -86,6 +86,7 @@ class ReferenceWindow(PlayerDialog):
         self.pages.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
         self.headers = PageHeaders()
         self.headers.currentChanged.connect(self.headers.updateGeometry)
+        self.web_host = None
         self.history = []
         self.linked_pages = {}
         self.cursor = -1
@@ -113,6 +114,9 @@ class ReferenceWindow(PlayerDialog):
     def present(self, page, *, record=True):
         if not page.prepare():
             return False
+        return self._display(page, record)
+
+    def _display(self, page, record):
         current = self.pages.currentWidget()
         if current is not None and current is not page:
             current.preferred_size = self.size()
@@ -165,7 +169,18 @@ class ReferenceWindow(PlayerDialog):
         super().resizeEvent(event)
         if self.isVisible():self._keep_visible(self.screen().availableGeometry())
 
-    def discard(self, page, *, fallback):
+    def invalidate_reader(self, panel):
+        # Bind invalidation to the actual source reader, including nested tabs.
+        children = tuple(self.linked_pages.values())
+        for child in children:
+            if child.panel is panel:
+                self.discard(child, fallback=child.source_parent)
+                return
+        for child in children:
+            if child.link_reader is panel:
+                self.discard(child, fallback=child.source_parent, cleared_parent=True)
+
+    def discard(self, page, *, fallback, cleared_parent=False):
         """Remove an invalid source page and its dependent reading chain."""
         current = self.pages.currentWidget()
         targets = {page}
@@ -180,12 +195,17 @@ class ReferenceWindow(PlayerDialog):
         self.history = [p for p in self.history if p not in targets]
         self.cursor -= removed_before
         if current in targets:
-            self.present(fallback)
+            if cleared_parent:
+                self._display(fallback, True)
+            else:
+                self.present(fallback)
             self.parentWidget().active_popup = fallback
         self.switching = True
         for target in targets:
             if target is not current:
                 target.close()
+            if self.web_host is not None:
+                self.web_host.release_tree(target)
             self.pages.removeWidget(target)
             self.headers.removeWidget(target.header)
             target.header.deleteLater()
@@ -200,17 +220,18 @@ class ReferenceWindow(PlayerDialog):
         while not isinstance(source, ToolPage):
             source = source.parentWidget()
         expected = deepcopy(context())
-        if expected is None:
-            return False
         key = (source, role)
         page = self.linked_pages.get(key)
         if page is not None and page.link_context != expected:
             self.discard(page, fallback=source)
             page = None
+        if expected is None:
+            return False
         if page is None:
             page = factory(self.parentWidget())
             if page is None:
                 return False
+            page.link_reader = parent
             page.source_parent = source
             page.link_context = expected
             self.linked_pages[key] = page
@@ -221,7 +242,8 @@ class ReferenceWindow(PlayerDialog):
                     return False
                 if (context() != expected or page.panel.refresh_reference() is False
                         or (verify is not None and not verify(page.panel))):
-                    self.discard(page, fallback=source)
+                    if page in self.linked_pages.values():
+                        self.discard(page, fallback=source)
                     return False
                 return True
             page.prepare = prepare

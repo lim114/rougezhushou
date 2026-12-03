@@ -1,10 +1,9 @@
 """Only the selected item's relevant conditions; no inventory or game actions."""
 import json
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-                               QComboBox, QSpinBox, QTabWidget, QPlainTextEdit, QPushButton)
+                               QComboBox, QSpinBox, QPushButton)
 from rouge.data_ref import current_critical_reward_origins as model
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentCriticalRewardPanel(QWidget):
@@ -34,10 +33,7 @@ class CurrentCriticalRewardPanel(QWidget):
             row = QHBoxLayout(); row.addWidget(QLabel('源石锭')); self.gold = QSpinBox(); self.gold.setRange(-1, 99999)
             self.gold.setSpecialValueText('未知'); self.gold.setValue(-1); self.gold.setAccessibleName('仅本页源石锭对照')
             row.addWidget(self.gold, 1); layout.addLayout(row); self.gold.valueChanged.connect(self.refresh_reference)
-        self.tabs = QTabWidget(); self.player = QPlainTextEdit(); self.technical = QPlainTextEdit()
-        for reader, label in ((self.player, '取得条件'), (self.technical, '完整来源')):
-            reader.setReadOnly(True); self.tabs.addTab(reader, label)
-        layout.addWidget(self.tabs, 1)
+        self.reader = CatalogDocument(self, "关键奖励来源"); layout.addWidget(self.reader, 1)
         self.flow_button = QPushButton('查看准确领取选项的流程原文'); layout.addWidget(self.flow_button)
         self.flow_button.clicked.connect(self.open_flow); self._display_reference(initial)
 
@@ -54,8 +50,7 @@ class CurrentCriticalRewardPanel(QWidget):
 
     def _clear(self):
         self._close_flow(); self.result = None; self.flow_button.setEnabled(False)
-        replace_text(self.player, model.UNAVAILABLE, preserve=False)
-        replace_text(self.technical, '', preserve=False); self.tabs.setCurrentIndex(0)
+        self.reader.clear_document(model.UNAVAILABLE)
 
     def refresh_reference(self, *_):
         fresh = model.reference('relics', self.item_id, self.values())
@@ -72,8 +67,7 @@ class CurrentCriticalRewardPanel(QWidget):
             lines.append(check['label'] + '：' + ('未知' if check['matches'] is None else '相符' if check['matches'] else '不符'))
         if not checks: lines.append('完整条件尚未有依据，保留未知。')
         lines += checked['notes']
-        replace_text(self.player, '\n'.join(lines), preserve=same)
-        replace_text(self.technical, json.dumps(fresh, ensure_ascii=False, indent=2), preserve=same)
+        self.reader.display('\n'.join(lines), json.dumps(fresh, ensure_ascii=False, indent=2), preserve=same)
         self.flow_button.setEnabled(True)
         if same and self.flow_dialog is not None and self.flow_dialog.isVisible():
             self.flow_dialog.panel.refresh_reference()
@@ -89,9 +83,7 @@ class CurrentCriticalRewardPanel(QWidget):
         else:
             from rouge.ui.documented_event_flow_view import DocumentedEventFlowDialog
             dialog = DocumentedEventFlowDialog(target['event_id'], target['scene_id'], self)
-            for i in range(dialog.panel.choices.count()):
-                if dialog.panel.choices.item(i).data(Qt.ItemDataRole.UserRole) == row['choice_id']:
-                    dialog.panel.choices.setCurrentRow(i); break
+            dialog.panel.select_choice(row['choice_id'])
         if (dialog.panel.result is None
                 or (dialog.panel.scene_id, dialog.panel.choice_id) != (row['reader_target']['scene_id'], row['reader_target']['choice_id'])):
             dialog.close(); self._clear(); return False

@@ -1,3 +1,4 @@
+from tests.battle_document_assertions import check_reading, section_text
 import copy
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -31,7 +32,7 @@ class CurrentHankoView365Tests(unittest.TestCase):
 
     def test_default_manual_selection_and_real_entity_branches(self):
         self.assertIsNone(self.panel.selected_key)
-        self.assertIn('请先选择', self.panel.player.toPlainText())
+        self.assertIn('请先选择', section_text(self.panel.reader, "reading"))
         self.assertEqual(len(self.panel.entities.groups), 2)
         self.select(self.boss); self.assertEqual(self.panel.topic.count(), 4)
         self.select(self.smoke); self.assertEqual(self.panel.topic.count(), 2)
@@ -45,16 +46,8 @@ class CurrentHankoView365Tests(unittest.TestCase):
 
     def test_same_refresh_preserves_entity_topic_tab_and_both_nonzero_reading_positions(self):
         self.select(self.boss); self.panel.topic.setCurrentIndex(self.panel.topic.findData('flare')); self.app.processEvents()
-        positions = []
-        for index, area in enumerate((self.panel.player, self.panel.technical)):
-            self.panel.tabs.setCurrentIndex(index); self.app.processEvents()
-            area.verticalScrollBar().setValue(min(8, area.verticalScrollBar().maximum()))
-            positions.append(area.verticalScrollBar().value())
-        self.assertTrue(all(p > 0 for p in positions))
-        self.panel.refresh_reference(); self.app.processEvents()
+        check_reading(self, self.panel)
         self.assertEqual(self.panel.selected_key, self.boss); self.assertEqual(self.panel.topic.currentData(), 'flare')
-        self.assertEqual(self.panel.tabs.currentIndex(), 1)
-        self.assertEqual([a.verticalScrollBar().value() for a in (self.panel.player, self.panel.technical)], positions)
 
     def test_related_button_selects_exact_smoke_and_resets_foreign_topic(self):
         self.select(self.boss); self.panel.topic.setCurrentIndex(self.panel.topic.findData('blink'))
@@ -68,9 +61,9 @@ class CurrentHankoView365Tests(unittest.TestCase):
         with patch.object(model, 'reference', return_value=None): self.panel.refresh_reference()
         self.assertIsNone(self.panel.result); self.assertIsNone(self.panel.selected_key)
         self.assertEqual(self.panel.topic.count(), 0); self.assertEqual(self.panel.related.count(), 0)
-        self.assertIn('旧实体', self.panel.player.toPlainText()); self.assertTrue(self.panel.portrait.isHidden())
+        self.assertIn('旧实体', self.panel.status.text()); self.assertTrue(self.panel.portrait.isHidden())
         self.panel.refresh_reference(); self.app.processEvents()
-        self.assertIsNone(self.panel.selected_key); self.assertIn('请先选择', self.panel.player.toPlainText())
+        self.assertIsNone(self.panel.selected_key); self.assertIn('请先选择', section_text(self.panel.reader, "reading"))
 
     def test_bad_related_request_clears_stale_view_without_borrowing_name(self):
         self.select(self.boss)

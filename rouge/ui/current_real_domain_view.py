@@ -3,10 +3,9 @@ from copy import deepcopy
 import json
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget,QDialog,QVBoxLayout,QHBoxLayout,QGridLayout,
-    QLabel,QComboBox,QSpinBox,QLineEdit,QListWidget,QListWidgetItem,QPlainTextEdit,
-    QTabWidget,QPushButton,QSplitter)
+    QLabel,QComboBox,QSpinBox,QLineEdit,QListWidget,QListWidgetItem,QPushButton,QSplitter)
 from rouge.data_ref import current_real_domain as model
-from rouge.ui.ui_state import replace_text
+from rouge.ui.catalog_document import CatalogDocument
 
 
 class CurrentRealDomainPanel(QWidget):
@@ -41,9 +40,7 @@ class CurrentRealDomainPanel(QWidget):
             row,column=divmod(index,2);grid.addWidget(lab,row,column*2);grid.addWidget(widget,row,column*2+1)
         layout.addWidget(self.conditions)
         split=QSplitter();self.entries=QListWidget();self.entries.setAccessibleName('实托邦理念三档与方针目录');split.addWidget(self.entries)
-        self.tabs=QTabWidget();self.player=QPlainTextEdit();self.technical=QPlainTextEdit()
-        for widget in(self.player,self.technical):widget.setReadOnly(True)
-        self.tabs.addTab(self.player,'影响、条件与例外');self.tabs.addTab(self.technical,'完整原项与来源');split.addWidget(self.tabs);split.setSizes([320,780]);layout.addWidget(split,1)
+        self.reader = CatalogDocument(self, "实托邦"); split.addWidget(self.reader);split.setSizes([320,780]);layout.addWidget(split,1)
         self.origin_row=QWidget();actions=QHBoxLayout(self.origin_row);actions.setContentsMargins(0,0,0,0)
         self.origins=QComboBox();self.open_button=QPushButton('查看对应事件原文');actions.addWidget(self.origins,1);actions.addWidget(self.open_button);layout.addWidget(self.origin_row)
         self.kind.currentIndexChanged.connect(self._filter_changed);self.type_filter.currentIndexChanged.connect(self._filter_changed);self.search.textChanged.connect(self._filter_changed)
@@ -72,7 +69,7 @@ class CurrentRealDomainPanel(QWidget):
         blocked=self.entries.blockSignals(True)
         try:self.entries.clear()
         finally:self.entries.blockSignals(blocked)
-        replace_text(self.player,'',preserve=False);replace_text(self.technical,'',preserve=False)
+        self.reader.clear_document()
         self.conditions.hide();self.origin_row.hide();self.open_button.setEnabled(False);self.count.setText(model.UNAVAILABLE)
 
     def _filter_changed(self,*_):self._populate(preserve=False)
@@ -142,8 +139,8 @@ class CurrentRealDomainPanel(QWidget):
             name='呼吸的红苔相关原文'if self.source_request['type_id']==model.HOPE else'安眠一隅原场景'
             self.source_banner.setText('最初由'+name+'打开；这里只筛出相关理念，具体档位、实际触发和当前节点仍未知。')
         self.source_banner.setVisible(self.source_request is not None)
-        replace_text(self.player,model.player_text(result),preserve=preserve);replace_text(self.technical,json.dumps({'reference':result,'opening_source':self.source_request},ensure_ascii=False,indent=2),preserve=preserve)
-        if not preserve:self.tabs.setCurrentIndex(0)
+        self.reader.display(model.player_text(result), json.dumps({'reference':result,'opening_source':self.source_request},ensure_ascii=False,indent=2), preserve=preserve)
+
         old=self.origins.currentData();blocked=self.origins.blockSignals(True)
         try:
             self.origins.clear();self.origins.addItem('请选择一条相关事件原文',None)
