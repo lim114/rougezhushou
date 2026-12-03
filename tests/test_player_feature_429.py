@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge import public_archive
-from rouge.player_inventory import inventory_rows,source_nodes
+from rouge.data_ref import public_archive
+from rouge.ui.player_inventory import inventory_rows,source_nodes
 
 class AcquisitionLookup(unittest.TestCase):
  @classmethod

@@ -8,7 +8,7 @@ import json
 import subprocess
 import sys
 import unittest
-from rouge import current_upgrade_tickets as model
+from rouge.data_ref import current_upgrade_tickets as model
 
 
 def clone(root):
@@ -63,7 +63,7 @@ class CurrentUpgradeTickets360Tests(unittest.TestCase):
             self.assertEqual(model.locate('relics',origin['id'])['ticket_id'],row['id'])
 
     def test_exact_rest_source_no_borrowed_quantity_and_relic_reverse_destinations(self):
-        from rouge import current_rest_travel as rest
+        from rouge.data_ref import current_rest_travel as rest
         result=model.reference(); link=model.destination('rogue_6_upgrade_ticket_all')
         self.assertEqual(link['reader'],'rest'); self.assertEqual(link['target'],rest.locate('choices',model.REST_CHOICE))
         self.assertEqual(link['choice']['displayData']['itemId'],'rogue_6_upgrade_ticket_all')
@@ -87,7 +87,7 @@ class CurrentUpgradeTickets360Tests(unittest.TestCase):
 
     @source_validation()
     def test_real_source_member_loss_clears_packet_then_restores_and_provider_loss_propagates(self):
-        from rouge import current_rest_travel as rest
+        from rouge.data_ref import current_rest_travel as rest
         with TemporaryDirectory() as folder:
             root=Path(folder); clone(root)
             with patch.object(model,'ROOT',root):

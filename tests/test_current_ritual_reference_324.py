@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from copy import deepcopy
 import json,shutil,unittest
-from rouge import current_ritual_reference as model
+from rouge.data_ref import current_ritual_reference as model
 from scripts import build_current_ritual_reference_324 as builder
 ROOT=Path(__file__).resolve().parents[1]
 

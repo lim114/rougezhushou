@@ -1,9 +1,9 @@
 import unittest,tempfile,time
 from pathlib import Path
 from copy import deepcopy
-from rouge.player_shop_hover import ShopNameReader
-from rouge.player_shop_memory import remember,qualified
-from rouge.run_state import RunState
+from rouge.vision.player_shop_hover import ShopNameReader
+from rouge.storage.shop_memory import remember,qualified
+from rouge.storage.run_state import RunState
 from tests.test_player_feature_417 import shop_fixture
 import numpy as np
 class ShopMemoryTests(unittest.TestCase):

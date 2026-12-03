@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from copy import deepcopy
 from unittest.mock import patch
 import json,shutil,unittest
-from rouge import current_lone_dog as model,current_node_readers as bridge,node_catalog
+from rouge.data_ref import current_lone_dog as model,current_node_readers as bridge,node_catalog
 from scripts import build_current_lone_dog_335 as builder
 ROOT=Path(__file__).resolve().parents[1]
 def clone(root):

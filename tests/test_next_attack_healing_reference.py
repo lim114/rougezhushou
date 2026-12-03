@@ -1,6 +1,6 @@
 import unittest
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 OPS = ('char_196_sunbr', 'char_2025_shu')
 

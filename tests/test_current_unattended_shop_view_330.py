@@ -6,9 +6,9 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_unattended_shop as model
-from rouge.current_unattended_shop_view import CurrentUnattendedShopPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_unattended_shop as model
+from rouge.ui.current_unattended_shop_view import CurrentUnattendedShopPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_unattended_shop_330 import clone,by_original
 class CurrentUnattendedShopView330Tests(unittest.TestCase):
     @classmethod

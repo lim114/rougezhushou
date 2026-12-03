@@ -3,8 +3,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge import player_reference_links as links
-from rouge.player_reference_window import ReferenceWindow
+from rouge.ui import player_reference_links as links
+from rouge.ui.player_reference_window import ReferenceWindow
 
 
 class ReferenceHostEntryReview(unittest.TestCase):

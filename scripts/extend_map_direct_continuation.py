@@ -10,8 +10,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.battle_preview import DATA, battle_data
-from rouge.map_projection import grid_digest
+from rouge.data_ref.battle_data import DATA, battle_data
+from rouge.data_ref.map_geometry import grid_digest
 
 BASE = ROOT / 'research/p3-map-direct-continuation'
 

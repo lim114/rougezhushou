@@ -8,10 +8,10 @@ from PySide6.QtWidgets import QApplication
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_relic_ui_025 import OfflineWindow,module
-from rouge.catalog import operator_profiles
-from rouge.view_catalog import PROFESSIONS,ENEMY_TIERS
-from rouge.branch_choice import OVERVIEW
-from rouge.battle_preview import battle_data
+from rouge.data_ref.catalog import operator_profiles
+from rouge.ui.view_catalog import PROFESSIONS,ENEMY_TIERS
+from rouge.ui.branch_choice import OVERVIEW
+from rouge.data_ref.battle_data import battle_data
 
 
 def choices(combo):return [combo.itemData(i) for i in range(combo.count()) if combo.itemData(i) is not None]

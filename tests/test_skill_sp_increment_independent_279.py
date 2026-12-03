@@ -18,7 +18,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in (HERE, *HERE.parents) if (p / 'rouge/app.py').is_file())
 sys.path.insert(0, str(ROOT))
-MODULE_FILE = ROOT / 'rouge/skill_sp_increment_reference.py'
+MODULE_FILE = ROOT / 'rouge/data_ref/skill_sp_increment_reference.py'
 ACTUAL_UNKNOWNS = ('actual_array_after', 'actual_sp_after', 'complete_cycle')
 SLOT_STAGES = ('blackboard_check', 'key_format', 'lookup', 'mask_read', 'mask_set', 'mask_store',
                'increment_copy', 'increment_decode', 'array_read', 'array_check', 'length_read',

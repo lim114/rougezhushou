@@ -2,8 +2,10 @@
 import copy,json,unittest
 from pathlib import Path
 from unittest.mock import patch
-from rouge.battle_preview import battle_data,enemy_preview,enemy_text
-from rouge.enemy_panel import panel_data,enemy_panel_reference,enemy_panel_text
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import enemy_preview,enemy_text
+from rouge.data_ref.enemy_data import panel_data
+from rouge.engine.enemy_panel import enemy_panel_reference,enemy_panel_text
 
 SID='ro6_n_1_2';EID='enemy_1093_ccsbr'
 
@@ -42,7 +44,7 @@ class EnemyPanelReferenceTests(unittest.TestCase):
         self.assertEqual(count,1087)
 
     def test_explicit_zero_false_and_empty_values_do_not_become_unknown(self):
-        with patch('rouge.enemy_panel.panel_data',return_value=fixture()):
+        with patch('rouge.engine.enemy_panel.panel_data',return_value=fixture()):
             r=enemy_panel_reference('stage','enemy',1)
         self.assertEqual(r['attributes']['spRecoveryPerSec'],0)
         self.assertEqual(r['metadata']['lifePointReduce'],0)
@@ -51,7 +53,7 @@ class EnemyPanelReferenceTests(unittest.TestCase):
         self.assertEqual(r['field_provenance']['metadata.lifePointReduce']['state'],'database_definition')
 
     def test_last_explicit_level_and_stage_write_keep_the_actual_source(self):
-        with patch('rouge.enemy_panel.panel_data',return_value=fixture()):
+        with patch('rouge.engine.enemy_panel.panel_data',return_value=fixture()):
             r=enemy_panel_reference('stage','enemy',1)
         self.assertEqual(r['attributes']['atk'],150)
         row=r['field_provenance']['attributes.atk']
@@ -65,7 +67,7 @@ class EnemyPanelReferenceTests(unittest.TestCase):
 
     def test_missing_exact_level_is_not_filled_from_future_definitions(self):
         data=fixture();data['definitions']['enemy'].pop('1')
-        with patch('rouge.enemy_panel.panel_data',return_value=data):
+        with patch('rouge.engine.enemy_panel.panel_data',return_value=data):
             r=enemy_panel_reference('stage','enemy',1)
         self.assertFalse(r['exact_level_present'])
         self.assertIsNone(r['attributes']['damageHitratePhysical'])
@@ -80,7 +82,7 @@ class EnemyPanelReferenceTests(unittest.TestCase):
 
     def test_result_and_source_are_independent_copies(self):
         data=fixture();before=copy.deepcopy(data)
-        with patch('rouge.enemy_panel.panel_data',return_value=data):
+        with patch('rouge.engine.enemy_panel.panel_data',return_value=data):
             r=enemy_panel_reference('stage','enemy',1)
             r['metadata']['enemyTags'].append('changed')
             r['source']['stage']['url']='changed'
@@ -114,7 +116,7 @@ class EnemyPanelReferenceTests(unittest.TestCase):
         self.assertIsNone(a['skill_reference']['effective_skill_damage'])
 
     def test_numeric_and_boolean_metadata_are_not_reinterpreted_as_actual_events(self):
-        with patch('rouge.enemy_panel.panel_data',return_value=fixture()):
+        with patch('rouge.engine.enemy_panel.panel_data',return_value=fixture()):
             r=enemy_panel_reference('stage','enemy',1)
         ordinary=enemy_panel_text(r)
         self.assertNotIn('扣除关卡生命参数：0',ordinary)

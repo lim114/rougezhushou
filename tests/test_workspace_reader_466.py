@@ -1,9 +1,9 @@
 import unittest
 from PySide6.QtWidgets import QApplication,QMainWindow,QWidget,QPlainTextEdit,QPushButton
 from PySide6.QtGui import QTextCursor
-from rouge.player_workspace import PlayerWorkspace
-from rouge.player_reference_window import ReferenceWindow,ToolPage,NotesPage
-from rouge.player_compact import CompactAssistant
+from rouge.ui.player_workspace import PlayerWorkspace
+from rouge.ui.player_reference_window import ReferenceWindow,ToolPage,NotesPage
+from rouge.ui.player_compact import CompactAssistant
 
 class Harness(QWidget):
  open_full=CompactAssistant.open_full

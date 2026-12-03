@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge import moving_reward_reference as model
+from rouge.data_ref import moving_reward_reference as model
 
 ROOT = Path(__file__).resolve().parents[1]
 

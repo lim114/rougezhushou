@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from capture_phase_baseline_036 import scenarios
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 
 def read(name):return json.loads((ROOT/name).read_text(encoding='utf-8'))
@@ -20,8 +20,8 @@ def fresh_before(folder):
         for source in (ROOT/'.cache/batch-048-before/rouge').glob('*.py'):shutil.copy2(source,package/source.name)
         target=folder/'before-default-results.json'
         driver=temp/'capture.py'
-        driver.write_text('import json,sys\nfrom pathlib import Path\nfrom rouge.catalog import catalog\n'
-            'from rouge.damage import calculate_damage\n'+inspect.getsource(scenarios)+
+        driver.write_text('import json,sys\nfrom pathlib import Path\nfrom rouge.data_ref.catalog import catalog\n'
+            'from rouge.engine.damage import calculate_damage\n'+inspect.getsource(scenarios)+
             "\nrows=[]\nfor i,s in enumerate(scenarios(),1):\n rows.append({'scenario':s,'result':calculate_damage(s)})\n"
             " if i%100==0:print(i,flush=True)\n"
             "Path(sys.argv[1]).write_text(json.dumps(rows,ensure_ascii=False),encoding='utf-8')\n",

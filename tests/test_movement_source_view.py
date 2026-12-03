@@ -12,16 +12,17 @@ ROOT = next(path for path in Path(__file__).resolve().parents if (path/'rouge/__
 WORK = Path(__file__).resolve().parent
 if (WORK/'movement_source_view.py').is_file():
     for name in ('movement_source_planning', 'movement_source_view'):
-        specification = importlib.util.spec_from_file_location('rouge.' + name, WORK/(name+'.py'))
+        specification = importlib.util.spec_from_file_location(('rouge.ui.' if name == 'movement_source_view' else 'rouge.data_ref.') + name, WORK/(name+'.py'))
         module = importlib.util.module_from_spec(specification)
         sys.modules[specification.name] = module
         specification.loader.exec_module(module)
         if name == 'movement_source_planning':
             module.DATA = WORK/'data'
-    planning = sys.modules['rouge.movement_source_planning']
-    view = sys.modules['rouge.movement_source_view']
+    planning = sys.modules['rouge.data_ref.movement_source_planning']
+    view = sys.modules['rouge.ui.movement_source_view']
 else:
-    from rouge import movement_source_planning as planning, movement_source_view as view
+    from rouge.data_ref import movement_source_planning as planning
+    from rouge.ui import movement_source_view as view
 
 M04 = 'rogue_6_scrap_M_04'
 M08 = 'rogue_6_scrap_M_08'

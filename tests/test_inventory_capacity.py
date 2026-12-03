@@ -3,8 +3,8 @@ from copy import deepcopy
 from itertools import combinations
 from pathlib import Path
 from PySide6.QtWidgets import QApplication
-from rouge.inventory_capacity import inventory_capacity_plan,public_capacity_payload
-from rouge.inventory_capacity_view import InventoryCapacityPanel,render_capacity_result
+from rouge.data_ref.inventory_capacity import inventory_capacity_plan,public_capacity_payload
+from rouge.ui.inventory_capacity_view import InventoryCapacityPanel,render_capacity_result
 
 
 class CapacityTests(unittest.TestCase):

@@ -2,8 +2,8 @@
 from copy import deepcopy
 import unittest
 import numpy as np
-from rouge.anchors import crop
-from rouge.viewport import map_evidence, prepare_frame
+from rouge.vision.anchors import crop
+from rouge.vision.viewport import map_evidence, prepare_frame
 
 class ImageGeometryReviewTests(unittest.TestCase):
     def test_single_edge_at_dark_fraction_cutoff_still_trims(self):
@@ -16,7 +16,7 @@ class ImageGeometryReviewTests(unittest.TestCase):
 
     def test_gold_icon_between_coarse_scales_and_shop_prices_below_header(self):
         import cv2
-        from rouge.resource_recognition import gold_template, read_resources
+        from rouge.vision.resource_recognition import gold_template, read_resources
 
         h, w = 360, 960
         image = np.zeros((h, w, 3), np.uint8)
@@ -37,12 +37,12 @@ class ImageGeometryReviewTests(unittest.TestCase):
 
     def test_gold_search_needs_both_life_label_and_numeric_candidate(self):
         from unittest.mock import patch
-        from rouge.resource_recognition import read_resources
+        from rouge.vision.resource_recognition import read_resources
 
         image = np.zeros((600, 800, 3), dtype=np.uint8)
         box = [[.1, .1], [.2, .1], [.2, .15], [.1, .15]]
         for text in ('目标生命值', '12'):
-            with self.subTest(text=text), patch('rouge.resource_recognition.cv2.cvtColor') as convert:
+            with self.subTest(text=text), patch('rouge.vision.resource_recognition.cv2.cvtColor') as convert:
                 self.assertEqual(read_resources(image, [{'text': text, 'confidence': .99, 'box': box}]), {})
                 convert.assert_not_called()
 
@@ -62,7 +62,7 @@ class ImageGeometryReviewTests(unittest.TestCase):
 
     def test_fully_offscreen_resource_does_not_call_ocr(self):
         from unittest.mock import Mock
-        from rouge.hud_resources import _number
+        from rouge.vision.hud_resources import _number
         engine = Mock()
         value = _number(np.zeros((600,800,3), np.uint8), [], (-.10,.12,-.02,.18), engine)
         self.assertIsNone(value)

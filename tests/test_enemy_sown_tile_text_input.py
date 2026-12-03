@@ -3,11 +3,11 @@ import copy
 import json
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.operator_options import OPTIONS
-from rouge.relics import mechanics
-from rouge.reporting import format_report
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.operator_options import OPTIONS
+from rouge.data_ref.relic_matching import mechanics
+from rouge.engine.reporting import format_report
 
 
 OP = 'char_2025_shu'

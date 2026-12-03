@@ -7,10 +7,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge import documented_event_flows as model
-from rouge.documented_event_flow_view import DocumentedEventFlowPanel
-from rouge.ending_event_view import EndingEventPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import documented_event_flows as model
+from rouge.ui.documented_event_flow_view import DocumentedEventFlowPanel
+from rouge.ui.ending_event_view import EndingEventPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_documented_event_flows_321 import EXPECTED,clone
 
 

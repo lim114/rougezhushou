@@ -60,8 +60,8 @@ def main():
   require(type(MANIFEST_SHA)is str and type(DATA_SHA)is str and sha(ROOT/MANIFEST)==MANIFEST_SHA and sha(ROOT/DATA)==DATA_SHA,
    'final_documented_authority_and_data_exact_before_actual_window')
   before=bound_files()
-  from rouge import future_region_effects as model
-  from rouge import node_catalog as catalog
+  from rouge.data_ref import future_region_effects as model
+  from rouge.data_ref import node_catalog as catalog
   packet=model.event_reference(EVENT,mode='NORMAL',difficulty=2)
   require(packet['source_valid']is True and packet['documented_phase']=='early','actual_fixed_reference_valid_before_Qt')
   from PySide6.QtCore import Qt,QPoint,QRect,QTimer

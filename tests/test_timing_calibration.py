@@ -3,7 +3,7 @@ import json
 import math
 import unittest
 
-from rouge.timing_calibration import compare_timing_observation, public_timing_payload, timing_reference
+from rouge.engine.timing_calibration import compare_timing_observation, public_timing_payload, timing_reference
 
 
 def metric(result, name, cycle='A'):
@@ -292,7 +292,7 @@ class TimingCalibrationViewTests(unittest.TestCase):
         cls.qt = QApplication.instance() or QApplication([])
 
     def setUp(self):
-        from rouge.timing_calibration_view import TimingCalibrationPanel
+        from rouge.ui.timing_calibration_view import TimingCalibrationPanel
         self.panel = TimingCalibrationPanel()
         self.panel.resize(1150, 850)
         self.panel.show()
@@ -368,7 +368,7 @@ class TimingCalibrationViewTests(unittest.TestCase):
         self.assertIsNone(self.panel.result_snapshot())
         self.assertEqual(self.panel.observation_editor.toPlainText(), '{bad json')
         self.assertIn('未完成时钟对照', self.panel.status.text())
-        from rouge.timing_calibration_view import timing_calibration_html
+        from rouge.ui.timing_calibration_view import timing_calibration_html
         payload = public_timing_payload()
         payload['observation']['source'] = '<script>source</script>'
         rendered = timing_calibration_html(compare_timing_observation(**payload))

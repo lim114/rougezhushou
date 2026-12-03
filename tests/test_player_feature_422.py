@@ -1,9 +1,9 @@
 import unittest,tempfile
 from pathlib import Path
 from copy import deepcopy
-from rouge.run_state import RunState
-from rouge.run_config import config_data
-from rouge.player_floor_resources import snapshots,snapshot_text,record_snapshot
+from rouge.storage.run_state import RunState
+from rouge.data_ref.run_settings import config_data
+from rouge.storage.floor_resources import snapshots,snapshot_text,record_snapshot
 class FloorSnapshotTests(unittest.TestCase):
  def test_actual_apply_records_same_frame_zone_not_reused_old_zone(self):
   with tempfile.TemporaryDirectory()as d:

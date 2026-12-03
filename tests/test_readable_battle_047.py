@@ -2,9 +2,10 @@
 import ast,copy,hashlib,json,re,unittest
 from pathlib import Path
 from unittest.mock import patch
-from rouge.battle_preview import battle_data,enemy_preview,enemy_text,spawn_rows,spawn_text
-from rouge.enemy_skills import enemy_skill_reference,enemy_skill_text
-from rouge.spawn_reference import sequence_text,local_sequence
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import enemy_preview,enemy_text,spawn_rows,spawn_text
+from rouge.data_ref.enemy_skills import enemy_skill_reference,enemy_skill_text
+from rouge.data_ref.spawn_reference import sequence_text,local_sequence
 from tests.test_enemy_skills_042 import fixture
 from tests.test_spawn_reference_040 import row
 
@@ -88,7 +89,7 @@ class ReadableBattleTests(unittest.TestCase):
 
     def test_skill_summary_hides_unverified_keys_but_keeps_unknowns(self):
         data=fixture();data['definitions']['enemy']['1']['talentBlackboard']=[{'key':'prob','value':.25,'valueStr':None}]
-        with patch('rouge.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
         text=enemy_skill_text(r)
         self.assertIn('另有2项未核验参数',text)
         self.assertIn('实际首次发动时刻：未知',text)
@@ -100,7 +101,7 @@ class ReadableBattleTests(unittest.TestCase):
         self.assertIn('冷却参数：999',raw);self.assertIn('INCREASE_WHEN_ATTACK',raw)
 
     def test_skill_technical_mode_keeps_explicit_null_empty_and_unmerged_overrides(self):
-        with patch('rouge.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
         text=enemy_skill_text(r,technical=True)
         self.assertIn('"skills":null',text);self.assertIn('"talentBlackboard":[]',text)
         self.assertIn('完整本关卡覆盖字段',text)
@@ -108,14 +109,14 @@ class ReadableBattleTests(unittest.TestCase):
 
     def test_skill_missing_level_and_empty_data_never_claim_no_mechanisms(self):
         data=fixture();data['definitions']['enemy']={};data['bindings']['stage']['enemy@1']['stage_overrides']={}
-        with patch('rouge.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
         text=enemy_skill_text(r)
         self.assertIn('不证明没有默认或隐藏技能',text)
         self.assertIn('不能当作已确认的有效继承',text)
 
     def test_malformed_blackboard_is_flagged_without_parameter_semantic_guess(self):
         data=fixture();data['definitions']['enemy']['0']['skills'][0]['blackboard']='not-list'
-        with patch('rouge.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
         text=enemy_skill_text(r)
         self.assertIn('部分参数格式未确认',text);self.assertNotIn('not-list',text)
         self.assertIn('not-list',enemy_skill_text(r,technical=True))

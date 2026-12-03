@@ -8,7 +8,7 @@ import sys
 import tempfile
 import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from rouge.session_recording import SessionRecorder
+from rouge.ui.session_recording import SessionRecorder
 from scripts.gate0_report import percentile
 
 

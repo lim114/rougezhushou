@@ -17,7 +17,7 @@ class ExplorationMainWindowTests(unittest.TestCase):
         self.assertFalse(self.window.include_historical_route_diagnostics)
 
     def test_imported_source_map_navigates_and_same_clock_new_id_rejects_old_result(self):
-        from rouge.offline_tools_view import public_payload
+        from rouge.ui.offline_tools_view import public_payload
         graph=deepcopy(public_payload('exploration','targets')['graph'])
         graph['grid']={'rows':max(n['row'] for n in graph['nodes'])+1,'cols':max(n['col'] for n in graph['nodes'])+1}
         graph['source']={'url':'https://example.invalid/public-mainwindow-ui-fixture'}

@@ -2,10 +2,10 @@
 from copy import deepcopy
 import unittest
 
-from rouge.catalog import catalog, operator_attributes
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.operator_engine import Combat, selected_talents
+from rouge.data_ref.catalog import catalog, operator_attributes
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.operator_engine import Combat, selected_talents
 
 
 OPERATOR = 'char_437_mizuki'

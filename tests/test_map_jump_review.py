@@ -1,4 +1,5 @@
 """Compare real previous readers with current exact-source navigation and images."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from copy import deepcopy
 from hashlib import sha256
@@ -7,9 +8,9 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QApplication
-from rouge import current_enemy_spawns as spawns, current_map_position as positions
-from rouge import current_map_position_view as view
-from rouge.current_enemy_spawns_view import CurrentEnemySpawnsPanel
+from rouge.data_ref import current_enemy_spawns as spawns, current_map_position as positions
+from rouge.ui import current_map_position_view as view
+from rouge.ui.current_enemy_spawns_view import CurrentEnemySpawnsPanel
 
 ROOT=Path(__file__).resolve().parents[1]
 BEFORE={
@@ -19,7 +20,7 @@ BEFORE={
 def prior(name):
  raw=(ROOT/('research/map-jump-review-20261031/before-'+name+'.py')).read_bytes()
  assert sha256(raw).hexdigest()==BEFORE[name]
- m=ModuleType('rouge._before_'+name.replace('-','_'));m.__package__='rouge';exec(compile(raw,'<verified-own-prior-reader>','exec'),m.__dict__);return m
+ m=ModuleType('rouge._before_'+name.replace('-','_'));m.__package__='rouge';exec(compile_previous(raw,'<verified-own-prior-reader>','exec'),m.__dict__);return m
 
 
 class MapJumpReviewTests(unittest.TestCase):

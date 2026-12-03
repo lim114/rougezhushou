@@ -1,8 +1,8 @@
 """Counter behavior checked against native event/slot/config evidence."""
 import unittest
-from rouge import ammo_counter as counters
-from rouge.ammo_reference import refill_parameters
-from rouge.relic_events import ammunition_rounds
+from rouge.data_ref import ammo_counter as counters
+from rouge.data_ref.ammo_reference import refill_parameters
+from rouge.data_ref.relic_events import ammunition_rounds
 
 
 class AmmoEventsTests(unittest.TestCase):

@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_bank_reference as model,expansion_reference as version
+    from rouge.data_ref import current_bank_reference as model,expansion_reference as version
     for provider in (model,version):
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
     names.update(['scripts/verify_current_bank_window_356.py','scripts/build_current_bank_356.py','scripts/verify_full_available.py','tests/test_current_bank_356.py','tests/test_current_bank_view_356.py','verification/sections/356-preparation/scope.json'])
@@ -34,7 +34,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_bank_reference as model
+        from rouge import app as app_module; from rouge.data_ref import current_bank_reference as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge356-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

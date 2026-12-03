@@ -2,8 +2,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from rouge import public_node_statistics as model, player_map_reference as maps
-from rouge.node_statistics_source import NodeStatisticsSource
+from rouge.data_ref import public_node_statistics as model
+from rouge.ui import player_map_reference as maps
+from rouge.ui.node_statistics_source import NodeStatisticsSource
 from tests.test_node_card_source_review import public_example
 
 

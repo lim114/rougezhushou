@@ -4,9 +4,10 @@ from pathlib import Path
 import win32gui
 import cv2
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from rouge.capture import GameCapture,list_game_windows
-from rouge.recognition import ScreenReader
-from rouge.run_state import RunState
+from rouge.vision.capture import GameCapture
+from rouge.platform.win32_windows import list_game_windows
+from rouge.vision.recognition import ScreenReader
+from rouge.storage.run_state import RunState
 
 targets=list_game_windows();capture=GameCapture()
 receipt={'version':'0.20.0','verified_at':time.time(),'chat_requests':0,'game_input_actions':0}

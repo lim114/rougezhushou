@@ -1,9 +1,10 @@
 """Frozen direct nominal centers: exact mapping boundaries and real Qt actions."""
 import copy,hashlib,json,math,unittest
 from unittest.mock import patch
-from rouge.battle_preview import battle_data,spawn_rows,DATA
-from rouge.map_projection import projection_for,projection_data
-from rouge.fixed_landmark_mapping import landmark_data
+from rouge.data_ref.battle_data import battle_data,DATA
+from rouge.engine.battle_preview import spawn_rows
+from rouge.engine.map_projection import projection_for,projection_data
+from rouge.engine.fixed_landmark_mapping import landmark_data
 from scripts.build_fixed_landmark_references import build,BASE,OUTPUT
 STAGES=('ro6_n_6_2','ro6_e_6_2','ro6_n_4_4','ro6_e_4_4')
 def projection(stage):
@@ -66,7 +67,7 @@ class DirectLandmarkTests(unittest.TestCase):
    data=copy.deepcopy(self.output);v=data['references'][STAGES[0]]['points'][0]
    if kind=='disagreement':v['independent_pixel'][0]+=100
    else:v['observed_pixel'][0]=float('nan')
-   with patch('rouge.fixed_landmark_mapping.landmark_data',return_value=data):self.assertIsNone(projection(stage))
+   with patch('rouge.engine.fixed_landmark_mapping.landmark_data',return_value=data):self.assertIsNone(projection(stage))
  def test_rebuild_readonly_sources_production_and_no_private_interactions(self):
   paths=[p for p in BASE.iterdir() if p.is_file()]+[OUTPUT,DATA/'battle-map-projections.json'];before={p:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
   self.assertEqual(build(),(self.output,self.receipt));self.assertEqual({p:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},before)
@@ -77,7 +78,7 @@ class DirectLandmarkWidgetTests(unittest.TestCase):
   from PySide6.QtWidgets import QApplication
   cls.app=QApplication.instance() or QApplication([])
  def test_paint_reuses_verified_wave_start_pixels(self):
-  from rouge.battle_view import MapOriginal
+  from rouge.ui.battle_view import MapOriginal
   stage=battle_data()['stages'][STAGES[0]]
   view=MapOriginal();self.addCleanup(view.close)
   view.set_file(DATA/stage['image']['file'])
@@ -88,7 +89,7 @@ class DirectLandmarkWidgetTests(unittest.TestCase):
    self.assertFalse(view.grab().isNull())
   self.assertEqual(calls.call_count,sum(bool(row['route']['start']) for row in view.rows))
  def test_all_four_originals_only_registered_points_scale_at_three_aspect_ratios(self):
-  from rouge.battle_view import MapOriginal
+  from rouge.ui.battle_view import MapOriginal
   for sid in STAGES:
    stage=battle_data()['stages'][sid];view=MapOriginal();view.set_file(DATA/stage['image']['file']);view.set_reference(stage,spawn_rows(sid))
    self.assertFalse(view.pixmap.isNull());self.assertIsNotNone(view.projection)
@@ -100,18 +101,18 @@ class DirectLandmarkWidgetTests(unittest.TestCase):
    self.assertTrue(set(view.marker_cells())<={(r,c) for r,c,*_ in view.projection.points});view.close()
  def test_partial_bitmap_never_connects_registered_ends_across_unknown_cells(self):
   from PySide6.QtGui import QPainter
-  from rouge.battle_view import MapOriginal
+  from rouge.ui.battle_view import MapOriginal
   calls=[]
   class Recorder(QPainter):
    def drawLine(self,*args):calls.append(args);return super().drawLine(*args)
   for sid,cells,expected in ((STAGES[0],[{'row':1,'col':5},{'row':1,'col':7}],0),('ro6_n_1_2',[{'row':2,'col':1},{'row':2,'col':3}],1)):
    stage=battle_data()['stages'][sid];v=MapOriginal();v.resize(1024,572);v.set_file(DATA/stage['image']['file']);v.set_reference(stage,[]);v.selected={'route':{'start':None,'points':cells,'continuous_reference':True}};calls.clear()
-   with patch('rouge.battle_view.QPainter',Recorder):v.grab()
+   with patch('rouge.ui.battle_view.QPainter',Recorder):v.grab()
    self.assertEqual(len(calls),expected,sid);v.close()
  def test_real_grid_click_maps_known_cell_and_refresh_preserves_selection(self):
   from PySide6.QtCore import Qt
   from PySide6.QtTest import QTest
-  from rouge.battle_view import BattlePreviewPanel
+  from rouge.ui.battle_view import BattlePreviewPanel
   for sid in STAGES:
    p=BattlePreviewPanel();p.resize(1450,1000);p._load_stage(sid);p.show();self.app.processEvents();cell={'row':3 if sid.endswith('6_2') else 1,'col':5}
    QTest.mouseClick(p.grid,Qt.MouseButton.LeftButton,pos=p.grid.cell_center(cell).toPoint());self.app.processEvents()
@@ -120,11 +121,11 @@ class DirectLandmarkWidgetTests(unittest.TestCase):
    text=p.spawn_detail.toPlainText();p.render_rows();self.app.processEvents();self.assertEqual(p._tile_cell,cell);self.assertEqual(p.original.reference_cell,cell);self.assertEqual(p.spawn_detail.toPlainText(),text)
    p.set_context({'security_level':1});self.app.processEvents();self.assertEqual(p.original.reference_cell,cell);p.close()
  def test_rejected_cell_clears_old_point_and_never_gets_a_pixel(self):
-  from rouge.battle_view import BattlePreviewPanel
+  from rouge.ui.battle_view import BattlePreviewPanel
   p=BattlePreviewPanel();p._load_stage(STAGES[0]);p._cell_selected({'row':3,'col':5});self.assertIsNotNone(p.original.reference_cell);p._cell_selected({'row':1,'col':11})
   self.assertIsNone(p.original.reference_cell);self.assertEqual(p.grid.reference_cell,{'row':1,'col':11});self.assertIn('位置尚未核对',p.spawn_detail.toPlainText());self.assertIsNone(p.original.cell_center({'row':1,'col':11}));p.close()
  def test_known_spawn_grid_selection_keeps_real_source_row_and_maps_its_nominal_start(self):
-  from rouge.battle_view import BattlePreviewPanel
+  from rouge.ui.battle_view import BattlePreviewPanel
   p=BattlePreviewPanel();p._load_stage(STAGES[0]);cell={'row':1,'col':5};p._cell_selected(cell)
   self.assertIsNone(p._tile_cell);self.assertEqual(p.original.selected['route']['start'],cell)
   self.assertIsNotNone(p.original.cell_center(cell));self.assertIn((1,5),p.original.marker_cells())
@@ -133,7 +134,7 @@ class DirectLandmarkWidgetTests(unittest.TestCase):
  def test_original_click_on_registered_pixel_does_not_emit_inferred_grid_cell(self):
   from PySide6.QtCore import Qt
   from PySide6.QtTest import QTest
-  from rouge.battle_view import MapOriginal
+  from rouge.ui.battle_view import MapOriginal
   stage=battle_data()['stages'][STAGES[0]];v=MapOriginal();v.resize(1024,572);v.set_file(DATA/stage['image']['file']);v.set_reference(stage,[]);v.show();self.app.processEvents();got=[];v.cellSelected.connect(got.append)
   QTest.mouseClick(v,Qt.MouseButton.LeftButton,pos=v.cell_center({'row':1,'col':5}).toPoint());self.app.processEvents();self.assertEqual(got,[]);v.close()
 if __name__=='__main__':unittest.main()

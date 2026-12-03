@@ -1,9 +1,9 @@
 import copy
 import unittest
 from unittest.mock import patch
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.summons import module_rules,token_attributes
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.summons import module_rules,token_attributes
 
 OP='char_110_deepcl';TOKEN='token_10001_deepcl_tentac';MOD='uniequip_002_deepcl'
 POEM='rogue_6_relic_legacy_134';PERFUME='rogue_6_relic_legacy_91'
@@ -49,7 +49,7 @@ class SummonCompositionTests(unittest.TestCase):
 
     def test_unverified_rules_still_refuse_composite_hp(self):
         rules=copy.deepcopy(module_rules());rules[MOD]['hp_composition_verified']=False
-        with patch('rouge.summons.module_rules',return_value=rules):
+        with patch('rouge.engine.summons.module_rules',return_value=rules):
             t=token_attributes(catalog()['operators'][OP],self.scenario(),TOKEN,.3)
         self.assertIsNone(t['hp']);self.assertTrue(t['module_reference']['hp_composition_pending'])
 

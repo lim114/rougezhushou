@@ -1,4 +1,5 @@
 """Shared reader lifecycle checked against the actual previous parent and data."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from copy import deepcopy
 from hashlib import sha256
@@ -8,8 +9,9 @@ from unittest.mock import patch,Mock
 import unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge import current_battle_reference as battle,battle_enemy_readers as readers
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.data_ref import current_battle_reference as battle
+from rouge.ui import battle_enemy_readers as readers
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -20,12 +22,12 @@ class EnemyReadersReviewTests(unittest.TestCase):
   cls.qt=QApplication.instance()or QApplication([]);cls.fixtures=[]
   assert set(readers._READERS)=={'hanko','elbert','sun_boss','boss_documents','guest_knights','guest_crystals','guest_material'}
   for name,spec in readers._READERS.items():
-   provider=import_module('rouge.'+spec.provider);sid=provider.STAGES[0];result=provider.reference(sid)
+   provider=import_module('rouge.data_ref.'+spec.provider);sid=provider.STAGES[0];result=provider.reference(sid)
    row=(result.get('rows')or result.get('entities'))[0];cls.fixtures.append((name,spec,sid,row['enemy_key']if name=='boss_documents'else row['key']))
   raw=(ROOT/'research/enemy-readers-review-20261031/before-current-battle-view.py').read_bytes()
   assert sha256(raw).hexdigest()=='6284bf31f449f135121ba8acf7849accda73416841bf36447dda556bd8fdeb78'
   previous=ModuleType('rouge._before_enemy_readers_parent');previous.__package__='rouge'
-  exec(compile(raw,'<verified-own-prior-parent>','exec'),previous.__dict__);cls.previous=previous.CurrentBattlePanel
+  exec(compile_previous(raw,'<verified-own-prior-parent>','exec'),previous.__dict__);cls.previous=previous.CurrentBattlePanel
 
  def parent(self,fixture,cls=CurrentBattlePanel):
   name,spec,sid,key=fixture;p=cls(sid);p.show();self.addCleanup(p.close)
@@ -56,7 +58,7 @@ class EnemyReadersReviewTests(unittest.TestCase):
  def test_unavailable_target_clears_content_and_disables_the_exact_button(self):
   for fixture in self.fixtures:
    name,spec,_,_=fixture;p=self.parent(fixture);self.assertTrue(getattr(p,'open_'+name)());d=getattr(p,name+'_dialog')
-   provider=import_module('rouge.'+spec.provider)
+   provider=import_module('rouge.data_ref.'+spec.provider)
    with patch.object(provider,spec.availability,return_value=None if spec.availability=='locate'else False):getattr(p,'_sync_'+name)(True)
    self.assertIsNone(d.panel.result);self.assertFalse(getattr(p,name+'_button').isEnabled());self.assertTrue(getattr(p,name+'_button').isHidden())
 
@@ -82,7 +84,7 @@ class EnemyReadersReviewTests(unittest.TestCase):
 
  def test_invalid_child_still_clears_and_never_shows(self):
   for fixture in self.fixtures:
-   name,spec,_,_=fixture;p=self.parent(fixture);view=import_module('rouge.'+spec.provider.removesuffix('_reference')+'_view')
+   name,spec,_,_=fixture;p=self.parent(fixture);view=import_module('rouge.ui.'+spec.provider.removesuffix('_reference')+'_view')
    child=Mock();child.panel.result=None;child.reject.side_effect=child.panel.clear_reference
    with patch.object(view,spec.dialog,return_value=child):self.assertFalse(getattr(p,'open_'+name)())
    child.show.assert_not_called();child.panel.clear_reference.assert_called_once();child.reject.assert_called_once();child.close.assert_not_called()

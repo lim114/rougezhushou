@@ -1,12 +1,13 @@
+from tests.archived_imports import compile_previous
 from copy import deepcopy
 from pathlib import Path
 from hashlib import sha256
 from types import ModuleType
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge import current_battle_reference as model
-from rouge.current_enemy_forecast import forecasts
-from rouge import enemy_environment
+from rouge.data_ref import current_battle_reference as model
+from rouge.engine.current_enemy_forecast import forecasts
+from rouge.engine import enemy_environment
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -47,7 +48,7 @@ class CurrentEnemyComponent448Tests(unittest.TestCase):
   for config in [self.config(17),{'difficulty':{'value':15,'mode':'OTHER'}}]:self.assertTrue(all(r['environment_component']is None for r in forecasts(self.normal,config).values()))
   rows=forecasts(self.normal,{'difficulty':{'value':15}});self.assertTrue(all(r['complete_current_total']is None for r in rows.values()));self.assertTrue(any('区域' in x for row in rows.values()for x in row['pending']))
  def test_existing_rich_environment_results_match_exact_before_source(self):
-  raw=(ROOT/'research/current-enemy-component-448/before-enemy_environment.py').read_bytes();self.assertEqual(sha256(raw).hexdigest(),'d7fdc1a06e81214455f5d1e4ac1a6aa038656c5f9f2a56a40534546569c7070c');old=ModuleType('rouge._environment_before448');old.__package__='rouge';old.__file__=str(ROOT/'rouge/enemy_environment.py');exec(compile(raw,'<exact-before448-environment>','exec'),old.__dict__)
+  raw=(ROOT/'research/current-enemy-component-448/before-enemy_environment.py').read_bytes();self.assertEqual(sha256(raw).hexdigest(),'d7fdc1a06e81214455f5d1e4ac1a6aa038656c5f9f2a56a40534546569c7070c');old=ModuleType('rouge._environment_before448');old.__package__='rouge';old.__file__=str(ROOT/'rouge/enemy_environment.py');exec(compile_previous(raw,'<exact-before448-environment>','exec'),old.__dict__)
   cases=[('ro6_n_1_2','enemy_1093_ccsbr',0),('ro6_e_1_2','enemy_1093_ccsbr',0),('ro6_b_1','enemy_2138_shdbjg',0)]
   for sid,eid,level in cases:
    for grade in (0,1,3,4,8,11,15,16):
@@ -56,5 +57,5 @@ class CurrentEnemyComponent448Tests(unittest.TestCase):
      scenario={'target_enemy':{'stage_id':sid,'enemy_id':eid,'level':level},'run_config':self.config(grade,'zone_2')};resolution={'difficulty':{'value':grade},'notes':[],'pending':[]};module.resolve_enemy(scenario,resolution,difficulty_profiles=self.normal['difficulty_reference']);outputs.append((scenario,resolution))
     self.assertEqual(outputs[0],outputs[1],(sid,grade))
  def test_new_subtotals_reach_actual_reader_and_refresh_keeps_selection(self):
-  from rouge.current_battle_view import CurrentBattlePanel
+  from rouge.ui.current_battle_view import CurrentBattlePanel
   p=CurrentBattlePanel(self.normal['id']);self.addCleanup(p.close);p.set_context(self.config());self.assertTrue(p.enemy_choices.select_value('0'));before=p.enemy_player.toPlainText();self.assertIn('12,480',before);self.assertIn('完整面板：待补齐阶段、技能与藏品影响。',before);p.set_context(self.config(zone='zone_2'));self.assertEqual(p.enemy_key,'0');self.assertIn('14,976',p.enemy_player.toPlainText());self.assertNotEqual(before,p.enemy_player.toPlainText())

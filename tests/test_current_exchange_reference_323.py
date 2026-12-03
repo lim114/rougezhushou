@@ -5,7 +5,7 @@ from unittest.mock import patch
 from copy import deepcopy
 from collections import Counter
 import json,shutil,unittest
-from rouge import current_exchange_reference as model
+from rouge.data_ref import current_exchange_reference as model
 from scripts import build_current_exchange_reference_323 as builder
 ROOT=Path(__file__).resolve().parents[1]
 

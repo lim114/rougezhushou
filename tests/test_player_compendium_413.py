@@ -6,8 +6,8 @@ from pathlib import Path
 from unittest.mock import patch
 from types import SimpleNamespace
 from PySide6.QtWidgets import QApplication
-from rouge import public_archive as archive,public_compendium as catalog,expansion_reference as ref
-from rouge.player_inventory import inventory_rows,InventoryPanel
+from rouge.data_ref import public_archive as archive,public_compendium as catalog,expansion_reference as ref
+from rouge.ui.player_inventory import inventory_rows,InventoryPanel
 
 class Compendium(unittest.TestCase):
     @classmethod

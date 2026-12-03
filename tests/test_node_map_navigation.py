@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 from tests import test_batch185_mainwindow as setup_module
 
 
@@ -111,7 +111,7 @@ class NodeMapNavigationTests(unittest.TestCase):
         self.assertEqual(source['nodes'][1]['observed_type'],'林间空地')
 
     def test_next_main_floor_source_pool_provides_all_fixed_preview_entrances(self):
-        from rouge import event_planning
+        from rouge.data_ref import event_planning
         self.panel.floor.setCurrentIndex(self.panel.floor.findData(3));self.select_title('洞中宝')
         event=next(e for e in self.panel.entries if e['title']=='洞中宝')
         result=event_planning.event_battle_links(event['record']['id'],context=self.panel._event_context(event['record']))

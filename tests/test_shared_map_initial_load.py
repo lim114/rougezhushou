@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge.player_reference_window import ReferenceWindow, ToolPage
-from rouge.player_reference_links import open_fixed_map
-from rouge import current_map_position_view as maps
+from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
+from rouge.ui.player_reference_links import open_fixed_map
+from rouge.ui import current_map_position_view as maps
 
 
 class SharedMapInitialLoadTests(unittest.TestCase):

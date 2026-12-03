@@ -1,8 +1,8 @@
 import hashlib,json,unittest
 from pathlib import Path
-from rouge.animation_reference import choices,descriptor,label,references
-from rouge.damage import calculate_damage
-from rouge.timing import AttackTimeline
+from rouge.data_ref.animation_reference import choices,descriptor,label,references
+from rouge.engine.damage import calculate_damage
+from rouge.engine.timing import AttackTimeline
 from scripts.build_original_animation_048 import frames
 
 ROOT=Path(__file__).resolve().parents[1]

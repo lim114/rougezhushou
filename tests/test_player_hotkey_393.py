@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.player_hotkey import GlobalHotkey,DEFAULT,WM_HOTKEY,parse_shortcut,load_preferences,save_preferences
+from rouge.ui.player_hotkey import GlobalHotkey,DEFAULT,WM_HOTKEY,parse_shortcut,load_preferences,save_preferences
 
 class Api:
     def __init__(self):self.keys={};self.fail=False;self.release_fail=False

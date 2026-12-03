@@ -13,9 +13,9 @@ CANONICAL='scripts/verify_current_boss_documents_window_369.py'
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_boss_documents as model,current_battle_reference as battle,current_map_position as maps,current_terrain as terrain,expansion_reference as version
-    from rouge import boss_phase_reference as phase,boss_cycle_reference as cycle,boss_hunt_reference as hunt,gold_boss_reference as gold
-    from rouge import current_stage_directory as directory,current_reward_reference as rewards,current_settlement_modes_reference as settlement,boss_map_markers as boss_symbols,current_map_markers as symbols
+    from rouge.data_ref import current_boss_documents as model,current_battle_reference as battle,current_map_position as maps,current_terrain as terrain,expansion_reference as version
+    from rouge.data_ref import boss_phase_reference as phase,boss_cycle_reference as cycle,boss_hunt_reference as hunt,gold_boss_reference as gold
+    from rouge.data_ref import current_stage_directory as directory,current_reward_reference as rewards,current_settlement_modes_reference as settlement,boss_map_markers as boss_symbols,current_map_markers as symbols
     for provider in(model,battle,maps,terrain,version,directory,rewards,settlement,settlement.prior,boss_symbols,symbols):
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
     for provider in(phase,cycle,hunt,gold):
@@ -58,8 +58,8 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_boss_documents as model,current_battle_reference as battle,current_map_position as maps
-        from rouge.current_boss_documents_view import CurrentBossDocumentsDialog
+        from rouge import app as app_module; from rouge.data_ref import current_boss_documents as model,current_battle_reference as battle,current_map_position as maps
+        from rouge.ui.current_boss_documents_view import CurrentBossDocumentsDialog
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge369-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -218,7 +218,7 @@ def main():
                         bad.write_bytes(raw);QTest.mouseClick(panel.refresh_button,Qt.MouseButton.LeftButton);gui.processEvents();require(panel.result is not None and panel.selected_key is None and panel.enemy_combo.currentData()is None and panel.map_dialog is None,'source_recovery_manual_enemy_not_stale_exact_entry')
                         select_document('0');child=map_child();bad.write_bytes(raw+b'x');require(main_panel.refresh_reference(),'actual_parent_on_qualified_current_source_damage');gui.processEvents();verify_cleared(child);require(not battle_panel.boss_documents_button.isVisible()or not battle_panel.boss_documents_button.isEnabled(),'bad_current_source_never_authorizes_mechanism_entry');bad.write_bytes(raw)
                     require(main_panel.refresh_reference(),'actual_parent_current_document_recovery');gui.processEvents();dialog.close()
-                    from rouge import boss_phase_reference as phase,boss_cycle_reference as cycle,boss_hunt_reference as hunt,gold_boss_reference as gold
+                    from rouge.data_ref import boss_phase_reference as phase,boss_cycle_reference as cycle,boss_hunt_reference as hunt,gold_boss_reference as gold
                     for provider,sid,key,family in((phase,'ro6_b_6','0','phase'),(cycle,'ro6_b_5','0','cycle'),(hunt,'ro6_b_4','0','hunt'),(gold,'ro6_b_2','1','gold')):
                         row=open_exact(sid,key);child=map_child();clone=clone_sources(provider,'legacy-'+family);bad=clone/provider.DATA;raw=bad.read_bytes()
                         with patch.object(provider,'ROOT',clone):

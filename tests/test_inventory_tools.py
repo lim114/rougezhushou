@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from rouge.run_state import RunState
+from rouge.storage.run_state import RunState
 
 
 class InventoryToolTests(unittest.TestCase):

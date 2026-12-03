@@ -7,7 +7,7 @@ import unittest
 import cv2
 import numpy as np
 
-from rouge.recognition_cache import CachedOCR, ExactImageCache
+from rouge.vision.recognition_cache import CachedOCR, ExactImageCache
 
 
 ROOT = Path(__file__).resolve().parents[1]

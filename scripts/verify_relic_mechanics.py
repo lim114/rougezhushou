@@ -5,10 +5,10 @@ from collections import Counter
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
-from rouge.offline_scope import partition,scope_counts
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import partition,scope_counts
 
 def main():
     version=tomllib.loads((ROOT/'pyproject.toml').read_text(encoding='utf-8'))['project']['version']

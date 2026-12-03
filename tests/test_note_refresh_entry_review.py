@@ -6,8 +6,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication
-from rouge.player_notes import NoteStore, content_key
-from rouge.player_recent_notes import RecentNotesPanel
+from rouge.storage.note_store import NoteStore, content_key
+from rouge.ui.player_recent_notes import RecentNotesPanel
 
 
 class ObservedState(dict):
@@ -31,7 +31,7 @@ class NoteRefreshEntryTests(unittest.TestCase):
         self.a = {'kind': 'battle', 'title': '手动阅读', 'variant_id': 'a'}
         self.b = {'kind': 'event', 'title': '最新场景', 'event_id': 'b'}
         self.state = ObservedState(id='one', last_node_content=self.a)
-        with patch('rouge.player_note_selector.catalogue_snapshot', return_value={'rows': [], 'unavailable': []}):
+        with patch('rouge.ui.player_note_selector.catalogue_snapshot', return_value={'rows': [], 'unavailable': []}):
             self.panel = RecentNotesPanel(SimpleNamespace(state=self.state), self.store)
         self.panel.timer.stop()
         self.addCleanup(self.panel.close)

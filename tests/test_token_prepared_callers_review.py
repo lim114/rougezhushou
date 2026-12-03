@@ -2,8 +2,8 @@ from collections import Counter
 from unittest.mock import patch
 import unittest
 
-from rouge import token_module_comparison as comparison, summons
-from rouge.damage import calculate_damage
+from rouge.engine import token_module_comparison as comparison, summons
+from rouge.engine.damage import calculate_damage
 from tests.test_token_cultivation_reuse_review import CountedScenario
 
 

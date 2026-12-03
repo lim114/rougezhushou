@@ -5,9 +5,9 @@ from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication
 
-from rouge import current_reward_origins as model
-from rouge import current_named_reward_origins as named
-from rouge.current_reward_origins_view import CurrentRewardOriginsPanel
+from rouge.data_ref import current_reward_origins as model
+from rouge.data_ref import current_named_reward_origins as named
+from rouge.ui.current_reward_origins_view import CurrentRewardOriginsPanel
 
 
 class CountedRows(list):

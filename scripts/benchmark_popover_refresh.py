@@ -18,9 +18,9 @@ sys.path.insert(0,str(ROOT))
 
 def run(previous, output):
     from PySide6.QtWidgets import QApplication
-    from rouge import app as a, public_archive, public_node_statistics
-    from rouge.player_compact import CompactAssistant
-    from rouge.player_map_acceptance import fixtures
+    from rouge import app as a; from rouge.data_ref import public_archive, public_node_statistics
+    from rouge.ui.player_compact import CompactAssistant
+    from tests.acceptance.player_map_acceptance import fixtures
     gui=QApplication.instance() or QApplication([])
     spec=importlib.util.spec_from_file_location('rouge._frozen_compact_review',previous)
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)

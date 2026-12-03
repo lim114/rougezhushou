@@ -5,7 +5,7 @@ from unittest.mock import patch
 import argparse,json,os,runpy,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 import player_ui_verification
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -16,8 +16,8 @@ if __name__=='__main__':
         def check(section,window,gui,require):
             from PySide6.QtCore import Qt
             from PySide6.QtTest import QTest
-            from rouge import current_battle_reference as model
-            from rouge.player_catalog_grid import CatalogGrid
+            from rouge.data_ref import current_battle_reference as model
+            from rouge.ui.player_catalog_grid import CatalogGrid
             import win32gui,win32process
             previous(section,window,gui,require)
             dialog=window.player_validation_target;p=dialog.panel
@@ -64,8 +64,8 @@ if __name__=='__main__':
             QTest.mouseClick(p.refresh_button,Qt.MouseButton.LeftButton);gui.processEvents()
             require(p.enemy_grid.count()>0 and p.enemy_grid.currentItem()is None and p.enemy_key is None,'source_restore_requires_manual_enemy_choice')
             p.tabs.setCurrentIndex(1);save('enemy-atlas-restored')
-            from rouge.player_feature_414_acceptance import check as inventory_checks
-            from rouge.player_feature_421_acceptance import check as parts_checks
+            from tests.acceptance.player_feature_414_acceptance import check as inventory_checks
+            from tests.acceptance.player_feature_421_acceptance import check as parts_checks
             inventory_checks(window,gui,require);save('shared-inventory-grid',window.player_validation_target)
             parts_checks(window,gui,require);save('shared-parts-grid',window.player_validation_target)
             window.compact_window.inventory_popup.close();window.player_validation_target=dialog

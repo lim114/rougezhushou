@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import cv2
 import numpy as np
-from rouge import relic_recognition as icons
+from rouge.vision import relic_recognition as icons
 
 ROOT=Path(__file__).resolve().parents[1]
 

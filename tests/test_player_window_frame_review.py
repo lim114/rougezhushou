@@ -8,8 +8,8 @@ from PySide6.QtCore import Qt,QPoint,QEvent,QPointF
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout,QLabel
-from rouge.player_compact import ToolPopover
-from rouge.player_window_frame import PlayerDialog
+from rouge.ui.chrome.popover import ToolPopover
+from rouge.ui.chrome.player_window_frame import PlayerDialog
 
 R=Path(__file__).resolve().parents[1]
 class PlayerWindowFrameReview(unittest.TestCase):
@@ -18,7 +18,7 @@ class PlayerWindowFrameReview(unittest.TestCase):
  def popover(self,theme='light'):
   owner=QWidget();self.addCleanup(owner.close);body=QWidget();QVBoxLayout(body).addWidget(QLabel('公开资料'));d=ToolPopover('公开窗口',body,owner,theme=theme);d.resize(640,400);d.show();self.addCleanup(d.close);self.qt.processEvents();return d,body
  def event(self):
-  from rouge.current_vine_events_view import CurrentVineEventsDialog
+  from rouge.ui.current_vine_events_view import CurrentVineEventsDialog
   d=CurrentVineEventsDialog('呼吸的红苔');d.show();self.addCleanup(d.close);self.qt.processEvents();return d
  def test_upstream_sources_keep_declared_bytes_with_one_exact_owned_window_adaptation(self):
   m=json.loads((R/'research/shared-player-frame-20261101/upstream.json').read_bytes());self.assertEqual(m['commit'],'fc00919f4915c91a2b6320a8ae7eb1d977ca4f57');self.assertEqual(len(m['files']),19)
@@ -63,14 +63,14 @@ class PlayerWindowFrameReview(unittest.TestCase):
   for size in[(760,600),(900,650),(1000,720)]:
    d.resize(*size);self.qt.processEvents();self.assertEqual((d.width(),d.height()),size);self.assertTrue(d.rect().contains(d.titleBar.geometry()));self.assertTrue(d.rect().contains(d.titleBar.closeBtn.geometry()));self.assertGreater(d.titleBar.closeBtn.x(),d.titleBar.geometry().right());self.assertLess(d.titleBar.geometry().bottom(),d.panel.geometry().top());self.assertGreater(d.panel.player.height(),80)
  def test_seven_families_and_direct_battle_share_actual_external_frame(self):
-  from rouge.current_encounters_view import CurrentEncountersDialog
-  from rouge.current_resource_events_view import CurrentResourceEventsDialog
-  from rouge.current_exit_view import CurrentExitDialog
-  from rouge.current_memory_tree_view import CurrentMemoryTreeDialog
-  from rouge.box_event_view import BoxEventDialog
-  from rouge.documented_event_flow_view import DocumentedEventFlowDialog
-  from rouge.current_battle_view import CurrentBattleDialog
-  from rouge import current_resource_events,documented_event_flows
+  from rouge.ui.current_encounters_view import CurrentEncountersDialog
+  from rouge.ui.current_resource_events_view import CurrentResourceEventsDialog
+  from rouge.ui.current_exit_view import CurrentExitDialog
+  from rouge.ui.current_memory_tree_view import CurrentMemoryTreeDialog
+  from rouge.ui.box_event_view import BoxEventDialog
+  from rouge.ui.documented_event_flow_view import DocumentedEventFlowDialog
+  from rouge.ui.current_battle_view import CurrentBattleDialog
+  from rouge.data_ref import current_resource_events,documented_event_flows
   factories=[lambda:CurrentEncountersDialog('黑诞'),lambda:CurrentResourceEventsDialog(current_resource_events.GOLD_EVENTS[0]),CurrentExitDialog,CurrentMemoryTreeDialog,BoxEventDialog,lambda:DocumentedEventFlowDialog(next(iter(documented_event_flows.packet()['data']['events']))),lambda:CurrentBattleDialog('ro6_n_1_2')]
   for factory in factories:
    d=factory();self.addCleanup(d.close);d.show();self.qt.processEvents();self.assertIsInstance(d,PlayerDialog);self.assertIs(d.layout().itemAt(0).widget(),d.titleBar);self.assertGreater(d.panel.height(),0);self.assertTrue(d.titleBar.closeBtn.isVisible());d.close()
@@ -82,7 +82,7 @@ class PlayerWindowFrameReview(unittest.TestCase):
    d._WindowsFramelessWindowBase__onScreenChanged();self.assertEqual(call.call_count,1);args=call.call_args.args;self.assertEqual(args[0],int(d.winId()));self.assertTrue(args[-1]&win32con.SWP_NOACTIVATE);self.assertTrue(args[-1]&win32con.SWP_NOZORDER);self.assertTrue(args[-1]&win32con.SWP_FRAMECHANGED)
  def test_header_resources_wrap_without_clipping_or_losing_navigation(self):
   from PySide6.QtWidgets import QTabBar,QPushButton
-  from rouge.player_resource_strip import ResourceStrip
+  from rouge.ui.player_resource_strip import ResourceStrip
   d,_=self.popover('dark');nav=QTabBar()
   for name in ['收藏品 123','道具 5','零件箱 17/17','商店记录']:nav.addTab(name)
   res=ResourceStrip({},dark=True,leading=(nav,QPushButton('干员 49')));d.title_label.hide();d.header_bar.insertWidget(0,res,1)

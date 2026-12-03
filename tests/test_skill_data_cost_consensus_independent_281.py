@@ -21,7 +21,7 @@ from rouge.data_ref.knowledge_store import source_validation
 from types import ModuleType
 
 ORIGINALS = Path('research/knowledge-source-originals')
-MODULE_FILE = ROOT / 'rouge/skill_data_cost_consensus_reference.py'
+MODULE_FILE = ROOT / 'rouge/data_ref/skill_data_cost_consensus_reference.py'
 LEGACY_SHA = '7cd8eee14c217c46419b5ac70bbcfe14f63e67a5687b7974d8718ae60618077a'
 CONSENSUS_SHA = '86853e05e770e17d8cdbaabe14d4fb9f13e576efea378333b5470a39ec78aa77'
 ACTUAL = ('actual_cost_after', 'actual_sp_after', 'complete_cycle')
@@ -112,7 +112,7 @@ class IndependentWorkflowConsensusTests(unittest.TestCase):
         if cls.subject is None:
             cls.subject = load_module(MODULE_FILE, 'independent_281_subject')
         if cls.legacy is None:
-            path = Path(cls.subject.__file__).resolve().parent / 'skill_data_cost_reference.py'
+            path = ROOT / 'rouge/skill_data_cost_reference.py'
             raw = (ROOT / ORIGINALS / (path.name + '.txt')).read_bytes()
             assert hashlib.sha256(raw).hexdigest() == LEGACY_SHA
             cls.legacy = ModuleType('independent_281_legacy_comparison')
@@ -399,11 +399,11 @@ class IndependentWorkflowConsensusTests(unittest.TestCase):
             self.subject.skill_data_cost_consensus_reference(payload(item))
 
     def pinned_relative_files(self):
-        root = Path(self.subject.__file__).resolve().parents[1]
+        root = Path(self.subject.__file__).resolve().parents[2]
         packet = root / 'research/p2-skill-data-cost-consensus-281'
         manifest = json.loads((packet / 'source_manifest.json').read_bytes())
         links = json.loads((packet / 'source-links.json').read_bytes())
-        names = [Path('rouge/skill_data_cost_reference.py'), Path('rouge/skill_cost_rounding_consensus.py'),
+        names = [Path('rouge/data_ref/skill_data_cost_reference.py'), Path('rouge/data_ref/skill_cost_rounding_consensus.py'),
             Path('research/p2-skill-data-cost-consensus-281/source_manifest.json'),
             Path('research/p2-skill-data-cost-consensus-281/source-links.json')]
         names += [Path('research/p2-skill-data-cost-consensus-281') / name for name in manifest['support_files_sha256']]
@@ -415,9 +415,9 @@ class IndependentWorkflowConsensusTests(unittest.TestCase):
         return root, names
 
     def clone_public_dependency_tree(self, original, target):
-        (target / 'rouge').mkdir()
+        (target / 'rouge/data_ref').mkdir(parents=True)
         for filename in ['skill_data_cost_consensus_reference.py', 'skill_data_cost_reference.py', 'skill_cost_rounding_consensus.py']:
-            shutil.copyfile(original / 'rouge' / filename, target / 'rouge' / filename)
+            shutil.copyfile(original / 'rouge/data_ref' / filename, target / 'rouge/data_ref' / filename)
         (target / ORIGINALS).mkdir(parents=True)
         for filename, _ in self.subject.DEPENDENCY_CORES.values():
             name = ORIGINALS / (filename + '.txt')
@@ -429,7 +429,7 @@ class IndependentWorkflowConsensusTests(unittest.TestCase):
             for item in source.iterdir():
                 self.assertTrue(item.is_file())
                 shutil.copyfile(item, destination / item.name)
-        return load_module(target / 'rouge/skill_data_cost_consensus_reference.py', 'independent_281_isolated_source')
+        return load_module(target / 'rouge/data_ref/skill_data_cost_consensus_reference.py', 'independent_281_isolated_source')
 
     def assert_invalid_source_blocks_all_five_kinds(self, subject):
         self.assertFalse(subject.source_data()['valid'])

@@ -1,6 +1,6 @@
 import copy,time,unittest
 from tests import test_batch185_mainwindow as setup_module
-from rouge.haruka_target_static_reference import FLAG,OP,MODULE
+from rouge.data_ref.haruka_target_static_reference import FLAG,OP,MODULE
 
 class HarukaTargetStaticReferenceWindowTests(unittest.TestCase):
     setUpClass=classmethod(setup_module.Batch185WindowTests.setUpClass.__func__)

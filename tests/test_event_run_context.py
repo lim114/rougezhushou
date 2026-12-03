@@ -2,8 +2,8 @@
 from copy import deepcopy
 from types import SimpleNamespace
 import unittest
-from rouge.event_run_context import observed_event_context
-from rouge import event_planning as p
+from rouge.data_ref.event_run_context import observed_event_context
+from rouge.data_ref import event_planning as p
 from tests.test_event_planning import event,context
 
 

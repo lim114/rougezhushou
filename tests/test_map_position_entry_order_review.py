@@ -1,6 +1,6 @@
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import current_map_position as model
+from rouge.data_ref import current_map_position as model
 
 
 class MapPositionEntryOrderTests(TestCase):

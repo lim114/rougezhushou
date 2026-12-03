@@ -1,8 +1,9 @@
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge import player_theme
-from rouge.player_map_reader import make_reader,REFERENCE_STYLE
+from rouge.ui.chrome import player_theme
+from rouge.ui.player_map_reader import make_reader
+from rouge.ui.chrome.reference_style import REFERENCE_STYLE
 
 
 class MapReaderThemeEntryReview(unittest.TestCase):

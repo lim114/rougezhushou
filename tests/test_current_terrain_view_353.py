@@ -5,8 +5,8 @@ from unittest.mock import patch
 import json,unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge import current_map_position as model,current_terrain as terrain
-from rouge.current_map_position_view import CurrentMapPositionPanel
+from rouge.data_ref import current_map_position as model,current_terrain as terrain
+from rouge.ui.current_map_position_view import CurrentMapPositionPanel
 
 
 class CurrentTerrainView353Tests(unittest.TestCase):

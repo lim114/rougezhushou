@@ -2,10 +2,10 @@ import unittest
 from types import SimpleNamespace
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge.player_reference_window import ReferenceWindow, ToolPage
-from rouge.current_encounters_view import CurrentEncountersPanel
-from rouge.documented_event_flow_view import DocumentedEventFlowPanel
-from rouge.current_ritual_view import CurrentRitualPanel
+from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
+from rouge.ui.current_encounters_view import CurrentEncountersPanel
+from rouge.ui.documented_event_flow_view import DocumentedEventFlowPanel
+from rouge.ui.current_ritual_view import CurrentRitualPanel
 
 
 class LinkedBattleTests(unittest.TestCase):
@@ -124,7 +124,7 @@ class LinkedBattleTests(unittest.TestCase):
         self.assertEqual(self.host.pages.currentWidget().panel.stage_id, ritual.result['data']['related_boss_stage_id'])
 
     def test_opening_new_main_page_refreshes_once_and_reopening_still_refreshes(self):
-        from rouge.player_compact import CompactAssistant
+        from rouge.ui.player_compact import CompactAssistant
         calls = []
         self.owner.pin = SimpleNamespace(isChecked=lambda: True)
         self.owner.game_binding = SimpleNamespace(enabled=False)

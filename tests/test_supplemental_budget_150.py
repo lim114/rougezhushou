@@ -1,12 +1,12 @@
 import os
 import unittest
 from copy import deepcopy
-from rouge.supplemental_skills import defaults
-from rouge.supplemental_budget import (budget_reference,damage_defaults,healing_defaults,
+from rouge.engine.supplemental_skills import defaults
+from rouge.engine.supplemental_budget import (budget_reference,damage_defaults,healing_defaults,
     declared_damage_budget,declared_healing_budget,format_supplemental_damage_budget,
     format_supplemental_healing_budget)
-from rouge.damage_budget import damage_sources
-from rouge.healing_budget import healing_sources
+from rouge.engine.damage_budget import damage_sources
+from rouge.engine.healing_budget import healing_sources
 from tests.test_supplemental_run_141 import environment
 
 
@@ -83,7 +83,7 @@ class Budget150Tests(unittest.TestCase):
     def test_role_specific_ui_hides_irrelevant_tools_and_opens_budgets(self):
         try:
             from PySide6.QtWidgets import QApplication
-            from rouge.supplemental_run_view import SupplementalRunDialog
+            from rouge.ui.supplemental_run_view import SupplementalRunDialog
         except ImportError:self.skipTest('Qt unavailable')
         app=QApplication.instance() or QApplication([])
         for identity,damage,healing in [('char_208_melan',True,False),('char_123_fang',False,False),
@@ -93,7 +93,7 @@ class Budget150Tests(unittest.TestCase):
             if damage or healing:
                 import json
                 from unittest.mock import patch
-                from rouge import supplemental_budget as model
+                from rouge.engine import supplemental_budget as model
                 with patch.object(model, 'run_skill_reference', wraps=model.run_skill_reference) as calculate:
                     if damage: d.show_damage_budget()
                     else: d.show_healing_budget()
@@ -119,7 +119,7 @@ class Budget150Tests(unittest.TestCase):
                 child.close()
             if not damage and not healing:
                 from unittest.mock import patch
-                from rouge import supplemental_run_view as view
+                from rouge.ui import supplemental_run_view as view
                 d.show_damage_budget()
                 self.assertFalse(d.children_dialogs)
                 self.assertIn('没有已知的单次伤害', d.notice.toPlainText())

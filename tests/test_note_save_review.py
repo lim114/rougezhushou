@@ -7,7 +7,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.player_notes import NotesDialog, NoteStore
+from rouge.ui.player_notes import NotesDialog
+from rouge.storage.note_store import NoteStore
 
 
 class NoteSaveReviewTests(unittest.TestCase):
@@ -22,7 +23,7 @@ class NoteSaveReviewTests(unittest.TestCase):
             editor.autosave.setChecked(False)
             editor.set_context({'kind': 'battle', 'title': '公开测试场景'})
             editor.editor.setPlainText('本机隔离测试正文')
-            with patch('rouge.player_note_library.NoteLibrary.record', side_effect=TypeError('internal defect')):
+            with patch('rouge.storage.note_library.NoteLibrary.record', side_effect=TypeError('internal defect')):
                 with self.assertRaisesRegex(TypeError, 'internal defect'):
                     editor.save()
             self.assertFalse(editor.dirty)
@@ -38,7 +39,7 @@ class NoteSaveReviewTests(unittest.TestCase):
             for error in (OSError('metadata IO'), ValueError('metadata mismatch')):
                 with self.subTest(error=type(error).__name__):
                     editor.editor.setPlainText(str(error))
-                    with patch('rouge.player_note_library.NoteLibrary.record', side_effect=error):
+                    with patch('rouge.storage.note_library.NoteLibrary.record', side_effect=error):
                         self.assertTrue(editor.save())
                     self.assertFalse(editor.dirty)
                     self.assertEqual(editor.store.read(editor.key)[0], str(error))
@@ -59,7 +60,7 @@ class NoteSaveReviewTests(unittest.TestCase):
                 expected = store.save(key, 'first', expected)
             self.assertEqual(store.read(key), ('first', expected))
             self.assertIn('临时副本', store.save_warning)
-            with patch('rouge.persistence_install.record_save_lock', lock_cleanup_failure):
+            with patch('rouge.platform.persistence_install.record_save_lock', lock_cleanup_failure):
                 expected = store.save(key, 'second', expected)
             self.assertEqual(store.read(key), ('second', expected))
             self.assertIn('保存占用标记', store.save_warning)
@@ -69,14 +70,14 @@ class NoteSaveReviewTests(unittest.TestCase):
             store = NoteStore(folder)
             key = 'isolated-key'
             expected = store.save(key, 'original', store.read(key)[1])
-            with patch('rouge.player_notes.os.replace', side_effect=OSError('publish failed')):
+            with patch('rouge.storage.note_store.os.replace', side_effect=OSError('publish failed')):
                 with self.assertRaisesRegex(OSError, 'publish failed'):
                     store.save(key, 'replacement', expected)
             self.assertEqual(store.read(key), ('original', expected))
             self.assertIsNone(store.save_warning)
 
     def test_export_button_calls_existing_export_ui_with_same_editor(self):
-        with TemporaryDirectory() as folder, patch('rouge.player_note_export_ui.export_editor') as export:
+        with TemporaryDirectory() as folder, patch('rouge.ui.player_note_export_ui.export_editor') as export:
             editor = NotesDialog(folder)
             self.addCleanup(editor.deleteLater)
             editor.export_button.click()

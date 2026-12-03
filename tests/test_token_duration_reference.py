@@ -4,9 +4,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.summons import duration_reference, token_attributes
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.summons import duration_reference, token_attributes
 
 TOKEN = 'token_10069_mcnist_mcgraf'
 MODULE = 'uniequip_002_mcnist'
@@ -153,7 +153,7 @@ class TokenDurationReferenceTests(unittest.TestCase):
                                                if s['id'] != 'token_duration_' + TOKEN]
                 for token in actual['relic_token_stats']:
                     token.pop('duration_reference', None)
-                with patch('rouge.summons.duration_reference', return_value=None):
+                with patch('rouge.engine.summons.duration_reference', return_value=None):
                     baseline = calculate_damage(args)
                 source = baseline['report']['selected_module_source_reference']
                 self.assertFalse(any(link['section_id'] == 'token_duration_' + TOKEN

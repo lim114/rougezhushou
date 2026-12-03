@@ -6,7 +6,7 @@ from unittest.mock import patch
 import argparse,json,os,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -14,8 +14,8 @@ if __name__=='__main__':
  def check(section,window,gui,require):
   from PySide6.QtCore import Qt
   from PySide6.QtTest import QTest
-  from rouge.player_map_reader import make_reader
-  from rouge.battle_enemy_readers import _READERS
+  from rouge.ui.player_map_reader import make_reader
+  from rouge.ui.battle_enemy_readers import _READERS
   import win32gui,win32process
   def save(widget,name):
    gui.processEvents();h=int(widget.winId());require(widget.isVisible()and win32gui.IsWindowVisible(h)and win32process.GetWindowThreadProcessId(h)[1]==os.getpid(),name+'_owned_visible')
@@ -23,7 +23,7 @@ if __name__=='__main__':
   window.show_compact();window.hide();bar=window.compact_window
   require(set(_READERS)=={'hanko','elbert','sun_boss','boss_documents','guest_knights','guest_crystals','guest_material'},'all_seven_existing_mechanism_readers_retained')
   for name,spec in _READERS.items():
-   provider=import_module('rouge.'+spec.provider);sid=provider.STAGES[0];data=provider.reference(sid);row=(data.get('rows')or data.get('entities'))[0];key=row['enemy_key']if name=='boss_documents'else row['key']
+   provider=import_module('rouge.data_ref.'+spec.provider);sid=provider.STAGES[0];data=provider.reference(sid);row=(data.get('rows')or data.get('entities'))[0];key=row['enemy_key']if name=='boss_documents'else row['key']
    frame=make_reader('battle',{'id':sid,'title':'固定资料'},bar);frame.resize(860,700);frame.show();p=frame.panel;p.tabs.setCurrentIndex(1);gui.processEvents()
    combo=p.enemy_combo;index=combo.findData(key);require(index>=0,name+'_exact_enemy_in_current_battle');combo.setFocus();QTest.keyClick(combo,Qt.Key.Key_Home)
    for _ in range(index):QTest.keyClick(combo,Qt.Key.Key_Down)

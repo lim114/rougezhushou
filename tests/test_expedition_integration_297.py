@@ -8,9 +8,9 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import expedition_results as results,event_planning,node_catalog as catalog
-from rouge.node_catalog_view import NodeCatalogPanel
-from rouge.player_node_information import node_information_text
+from rouge.data_ref import expedition_results as results,event_planning,node_catalog as catalog
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.ui.player_node_information import node_information_text
 from tests.player_presentation_legacy_307 import legacy_node_information_text
 
 ROOT=Path(__file__).resolve().parents[1]

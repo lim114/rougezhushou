@@ -1,7 +1,7 @@
 from copy import deepcopy
 from unittest import TestCase
-from rouge.catalog import catalog
-from rouge.mei_module_reference import reference
+from rouge.data_ref.catalog import catalog
+from rouge.data_ref.mei_module_reference import reference
 from tests.test_mei_airborne_module_reference import scenario
 
 

@@ -6,9 +6,9 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_map_markers as model
-from rouge.current_map_position_view import CurrentMapPositionDialog
-from rouge.current_action_positions_view import CurrentActionPositionsDialog
+from rouge.data_ref import current_map_markers as model
+from rouge.ui.current_map_position_view import CurrentMapPositionDialog
+from rouge.ui.current_action_positions_view import CurrentActionPositionsDialog
 from tests.test_current_map_markers_337 import clone
 
 class CurrentMapMarkersView337Tests(unittest.TestCase):

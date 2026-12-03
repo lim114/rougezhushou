@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 
-from rouge import current_sand_reference as sand
-from rouge import current_ritual_reference as ritual
+from rouge.data_ref import current_sand_reference as sand
+from rouge.data_ref import current_ritual_reference as ritual
 
 
 class SandRitualQueryContractTests(unittest.TestCase):

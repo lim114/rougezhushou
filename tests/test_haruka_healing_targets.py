@@ -1,10 +1,10 @@
 import copy
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.haruka_healing_reference import conditional_input_limit, reference
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.data_ref.haruka_healing_reference import conditional_input_limit, reference
 
 OP = 'char_4202_haruka'
 MODULE = 'uniequip_002_haruka'

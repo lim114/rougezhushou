@@ -110,8 +110,8 @@ def main():
         import win32gui
         import win32process
         from rouge import app as app_module
-        from rouge import node_catalog as catalog
-        from rouge import event_planning, choice_recruitment_results
+        from rouge.data_ref import node_catalog as catalog
+        from rouge.data_ref import event_planning, choice_recruitment_results
 
         before = bound_files()
         require(choice_recruitment_results.source_data() is not None,

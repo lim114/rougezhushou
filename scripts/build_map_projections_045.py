@@ -5,8 +5,8 @@ import cv2
 import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.battle_preview import battle_data,DATA
-from rouge.map_projection import grid_digest
+from rouge.data_ref.battle_data import battle_data,DATA
+from rouge.data_ref.map_geometry import grid_digest
 
 
 def main():

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from copy import deepcopy
 from PySide6.QtWidgets import QApplication
-from rouge.player_scene_battle import stage_candidates,SceneBattlePanel
+from rouge.ui.player_scene_battle import stage_candidates,SceneBattlePanel
 
 class DiagnosticLayout395(unittest.TestCase):
     @classmethod
@@ -51,7 +51,7 @@ class SceneBattle(unittest.TestCase):
         run=SimpleNamespace(state={'last_node_content':{'kind':'battle','title':'遗忘时间'}});panel=SceneBattlePanel(run)
         try:
             panel.stages.setCurrentIndex(1)
-            with patch('rouge.player_scene_battle.expansion_reference.packet',return_value=None):panel.refresh();self.assertFalse(panel.enemies);self.assertFalse(panel.open_button.isEnabled())
+            with patch('rouge.ui.player_scene_battle.expansion_reference.packet',return_value=None):panel.refresh();self.assertFalse(panel.enemies);self.assertFalse(panel.open_button.isEnabled())
         finally:panel.close()
     def test_no_mutation_no_default_variant(self):
         state={'last_node_content':{'kind':'battle','title':'遗忘时间'}};before=deepcopy(state);panel=SceneBattlePanel(SimpleNamespace(state=state))
@@ -66,7 +66,7 @@ class SceneBattle(unittest.TestCase):
         run=SimpleNamespace(state={'last_node_content':{'kind':'battle','title':'遗忘时间'}});panel=SceneBattlePanel(run)
         try:
             panel.stages.setCurrentIndex(1);self.assertTrue(panel.enemies)
-            with patch('rouge.player_scene_battle.model.packet',return_value=None):
+            with patch('rouge.ui.player_scene_battle.model.packet',return_value=None):
                 panel.open_stage();self.assertFalse(panel.enemies);self.assertIsNone(panel.dialog);self.assertFalse(panel.open_button.isEnabled())
             panel.refresh();self.assertIsNone(panel.stages.currentData());self.assertFalse(panel.enemies)
         finally:panel.close()

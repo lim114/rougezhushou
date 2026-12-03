@@ -19,10 +19,10 @@ import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.recognition import ScreenReader
-from rouge.run_state import RunState
-from rouge.run_config import config_data
-from rouge import run_badges
+from rouge.vision.recognition import ScreenReader
+from rouge.storage.run_state import RunState
+from rouge.data_ref.run_settings import config_data
+from rouge.vision import run_badges
 from tests.test_relic_grade_sync_032 import icon,bar,grade,BASE
 
 FILES=('rouge/relic_recognition.py','rouge/run_state.py','rouge/run_config.py',
@@ -83,10 +83,10 @@ def paired_replays():
             before=len(memory.state['history']);settings=copy.deepcopy(memory.state['config'])
             for attempt in range(3):
                 changed=image.copy();changed[400:408,40:48]=50+attempt*60
-                with patch('rouge.run_badges.find_squad_badge',wraps=run_badges.find_squad_badge) as searched:
+                with patch('rouge.vision.run_badges.find_squad_badge',wraps=run_badges.find_squad_badge) as searched:
                     old=baseline.read(changed)
                     baseline_calls+=searched.call_count
-                with patch('rouge.run_badges.find_squad_badge',wraps=run_badges.find_squad_badge) as searched:
+                with patch('rouge.vision.run_badges.find_squad_badge',wraps=run_badges.find_squad_badge) as searched:
                     current=reused.read(changed,run_context=context)
                     memory_calls+=searched.call_count
                 assert meaning(old)==meaning(current),name

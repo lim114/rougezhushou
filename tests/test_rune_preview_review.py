@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
-from rouge import relic_attributes as runes
+from rouge.engine import relic_attributes as runes
 
 
 class RunePreviewReviewTests(unittest.TestCase):

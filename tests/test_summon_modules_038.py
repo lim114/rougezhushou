@@ -1,8 +1,8 @@
 import copy
 import unittest
-from rouge.damage import calculate_damage
-from rouge.catalog import catalog
-from rouge.summons import token_attributes
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
+from rouge.engine.summons import token_attributes
 
 OP='char_110_deepcl';TOKEN='token_10001_deepcl_tentac';MODULE='uniequip_002_deepcl'
 POEM='rogue_6_relic_legacy_134';PERFUME='rogue_6_relic_legacy_91';MEAT='rogue_6_relic_legacy_22'

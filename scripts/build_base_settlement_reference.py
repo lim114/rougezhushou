@@ -2,7 +2,7 @@
 import hashlib,json,re
 from pathlib import Path
 from scripts.build_choice_held_reference import Parser,walk,has_class
-from rouge import node_catalog
+from rouge.data_ref import node_catalog
 
 ROOT=Path(__file__).resolve().parents[1]
 CURRENT_SHA='8df90d811ef9516f46bb877a15c8701d83bd7d36ff744a42d9b27cfede8551e4'

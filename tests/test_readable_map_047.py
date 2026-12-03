@@ -3,8 +3,8 @@ import copy
 import unittest
 from unittest.mock import patch
 
-from rouge.map_reporting import format_map, format_node, format_rewards
-from rouge.operator_summary import format_operator_observation
+from rouge.engine.map_reporting import format_map, format_node, format_rewards
+from rouge.data_ref.operator_summary import format_operator_observation
 
 
 def graph():
@@ -137,7 +137,7 @@ class ReadableMapTests(unittest.TestCase):
                 'level_evidence': {'url': 'https://example.org/pinned-source'}}],
         }
         before = copy.deepcopy(preview)
-        with patch('rouge.map_reporting.preview_node_rewards', return_value=preview):
+        with patch('rouge.engine.map_reporting.preview_node_rewards', return_value=preview):
             text = format_rewards({'title': '测试关卡'})
             self.assertIn('宝箱生成候选组1：名称未确认的对象', text)
             self.assertIn('特殊敌人生成候选组1：不生成对象', text)

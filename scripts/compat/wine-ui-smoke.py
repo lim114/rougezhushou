@@ -20,8 +20,8 @@ try:
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication,QPushButton
     import rouge.app as module
-    from rouge.reporting import format_report
-    from rouge.capture import list_game_windows
+    from rouge.engine.reporting import format_report
+    from rouge.platform.win32_windows import list_game_windows
     with tempfile.TemporaryDirectory() as folder:
         isolated=Path(folder)
         module.RUN_STATE=isolated/'run.json';module.OPERATOR_STATE=isolated/'operators.json';module.SETTINGS=isolated/'settings.json'

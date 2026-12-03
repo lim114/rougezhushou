@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rouge import current_critical_reward_origins as model
+from rouge.data_ref import current_critical_reward_origins as model
 
 
 class CriticalRewardSourceReuseTests(unittest.TestCase):

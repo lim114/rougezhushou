@@ -1,6 +1,6 @@
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import cultivation_comparison as model
+from rouge.engine import cultivation_comparison as model
 from tests.test_cultivation_comparison_140 import proposal
 
 

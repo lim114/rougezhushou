@@ -1,8 +1,8 @@
 import unittest
 from copy import deepcopy
-from rouge.record_flags import record_flag, metadata_mask, projected_run_metadata, RUN_METADATA_KEYS
-from rouge.run_state import _validate_saved_containers
-from rouge.player_context import recent_content
+from rouge.data_ref.record_flags import record_flag, metadata_mask, projected_run_metadata, RUN_METADATA_KEYS
+from rouge.storage.run_state import _validate_saved_containers
+from rouge.ui.player_context import recent_content
 
 
 class RecordProjectionContractTests(unittest.TestCase):

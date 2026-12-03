@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from rouge.dynamic_ocr import DynamicOCR
-from rouge.recognition import ScreenReader,specialized_observation_valid
+from rouge.vision.dynamic_ocr import DynamicOCR
+from rouge.vision.recognition import ScreenReader,specialized_observation_valid
 
 ROOT=Path(__file__).resolve().parents[1]
 SPEC=importlib.util.spec_from_file_location('hybrid_verifier_058',ROOT/'scripts/verify_hybrid_058.py')
@@ -78,7 +78,7 @@ class HybridIntegrationSafetyTests(unittest.TestCase):
         image=np.full((480,900,3),17,np.uint8);calls=[]
         # These are orchestration tests. Viewport transforms have independent
         # coverage; keep current pixel coordinates explicit for the fake OCR.
-        self.enterContext(patch('rouge.recognition.prepare_frame',side_effect=lambda image,rect:(image,{'scale':1.})))
+        self.enterContext(patch('rouge.vision.recognition.prepare_frame',side_effect=lambda image,rect:(image,{'scale':1.})))
         reader=ScreenReader()
         def engine(current):
             calls.append(('legacy',current.shape))

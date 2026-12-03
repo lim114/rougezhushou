@@ -8,7 +8,7 @@ import struct
 import unittest
 from unittest.mock import patch
 
-from rouge.relic_order_precision import (IDS, precision_sources, supported_precision_sources,
+from rouge.data_ref.relic_order_precision import (IDS, precision_sources, supported_precision_sources,
     diagnose_relic_processing_order, public_relic_order_payload, format_relic_processing_order)
 
 
@@ -99,7 +99,7 @@ class RelicOrderPrecisionTests(unittest.TestCase):
         self.assertTrue(all(row['actual_final_packet_factor'] is None for row in trace['steps']))
 
     def test_source_unavailable_keeps_count_but_no_factor_range_or_fake_zero(self):
-        with patch('rouge.relic_order_precision.precision_sources', return_value=None):
+        with patch('rouge.data_ref.relic_order_precision.precision_sources', return_value=None):
             result = diagnose_relic_processing_order(public_relic_order_payload('magic'))
         self.assertFalse(result['source_available'])
         self.assertEqual(result['accepted_order_count'], 6)
@@ -108,7 +108,7 @@ class RelicOrderPrecisionTests(unittest.TestCase):
         self.assertIn('参数数值及范围：未知', format_relic_processing_order(result))
 
     def test_changed_current_decimal_model_stays_unknown_without_changing_original_reference(self):
-        with patch('rouge.relic_damage_factors.verified_rule', return_value=False):
+        with patch('rouge.data_ref.relic_damage_factors.verified_rule', return_value=False):
             result = diagnose_relic_processing_order(public_relic_order_payload('magic'))
         row = family(result, 'magic')
         self.assertIsNone(row['existing_decimal_model_reference'])
@@ -188,7 +188,7 @@ class RelicOrderPrecisionSourceTests(unittest.TestCase):
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtWidgets import QApplication
-from rouge.relic_order_precision_view import RelicOrderPrecisionPanel
+from rouge.ui.relic_order_precision_view import RelicOrderPrecisionPanel
 
 
 class RelicOrderPrecisionViewTests(unittest.TestCase):
@@ -249,7 +249,7 @@ class RelicOrderPrecisionViewTests(unittest.TestCase):
             self.assertEqual(panel.order_selector.count(), 0)
             self.assertEqual(panel.result_view.toPlainText(), '')
         panel.load_template.click()
-        with patch('rouge.relic_order_precision.precision_sources', return_value=None):
+        with patch('rouge.data_ref.relic_order_precision.precision_sources', return_value=None):
             panel.calculate_button.click()
         self.assertFalse(panel.result_snapshot()['source_available'])
         self.assertEqual(panel.order_selector.count(), 0)

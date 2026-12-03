@@ -3,9 +3,9 @@
 These fixtures are not assertions that an invented relic exists in the game.
 """
 import unittest
-from rouge.damage import _prepare_damage, _evaluate_damage
-from rouge.relic_attributes import _apply_selected_runes
-from rouge.timing import AttackTimeline, charge_seconds, mixed_charge_seconds, periodic_charge_seconds
+from rouge.engine.damage import _prepare_damage, _evaluate_damage
+from rouge.engine.relic_attributes import _apply_selected_runes
+from rouge.engine.timing import AttackTimeline, charge_seconds, mixed_charge_seconds, periodic_charge_seconds
 
 
 def prepared(operator='kaltsit', skill=2, ordinary=-100, rune=None, mode='continuous', temporary=False):
@@ -65,7 +65,7 @@ class AttackSpeedBounds(unittest.TestCase):
         self.assertEqual(slower['base_attack_speed'], 20)
 
     def test_event_sp_native_attack_path_uses_raw_sum(self):
-        from rouge.sp_events import charge
+        from rouge.engine.sp_events import charge
         scenario = prepared(mode='frames', temporary=True)[0]
         scenario['timing'] = {'sp_events': {'initial': []}}
         skill = {'sp_type':'INCREASE_WHEN_ATTACK','sp_increment':1}
@@ -102,7 +102,7 @@ class AttackSpeedBounds(unittest.TestCase):
         self.assertEqual(r['base_attack_speed'], 600)
 
     def test_unverified_negative_manual_effect_still_rejected(self):
-        from rouge.damage import calculate_damage
+        from rouge.engine.damage import calculate_damage
         with self.assertRaises(ValueError):
             calculate_damage({'operator':'kaltsit','skill':2,'effects':[{'kind':'attack_speed','value':-100}]})
 

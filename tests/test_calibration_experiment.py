@@ -4,9 +4,9 @@ import json
 import math
 import unittest
 
-from rouge.calibration_experiment import calibration_experiment, public_experiment_payload, _intersection
-from rouge.bounded_calibration import _interval
-from rouge.calibration import panel_layers
+from rouge.engine.calibration_experiment import calibration_experiment, public_experiment_payload, _intersection
+from rouge.engine.bounded_calibration import _interval
+from rouge.engine.panel_calculation import panel_layers
 
 
 class CalibrationExperimentTests(unittest.TestCase):
@@ -224,7 +224,7 @@ class CalibrationExperimentViewTests(unittest.TestCase):
         cls.qt = QApplication.instance() or QApplication([])
 
     def setUp(self):
-        from rouge.calibration_experiment_view import CalibrationExperimentPanel
+        from rouge.ui.calibration_experiment_view import CalibrationExperimentPanel
         self.panel = CalibrationExperimentPanel()
         self.panel.resize(1200, 920)
         self.panel.show()
@@ -317,7 +317,7 @@ class CalibrationExperimentViewTests(unittest.TestCase):
         self.panel.run_button.click()
         self.assertEqual(self.panel.result_snapshot()['channel']['metric'], 'initial_ready')
         self.assertEqual(self.panel.result_snapshot()['training_hypothesis_range']['lower'], 2)
-        from rouge.calibration_experiment_view import experiment_html
+        from rouge.ui.calibration_experiment_view import experiment_html
         payload = public_experiment_payload()
         payload['experiment']['records'][0]['data']['observation']['source'] = '<script>source</script>'
         rendered = experiment_html(calibration_experiment(**payload))

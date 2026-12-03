@@ -139,8 +139,8 @@ def main():
                 and all(sha(ROOT / name) == value for name, value in EXPECTED_SOURCE_PINS.items()),
                 'frozen_authority_data_UI_and_parent_exact_before_window')
         before = bound_files()
-        from rouge import curiosity_node_rules as model, node_catalog as catalog
-        from rouge.battle_preview import battle_data
+        from rouge.data_ref import curiosity_node_rules as model, node_catalog as catalog
+        from rouge.data_ref.battle_data import battle_data
         require(all(model.event_reference(event)['source_valid'] is True for event in (A, B)),
                 'both_complete_fixed_event_documents_valid_before_Qt')
         fixed_stage = deepcopy(battle_data()['stages'][STAGE['stage_id']])

@@ -3,9 +3,9 @@ os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_critical_reward_origins as model
-from rouge.current_critical_reward_origins_view import make_event_dialog,CurrentCriticalRewardDialog
-from rouge.current_reward_origins_view import CurrentRewardOriginsPanel
+from rouge.data_ref import current_critical_reward_origins as model
+from rouge.ui.current_critical_reward_origins_view import make_event_dialog,CurrentCriticalRewardDialog
+from rouge.ui.current_reward_origins_view import CurrentRewardOriginsPanel
 
 
 class CriticalSourceReuseTests(unittest.TestCase):

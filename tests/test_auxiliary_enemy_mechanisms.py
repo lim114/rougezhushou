@@ -1,9 +1,10 @@
 """Four exact auxiliary identities, per-stage declarations, real preview entry."""
 import copy,hashlib,json,unittest
 from unittest.mock import patch
-from rouge.battle_preview import battle_data,enemy_preview,enemy_text,DATA
-from rouge.enemy_panel import enemy_panel_reference
-from rouge.auxiliary_enemy_mechanisms import reference_for,reference_text,reference_data
+from rouge.data_ref.battle_data import battle_data,DATA
+from rouge.engine.battle_preview import enemy_preview,enemy_text
+from rouge.engine.enemy_panel import enemy_panel_reference
+from rouge.engine.auxiliary_enemy_mechanisms import reference_for,reference_text,reference_data
 from scripts.build_auxiliary_enemy_mechanisms import build,BASE,OUTPUT
 CASES=(('ro6_b_1','enemy_2156_shsmok'),('ro6_b_1_b','enemy_2156_shsmok'),('ro6_t_4','enemy_2156_shsmok'),('ro6_e_t_4','enemy_2156_shsmok'),('ro6_b_3','enemy_2154_shdfb'),('ro6_b_3_b','enemy_2154_shdfb'),('ro6_b_4_b','enemy_1177_dufrbl_2'),('ro6_duel_2','enemy_2121_dyspl2'))
 class AuxiliarySourceTests(unittest.TestCase):
@@ -42,7 +43,7 @@ class AuxiliarySourceTests(unittest.TestCase):
    else:bad['stage_id']='another'
    self.assertIsNone(reference_for(sid,eid,0,bad),kind)
   bad=copy.deepcopy(self.output);bad['bindings'][sid][eid+'@0']['prefab_key']='different'
-  with patch('rouge.auxiliary_enemy_mechanisms.reference_data',return_value=bad):self.assertIsNone(reference_for(sid,eid,0,r))
+  with patch('rouge.engine.auxiliary_enemy_mechanisms.reference_data',return_value=bad):self.assertIsNone(reference_for(sid,eid,0,r))
  def test_api_copies_are_independent_and_plain_view_hides_technical_parameters(self):
   sid,eid=CASES[4];r=reference_for(sid,eid,0);text=reference_text(r);technical=reference_text(r,True)
   self.assertIn('法术伤害和凋亡损伤',text);self.assertIn('此资料不计入预计面板',text);self.assertNotIn('DamageAura.value',text);self.assertNotIn('Torappu.',text)
@@ -50,7 +51,7 @@ class AuxiliarySourceTests(unittest.TestCase):
   r['binding']['declared_talent_blackboard'][0]['value']=999;self.assertNotEqual(reference_for(sid,eid,0)['binding']['declared_talent_blackboard'][0]['value'],999)
  def test_actual_enemy_preview_adds_reference_without_changing_any_numerical_or_existing_field(self):
   for sid,eid in CASES:
-   with patch('rouge.auxiliary_enemy_mechanisms.reference_for',return_value=None):prior=enemy_preview(sid,eid,0)
+   with patch('rouge.engine.auxiliary_enemy_mechanisms.reference_for',return_value=None):prior=enemy_preview(sid,eid,0)
    current=enemy_preview(sid,eid,0);reference=current.pop('auxiliary_mechanism_reference');self.assertEqual(current,prior)
    current['auxiliary_mechanism_reference']=reference;self.assertIn('辅助单位机制参考',enemy_text(current));self.assertNotIn('DamageAura.value',enemy_text(current))
   sid='ro6_n_1_1';enemy=battle_data()['stages'][sid]['enemies'][0];ordinary=enemy_preview(sid,enemy['id'],enemy['level'])
@@ -66,13 +67,13 @@ class AuxiliaryPreviewWidgetTests(unittest.TestCase):
   from PySide6.QtWidgets import QApplication
   cls.app=QApplication.instance() or QApplication([])
  def test_all_eight_fixed_enemy_panels_show_readable_reference_and_keep_missing_images(self):
-  from rouge.battle_view import BattlePreviewPanel
+  from rouge.ui.battle_view import BattlePreviewPanel
   for sid,eid in CASES:
    p=BattlePreviewPanel();p._load_stage(sid);p._render_enemy(eid,0);text=p.enemy_detail.toPlainText()
    self.assertIn('辅助单位机制参考',text);self.assertIn('当前完整脚本和实际触发仍未闭合',text);self.assertIn('图片未取得',p.enemy_picture.image.text())
    self.assertNotIn('DamageAura.value',text);self.assertNotIn('Torappu.',text);self.assertEqual(p.enemy_picture.key[1],eid);p.close()
  def test_context_refresh_keeps_enemy_reading_and_source_variant_when_enemy_remains(self):
-  from rouge.battle_view import BattlePreviewPanel
+  from rouge.ui.battle_view import BattlePreviewPanel
   p=BattlePreviewPanel();p.resize(1400,1000);p._load_stage('ro6_b_3_b');p.show();self.app.processEvents();p._render_enemy('enemy_2154_shdfb',0)
   self.assertIn('本关使用独立构造',p.enemy_detail.toPlainText());p.enemy_detail.verticalScrollBar().setValue(p.enemy_detail.verticalScrollBar().maximum());scroll=p.enemy_detail.verticalScrollBar().value()
   p.set_context({'difficulty':1});self.app.processEvents();self.assertEqual(p._shown_enemy,('ro6_b_3_b','enemy_2154_shdfb',0));self.assertIn('本关使用独立构造',p.enemy_detail.toPlainText());self.assertEqual(p.enemy_detail.verticalScrollBar().value(),min(scroll,p.enemy_detail.verticalScrollBar().maximum()))

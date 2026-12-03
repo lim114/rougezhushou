@@ -2,8 +2,8 @@
 from copy import deepcopy
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
 
 SHU='char_2025_shu'
 ERROR='four_sui 不接受文本条件；请使用布尔值。'

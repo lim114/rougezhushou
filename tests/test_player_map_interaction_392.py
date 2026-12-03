@@ -1,28 +1,28 @@
+from rouge.ui.widgets import map_visuals
 import unittest
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
-from rouge import player_map_reference as m
+from rouge.ui import player_map_reference as m
 
 class MapReferenceTests(unittest.TestCase):
  def test_node_sprite_distinguishes_unknown_and_missing_art(self):
   from unittest.mock import patch
   from PySide6.QtGui import QImage
-  from rouge import player_map as maps
-  get_image = maps.node_sprite.__wrapped__
-  with patch.object(maps, 'art_manifest') as manifest:
+  get_image = map_visuals.node_sprite.__wrapped__
+  with patch.object(map_visuals, 'art_manifest') as manifest:
    self.assertTrue(get_image('未登记的类型').isNull())
    manifest.assert_not_called()
-  missing = QImage(str(maps.ART.parent / 'ui-icons' / 'missing-node-image.png'))
+  missing = QImage(str(map_visuals.ART.parent / 'ui-icons' / 'missing-node-image.png'))
   self.assertFalse(missing.isNull())
-  with patch.object(maps, 'art_manifest', return_value={'sprites': {}}):
+  with patch.object(map_visuals, 'art_manifest', return_value={'sprites': {}}):
    self.assertEqual(get_image('作战'), missing)
   transparent = QImage(4, 4, QImage.Format.Format_RGBA8888)
   transparent.fill(0)
   sprite = {'x': 0, 'y': 0, 'width': 4, 'height': 4}
-  with patch.object(maps, 'art_manifest', return_value={'sprites': {'combat': sprite}}):
+  with patch.object(map_visuals, 'art_manifest', return_value={'sprites': {'combat': sprite}}):
    for atlas in (QImage(), transparent):
-    with patch.object(maps, 'node_atlas', return_value=atlas):
+    with patch.object(map_visuals, 'node_atlas', return_value=atlas):
      self.assertEqual(get_image('作战'), missing)
   self.assertFalse(get_image('作战').isNull())
   self.assertNotEqual(get_image('作战'), missing)
@@ -65,7 +65,7 @@ class MapReferenceTests(unittest.TestCase):
   for row in manifest['sources'].values():self.assertEqual(sha256((Path(__file__).resolve().parents[1]/row['file']).read_bytes()).hexdigest(),row['sha256'])
  def test_unknown_event_does_not_borrow_an_image(self):self.assertIsNone(m.event_picture('made-up-event'))
  def test_exact_event_mapping_has_real_images(self):
-  from rouge.node_catalog import _data
+  from rouge.data_ref.node_catalog import _data
   paths=[m.event_picture(row['id'])for row in _data()['events']]
   self.assertTrue(any(path and path.is_file()for path in paths))
  def test_no_candidate_dossier_is_not_global_directory(self):

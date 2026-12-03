@@ -19,9 +19,9 @@ def main():
     from PySide6.QtCore import QTimer,QRect,Qt
     from PySide6.QtTest import QSignalSpy
     from PySide6.QtWidgets import QApplication
-    from rouge import player_acceptance
-    from rouge.observation_timeline import ObservationTimeline
-    from rouge.player_reference_window import ToolPage
+    from tests.acceptance import player_acceptance
+    from rouge.data_ref.observation_timeline import ObservationTimeline
+    from rouge.ui.player_reference_window import ToolPage
     import player_ui_verification as ui
 
     def check(section,w,gui,require):
@@ -32,7 +32,7 @@ def main():
         c.open_map();gui.processEvents();host=c.reference_window
         require(host.width()<=max(360,round(host.screen().availableGeometry().width()*.28))+24,'bound_reader_first_open_is_compact')
         area=host.screen().availableGeometry();require(area.contains(host.geometry()),'compact_reader_stays_on_screen')
-        from rouge.player_map_acceptance import fixtures as maps
+        from tests.acceptance.player_map_acceptance import fixtures as maps
         w.run.state['maps']={'zone_1':deepcopy(maps()[0][0])};w.run.state['config']['zone']={'id':'zone_1','name':'玻利瓦尔肤层'}
         w.render_map();gui.processEvents();mp=c.map_popup.panel
         require(mp.scroll.horizontalScrollBar().maximum()==0 and mp.scroll.verticalScrollBar().maximum()==0,'compact_fit_map_has_no_internal_scroll_crop')

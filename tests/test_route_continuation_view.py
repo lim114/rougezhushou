@@ -4,7 +4,7 @@ import time
 import unittest
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QApplication
-from rouge.route_continuation_view import RouteContinuationPanel, public_continuation_presets
+from rouge.ui.route_continuation_view import RouteContinuationPanel, public_continuation_presets
 
 
 class RouteContinuationViewTests(unittest.TestCase):

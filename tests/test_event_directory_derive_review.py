@@ -4,7 +4,7 @@ import json
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
-from rouge import current_event_directory as model, current_node_readers, node_catalog
+from rouge.data_ref import current_event_directory as model, current_node_readers, node_catalog
 
 
 class EventDirectoryDeriveReview(unittest.TestCase):

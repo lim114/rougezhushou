@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import msgspec
 
-from rouge import current_cave
+from rouge.data_ref import current_cave
 from rouge.core.json_eq import same
 from rouge.core.resources import DATA
 from rouge.core import vision_protocol as protocol
@@ -35,6 +35,9 @@ class KnowledgeTests(unittest.TestCase):
                 value = self.reader.record(hit['kind'],hit['record_id'],hit['version_scope'])
                 self.assertEqual(value.get('name') or value.get('title'), expected)
         self.assertEqual(self.reader.search('" OR *'), [])
+        for query in ('酒神 损伤', '损伤  酒神', '酒神\t损伤'):
+            self.assertEqual(self.reader.search(query)[0]['record_id'], 'char_1042_phatm2')
+        self.assertEqual(self.reader.search('酒神 不存在的词条'), [])
 
     def test_read_only_without_sidecars(self):
         before = set(self.root.iterdir())
@@ -70,12 +73,12 @@ class KnowledgeTests(unittest.TestCase):
         self.assertIsNone(self.reader.refresh_reference('current_cave'))
 
     def test_disabled_historical_results_stay_unavailable_in_player_build(self):
-        from rouge import panel_native_finalization, sp_recovery_attribute_reference
+        from rouge.data_ref import panel_native_finalization, sp_recovery_attribute_reference
         self.assertIsNone(panel_native_finalization.source_data())
         self.assertFalse(sp_recovery_attribute_reference.source_data()['valid'])
 
     def test_refresh_evicts_hot_calculation_tables_and_reloads_after_repair(self):
-        from rouge.catalog import catalog
+        from rouge.data_ref.catalog import catalog
         catalog.cache_clear()
         self.addCleanup(catalog.cache_clear)
         with patch('rouge.data_ref.knowledge_store.store', return_value=self.reader):
@@ -90,7 +93,7 @@ class KnowledgeTests(unittest.TestCase):
 
     def test_refresh_withdraws_real_card_and_restores_after_repair(self):
         from PySide6.QtWidgets import QApplication
-        from rouge.current_cave_view import CurrentCavePanel
+        from rouge.ui.current_cave_view import CurrentCavePanel
         gui = QApplication.instance() or QApplication([])
         with patch('rouge.data_ref.knowledge_store.store',return_value=self.reader):
             panel = CurrentCavePanel()
@@ -129,14 +132,14 @@ class KnowledgeTests(unittest.TestCase):
                     raw = target.read_bytes()
                     target.write_bytes(b'!' + raw[1:])
                     with self.assertRaisesRegex(ValueError, 'Source mismatch: ' + relative):
-                        compiler.compile_packets(None, {'current_cave': 'packet'}, {})
+                        compiler.compile_packets(None, {current_cave.__name__: 'packet'}, {})
                     target.write_bytes(raw)
 
     def test_installed_readers_match_original_generated_results(self):
         sources = json.loads(compiler.SOURCES.read_bytes())
         for name, digest in sources['historical_readers'].items():
             with self.subTest(name=name):
-                current = import_module('rouge.' + name)._packet()
+                current = import_module('rouge.data_ref.' + name)._packet()
                 compiler.verify_historical_reader(name, digest, current)
 
     def test_same_timestamp_replacement_withdraws_and_reopens(self):

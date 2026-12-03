@@ -10,9 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
 from scripts.verify_received_sp_026 import oracle
 from tests.test_event_sp_028 import HORN, WAVE, BOOK
 from tests.test_received_sp_026 import BLOOM, TANK

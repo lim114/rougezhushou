@@ -3,8 +3,8 @@ import json
 import math
 import unittest
 
-from rouge.calibration import panel_layers
-from rouge.paired_calibration import compare_paired_panels, public_paired_payload
+from rouge.engine.panel_calculation import panel_layers
+from rouge.engine.paired_calibration import compare_paired_panels, public_paired_payload
 
 
 def field(result, name):
@@ -212,7 +212,7 @@ class PairedCalibrationViewTests(unittest.TestCase):
         cls.qt = QApplication.instance() or QApplication([])
 
     def setUp(self):
-        from rouge.paired_calibration_view import PairedCalibrationPanel
+        from rouge.ui.paired_calibration_view import PairedCalibrationPanel
         self.panel = PairedCalibrationPanel()
         self.panel.resize(1100, 850)
         self.panel.show()
@@ -289,7 +289,7 @@ class PairedCalibrationViewTests(unittest.TestCase):
         self.assertIn('来源类别必须一致', self.panel.status.text())
 
     def test_renderer_escapes_source_markup_and_highlights_offset_cancellation(self):
-        from rouge.paired_calibration_view import paired_calibration_html
+        from rouge.ui.paired_calibration_view import paired_calibration_html
         payload = public_paired_payload()
         for side in ('before', 'after'):
             payload[side]['observation']['values']['attack'] += 10

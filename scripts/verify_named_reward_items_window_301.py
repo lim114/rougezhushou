@@ -70,7 +70,7 @@ def main():
   require(type(MANIFEST_SHA)is str and type(DATA_SHA)is str and sha(ROOT/MANIFEST)==MANIFEST_SHA and sha(ROOT/DATA)==DATA_SHA,
    'final_named_reward_source_authority_and_data_exact_before_actual_window')
   before=bound_files()
-  from rouge import named_reward_items as model,node_catalog as catalog
+  from rouge.data_ref import named_reward_items as model,node_catalog as catalog
   require(model.event_reference(FIRST)['source_valid']is True,'actual_fixed_named_reward_reference_valid_before_Qt')
   from PySide6.QtCore import Qt,QPoint,QRect,QTimer
   from PySide6.QtGui import QTextCursor,QPixmap

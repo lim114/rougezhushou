@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge.player_map_find import NodeFinder
-from rouge.player_map_acceptance import fixtures
+from rouge.ui.player_map_find import NodeFinder
+from tests.acceptance.player_map_acceptance import fixtures
 class Finder(unittest.TestCase):
  def test_all_recorded_floors_and_exact_identity(self):
   gs,*_=fixtures();graphs={g['zone_id']:g for g in gs};before=deepcopy(graphs);finder=NodeFinder(graphs);r=finder.find();self.assertEqual(len(r),sum(len(g['nodes'])for g in gs));self.assertEqual(graphs,before);self.assertTrue(finder.find('第2层'))

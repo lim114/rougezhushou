@@ -8,11 +8,12 @@ from unittest.mock import Mock,patch
 
 import numpy as np
 
-from rouge.damage import calculate_damage
-from rouge.recognition import ScreenReader
-from rouge.relic_recognition import resolve_difficulty_icons,resolve_owned_icons
-from rouge.run_config import config_data,confirmed_config,read_config
-from rouge.run_state import RunState
+from rouge.engine.damage import calculate_damage
+from rouge.vision.recognition import ScreenReader
+from rouge.data_ref.owned_icons import resolve_difficulty_icons,resolve_owned_icons
+from rouge.data_ref.run_settings import config_data,confirmed_config
+from rouge.vision.run_config import read_config
+from rouge.storage.run_state import RunState
 
 BASE='rogue_6_relic_legacy_24'
 
@@ -168,20 +169,20 @@ class ConfirmedSettingsReuseTests(unittest.TestCase):
 
     def test_confirmed_squad_and_grade_skip_badge_search(self):
         known=confirmed_config(self.run.recognition_context())
-        with patch('rouge.run_badges.find_squad_badge') as find:
+        with patch('rouge.vision.run_badges.find_squad_badge') as find:
             self.assertEqual(read_config(self.image,[],self.held,known_config=known),{})
             find.assert_not_called()
 
     def test_unknown_grade_is_still_read_without_downgrading_known_squad(self):
         context=self.run.recognition_context();context['config'].pop('difficulty')
         badge={'id':'rogue_6_band_19','name':'多边贸易分队','box':[]}
-        with patch('rouge.run_badges.find_squad_badge',return_value=badge) as find,patch('rouge.run_badges.read_badge_grade',return_value=6) as read:
+        with patch('rouge.vision.run_badges.find_squad_badge',return_value=badge) as find,patch('rouge.vision.run_badges.read_badge_grade',return_value=6) as read:
             result=read_config(self.image,[],self.held,known_config=confirmed_config(context))
             self.assertEqual(result['difficulty']['value'],6);self.assertNotIn('squad',result)
             find.assert_called_once();read.assert_called_once()
 
     def test_explicit_current_label_can_correct_a_reused_grade(self):
-        with patch('rouge.run_badges.find_squad_badge') as find:
+        with patch('rouge.vision.run_badges.find_squad_badge') as find:
             result=read_config(self.image,[text('保密等级',.2,.3),text('3',.27,.3)],self.held,
                 known_config=confirmed_config(self.run.recognition_context()))
             self.assertEqual(result['difficulty']['value'],3);find.assert_not_called()

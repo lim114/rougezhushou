@@ -32,8 +32,8 @@ def run(mode, previous, output):
             exec(compile((previous/path.name).read_bytes(), str(path), 'exec'), module.__dict__)
     from PySide6.QtWidgets import QApplication
     import numpy as np
-    from rouge import app as a, public_archive, public_node_statistics
-    from rouge.catalog import catalog
+    from rouge import app as a; from rouge.data_ref import public_archive, public_node_statistics
+    from rouge.data_ref.catalog import catalog
     gui = QApplication.instance() or QApplication([])
     forbidden = []
 

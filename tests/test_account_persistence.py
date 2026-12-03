@@ -11,8 +11,8 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
-from rouge.account_cache import AccountCache
-from rouge.catalog import catalog, operator_profiles
+from rouge.storage.account_cache import AccountCache
+from rouge.data_ref.catalog import catalog, operator_profiles
 
 
 OP = 'mechanist'

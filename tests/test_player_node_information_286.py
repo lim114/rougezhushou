@@ -4,8 +4,8 @@ import re
 import unittest
 from unittest.mock import patch
 
-from rouge import event_planning, node_catalog
-from rouge.player_node_information import node_information_text
+from rouge.data_ref import event_planning, node_catalog
+from rouge.ui.player_node_information import node_information_text
 
 
 def event_entry(title, **extra):
@@ -49,7 +49,7 @@ class PlayerNodeInformationTests(unittest.TestCase):
         self.assertIn('不能据此判断没有事件或奖励', node_information_text({'kind': 'future', 'record': {}}))
 
     def test_every_fixed_event_preserves_each_scene_option_and_conditional_in_source_order(self):
-        from rouge.node_catalog_view import event_details_text
+        from rouge.ui.node_catalog_view import event_details_text
 
         events = node_catalog.all_events(include_indirect=True)['rows']
         self.assertEqual(len(events), 38)
@@ -247,7 +247,7 @@ class PlayerNodeInformationTests(unittest.TestCase):
 
     def test_invalid_source_is_unknown_not_a_complete_empty_event(self):
         entry = event_entry('思乡心切')
-        with patch('rouge.player_node_information.event_planning.event_eligibility', side_effect=ValueError('source mismatch')):
+        with patch('rouge.ui.player_node_information.event_planning.event_eligibility', side_effect=ValueError('source mismatch')):
             text = node_information_text(entry)
         self.assertIn('资料暂时无法整理', text)
         self.assertIn('条件、奖励和后续均不能据此确认', text)

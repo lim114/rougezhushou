@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rouge.run_state import RunState
-from rouge.catalog import catalog, tactical_tools
+from rouge.storage.run_state import RunState
+from rouge.data_ref.catalog import catalog, tactical_tools
 
 
 IDS = ['rogue_6_relic_cargo_1', 'rogue_6_relic_fight_26', 'rogue_6_active_tool_5']

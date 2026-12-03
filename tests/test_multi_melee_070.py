@@ -1,9 +1,9 @@
 import copy
 import unittest
 
-from rouge.animation_reference import choices
-from rouge.damage import calculate_damage
-from rouge.multi_melee import relative_wait
+from rouge.data_ref.animation_reference import choices
+from rouge.engine.damage import calculate_damage
+from rouge.engine.multi_melee import relative_wait
 
 
 OP = 'char_1042_phatm2'

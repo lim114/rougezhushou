@@ -13,7 +13,7 @@ def enc(value):
 
 def build(source_root, module_file):
     sys.path.insert(0, str(source_root))
-    spec = importlib.util.spec_from_file_location('rouge.current_region_reference', module_file)
+    spec = importlib.util.spec_from_file_location('rouge.data_ref.current_region_reference', module_file)
     model = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(model)
     current = json.loads((source_root / model.TOPIC).read_bytes())

@@ -6,9 +6,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.river_effects import RELIC_ID, reference
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.data_ref.river_effects import RELIC_ID, reference
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,10 +138,10 @@ class RiverReportingTests(unittest.TestCase):
             with self.subTest(name=name):
                 scenario = deepcopy(fixture['scenario'])
                 original_input = deepcopy(scenario)
-                with patch('rouge.river_effects.RiverInstance',
+                with patch('rouge.data_ref.river_effects.RiverInstance',
                            side_effect=AssertionError('presentation entered combat simulation')):
                     current = public_json(calculate_damage(scenario))
-                    with patch('rouge.reporting.river_reference_sections', return_value=[]) as suppressed:
+                    with patch('rouge.engine.reporting.river_reference_sections', return_value=[]) as suppressed:
                         control = public_json(calculate_damage(deepcopy(original_input)))
                 self.assertEqual(scenario, original_input)
                 held = RELIC_ID in scenario.get('relic_ids', [])
@@ -345,7 +345,7 @@ class RiverReportingTests(unittest.TestCase):
     def test_simulator_is_not_invoked_and_input_is_not_mutated(self):
         scenario = deepcopy(self.fixtures['mantra_river_and_other']['scenario'])
         before = deepcopy(scenario)
-        with patch('rouge.river_effects.RiverInstance', side_effect=AssertionError('simulation entered calculation')):
+        with patch('rouge.data_ref.river_effects.RiverInstance', side_effect=AssertionError('simulation entered calculation')):
             result = calculate_damage(scenario)
         self.assertEqual(scenario, before)
         self.assertEqual(result['known_damage_subtotals']['window_damage'], 18876.25)

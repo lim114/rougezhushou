@@ -1,7 +1,8 @@
 import copy,json,math,unittest
 from pathlib import Path
-from rouge.spawn_reference import local_sequence,ordinal_offset,movement_reference,sequence_text
-from rouge.battle_preview import battle_data,spawn_rows,enemy_preview,enemy_text
+from rouge.data_ref.spawn_reference import local_sequence,ordinal_offset,movement_reference,sequence_text
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import spawn_rows,enemy_preview,enemy_text
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -138,7 +139,7 @@ class MovementReferenceTests(unittest.TestCase):
         self.assertFalse(r['complete_effective_speed_verified'])
 
     def test_all_options_and_extra_routes_match_pinned_levels(self):
-        from rouge.catalog import catalog
+        from rouge.data_ref.catalog import catalog
         for sid,s in battle_data()['stages'].items():
             p=ROOT/'.cache/game-data/levels'/(catalog()['stages'][sid]['levelId'].lower()+'.json')
             raw=json.loads(p.read_text(encoding='utf-8'))

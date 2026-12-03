@@ -10,8 +10,8 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge.recognition import ScreenReader
-from rouge.run_state import RunState
+from rouge.vision.recognition import ScreenReader
+from rouge.storage.run_state import RunState
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -27,7 +27,7 @@ def original_read():
 
 class MapClearingTests(unittest.TestCase):
     def test_missing_ring_requires_visible_pixels_at_the_matched_grid_slot(self):
-        from rouge.map_recognition import _visible_clearing_at
+        from rouge.vision.map_recognition import _visible_clearing_at
         image = sample('exploration-map.png')
         observation = original_read()
         font = np.median([np.ptp([pt[1] for pt in node['box']]) for node in observation['nodes']]) * image.shape[0]
@@ -41,8 +41,8 @@ class MapClearingTests(unittest.TestCase):
         self.assertFalse(_visible_clearing_at(image, center, font))
 
     def test_visible_merchant_emblem_wins_over_a_ring_when_its_label_is_covered(self):
-        from rouge.map_art import ART
-        from rouge.map_recognition import read_map
+        from rouge.vision.map_art import ART
+        from rouge.vision.map_recognition import read_map
 
         # Known 1b layout. The other node labels and the ring at the merchant
         # are the detections supplied to the map reader, independent of OCR.
@@ -74,7 +74,7 @@ class MapClearingTests(unittest.TestCase):
                 part = frame[top:top+184,left:left+208]
                 alpha = tile[:,:,3:4]/255
                 part[:] = part*(1-alpha) + tile[:,:,:3]*alpha
-                with patch('rouge.map_recognition._rings',return_value=copy.deepcopy(rings)):
+                with patch('rouge.vision.map_recognition._rings',return_value=copy.deepcopy(rings)):
                     graph=read_map(frame, [], labels, {'config':{'zone':{'id':'zone_1'}}})
                 self.assertEqual(graph['template_id'], '1b')
                 nodes = {n['id']:n for n in graph['nodes']}

@@ -5,13 +5,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rouge.damage import calculate_damage
-from rouge.relic_counter_semantics import (
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_counter_semantics import (
     COUNTER_BINDINGS, _verified_bindings, counter_resources, valid_counter_resource,
 )
-from rouge.relics import mechanics
-from rouge.run_metadata_view import format_run_buff_status
-from rouge.run_state import RunState
+from rouge.data_ref.relic_matching import mechanics
+from rouge.ui.run_metadata_view import format_run_buff_status
+from rouge.storage.run_state import RunState
 
 
 SNACK = 'rogue_6_from_relic_13'

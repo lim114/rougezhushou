@@ -1,8 +1,8 @@
 import unittest
 
-from rouge.damage import calculate_damage, _prepare_damage
-from rouge.operator_engine import Combat
-from rouge.timing import phase_totals
+from rouge.engine.damage import calculate_damage, _prepare_damage
+from rouge.engine.operator_engine import Combat
+from rouge.engine.timing import phase_totals
 
 
 class GummyExpectedClockTests(unittest.TestCase):

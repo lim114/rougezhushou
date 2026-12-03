@@ -4,8 +4,8 @@ import copy
 import math
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.reporting import format_report
+from rouge.engine.damage import calculate_damage
+from rouge.engine.reporting import format_report
 
 TANK = 'rogue_6_from_relic_4'
 TANK_RELIC = 'rogue_6_relic_assign_4'
@@ -157,7 +157,7 @@ class ReceivedSP026Tests(unittest.TestCase):
         self.assertNotIn('timing.sp_events.initial',result['relic_resolution']['records'][0]['missing_conditions'])
 
     def test_end_sp_refund_and_extra_lockout_are_counted_once(self):
-        from rouge.relics import mechanics
+        from rouge.data_ref.relic_matching import mechanics
         end_id=next(rid for rid,data in mechanics()['relics'].items() if any(e['kind']=='end_sp' for e in data['effects']))
         args=scenario(initial=[],cycle=[],char_buff_ids=[TANK],relic_ids=[end_id])
         args['timing']['sp_lockout_extra_seconds']=2

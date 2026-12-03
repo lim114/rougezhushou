@@ -5,10 +5,10 @@ import unittest
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from rouge.battle_reward_planning import MOVING, reward_data, stage_reward_sources, reward_source_text
-from rouge.battle_preview import battle_data
-from rouge.battle_view import BattlePreviewPanel
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref.battle_reward_planning import MOVING, reward_data, stage_reward_sources, reward_source_text
+from rouge.data_ref.battle_data import battle_data
+from rouge.ui.battle_view import BattlePreviewPanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 
 
 HIGHER = {'ro6_n_4_3', 'ro6_e_4_3', 'ro6_n_4_6', 'ro6_e_4_6',

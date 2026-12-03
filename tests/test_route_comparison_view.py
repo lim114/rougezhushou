@@ -8,7 +8,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from rouge.offline_tools_view import (OfflineToolsPanel, public_payload,
+from rouge.ui.offline_tools_view import (OfflineToolsPanel, public_payload,
     exploration_presets, run_offline_query, render_offline_result)
 
 

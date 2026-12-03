@@ -7,10 +7,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
-from rouge import boss_map_markers as model,current_action_positions as actions,current_battle_reference as battle
-from rouge.current_map_position_view import CurrentMapPositionDialog
-from rouge.current_action_positions_view import CurrentActionPositionsDialog
-from rouge.current_battle_view import CurrentBattleDialog
+from rouge.data_ref import boss_map_markers as model,current_action_positions as actions,current_battle_reference as battle
+from rouge.ui.current_map_position_view import CurrentMapPositionDialog
+from rouge.ui.current_action_positions_view import CurrentActionPositionsDialog
+from rouge.ui.current_battle_view import CurrentBattleDialog
 from tests.test_boss_map_markers_348 import clone
 class BossMapMarkersView348Tests(unittest.TestCase):
     @classmethod

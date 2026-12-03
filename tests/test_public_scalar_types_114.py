@@ -9,13 +9,13 @@ import re
 import struct
 import unittest
 
-from rouge.catalog import CultivationInputError
-from rouge.condition_inputs import RunConditionError
-from rouge.deployment import NativeNumberError
-from rouge.enemy_environment import EnemyReferenceError
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import format_report
+from rouge.data_ref.catalog import CultivationInputError
+from rouge.data_ref.condition_inputs import RunConditionError
+from rouge.core.numeric import NativeNumberError
+from rouge.engine.enemy_environment import EnemyReferenceError
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import format_report
 
 
 COMMON_FIELDS = ('base_attack', 'enemy_defense', 'enemy_resistance', 'window_seconds')

@@ -1,7 +1,7 @@
 from copy import deepcopy
 from unittest import TestCase
-from rouge.supplemental_enemies import enemy_defaults, compare_fixed_enemies
-from rouge.supplemental_skills import defaults
+from rouge.engine.supplemental_enemies import enemy_defaults, compare_fixed_enemies
+from rouge.engine.supplemental_skills import defaults
 from tests.test_supplemental_run_141 import environment
 
 

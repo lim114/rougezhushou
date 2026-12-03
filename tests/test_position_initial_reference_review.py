@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_stage_objects_view as objects, current_route_itinerary_view as routes
+from rouge.ui import current_stage_objects_view as objects, current_route_itinerary_view as routes
 
 
 class PositionInitialReferenceTests(unittest.TestCase):

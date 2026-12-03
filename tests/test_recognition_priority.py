@@ -1,7 +1,7 @@
 import threading
 import unittest
 
-from rouge.recognition_priority import ReadPriority, yield_to_current
+from rouge.vision.recognition_priority import ReadPriority, yield_to_current
 
 
 class RecognitionPriorityTests(unittest.TestCase):

@@ -46,6 +46,45 @@ def nodes(path):
         if isinstance(node, ast.FunctionDef)}
 
 
+def current_body(row):
+    """Compare the historical body after checking the relocated imports and data root."""
+    name = row['function']
+    module = Path(row['source_path']).stem
+    if name in ('battle_data', 'display_cell', 'route_reference'):
+        module = 'battle_data'
+    elif name == 'value_text':
+        module = 'formatting'
+    elif name in ('raw_text', 'blackboard_text', 'definition_text'):
+        module = 'enemy_skill_texts'
+    package = {'battle_preview': 'engine', 'formatting': 'core'}.get(module, 'data_ref')
+    path = PROJECT_ROOT / 'rouge' / package / (module + '.py')
+    tree = ast.parse(path.read_bytes())
+    body = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+    for node in ast.walk(body):
+        if isinstance(node, ast.ImportFrom) and node.module.startswith('rouge.'):
+            prefix, _, leaf = node.module.rpartition('.')
+            expected = 'rouge.engine' if leaf in ('enemy_panel', 'auxiliary_enemy_mechanisms') else 'rouge.data_ref'
+            if prefix != expected or node.level:
+                raise AssertionError(node.module)
+            node.module, node.level = leaf, 1
+    if name == 'enemy_preview':
+        # Verify the lifted import before restoring its former position for the digest.
+        from rouge.engine import battle_preview
+        from rouge.data_ref.enemy_skills import enemy_skill_reference
+        if battle_preview.enemy_skill_reference is not enemy_skill_reference:
+            raise AssertionError('enemy skill provider changed')
+        index = next(i for i, stmt in enumerate(body.body)
+                     if 'enemy_skill_reference(' in ast.unparse(stmt))
+        body.body.insert(index, ast.parse('from .enemy_skills import enemy_skill_reference').body[0])
+    if name == 'skill_data':
+        from rouge.core.resources import DATA
+        from rouge.data_ref.enemy_skills import PACKAGE_DATA_DIR
+        if PACKAGE_DATA_DIR != DATA or DATA != PROJECT_ROOT / 'rouge/data':
+            raise AssertionError(PACKAGE_DATA_DIR)
+        body = ast.parse(ast.unparse(body).replace('PACKAGE_DATA_DIR', "Path(__file__).with_name('data')")).body[0]
+    return ast.dump(body, include_attributes=False)
+
+
 class CurrentPresentationSourceGuard047Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -85,7 +124,7 @@ class CurrentPresentationSourceGuard047Tests(unittest.TestCase):
         for row in rows:
             with self.subTest(source=row['source_path'], function=row['function']):
                 before = nodes(ARCHIVE / row['archive_path'])[row['function']]
-                after = nodes(PROJECT_ROOT / row['source_path'])[row['function']]
+                after = current_body(row)
                 self.assertEqual(digest(before.encode()), row['target_ast_sha256'])
                 self.assertEqual(digest(after.encode()),
                     TIMING_REFACTOR.get(row['function'], row['target_ast_sha256']))
@@ -104,7 +143,7 @@ class CurrentPresentationSourceGuard047Tests(unittest.TestCase):
                     raw = (PROJECT_ROOT / change['section_receipt']).read_bytes()
                     self.assertEqual(digest(raw), change['section_receipt_sha256'])
                 approved = nodes(ARCHIVE / row['archive_path'])[row['function']]
-                current = nodes(PROJECT_ROOT / row['source_path'])[row['function']]
+                current = current_body(row)
                 self.assertEqual(digest(approved.encode()), row['target_ast_sha256'])
                 self.assertEqual(digest(current.encode()),
                     TIMING_REFACTOR.get(row['function'], row['target_ast_sha256']))

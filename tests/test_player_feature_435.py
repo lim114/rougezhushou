@@ -1,8 +1,8 @@
 import unittest
 from copy import deepcopy
 from PySide6.QtWidgets import QApplication
-from rouge.player_map_acceptance import fixtures
-from rouge.player_map_reference import node_dossier
+from tests.acceptance.player_map_acceptance import fixtures
+from rouge.ui.player_map_reference import node_dossier
 
 class NodeDirectoryReading(unittest.TestCase):
  @classmethod

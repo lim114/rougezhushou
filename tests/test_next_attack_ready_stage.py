@@ -1,11 +1,11 @@
 """Already-ready next-attack SP stage proposals; Root runtime still required."""
 import copy
 import unittest
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import format_report
-from rouge.timing import charge_seconds, periodic_charge_seconds
-from rouge.sp_events import charge as event_charge
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import format_report
+from rouge.engine.timing import charge_seconds, periodic_charge_seconds
+from rouge.engine.sp_events import charge as event_charge
 
 
 def scenario(**extra):

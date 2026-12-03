@@ -5,10 +5,11 @@ import hashlib,json,unittest
 from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication,QComboBox
-from rouge.catalog import catalog,operator_profiles
-from rouge.battle_preview import battle_data,enemy_preview,enemy_text
-from rouge.operator_summary import format_operator_observation
-from rouge.view_catalog import (view_catalog,portrait_record,portrait_icon,SubjectPicture,
+from rouge.data_ref.catalog import catalog,operator_profiles
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import enemy_preview,enemy_text
+from rouge.data_ref.operator_summary import format_operator_observation
+from rouge.ui.view_catalog import (view_catalog,portrait_record,portrait_icon,SubjectPicture,
     add_groups,operator_groups,stage_groups,enemy_groups,PROFESSIONS,ENEMY_TIERS,DATA)
 APP=QApplication.instance() or QApplication([])
 ROOT=Path(__file__).resolve().parents[1]

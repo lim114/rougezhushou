@@ -6,10 +6,10 @@ from pathlib import Path
 import sys
 import unittest
 
-from rouge.battle_preview import DATA, battle_data
-from rouge.fixed_landmark_mapping import landmark_data
-from rouge.map_projection import projection_data
-from rouge.highland_top_mapping import highland_top_data, highland_top_reference_for
+from rouge.data_ref.battle_data import DATA, battle_data
+from rouge.engine.fixed_landmark_mapping import landmark_data
+from rouge.engine.map_projection import projection_data
+from rouge.data_ref.highland_top_mapping import highland_top_data, highland_top_reference_for
 from scripts.build_highland_top_references import BASE, build
 
 

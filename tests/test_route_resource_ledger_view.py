@@ -4,7 +4,7 @@ import time
 import unittest
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QApplication
-from rouge.route_resource_ledger_view import RouteResourceLedgerPanel, public_resource_presets
+from rouge.ui.route_resource_ledger_view import RouteResourceLedgerPanel, public_resource_presets
 
 
 class RouteResourceLedgerViewTests(unittest.TestCase):

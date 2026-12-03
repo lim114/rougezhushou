@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge.token_budget import token_budget, format_token_budget
-from rouge.catalog import catalog
+from rouge.engine.token_budget import token_budget, format_token_budget
+from rouge.data_ref.catalog import catalog
 
 def requests(op, additional=1, present=None, stock=None):
     return {key:{'additional':additional,'present':present,'available_stock':stock}

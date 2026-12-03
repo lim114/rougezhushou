@@ -1,8 +1,8 @@
 import unittest
 from copy import deepcopy
-from rouge.catalog import operator_attributes
-from rouge.supplemental_skills import defaults,skill_reference,supplemental_profiles
-from rouge.supplemental_run import run_skill_reference,format_run_reference,selectors
+from rouge.data_ref.catalog import operator_attributes
+from rouge.engine.supplemental_skills import defaults,skill_reference,supplemental_profiles
+from rouge.engine.supplemental_run import run_skill_reference,format_run_reference,selectors
 
 
 def environment(ids=()):
@@ -15,8 +15,8 @@ class SupplementalRun141Tests(unittest.TestCase):
         import json
         from unittest.mock import patch
         from PySide6.QtWidgets import QApplication
-        from rouge import supplemental_run as model
-        from rouge.supplemental_run_view import SupplementalRunDialog
+        from rouge.engine import supplemental_run as model
+        from rouge.ui.supplemental_run_view import SupplementalRunDialog
         qt = QApplication.instance() or QApplication([])
         preview = defaults()
         env = environment()

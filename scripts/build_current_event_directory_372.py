@@ -11,8 +11,8 @@ def enc(value):
 
 def build(root):
     sys.path.insert(0, str(root))
-    from rouge import node_catalog, current_node_readers, expansion_reference as version
-    spec = importlib.util.spec_from_file_location('rouge.current_event_directory', BASE / 'rouge/current_event_directory.py')
+    from rouge.data_ref import node_catalog, current_node_readers, expansion_reference as version
+    spec = importlib.util.spec_from_file_location('rouge.data_ref.current_event_directory', BASE / 'rouge/current_event_directory.py')
     model = importlib.util.module_from_spec(spec); spec.loader.exec_module(model)
     catalogue = node_catalog.all_events(include_indirect=True)['rows']
     bindings = {e['id']: current_node_readers.binding_for(e) for e in catalogue}

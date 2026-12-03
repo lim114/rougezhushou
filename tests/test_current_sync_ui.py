@@ -6,7 +6,7 @@ from PySide6.QtCore import QRect,QTimer
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QSignalSpy
 from tests import test_sampling_flow as fixtures
-from rouge.player_reference_window import ToolPage
+from rouge.ui.player_reference_window import ToolPage
 
 
 class CurrentSyncUiTests(unittest.TestCase):
@@ -62,8 +62,8 @@ class CurrentSyncUiTests(unittest.TestCase):
         self.assertTrue(panel.open_event());self.assertIs(c.reference_window.pages.currentWidget(),child);self.assertIsNotNone(child.panel.result)
 
     def test_all_event_reader_types_keep_exact_target_in_shared_pages(self):
-        from rouge import current_event_directory as model
-        from rouge.current_event_directory_view import make_event_dialog
+        from rouge.data_ref import current_event_directory as model
+        from rouge.ui.current_event_directory_view import make_event_dialog
         c=self.show_bar();seen=set()
         for row in model.reference()['rows']:
             if row['reader']in seen:continue
@@ -75,7 +75,7 @@ class CurrentSyncUiTests(unittest.TestCase):
         self.assertEqual(len(seen),21)
 
     def test_first_static_map_is_current_without_waiting_for_a_second_sample(self):
-        from rouge.player_map_acceptance import fixtures as maps
+        from tests.acceptance.player_map_acceptance import fixtures as maps
         c=self.show_bar();c.open_map();graph=deepcopy(maps()[0][0]);graph['status']='matched'
         at=max(time.time(),self.window.run.state['started_at']+1)
         packet={'page':'exploration','nodes':[],'captured_at':at,'map':graph,'run':{'map':graph,'config':{'zone':{'id':'zone_1','name':'玻利瓦尔肤层'}}}}
@@ -93,7 +93,7 @@ class CurrentSyncUiTests(unittest.TestCase):
         self.assertLessEqual(host.width(),max(360,round(host.screen().availableGeometry().width()*.28))+24)
 
     def test_fit_map_shows_all_node_centers_without_forcing_scroll_in_compact_reader(self):
-        from rouge.player_map_acceptance import fixtures as maps
+        from tests.acceptance.player_map_acceptance import fixtures as maps
         c=self.show_bar();c.open_map();self.window.run.state['maps']={'zone_1':deepcopy(maps()[0][0])}
         self.window.run.state['config']['zone']={'id':'zone_1','name':'玻利瓦尔肤层'}
         self.window.render_map();self.qt.processEvents();panel=c.map_popup.panel

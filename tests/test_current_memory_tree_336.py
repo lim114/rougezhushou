@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,shutil,unittest
-from rouge import current_memory_tree as model,current_node_readers as bridge,node_catalog
+from rouge.data_ref import current_memory_tree as model,current_node_readers as bridge,node_catalog
 from scripts import build_current_memory_tree_336 as builder
 ROOT=Path(__file__).resolve().parents[1]
 def clone(root):

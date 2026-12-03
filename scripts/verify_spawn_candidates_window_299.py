@@ -61,7 +61,7 @@ def main():
   if sys.platform!='win32':raise RuntimeError('Actual native Windows required.')
   if Path(__file__).resolve()!=(ROOT/CANONICAL).resolve():raise RuntimeError('Cache script is not acceptance.')
   require(sha(ROOT/MANIFEST)==MANIFEST_SHA and sha(ROOT/DATA)==DATA_SHA,'final_candidate_source_packet_exact_before_window')
-  from rouge import spawn_candidates as model
+  from rouge.engine import spawn_candidates as model
   require(model.action_reference(STAGE,ORIGIN)['source_valid']is True,'actual_current_main_action_packet_valid_before_Qt')
   before=bound_files()
   from PySide6.QtCore import Qt,QPoint,QRect,QTimer
@@ -70,7 +70,7 @@ def main():
   from PySide6.QtTest import QTest
   import win32gui,win32process
   from rouge import app as app_module
-  from rouge.branch_choice import OVERVIEW
+  from rouge.ui.branch_choice import OVERVIEW
   gui=QApplication([]);qpa=gui.platformName();require(qpa=='windows','actual_windows_QPA')
   class PublicWindow(app_module.MainWindow):
    def refresh_windows(self):self.windows.clear()

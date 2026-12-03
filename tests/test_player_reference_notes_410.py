@@ -1,9 +1,9 @@
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import unittest
-from rouge import expansion_reference as model
-from rouge.player_reference_notes import note_for,reference_target
-from rouge.player_notes import content_key,NoteStore
+from rouge.data_ref import expansion_reference as model
+from rouge.data_ref.note_targets import note_for,reference_target
+from rouge.storage.note_store import content_key,NoteStore
 
 class ReferenceNoteTests(unittest.TestCase):
     def sample(self,category):return next(row for row in model.rows(category,changes_only=False)if row['name'].strip())

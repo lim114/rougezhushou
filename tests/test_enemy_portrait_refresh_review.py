@@ -5,12 +5,12 @@ from PySide6.QtCore import QByteArray, QBuffer, QIODevice
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication
 
-from rouge import battle_enemy_readers as shared
-from rouge import current_hanko, current_elbert_reference, current_sun_boss, current_boss_documents
-from rouge.current_hanko_view import CurrentHankoPanel
-from rouge.current_elbert_view import CurrentElbertPanel
-from rouge.current_sun_boss_view import CurrentSunBossPanel
-from rouge.current_boss_documents_view import CurrentBossDocumentsPanel
+from rouge.ui import battle_enemy_readers as shared
+from rouge.data_ref import current_hanko, current_elbert_reference, current_sun_boss, current_boss_documents
+from rouge.ui.current_hanko_view import CurrentHankoPanel
+from rouge.ui.current_elbert_view import CurrentElbertPanel
+from rouge.ui.current_sun_boss_view import CurrentSunBossPanel
+from rouge.ui.current_boss_documents_view import CurrentBossDocumentsPanel
 
 
 class EnemyPortraitRefreshTests(unittest.TestCase):

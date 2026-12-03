@@ -13,7 +13,7 @@ def build(root=ROOT):
     root=Path(root);legacy=json.loads((root/LEGACY).read_bytes())['events'];selected={};current_sources={};unrepresented=[]
     for kind,module,file in PROVIDERS:
         data=json.loads((root/'rouge/data'/file).read_bytes());events=data.get('events')or[data['event']];events=list(events.values())if isinstance(events,dict)else events
-        provider=importlib.import_module('rouge.'+module)
+        provider=importlib.import_module('rouge.data_ref.'+module)
         for e in events:
             title=e['title']
             if title in selected:continue

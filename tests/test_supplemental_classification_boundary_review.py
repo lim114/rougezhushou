@@ -2,10 +2,11 @@ from collections import Counter
 from unittest.mock import patch
 import unittest
 
-from rouge import supplemental_run as run
-from rouge import supplemental_cost as cost, supplemental_sp as sp
-from rouge import supplemental_healing as healing, supplemental_damage as damage
-from rouge.supplemental_skills import defaults
+from rouge.engine import supplemental_run as run
+from rouge.engine import supplemental_cost as cost, supplemental_sp as sp
+from rouge.engine import supplemental_healing as healing
+from rouge.engine import supplemental_damage as damage
+from rouge.engine.supplemental_skills import defaults
 from tests.test_supplemental_run_141 import environment
 
 

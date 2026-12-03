@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_reconstruction as m,expansion_reference as v,current_node_readers as n,current_exchange_reference as offers
+    from rouge.data_ref import current_reconstruction as m,expansion_reference as v,current_node_readers as n,current_exchange_reference as offers
     for provider in(m,v,n,offers):
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
     names.add(m.packet()['data']['icon_reference']['file'])
@@ -35,7 +35,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_reconstruction as model
+        from rouge import app as app_module; from rouge.data_ref import current_reconstruction as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge344-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -75,7 +75,7 @@ def main():
                         main_panel=window.reference_panel(category);gui.processEvents()
                         require(tabs.currentWidget()is main_panel and main_panel.isVisible()and main_panel.scope.currentData()is False and main_panel.scope.isHidden(),'actual_common_page_for_requested_category')
                         choose(main_panel.category,category);select(main_panel.entries,key);require(main_panel.flow_button.isVisible(),'real_version_entry_exposes_reconstruction_flow');QTest.mouseClick(main_panel.flow_button,Qt.MouseButton.LeftButton);gui.processEvents();return main_panel.flow_dialog
-                    from rouge import current_exchange_reference as offers
+                    from rouge.data_ref import current_exchange_reference as offers
                     from tests.test_current_exchange_reference_323 import clone as clone_offers
                     data=model.reference()['data'];count=0;explicit=0;candidates=0
                     for category,keys in(('scenes',data['originals']['scenes']),('choices',data['originals']['choices'])):

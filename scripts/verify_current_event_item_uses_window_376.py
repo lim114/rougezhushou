@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
 
 def bound_files():
     names = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'rouge').glob('*.py')}
-    from rouge import current_event_item_uses as model, expansion_reference as version
-    from rouge import current_reward_origins as origins, current_named_reward_origins as named
+    from rouge.data_ref import current_event_item_uses as model, expansion_reference as version
+    from rouge.data_ref import current_reward_origins as origins, current_named_reward_origins as named
     for provider in [model, model.directory, version, origins, named, *model.directory.providers().values()]:
         names.add(provider.MANIFEST); names.update(json.loads((ROOT / provider.MANIFEST).read_bytes())['files'])
     names.update(('scripts/build_current_event_item_uses_376.py', 'scripts/verify_current_event_item_uses_window_376.py',
@@ -46,7 +46,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module, current_event_item_uses as model
+        from rouge import app as app_module; from rouge.data_ref import current_event_item_uses as model
         from tests.test_current_event_item_uses_376 import clone
         gui = QApplication([]); require(gui.platformName() == 'windows', 'actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge376-public-') as folder, ExitStack() as stack:

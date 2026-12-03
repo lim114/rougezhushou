@@ -21,7 +21,7 @@ def main():
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from rouge.app import MainWindow
-    from rouge.session_recording import SessionRecorder, state_snapshot
+    from rouge.ui.session_recording import SessionRecorder, state_snapshot
     folder = ROOT/'.local/gate0'/f'{datetime.now():%Y%m%d-%H%M%S}-{args.scenario}-{uuid.uuid4().hex[:6]}'
     recorder = SessionRecorder(folder, scenario=args.scenario)
     recorder.event('runtime', python=sys.version.split()[0],

@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 PACK='research/p3-current-stage-objects-373'
 def encoded(value):return(json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode('utf8')
 def inventory(current,selected):
-    from rouge import current_battle_reference as battle
+    from rouge.data_ref import current_battle_reference as battle
     counts=Counter();stages={};entities=set()
     for sid,s in sorted(current['version']['current']['details']['stages'].items()):
         level_key='levels/'+s['levelId'].lower()+'.json';level=current['inputs']['levels'][level_key];actions=[]
@@ -34,7 +34,7 @@ def full_original_audit(folder,selection,selected):
     if exact!=selected:raise ValueError('Selected complete records differ from original full assets')
     return{'schema':'current_stage_objects_373_extraction_audit_v1','source_assets':observed,'selected_character_records':len(selected['characters']),'selected_skill_records':len(selected['skills']),'complete_selected_records_equal_originals':True,'private_source_used':False,'server_verified':False}
 def build(root=ROOT,original_root=None):
-    from rouge import current_battle_reference as battle
+    from rouge.data_ref import current_battle_reference as battle
     current=battle.packet()
     if current is None:raise ValueError('Actual pinned current source chain required')
     root=Path(root);base=root/PACK;names=('selected-originals.json','source-selection.json','source-notes.json','source-extraction-audit.json');blobs={PACK+'/'+n:(base/n).read_bytes()for n in names};selected=json.loads(blobs[PACK+'/selected-originals.json']);selection=json.loads(blobs[PACK+'/source-selection.json'])

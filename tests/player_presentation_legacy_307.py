@@ -3,6 +3,7 @@
 The current307 renderer is tested directly elsewhere. No new role helper,
 qualification, resource result, source validity or live rendering is patched.
 """
+from tests.archived_imports import compile_previous
 from hashlib import sha256
 from pathlib import Path
 import types
@@ -22,5 +23,5 @@ def legacy_node_information_text(*args, **kwargs):
     module = types.ModuleType('rouge._historical_player_presentation_306')
     module.__package__ = 'rouge'
     module.__file__ = str(ROOT / 'rouge/player_node_information.py')
-    exec(compile(raw, str(path), 'exec'), module.__dict__)
+    exec(compile_previous(raw, str(path), 'exec'), module.__dict__)
     return module.node_information_text(*args, **kwargs)

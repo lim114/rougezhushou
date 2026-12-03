@@ -6,9 +6,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.player_inventory import InventoryPanel,inventory_rows
-from rouge.player_item_sources import ItemSourceIndex,pool_label
-from rouge import public_archive
+from rouge.ui.player_inventory import InventoryPanel,inventory_rows
+from rouge.ui.player_item_sources import ItemSourceIndex,pool_label
+from rouge.data_ref import public_archive
 
 def fixture():
     return {'schema':'rouge-public-archive-v1','items':{'a':{'id':'a','name':'同名藏品','effect':''},'b':{'id':'b','name':'同名藏品','effect':''}},'versions':{'base':[{'id':'pool1','name':'藏品','collectibles':['a'],'nodeBindings':[{'nodeName':'作战'}],'observedDistribution':{'interpretation':'observedFrequencyOnly','totalOccurrenceCount':10,'members':[{'itemId':'a','occurrenceCount':2,'totalOccurrenceCount':10,'occurrenceRate':.2}]}}], 'dlc1':[{'id':'input','name':'失与得：N藏品输入','collectibles':['a']},{'id':'pool2','name':'藏品','collectibles':['b']}]},'events':{'topicId':'rogue_6','floors':[],'specialLayers':[]},'default_version':'dlc1','version_applicability':'隔离资料，当前版本适用性待核验。'}
@@ -84,10 +84,10 @@ class ItemSources(unittest.TestCase):
         panel=InventoryPanel(SimpleNamespace(state={'relics':{'rogue_6_relic_legacy_1':{}}}))
         try:
             panel.entries.setCurrentRow(0)
-            with patch('rouge.player_inventory.reference.packet',return_value=None):panel.refresh();self.assertEqual(panel.entries.count(),0);self.assertEqual(panel.detail.toPlainText(),'')
+            with patch('rouge.ui.player_inventory.reference.packet',return_value=None):panel.refresh();self.assertEqual(panel.entries.count(),0);self.assertEqual(panel.detail.toPlainText(),'')
         finally:panel.close()
     def test_exact_navigation_reload_never_uses_missing_installed_cache(self):
-        from rouge.public_archive_view import ArchivePanel
+        from rouge.ui.public_archive_view import ArchivePanel
         with TemporaryDirectory()as d:
             p=Path(d)/'cache.json';p.write_text(json.dumps(fixture()),encoding='utf8');view=ArchivePanel(p)
             try:

@@ -1,4 +1,5 @@
 """Exact documentary form relationships; no Qt/game/chat or actual combat state."""
+from rouge.data_ref import battle_data as battle_data_module
 from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from importlib.util import module_from_spec,spec_from_file_location
@@ -8,7 +9,8 @@ import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
-from rouge import enemy_form_reference as form,battle_preview
+from rouge.data_ref import enemy_form_reference as form
+from rouge.engine import battle_preview
 
 ROOT=Path(__file__).resolve().parents[1]
 TARGETS={'enemy_2133_shdopl_lancer':('enemy_1072_dlancer','萨卡兹穿刺手'),
@@ -81,7 +83,7 @@ class EnemyForm306(unittest.TestCase):
   s=self.battle['stages']['ro6_n_2_3'];self.assertEqual(q['disguise_enemy_reference'],next(x for x in s['enemies']if x['id']==TARGETS[self.tuples[0][1]][0]))
  def test_complete_legacy_stage_cache_pollution_fails_closed(self):
   b=deepcopy(self.battle);b['stages']['ro6_n_2_3']['map'][0][0]='poison'
-  with patch.object(battle_preview,'battle_data',return_value=b):
+  with patch.object(battle_data_module,'battle_data',return_value=b):
    r=self.first();self.assertEqual(r['status'],'source_unavailable');self.assertIsNone(r['reference']);self.assertEqual(r['documented_lifecycle'],[]);self.assertUnknown(r)
  @source_validation()
  def test_each_runtime_member_tamper_delete_and_recover(self):
@@ -105,10 +107,10 @@ class EnemyForm306(unittest.TestCase):
    temp=Path(td);f=temp/form.MANIFEST;f.parent.mkdir(parents=True);f.write_bytes((ROOT/form.MANIFEST).read_bytes()+b' ')
    with patch.object(form,'ROOT',temp):self.assertEqual(self.first()['status'],'source_unavailable')
  def test_reference_does_not_invoke_environment_or_combat_prediction(self):
-  before=deepcopy(battle_preview.battle_data())
+  before=deepcopy(battle_data_module.battle_data())
   with patch.object(battle_preview,'enemy_preview',side_effect=AssertionError('must not predict')):
    r=self.first();self.assertTrue(r['source_valid'])
-  self.assertEqual(battle_preview.battle_data(),before);self.assertUnknown(r)
+  self.assertEqual(battle_data_module.battle_data(),before);self.assertUnknown(r)
  def test_plain_reading_has_named_independent_abilities_and_no_raw_ids(self):
   r=self.first();text=form.reference_text(r)
   for phrase in('萨卡兹穿刺手','逐渐加速','伪装退场后','剩余路径','未造成伤害','类别仍未知','实际召唤等级'):self.assertIn(phrase,text)

@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from copy import deepcopy
 import json,shutil,unittest
-from rouge import current_encounters as model
+from rouge.data_ref import current_encounters as model
 from scripts import build_current_encounters_327 as builder
 ROOT=Path(__file__).resolve().parents[1]
 def clone(root):
@@ -46,7 +46,7 @@ class CurrentEncounters327Tests(unittest.TestCase):
                 if row['has_documented_battle_link']:
                     count+=1;target=model.battle_target(fresh,row['scene_id'],row['id']);self.assertIsNotNone(target);self.assertIn(target['choice_id'],row['variant_ids'])
         self.assertEqual(count,9)
-        with patch('rouge.current_event_battles.locate',return_value=None):self.assertIsNotNone(model.reference('传奇团伙'));c=by_original(r,'choice_ro6_bat4_3');self.assertIsNone(model.battle_target(r,c['scene_id'],c['id']))
+        with patch('rouge.data_ref.current_event_battles.locate',return_value=None):self.assertIsNotNone(model.reference('传奇团伙'));c=by_original(r,'choice_ro6_bat4_3');self.assertIsNone(model.battle_target(r,c['scene_id'],c['id']))
     @source_validation()
     def test_each_file_damage_and_complete_primary_drift_fail_closed(self):
         with TemporaryDirectory()as folder:

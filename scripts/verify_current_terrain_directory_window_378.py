@@ -10,7 +10,7 @@ import argparse,json,os,sys,traceback,time
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 
 def bound_files():
-    from rouge import current_battle_reference as b,current_stage_directory as d,current_terrain as t,current_map_position as p,expansion_reference as v
+    from rouge.data_ref import current_battle_reference as b,current_stage_directory as d,current_terrain as t,current_map_position as p,expansion_reference as v
     names={x.relative_to(ROOT).as_posix() for x in(ROOT/'rouge').glob('*.py')}
     for provider in(b,d,t,p,v):
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
@@ -47,7 +47,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtTest import QTest
         from PySide6.QtWidgets import QApplication
-        from rouge import app as a,current_terrain_directory as model,current_battle_reference as battle
+        from rouge import app as a; from rouge.data_ref import current_terrain_directory as model,current_battle_reference as battle
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge378-public-') as folder,ExitStack() as stack:
             temporary=Path(folder)

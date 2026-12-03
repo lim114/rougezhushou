@@ -4,6 +4,7 @@ Promote source packets and archive the pinned original290 planning before runnin
 The App guard tests below use a public in-memory holder, not an actual window.
 Separate native isolated Windows acceptance remains required.
 """
+from tests.archived_imports import compile_previous
 from contextlib import contextmanager
 from copy import deepcopy
 import hashlib
@@ -16,12 +17,12 @@ from unittest.mock import patch
 
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import event_planning, peace_guardian_results, node_catalog as catalog
-from rouge import choice_recruitment_results
+from rouge.data_ref import event_planning, peace_guardian_results, node_catalog as catalog
+from rouge.data_ref import choice_recruitment_results
 from rouge import app as app_module
-from rouge.node_catalog_view import NodeCatalogPanel, event_details_text
-from rouge.player_node_information import node_information_text
-from rouge.resident_location_references import resident_location_references
+from rouge.ui.node_catalog_view import NodeCatalogPanel, event_details_text
+from rouge.ui.player_node_information import node_information_text
+from rouge.data_ref.resident_location_references import resident_location_references
 from tests.test_readable_map_047 import graph as existing_public_graph
 
 
@@ -41,7 +42,7 @@ def previous_planning():
     module = types.ModuleType('rouge._planning_before291_comparison')
     module.__package__ = 'rouge'
     module.__file__ = str(ROOT / 'rouge/event_planning.py')
-    exec(compile(raw, str(ROOT / BASELINE), 'exec'), module.__dict__)
+    exec(compile_previous(raw, str(ROOT / BASELINE), 'exec'), module.__dict__)
     return module
 
 
@@ -81,7 +82,8 @@ def isolated_public_source():
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_bytes((ROOT / relative).read_bytes())
         html = clone / next(relative for relative in manifest['files'] if relative.endswith('440271.html'))
-        with patch.object(model, 'ROOT', clone):
+        from rouge.data_ref.knowledge_store import source_validation
+        with source_validation(), patch.object(model, 'ROOT', clone):
             yield html
 
 

@@ -1,15 +1,16 @@
 """Parent refresh and coherent local source reads, without game or chat calls."""
+from rouge.storage import shop_memory
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.run_state import RunState
-from rouge.player_replay import ReplayPanel
-from rouge.player_replay_archive import reload_history
-from rouge import player_evidence_history as evidence,player_shop_memory as shops
-from rouge.expansion_reference import packet
+from rouge.storage.run_state import RunState
+from rouge.ui.player_replay import ReplayPanel
+from rouge.ui.player_replay_archive import reload_history
+from rouge.ui import player_evidence_history as evidence,player_shop_memory as shops
+from rouge.data_ref.expansion_reference import packet
 
 
 class HistoryReferenceReviewTests(unittest.TestCase):
@@ -24,7 +25,7 @@ class HistoryReferenceReviewTests(unittest.TestCase):
     def test_parent_refresh_clears_lost_reference_and_restores_it_without_history_changes(self):
         page=self.panel.evidence;page.lists['relic'].setCurrentRow(0);state=deepcopy(self.run.state)
         self.assertIn('装饰性佯谬',page.detail.toPlainText())
-        with patch('rouge.expansion_reference.packet',return_value=None):
+        with patch('rouge.data_ref.expansion_reference.packet',return_value=None):
             self.panel.refresh();self.assertIn('固定资料名称未核对',page.detail.toPlainText())
             self.assertTrue(page.lists['relic'].item(0).icon().pixmap(46,46).isNull())
         self.panel.refresh();self.assertIn('装饰性佯谬',page.detail.toPlainText())
@@ -37,7 +38,7 @@ class HistoryReferenceReviewTests(unittest.TestCase):
         page=self.panel.evidence;page.lists['relic'].setCurrentRow(0)
         files={p.name:p.read_bytes()for p in self.panel.history_store.folder.iterdir()}
         self.run.state['history']=[]
-        with patch('rouge.expansion_reference.packet',return_value=None):
+        with patch('rouge.data_ref.expansion_reference.packet',return_value=None):
             self.panel.refresh();self.assertIn('固定资料名称未核对',page.detail.toPlainText())
         self.panel.refresh();self.assertIn('装饰性佯谬',page.detail.toPlainText())
         self.assertEqual(self.panel.snapshot['id'],'isolated-archive');self.assertEqual(self.run.state['history'],[])
@@ -46,7 +47,7 @@ class HistoryReferenceReviewTests(unittest.TestCase):
     def test_stable_parent_refresh_validates_source_but_does_not_rebuild_evidence(self):
         page=self.panel.evidence;page.lists['relic'].setCurrentRow(0);item=page.lists['relic'].item(0)
         current=packet()
-        with patch('rouge.expansion_reference.packet',return_value=current)as source,patch.object(evidence,'evidence_rows',wraps=evidence.evidence_rows)as build:
+        with patch('rouge.data_ref.expansion_reference.packet',return_value=current)as source,patch.object(evidence,'evidence_rows',wraps=evidence.evidence_rows)as build:
             for _ in range(3):self.panel.refresh()
         self.assertEqual(build.call_count,0);self.assertGreaterEqual(source.call_count,3)
         self.assertIs(page.lists['relic'].item(0),item)
@@ -61,12 +62,12 @@ class HistoryReferenceReviewTests(unittest.TestCase):
         good={'kind':'shop_items_read','at':1,'source':'fresh_shop_exact_names','complete':False,'items':[{'id':identity,'name':name}]}
         state={'history':[deepcopy(good)for _ in range(12)]+[dict(good,at=True),dict(good,items=[{'id':identity,'name':'错误名称'}])]};before=deepcopy(state)
         expected=[(i,{**row,'items':[{'id':identity,'name':name}]})for i,row in enumerate(state['history'][:12])]
-        with patch('rouge.expansion_reference.packet',return_value=data)as source:
-            self.assertEqual(shops.recorded_shops(state),expected);self.assertEqual(source.call_count,1)
-        with patch('rouge.expansion_reference.packet',return_value=None)as source:
-            self.assertEqual(shops.recorded_shops(state),[]);self.assertEqual(source.call_count,1)
+        with patch('rouge.data_ref.expansion_reference.packet',return_value=data)as source:
+            self.assertEqual(shop_memory.recorded_shops(state),expected);self.assertEqual(source.call_count,1)
+        with patch('rouge.data_ref.expansion_reference.packet',return_value=None)as source:
+            self.assertEqual(shop_memory.recorded_shops(state),[]);self.assertEqual(source.call_count,1)
         self.assertEqual(state,before)
 
     def test_no_eligible_shop_history_does_not_load_source(self):
-        with patch('rouge.expansion_reference.packet',side_effect=AssertionError('unneeded source read')):
-            self.assertEqual(shops.recorded_shops({'history':[{'kind':'resource_updated'},None]}),[])
+        with patch('rouge.data_ref.expansion_reference.packet',side_effect=AssertionError('unneeded source read')):
+            self.assertEqual(shop_memory.recorded_shops({'history':[{'kind':'resource_updated'},None]}),[])

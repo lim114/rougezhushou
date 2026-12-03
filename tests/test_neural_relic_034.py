@@ -2,8 +2,8 @@
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 RIVER='rogue_6_relic_fight_22'
 ICE='rogue_6_relic_fight_21'

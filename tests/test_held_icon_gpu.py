@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from rouge import held_icon_gpu as gpu
-from rouge import relic_recognition as icons
+from rouge.vision import held_icon_gpu as gpu
+from rouge.vision import relic_recognition as icons
 
 
 class HeldIconGPUTests(unittest.TestCase):

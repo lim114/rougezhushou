@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
-from rouge.catalog import catalog
-from rouge import summons
-from rouge.token_counts import token_count_reference
+from rouge.data_ref.catalog import catalog
+from rouge.engine import summons
+from rouge.engine.token_counts import token_count_reference
 
 
 class TokenLevelContractTests(unittest.TestCase):

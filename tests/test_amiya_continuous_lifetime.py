@@ -2,10 +2,10 @@
 from copy import deepcopy
 import unittest
 
-from rouge.catalog import catalog, operator_attributes
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.operator_engine import Combat
+from rouge.data_ref.catalog import catalog, operator_attributes
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.operator_engine import Combat
 
 
 def scenario(**extra):
@@ -120,8 +120,8 @@ class AmiyaContinuousLifetimeTests(unittest.TestCase):
                 self.assertEqual(result['estimate']['skill']['initial_seconds'], 7)
 
     def test_empty_reference_keeps_event_arrays_consistent_after_source_exclusion(self):
-        from rouge.amiya_continuous_reference import preserve_plan
-        from rouge.timing import phase_totals
+        from rouge.engine.amiya_continuous_reference import preserve_plan
+        from rouge.engine.timing import phase_totals
         components = [{'name': '技能攻击', 'damage_type': 'magic', 'hits': 2,
                        'per_hit': 125, 'total': 250, 'times_seconds': [.8, 1.6],
                        'event_amounts': [150, 100]}]

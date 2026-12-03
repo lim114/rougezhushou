@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from capture_phase_baseline_036 import scenarios
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 FILES=('rouge/app.py','pyproject.toml','PROJECT_PROGRESS.md','WORK_IN_PROGRESS.md',
        'README.md','RELIC_VERIFICATION.json','RELIC_COVERAGE.md','TARGET_ICON_VERIFICATION.json')

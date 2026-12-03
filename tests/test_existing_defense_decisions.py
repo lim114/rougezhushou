@@ -3,8 +3,8 @@ import importlib
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.offline_tools_view import OfflineToolsPanel, _QueryWorker
-from rouge.route_scenarios_view import RouteScenarioMatrixPanel
+from rouge.ui.offline_tools_view import OfflineToolsPanel, _QueryWorker
+from rouge.ui.route_scenarios_view import RouteScenarioMatrixPanel
 
 
 class ExistingDefenseDecisionTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class ExistingDefenseDecisionTests(unittest.TestCase):
         )
         for name, calculation in targets:
             with self.subTest(module=name):
-                module = importlib.import_module('rouge.' + name)
+                module = importlib.import_module('rouge.ui.' + name)
                 worker = _QueryWorker(7, 'calibration', 'panel', {}) if name == 'offline_tools_view' else module._Worker(7, {})
                 received = []
                 worker.signals.finished.connect(lambda *args: received.append(args))
@@ -38,7 +38,7 @@ class ExistingDefenseDecisionTests(unittest.TestCase):
         panel = RouteScenarioMatrixPanel()
         self.addCleanup(panel.close)
         panel._contexts[panel._serial] = {'graph': {}, 'links': {}, 'input_text': ''}
-        with patch('rouge.route_scenarios_view.render_scenario_matrix', side_effect=RuntimeError('显示内部错误')):
+        with patch('rouge.ui.route_scenarios_view.render_scenario_matrix', side_effect=RuntimeError('显示内部错误')):
             with self.assertRaisesRegex(RuntimeError, '显示内部错误'):
                 panel._finished(panel._serial, {}, '')
         self.assertTrue(panel.run_button.isEnabled())
@@ -47,7 +47,7 @@ class ExistingDefenseDecisionTests(unittest.TestCase):
         panel = OfflineToolsPanel()
         self.addCleanup(panel.close)
         panel._worker_context[panel._serial] = {'payload': {}, 'bindings': {}, 'origin': 'fixture'}
-        with patch('rouge.offline_tools_view.render_offline_result', side_effect=RuntimeError('显示内部错误')):
+        with patch('rouge.ui.offline_tools_view.render_offline_result', side_effect=RuntimeError('显示内部错误')):
             with self.assertRaisesRegex(RuntimeError, '显示内部错误'):
                 panel._finished(panel._serial, *panel.current_query(), {}, '')
         self.assertTrue(panel.run_button.isEnabled())
@@ -62,7 +62,7 @@ class ExistingDefenseDecisionTests(unittest.TestCase):
             ('offline_tools_view', 'OfflineToolsPanel', ('_import_scenario', '_import_graph', '_fill_node')),
         )
         for name, kind, methods in targets:
-            panel = getattr(importlib.import_module('rouge.' + name), kind)()
+            panel = getattr(importlib.import_module('rouge.ui.' + name), kind)()
             self.addCleanup(panel.close)
             panel.set_graph({'nodes': []})
             for method in methods:

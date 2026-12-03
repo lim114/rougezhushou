@@ -1,6 +1,6 @@
 from tests.offline_scope_retirement import historical_combat_test
 import unittest
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 class RelicMechanismTests(unittest.TestCase):
     def test_bound_foam_redeploy_and_snack_use_independent_cultivation(self):

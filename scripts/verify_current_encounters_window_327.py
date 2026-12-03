@@ -34,7 +34,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_encounters as model
+        from rouge import app as app_module; from rouge.data_ref import current_encounters as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge327-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -94,7 +94,7 @@ def main():
                     select(panel.choices,by_original(panel.result,'choice_ro6_normal2_2')['id']);require(panel.open_battle(),'black_battle_independent_of_tool');child=panel.battle_dialog;choose(child.panel.stages,'ro6_t_13');require(child.panel.open_battle(),'nested_exact_black_current_map');battle=child.panel.battle_dialog;require(battle.panel.stage_id=='ro6_t_13','black_map_ID_not_guessed_from_suffix');dialog.resize(850,440);gui.processEvents()
                     for reader in(panel.player,panel.technical):
                         panel.tabs.setCurrentWidget(reader);gui.processEvents();cursor=reader.textCursor();cursor.setPosition(3);cursor.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(cursor);bar=reader.verticalScrollBar();require(bar.maximum()>0,'real_reader_nonzero_scroll');bar.setValue(min(4,bar.maximum()));prior=reading(reader);tab=panel.tabs.currentIndex();require(main_panel.refresh_reference(),'same_source_parent_refresh');gui.processEvents();require(reading(reader)==prior and panel.tabs.currentIndex()==tab and panel.controller.currentData()is True and child.isVisible()and battle.isVisible()and child.panel.stages.currentData()=='ro6_t_13','parent_refresh_keeps_both_readers_condition_and_nested_map');refreshes.append({'reader':'player'if reader is panel.player else'technical','before':prior,'after':reading(reader),'controller':panel.controller.currentData()})
-                    with patch('rouge.current_event_battles.locate',return_value=None):
+                    with patch('rouge.data_ref.current_event_battles.locate',return_value=None):
                         require(panel.refresh_reference()and panel.result is not None and not panel.battle_button.isEnabled()and not child.isVisible()and not battle.isVisible(),'optional_map_index_loss_keeps_complete_dialogue')
                     require(panel.refresh_reference()and panel.open_battle(),'optional_map_index_recovery_manual');child=panel.battle_dialog
                     from tests.test_current_encounters_327 import clone

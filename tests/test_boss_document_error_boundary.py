@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 import unittest
-from rouge import current_boss_documents as model
+from rouge.data_ref import current_boss_documents as model
 
 
 class BossDocumentErrorBoundaryTests(unittest.TestCase):

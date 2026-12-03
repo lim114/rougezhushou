@@ -1,4 +1,5 @@
 """Two-entry documentary condition flow; no Qt/game/chat or actual combat state."""
+from rouge.data_ref import battle_data as battle_data_module
 from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
@@ -10,7 +11,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge import boss_cycle_reference as model, battle_preview, enemy_skills
+from rouge.data_ref import boss_cycle_reference as model, enemy_skills
+from rouge.engine import battle_preview
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = (('ro6_b_5', 'enemy_2147_shophm', 0), ('ro6_b_5', 'enemy_2148_shorbb', 0))
@@ -24,7 +26,7 @@ class BossCycle310Tests(unittest.TestCase):
         cls.selected = json.loads((ROOT / model.SELECTED).read_bytes())
 
     def setUp(self):
-        self.addCleanup(battle_preview.battle_data.cache_clear)
+        self.addCleanup(battle_data_module.battle_data.cache_clear)
         self.addCleanup(enemy_skills.skill_data.cache_clear)
 
     def result(self, index=0):
@@ -248,7 +250,7 @@ class BossCycle310Tests(unittest.TestCase):
             else:
                 enemy = next(row for row in battle['stages']['ro6_b_5']['enemies'] if row['id'] == 'enemy_2149_shorsm')
                 enemy['level'] = False
-            with patch.object(battle_preview, 'battle_data', return_value=battle):
+            with patch.object(battle_data_module, 'battle_data', return_value=battle):
                 self.assertFalse(self.result()['source_valid'])
 
     def test21_all_three_complete_skill_definitions_and_bindings_are_guarded(self):
@@ -265,11 +267,11 @@ class BossCycle310Tests(unittest.TestCase):
     def test22_source_identity_drift_rejects_but_unrelated_stage_drift_does_not(self):
         battle = deepcopy(self.battle)
         battle['source']['unexpected'] = True
-        with patch.object(battle_preview, 'battle_data', return_value=battle):
+        with patch.object(battle_data_module, 'battle_data', return_value=battle):
             self.assertFalse(self.result()['source_valid'])
         battle = deepcopy(self.battle)
         battle['stages']['ro6_t_1']['name'] = '无关关卡'
-        with patch.object(battle_preview, 'battle_data', return_value=battle):
+        with patch.object(battle_data_module, 'battle_data', return_value=battle):
             self.assertTrue(self.result()['source_valid'])
 
     def test23_unknown_topic_and_invalid_source_never_retain_old_actor_reading(self):
@@ -285,7 +287,7 @@ class BossCycle310Tests(unittest.TestCase):
         self.assertEqual(model.reference_text(None), '')
 
     def test24_reference_does_not_predict_or_mutate_legacy_combat_state(self):
-        before = deepcopy(battle_preview.battle_data())
+        before = deepcopy(battle_data_module.battle_data())
         with patch.object(battle_preview, 'enemy_preview', side_effect=AssertionError('not a prediction query')):
             for index in range(2):
                 result = self.result(index)
@@ -293,7 +295,7 @@ class BossCycle310Tests(unittest.TestCase):
                 for raw in ('enemy_2147', 'trap_324', 'complete_DOM', 'm_defined'):
                     self.assertNotIn(raw, text)
                 self.assertUnknown(result)
-        self.assertEqual(battle_preview.battle_data(), before)
+        self.assertEqual(battle_data_module.battle_data(), before)
 
     def test25_public_source_boundaries_and_exact_builder_reconstruction(self):
         for name in ('../private.json', 'C:/private.json', '/private.json', 'research\\file.json', 0):

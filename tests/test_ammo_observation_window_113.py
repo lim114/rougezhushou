@@ -2,9 +2,9 @@
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import format_report
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import format_report
 
 
 FINITE_AMMO = (

@@ -5,10 +5,10 @@ from pathlib import Path
 import unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge.battle_preview import battle_data,display_cell
-from rouge.battle_reward_planning import reward_data,stage_reward_sources,reward_source_text
-from rouge.battle_view import BattlePreviewPanel
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref.battle_data import battle_data,display_cell
+from rouge.data_ref.battle_reward_planning import reward_data,stage_reward_sources,reward_source_text
+from rouge.ui.battle_view import BattlePreviewPanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 
 
 class BattleRewardPlanningTests(unittest.TestCase):
@@ -24,7 +24,7 @@ class BattleRewardPlanningTests(unittest.TestCase):
                 self.assertIsNone(row['actual_activation']);self.assertIsNone(row['actual_reward'])
                 self.assertFalse(row['quantity_is_total']);seen.add(row['entity_id'])
         self.assertEqual(len(battle_data()['stages']),105)
-        from rouge.rare_reward_sources import rare_reward_data
+        from rouge.data_ref.rare_reward_sources import rare_reward_data
         self.assertEqual(seen,set(reward_data()['rules'])|set(rare_reward_data()['fixed_spawn_entity_ids']))
 
     def test_primary_device_counts_cost_and_same_name_id_distinction(self):
@@ -59,7 +59,7 @@ class BattleRewardPlanningTests(unittest.TestCase):
         self.assertIsNone(display_cell({'row':True,'col':0},7,11))
 
     def test_incomplete_enemy_references_do_not_inherit_documented_quantity(self):
-        import rouge.battle_reward_planning as module
+        import rouge.data_ref.battle_reward_planning as module
         for values in ([0],[1],[2],[0,1],[]):
             fake={'moving_enemy_refs':[{'raw':{'level':v}} for v in values]}
             rule=module._rule('enemy_2152_shezlc',fake)

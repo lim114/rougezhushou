@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from rouge.technology_state import TechnologyState
+from rouge.storage.technology_state import TechnologyState
 
 
 class TechnologyCleanupTests(unittest.TestCase):
@@ -24,7 +24,7 @@ class TechnologyCleanupTests(unittest.TestCase):
             state = TechnologyState(path)
             state.set_status('rogue_6_outbuff_1', 'locked')
             before = path.read_bytes()
-            with patch('rouge.technology_state.os.replace', side_effect=OSError('publish denied')), patch.object(Path, 'unlink', side_effect=OSError('cleanup denied')):
+            with patch('rouge.storage.technology_state.os.replace', side_effect=OSError('publish denied')), patch.object(Path, 'unlink', side_effect=OSError('cleanup denied')):
                 self.assertFalse(state.set_status('rogue_6_outbuff_1', 'unlocked'))
             self.assertEqual(path.read_bytes(), before)
             notice = state.persistence_notice()

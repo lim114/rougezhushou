@@ -4,11 +4,12 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_launch_049 import windows,verify_process,foreground,state
-from rouge.map_projection import projection_data,grid_digest
-from rouge.battle_preview import battle_data,DATA
-from rouge.map_recognition import map_data
-from rouge.relics import mechanics
-from rouge.offline_scope import scope_counts,partition
+from rouge.engine.map_projection import projection_data
+from rouge.data_ref.map_geometry import grid_digest
+from rouge.data_ref.battle_data import battle_data,DATA
+from rouge.data_ref.map_prediction import map_data
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import scope_counts,partition
 
 
 def read(name):return json.loads((ROOT/name).read_text(encoding='utf-8-sig'))

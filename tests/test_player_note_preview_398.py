@@ -8,8 +8,9 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QUrl,QByteArray,QBuffer,QIODevice
 from PySide6.QtGui import QTextDocument,QTextCursor,QDesktopServices,QImage,QColor
 from PySide6.QtTest import QTest
-from rouge.player_note_preview import NotePreview
-from rouge.player_notes import NoteStore,NotesDialog
+from rouge.ui.player_note_preview import NotePreview
+from rouge.storage.note_store import NoteStore
+from rouge.ui.player_notes import NotesDialog
 
 class NotePreviewTests(unittest.TestCase):
     @classmethod
@@ -71,7 +72,7 @@ class NotePreviewTests(unittest.TestCase):
     def test_two_assistant_writers_cannot_overwrite_each_other_in_flight(self):
         with TemporaryDirectory()as tmp:
             first,second=NoteStore(tmp),NoteStore(tmp);key='owned-key';expected=first.read(key)[1];entered=Event();release=Event();results=[]
-            import rouge.player_notes as module
+            import rouge.storage.note_store as module
             original=module.os.replace
             def hold(source,destination):entered.set();release.wait(3);return original(source,destination)
             def save_first():
@@ -90,12 +91,12 @@ class NotePreviewTests(unittest.TestCase):
     def test_external_edit_during_byte_preparation_is_not_overwritten(self):
         with TemporaryDirectory()as tmp:
             store=NoteStore(tmp);key='owned-key';expected=store.read(key)[1];expected=store.save(key,'原文',expected)
-            with patch('rouge.player_notes.os.fsync',side_effect=lambda _:store.path(key).write_text('其他软件的新内容','utf8')):
+            with patch('rouge.storage.note_store.os.fsync',side_effect=lambda _:store.path(key).write_text('其他软件的新内容','utf8')):
                 with self.assertRaises(ValueError):store.save(key,'助手的新内容',expected)
             self.assertEqual(store.read(key)[0],'其他软件的新内容')
 
     def test_player_error_text_explains_file_problem_without_required_system_terms(self):
-        from rouge.player_file_messages import file_issue
+        from rouge.ui.player_file_messages import file_issue
         for error,expected in [(PermissionError('access denied'),'占用'),(FileNotFoundError('not found'),'不存在'),(FileExistsError('exists'),'未自动覆盖'),(OSError('disk error'),'无法读写'),(ValueError('笔记在保存期间被修改'),'保存期间被修改')]:
             self.assertIn(expected,file_issue(error));self.assertNotIn('access denied',file_issue(error))
 

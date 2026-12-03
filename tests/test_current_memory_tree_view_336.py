@@ -6,10 +6,10 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_memory_tree as model
-from rouge.current_memory_tree_view import CurrentMemoryTreeDialog
-from rouge.node_catalog_view import NodeCatalogPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_memory_tree as model
+from rouge.ui.current_memory_tree_view import CurrentMemoryTreeDialog
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_memory_tree_336 import clone
 class CurrentMemoryTreeView336Tests(unittest.TestCase):
  @classmethod
@@ -22,7 +22,7 @@ class CurrentMemoryTreeView336Tests(unittest.TestCase):
    p.scene.setCurrentIndex(p.scene.findData('scene_ro6_normal5_enter'));p.choices.setCurrentRow(next(i for i in range(p.choices.count())if p.choices.item(i).data(Qt.ItemDataRole.UserRole)==key));getattr(p,name).setValue(low);self.assertFalse(p.follow_scene());getattr(p,name).setValue(high);self.assertTrue(p.follow_scene());self.assertEqual(p.choices.count(),0)
   for key,name in[('choice_ro6_normal5_3','source_key'),('choice_ro6_normal5_4','controller')]:
    p.scene.setCurrentIndex(p.scene.findData('scene_ro6_normal5_enter'));p.choices.setCurrentRow(next(i for i in range(p.choices.count())if p.choices.item(i).data(Qt.ItemDataRole.UserRole)==key));getattr(p,name).setCurrentIndex(getattr(p,name).findData(False));self.assertFalse(p.follow_scene());getattr(p,name).setCurrentIndex(getattr(p,name).findData(True));self.assertTrue(p.follow_scene())
-  from rouge.current_lone_dog_view import CurrentLoneDogDialog
+  from rouge.ui.current_lone_dog_view import CurrentLoneDogDialog
   other=CurrentLoneDogDialog();other.show();self.addCleanup(other.close);self.assertFalse(any(hasattr(other.panel,n)for n in('action_points','processed_parts','source_key','controller')))
  def test_same_source_refresh_keeps_two_nonzero_readers_and_selected_move(self):
   t=model.locate('choices','choice_ro6_normal5_1');d=self.dialog(t['scene_id'],t['choice_id']);d.resize(850,440);p=d.panel

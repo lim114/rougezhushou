@@ -5,8 +5,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from tests import test_batch185_mainwindow as fixture
-from rouge import expansion_reference as model
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import expansion_reference as model
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 
 
 class CommonContent352Tests(unittest.TestCase):

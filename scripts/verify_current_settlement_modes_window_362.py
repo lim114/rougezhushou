@@ -13,7 +13,7 @@ CANONICAL='scripts/verify_current_settlement_modes_window_362.py'
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_settlement_modes_reference as model,current_battle_reference as battle,current_reward_reference as rewards,expansion_reference as version
+    from rouge.data_ref import current_settlement_modes_reference as model,current_battle_reference as battle,current_reward_reference as rewards,expansion_reference as version
     for provider in(model,model.prior,model.prior.directory,battle,rewards,version):
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
     for name in('research/p3-expansion-313/map-images.json','research/p3-current-battle-314/enemy-images.json'):
@@ -53,9 +53,9 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication,QComboBox
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_settlement_modes_reference as model,current_battle_reference as battle
-        from rouge.current_settlement_modes_view import CurrentSettlementModesPanel
-        from rouge.current_settlement_view import CurrentSettlementPanel
+        from rouge import app as app_module; from rouge.data_ref import current_settlement_modes_reference as model,current_battle_reference as battle
+        from rouge.ui.current_settlement_modes_view import CurrentSettlementModesPanel
+        from rouge.ui.current_settlement_view import CurrentSettlementPanel
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge362-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

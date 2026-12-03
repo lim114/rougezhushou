@@ -6,8 +6,8 @@ from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from rouge import expedition_results as results
-from rouge.expedition_results_view import ExpeditionResultsPanel
+from rouge.data_ref import expedition_results as results
+from rouge.ui.expedition_results_view import ExpeditionResultsPanel
 
 
 EVENT = 'community_group_024'

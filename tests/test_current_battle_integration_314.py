@@ -3,8 +3,8 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
-from rouge.expansion_view import ExpansionUpdatePanel
-from rouge.battle_preview import battle_data
+from rouge.ui.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref.battle_data import battle_data
 
 class CurrentBattleIntegration314Tests(unittest.TestCase):
     @classmethod
@@ -18,10 +18,10 @@ class CurrentBattleIntegration314Tests(unittest.TestCase):
     def test_nonstage_source_failure_and_no_selection_have_no_battle_jump(self):
         p=self.panel();self.assertFalse(p.open_current_battle());self.assertFalse(p.battle_button.isVisible())
         p.category.setCurrentIndex(p.category.findData('choices'));p.entries.setCurrentRow(0);self.assertFalse(p.battle_button.isVisible());self.assertFalse(p.open_current_battle())
-        with patch('rouge.expansion_reference.packet',return_value=None):self.assertFalse(p.refresh_reference());self.assertFalse(p.battle_button.isEnabled());self.assertFalse(p.open_current_battle())
+        with patch('rouge.data_ref.expansion_reference.packet',return_value=None):self.assertFalse(p.refresh_reference());self.assertFalse(p.battle_button.isEnabled());self.assertFalse(p.open_current_battle())
     def test_reopening_and_parent_clear_do_not_leave_stale_child_dialogs(self):
         p=self.panel();p.entries.setCurrentRow(0);self.assertTrue(p.open_current_battle());old=p.current_battle_dialog;self.addCleanup(old.close)
         self.assertTrue(p.open_current_battle());current=p.current_battle_dialog;self.addCleanup(current.close);self.assertFalse(old.isVisible());self.assertTrue(current.isVisible())
-        with patch('rouge.expansion_reference.packet',return_value=None):self.assertFalse(p.refresh_reference());self.assertFalse(current.isVisible())
+        with patch('rouge.data_ref.expansion_reference.packet',return_value=None):self.assertFalse(p.refresh_reference());self.assertFalse(current.isVisible())
 
 if __name__=='__main__':unittest.main()

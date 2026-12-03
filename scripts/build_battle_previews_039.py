@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.catalog import catalog,stage_previews
+from rouge.data_ref.catalog import catalog,stage_previews
 
 ATTRS=('maxHp','atk','def','magicResistance','attackSpeed','baseAttackTime',
        'moveSpeed','massLevel','hpRecoveryPerSec','epDamageResistance','epResistance')

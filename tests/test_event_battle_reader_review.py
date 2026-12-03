@@ -1,4 +1,5 @@
 """Exact event links retain their data while using the shared player window."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from copy import deepcopy
 from hashlib import sha256
@@ -9,9 +10,9 @@ from PySide6.QtCore import Qt,QCoreApplication,QEvent
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QApplication
 from shiboken6 import isValid
-from rouge import current_event_battles as events,current_battle_reference as battle
-from rouge.current_event_battles_view import CurrentEventBattlesPanel,CurrentEventBattlesDialog
-from rouge.player_map_reader import REFERENCE_STYLE
+from rouge.data_ref import current_event_battles as events,current_battle_reference as battle
+from rouge.ui.current_event_battles_view import CurrentEventBattlesPanel,CurrentEventBattlesDialog
+from rouge.ui.chrome.reference_style import REFERENCE_STYLE
 
 ROOT=Path(__file__).resolve().parents[1];COMPARISONS=[]
 
@@ -25,21 +26,21 @@ class EventBattleReaderReviewTests(unittest.TestCase):
   p.choices.setCurrentRow(index);p.stages.setCurrentIndex(p.stages.findData(sid));self.assertEqual(p.stages.currentData(),sid)
  def test_all_twenty_event_choice_stage_links_keep_complete_own_prior_reference_and_reading(self):
   raw=(ROOT/'research/event-battle-reader-review-20261031/before-current-event-battles-view.py').read_bytes()
-  old=ModuleType('rouge._before_event_battle_reader_review');old.__package__='rouge';exec(compile(raw,'<verified-own-prior-event-reader>','exec'),old.__dict__)
+  old=ModuleType('rouge._before_event_battle_reader_review');old.__package__='rouge';exec(compile_previous(raw,'<verified-own-prior-event-reader>','exec'),old.__dict__)
   p=self.panel();prior=old.CurrentEventBattlesPanel();self.addCleanup(prior.close);COMPARISONS.clear()
   for row in p.result['rows']:
    for sid in row['stage_ids']:
     values=[]
     for instance in [prior,p]:
      self.choose(instance,row['id'],sid);self.assertTrue(instance.open_battle());child=instance.battle_dialog
-     values.append(deepcopy((instance.result,instance.player.toPlainText(),instance.technical.toPlainText(),child.panel.result,child.panel.rewards.result,child.panel.settlement.result)))
+     values.append(deepcopy((instance.result,(instance.player if instance is prior else instance.reference_notes).toPlainText(),instance.technical.toPlainText(),child.panel.result,child.panel.rewards.result,child.panel.settlement.result)))
      instance._close_battle()
     self.assertEqual(values[0],values[1]);COMPARISONS.append({'choice_id':row['id'],'stage_id':sid,'full_parent_and_child_reference_and_text_equal':True,'result_sha256':sha256(json.dumps(values[1],ensure_ascii=False,sort_keys=True,default=str).encode('utf8')).hexdigest()})
   self.assertEqual(len(COMPARISONS),20);self.assertEqual(len({v['stage_id']for v in COMPARISONS}),17)
  def test_same_exact_stage_reuses_shared_window_and_preserves_reward_choice_after_close(self):
   p=self.panel('鸭托邦','choice_ro6_bat3_3');self.choose(p,'choice_ro6_bat3_3','ro6_t_3');self.assertTrue(p.open_battle());d=p.battle_dialog
   self.assertTrue(d.windowFlags()&Qt.WindowType.FramelessWindowHint);self.assertEqual(d.objectName(),'mapReferenceWindow');self.assertTrue(d.styleSheet().endswith(REFERENCE_STYLE));self.assertEqual(d.property('playerTheme'),'dark')
-  self.assertEqual(d.palette().color(QPalette.ColorRole.Window).name(),'#262528');self.assertEqual((d.width(),d.height()),(920,720));self.assertEqual(d.panel.tabs.count(),4)
+  self.assertEqual(d.palette().color(QPalette.ColorRole.Window).name(),'#262528');area=d.screen().availableGeometry();self.assertEqual((d.width(),d.height()),(min(800,area.width()-40),min(340,area.height()-40)));self.assertEqual(d.panel.tabs.count(),4)
   reward=d.panel.rewards;row=next(r for r in reward.result['rows']if r['source_action_keys']);reward.choices.select_value(row['id']);reward.source_combo.setCurrentIndex(1);choice=(reward.combo.currentData(),reward.source_combo.currentData());d.panel.tabs.setCurrentWidget(reward)
   for _ in range(3):
    d.close();self.assertIsNone(d.panel.settlement.result)

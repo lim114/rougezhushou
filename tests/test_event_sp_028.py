@@ -3,9 +3,9 @@ from tests.offline_scope_retirement import historical_combat_test
 import copy
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
 from tests.test_received_sp_026 import BLOOM, TANK, events
 
 HORN = 'rogue_6_relic_fight_5'

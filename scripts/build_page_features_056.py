@@ -15,7 +15,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.page_features import _scene_features
+from rouge.vision.page_features import _scene_features
 OUTPUT = ROOT / 'rouge/data/page-features'
 LONG_EDGE = 1280
 

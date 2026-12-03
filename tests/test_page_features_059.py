@@ -12,7 +12,7 @@ import unittest
 import cv2
 import numpy as np
 
-from rouge.page_features import PageFeatureRouter
+from rouge.vision.page_features import PageFeatureRouter
 
 ROOT=Path(__file__).resolve().parents[1]
 INVENTORY=ROOT/'.cache/research/page-routing-056/epoch-1791136902879484600/inventory.json'

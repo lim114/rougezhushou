@@ -34,7 +34,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_ritual_reference as model
+        from rouge import app as app_module; from rouge.data_ref import current_ritual_reference as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge324-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -99,7 +99,7 @@ def main():
                     select(panel.choices,'choice_ro6_end3_4');require(not child.isVisible()and not panel.material_button.isVisible()and not panel.open_material(),'source_key_alternative_does_not_guess_material_source')
                     choose(panel.scene,'scene_ro6_end3_3');select(panel.choices,'choice_ro6_end3_6');QTest.mouseClick(panel.material_button,Qt.MouseButton.LeftButton);gui.processEvents();child=panel.material_dialog
                     require(child.isVisible()and '焚毁'in child.panel.doc_player.toPlainText(),'culture_material_opens_current_named_exchange_group');saved=panel;panel=child.panel;shot('exchange-source');panel=saved
-                    with patch('rouge.current_exchange_reference.target_entry',return_value=None):
+                    with patch('rouge.data_ref.current_exchange_reference.target_entry',return_value=None):
                         require(not panel.open_material()and not child.isVisible()and panel.result is not None,'optional_exchange_loss_closes_child_not_ritual');require(panel.open_related(),'optional_exchange_loss_does_not_disable_related_boss');panel._close_battle()
                     require(panel.refresh_reference()and panel.material_button.isVisible(),'optional_source_manual_recovery')
                     choose(panel.scene,'scene_ro6_end3_4');select(panel.choices,'choice_ro6_end3_9');require('伤害归零'in panel.player.toPlainText(),'damage_reduction_not_zero_claim');shot('third-weakening')

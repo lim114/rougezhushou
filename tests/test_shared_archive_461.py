@@ -7,10 +7,10 @@ import json,unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge import public_archive as model
-from rouge.public_archive_view import ArchivePanel
-from rouge.player_compact import CompactAssistant
-from rouge.player_reference_window import ReferenceWindow,ToolPage
+from rouge.data_ref import public_archive as model
+from rouge.ui.public_archive_view import ArchivePanel
+from rouge.ui.player_compact import CompactAssistant
+from rouge.ui.player_reference_window import ReferenceWindow,ToolPage
 
 
 class SharedArchiveTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class SharedArchiveTests(unittest.TestCase):
         self.owner.reference_window=self.host=ReferenceWindow(self.owner);self.owner.present=self.host.present
         for name in ['archive_reader','open_archive','open_archive_pool','open_archive_event']:
             setattr(self.owner,name,MethodType(getattr(CompactAssistant,name),self.owner))
-        with patch('rouge.public_archive_view.ArchivePanel',side_effect=lambda *a,**k:ArchivePanel(self.file)):
+        with patch('rouge.ui.public_archive_view.ArchivePanel',side_effect=lambda *a,**k:ArchivePanel(self.file)):
             self.assertTrue(self.owner.open_archive())
         self.p=self.owner.owner.public_archive;self.page=self.owner.archive_popup;self.qt.processEvents();self.addCleanup(self.cleanup)
     def cleanup(self):self.host.close();self.owner.deleteLater();self.qt.processEvents()

@@ -6,7 +6,7 @@ from unittest.mock import patch
 import argparse,json,os,runpy,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 import player_ui_verification
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -16,8 +16,8 @@ if __name__=='__main__':
   def check(section,window,gui,require):
    from PySide6.QtCore import Qt
    from PySide6.QtTest import QTest
-   from rouge.player_map_reader import make_reader
-   from rouge.guest_mechanism_view import GuestMechanismPanel
+   from rouge.ui.player_map_reader import make_reader
+   from rouge.ui.guest_mechanism_view import GuestMechanismPanel
    import win32gui,win32process
    previous(section,window,gui,require)
    def save(widget,name):

@@ -5,9 +5,9 @@ import unittest
 
 import numpy as np
 
-from rouge.dynamic_ocr import DynamicOCR,union_area
-from rouge.page_features import PageFeatureRouter
-from rouge.recognition import ScreenReader
+from rouge.vision.dynamic_ocr import DynamicOCR,union_area
+from rouge.vision.page_features import PageFeatureRouter
+from rouge.vision.recognition import ScreenReader
 
 
 class OutsideDomainTests(unittest.TestCase):
@@ -92,7 +92,7 @@ class ExactControlSchedulingTests(unittest.TestCase):
 
     def test_all_exact_controls_skip_feature_detection_but_never_supply_facts(self):
         router,image,plan=self.router();image[300:310,400:410]=99
-        with patch('rouge.page_features._scene_features',side_effect=AssertionError('not needed')):
+        with patch('rouge.vision.page_features._scene_features',side_effect=AssertionError('not needed')):
             current=router.classify(image)
         self.assertEqual(current['feature_reuse'],'exact_controls')
         self.assertFalse(current['facts_from_features'])
@@ -104,7 +104,7 @@ class ExactControlSchedulingTests(unittest.TestCase):
             router,image,plan=self.router()
             x0,y0,_,_=plan['candidates'][0]['control_regions'][index]
             image[y0,x0,0]^=1
-            with patch('rouge.page_features._scene_features',return_value=(np.empty((0,2)),None)) as detector:
+            with patch('rouge.vision.page_features._scene_features',return_value=(np.empty((0,2)),None)) as detector:
                 current=router.classify(image)
             detector.assert_called_once()
             self.assertFalse(current['specialized']);self.assertIsNone(router._plan_cache)

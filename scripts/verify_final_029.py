@@ -13,7 +13,7 @@ import win32process
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.relic_recognition import ProjectionScreen
+from rouge.vision.relic_recognition import ProjectionScreen
 
 
 def read(name):

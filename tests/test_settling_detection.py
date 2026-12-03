@@ -5,8 +5,8 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from rouge.core.frame_buffer import FrameBuffer
-from rouge.page_detection import SettlingDetection, detect_boxes
+from rouge.vision.frame_buffer import FrameBuffer
+from rouge.vision.page_detection import SettlingDetection, detect_boxes
 
 
 class SettlingDetectionTests(unittest.TestCase):
@@ -71,7 +71,7 @@ class SettlingDetectionTests(unittest.TestCase):
         self.assertIsNone(preview.take_text(owner))
 
     def test_prepared_text_requires_same_model_and_every_viewport_pixel(self):
-        from rouge.page_ocr import PageOCR
+        from rouge.vision.page_ocr import PageOCR
         image = np.zeros((30, 40, 3), np.uint8)
         prepared = PageOCR(Mock())
         prepared._current_frame = image.copy()

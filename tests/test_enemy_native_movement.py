@@ -1,9 +1,10 @@
 import copy,math,unittest
 from unittest.mock import patch
-from rouge.battle_preview import battle_data,enemy_preview,enemy_text
-from rouge.enemy_movement_reference import conditional_movement,movement_rules,stage_movement_component
-from rouge.spawn_reference import movement_reference
-from rouge.damage import calculate_damage
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import enemy_preview,enemy_text
+from rouge.data_ref.enemy_movement_reference import conditional_movement,movement_rules,stage_movement_component
+from rouge.data_ref.spawn_reference import movement_reference
+from rouge.engine.damage import calculate_damage
 
 SID='ro6_e_3_6';EID='enemy_10107_mjcdog_2';KEY='conditional_native_movement'
 
@@ -113,7 +114,7 @@ class EnemyNativeMovementViewTests(unittest.TestCase):
         from PySide6.QtWidgets import QApplication
         cls.qt=QApplication.instance() or QApplication([])
     def test_source_condition_subtotal_visible_and_selection_survives_refresh(self):
-        from rouge.battle_view import BattlePreviewPanel
+        from rouge.ui.battle_view import BattlePreviewPanel
         panel=BattlePreviewPanel();self.addCleanup(panel.close);panel.show();panel.set_stage(SID);self.qt.processEvents()
         i=next(i for i in range(panel.enemy_combo.count()) if (panel.enemy_combo.itemData(i) or (None,))[0]==EID)
         panel.enemy_combo.setCurrentIndex(i);self.qt.processEvents()

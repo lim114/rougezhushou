@@ -48,11 +48,11 @@ from pathlib import Path
 from importlib.metadata import version
 import numpy as np
 import rouge
-from rouge.page_features import PageFeatureRouter
-from rouge.visual_recognition import VisualReader
-from rouge.page_ocr import PageOCR
-from rouge.recipient_state import lifecycle_rules
-from rouge.attribute_limits import effective_attack_speed, attack_speed_attribute
+from rouge.vision.page_features import PageFeatureRouter
+from rouge.vision.visual_recognition import VisualReader
+from rouge.vision.page_ocr import PageOCR
+from rouge.storage.recipient_state import lifecycle_rules
+from rouge.engine.attribute_limits import effective_attack_speed, attack_speed_attribute
 assert effective_attack_speed(0)==20 and attack_speed_attribute(1000)==1000
 assert len(lifecycle_rules())==7
 assert Path(rouge.__file__).resolve().is_relative_to(Path.cwd())

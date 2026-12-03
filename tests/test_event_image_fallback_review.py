@@ -4,7 +4,7 @@ import unittest
 from PySide6.QtCore import QByteArray, QBuffer, QIODevice
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication, QLabel, QWidget
-from rouge import current_agency_view as agency, current_peace_view as peace, current_scout_view as scout, current_shadow_view as shadow
+from rouge.ui import current_agency_view as agency, current_peace_view as peace, current_scout_view as scout, current_shadow_view as shadow
 
 
 class ImageFallbackReviewTests(unittest.TestCase):
@@ -67,7 +67,7 @@ class ImageFallbackReviewTests(unittest.TestCase):
 
     def test_reconstruction_and_resting_reward_images_follow_visibility(self):
         from PySide6.QtWidgets import QPushButton
-        from rouge import current_reconstruction_view as reconstruction, current_resting_view as resting
+        from rouge.ui import current_reconstruction_view as reconstruction, current_resting_view as resting
         for module, cls, gate in ((reconstruction, reconstruction.CurrentReconstructionPanel, 'catalogue_allowed'),
                                   (resting, resting.CurrentRestingPanel, 'conflicting_original_target')):
             panel = SimpleNamespace(result={'fixture': True}, scene_id='scene', choice_id='choice',

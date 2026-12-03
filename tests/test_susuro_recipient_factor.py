@@ -1,8 +1,8 @@
 """Pinned recipient qualification must cover both skill and recharge healing."""
 import copy
 import unittest
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 OP='char_298_susuro'
 

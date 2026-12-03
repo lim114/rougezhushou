@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from copy import deepcopy
 import json,shutil,unittest
-from rouge import current_lake as model
+from rouge.data_ref import current_lake as model
 from scripts import build_current_lake_328 as builder
 ROOT=Path(__file__).resolve().parents[1]
 def clone(root):
@@ -42,7 +42,7 @@ class CurrentLake328Tests(unittest.TestCase):
         r=model.reference()
         for n,s in((5,3),(9,7)):self.assertEqual(model.battle_target(r,sid(s),cid(n))['choice_id'],cid(n))
         self.assertIsNone(model.battle_target(r,sid(6),cid(8)))
-        with patch('rouge.current_event_battles.locate',return_value=None):self.assertIsNotNone(model.reference());self.assertIsNone(model.battle_target(r,sid(3),cid(5)))
+        with patch('rouge.data_ref.current_event_battles.locate',return_value=None):self.assertIsNotNone(model.reference());self.assertIsNone(model.battle_target(r,sid(3),cid(5)))
     @source_validation()
     def test_each_file_damage_and_full_current_record_drift_fail_closed(self):
         with TemporaryDirectory()as folder:

@@ -10,9 +10,9 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import node_catalog as catalog, documented_choice_items as model
-from rouge.node_catalog_view import NodeCatalogPanel
-from rouge.player_node_information import node_information_text
+from rouge.data_ref import node_catalog as catalog, documented_choice_items as model
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.ui.player_node_information import node_information_text
 from tests.player_presentation_legacy_307 import legacy_node_information_text
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -34,7 +34,7 @@ class DocumentedItemIntegration295Tests(unittest.TestCase):
         original=(ROOT/'verification/sections/298-preparation/before/rouge/node_catalog.py').read_bytes()
         self.assertEqual(sha256(original).hexdigest(),old['node_catalog_sha256'])
         original_tree=ast.parse(original.decode('utf8'))
-        current_tree=ast.parse((ROOT/'rouge/node_catalog.py').read_bytes().decode('utf8'))
+        current_tree=ast.parse((ROOT/'rouge/data_ref/node_catalog.py').read_bytes().decode('utf8'))
         original_query=next(n for n in original_tree.body if isinstance(n,ast.FunctionDef) and n.name=='event_reward_options')
         current_query=next(n for n in current_tree.body if isinstance(n,ast.FunctionDef) and n.name=='event_reward_options')
         self.assertEqual(ast.dump(current_query,include_attributes=False),ast.dump(original_query,include_attributes=False))
@@ -44,7 +44,7 @@ class DocumentedItemIntegration295Tests(unittest.TestCase):
         old=json.loads(BASELINE.read_bytes())
         # Replay the295 presentation scope;297 separately verifies all37 current
         # non-target outputs and the new delayed expedition-result rendering.
-        with patch('rouge.player_node_information.expedition_results.event_reference',return_value=None):
+        with patch('rouge.ui.player_node_information.expedition_results.event_reference',return_value=None):
             for event_id,row in old['events'].items():
                 if event_id==model.EVENT:continue
                 text=legacy_node_information_text(entry(event_id))
@@ -63,11 +63,11 @@ class DocumentedItemIntegration295Tests(unittest.TestCase):
         reference=model.event_item_references(model.EVENT)
         for field in ('event_id','scene_key','choice_key'):
             forged=deepcopy(reference);forged['items'][0][field]='other'
-            with patch('rouge.player_node_information.event_item_references',return_value=forged):
+            with patch('rouge.ui.player_node_information.event_item_references',return_value=forged):
                 self.assertNotIn('资料写明的物品：沙盘α',node_information_text(entry()))
 
     def test_missing_source_keeps_original_option_and_explains_supplement_unknown(self):
-        with patch('rouge.player_node_information.event_item_references',return_value={'status':'unknown','items':[]}):
+        with patch('rouge.ui.player_node_information.event_item_references',return_value={'status':'unknown','items':[]}):
             text=node_information_text(entry())
         self.assertIn('补充物品资料暂时无法核对',text);self.assertIn('我受雇于梅兰德',text)
         self.assertNotIn('资料写明的物品：沙盘α',text)

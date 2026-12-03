@@ -1,7 +1,7 @@
 """No source-free buildup; unsupported secondary clocks remain unknown."""
 import copy,unittest
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 OP='char_1042_phatm2';RIVER='rogue_6_relic_fight_22'
 

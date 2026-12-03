@@ -3,12 +3,12 @@ from copy import deepcopy
 from importlib import import_module
 from unittest.mock import patch
 import unittest
-from rouge import calibration as c
+from rouge.engine import calibration as c
 
 
 class SkillCultivationReviewTests(unittest.TestCase):
     def test_first_three_read_each_owner_once_and_keep_module_on_its_owner(self):
-        catalog = import_module('rouge.catalog')
+        catalog = import_module('rouge.data_ref.catalog')
         source = {'operator': 'mechanist', 'skill': 3, 'module_id': 'uniequip_002_mcnist', 'module_level': 3}
         before = deepcopy(source)
         with patch.object(catalog, 'operator_attributes', wraps=catalog.operator_attributes) as attributes, \
@@ -23,7 +23,7 @@ class SkillCultivationReviewTests(unittest.TestCase):
         self.assertEqual(source, before)
 
     def test_extended_owner_uses_one_cultivation_read_for_all_skills(self):
-        catalog = import_module('rouge.catalog')
+        catalog = import_module('rouge.data_ref.catalog')
         with patch.object(catalog, 'operator_attributes', wraps=catalog.operator_attributes) as attributes, \
                 patch.object(c, 'operator_attributes', attributes):
             result = c.skill_matrix({'operator': 'char_151_myrtle'})

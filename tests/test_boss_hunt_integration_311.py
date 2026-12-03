@@ -5,9 +5,9 @@ from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication
 
-from rouge import boss_hunt_reference as model
-from rouge.battle_view import BattlePreviewPanel
-from rouge.boss_hunt_view import PICTURES
+from rouge.data_ref import boss_hunt_reference as model
+from rouge.ui.battle_view import BattlePreviewPanel
+from rouge.ui.boss_hunt_view import PICTURES
 
 KEYS = (('ro6_b_4', 'enemy_2145_cadejo', 0), ('ro6_b_4', 'enemy_2146_cadesd', 0),
         ('ro6_b_4', 'enemy_2137_shsdgo', 0))

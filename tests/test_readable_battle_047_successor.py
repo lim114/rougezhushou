@@ -7,9 +7,10 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from rouge.battle_preview import battle_data, enemy_preview, enemy_text
-from rouge.enemy_skills import enemy_skill_reference, enemy_skill_text
-from rouge.spawn_reference import movement_reference
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import enemy_preview, enemy_text
+from rouge.data_ref.enemy_skills import enemy_skill_reference, enemy_skill_text
+from rouge.data_ref.spawn_reference import movement_reference
 from tests.test_enemy_skills_042 import fixture
 
 
@@ -43,7 +44,7 @@ class ReadableBattle047CurrentSuccessorTests(unittest.TestCase):
     def test_skill_extension_keeps_zero_null_empty_and_future_level_boundaries(self):
         data = fixture()
         original = deepcopy(data)
-        with patch('rouge.enemy_skills.skill_data', return_value=data):
+        with patch('rouge.data_ref.enemy_skills.skill_data', return_value=data):
             result = enemy_skill_reference('stage', 'enemy', 1)
             self.assertEqual([r['level'] for r in result['definitions']], [0, 1])
             self.assertIsNone(result['definitions'][1]['skills'])

@@ -1,6 +1,6 @@
 import unittest
 from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout,QPushButton
-from rouge.player_action_menu import ButtonMenu
+from rouge.ui.player_action_menu import ButtonMenu
 class ActionMenuTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.gui=QApplication.instance()or QApplication([])

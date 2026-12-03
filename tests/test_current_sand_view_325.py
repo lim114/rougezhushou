@@ -6,9 +6,9 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_sand_reference as model
-from rouge.current_sand_view import CurrentSandPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_sand_reference as model
+from rouge.ui.current_sand_view import CurrentSandPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_sand_reference_325 import clone,GOOD
 class CurrentSandView325Tests(unittest.TestCase):
     @classmethod
@@ -34,7 +34,7 @@ class CurrentSandView325Tests(unittest.TestCase):
         p=self.panel();self.values(p,GOOD);self.assertEqual(p.choice_id,'choice_ro6_end1_1');self.assertTrue(p.next_button.isEnabled());self.values(p,{'gold':49});self.assertFalse(p.next_button.isEnabled());self.assertFalse(p.follow_scene());self.assertIn('已知不符',p.player.toPlainText());self.values(p,{'gold':50,'target_marked':True});self.assertFalse(p.next_button.isEnabled());self.select(p,'choice_ro6_end1_2');self.assertTrue(p.next_button.isEnabled());self.select(p,'choice_ro6_end1_1');self.values(p,{'scope':'history'});self.assertTrue(p.next_button.isEnabled());self.assertTrue(p.follow_scene());self.assertEqual(p.scene_id,'scene_ro6_end1_1');self.assertEqual(p.choices.count(),0)
     def test_related_box_preserves_own_covenant_unknown_and_closes_on_context_change(self):
         p=self.panel();self.assertTrue(p.open_related());child=p.related_dialog;self.assertEqual(child.panel.scene_id,'scene_ro6_end2_enter');self.assertIsNone(child.panel.covenant.currentData());self.assertTrue(p.refresh_reference());self.assertTrue(child.isVisible());self.values(p,{'gold':0});self.assertFalse(child.isVisible());self.assertTrue(p.open_related());child=p.related_dialog
-        with patch('rouge.box_event_reference.locate',return_value=None):self.assertFalse(p.open_related());self.assertFalse(child.isVisible());self.assertIsNotNone(p.result)
+        with patch('rouge.data_ref.box_event_reference.locate',return_value=None):self.assertFalse(p.open_related());self.assertFalse(child.isVisible());self.assertIsNotNone(p.result)
     def test_same_source_context_and_two_nonzero_readers_kept_on_parent_refresh(self):
         p=self.panel();self.values(p,GOOD);p.resize(950,510);p.open_related();child=p.related_dialog
         for reader in(p.player,p.technical):

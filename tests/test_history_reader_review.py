@@ -4,8 +4,8 @@ from datetime import datetime
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.map_recognition import map_data
-from rouge.player_replay_nodes import node_steps,template_graph,NodeReplayPage
+from rouge.data_ref.map_prediction import map_data
+from rouge.ui.player_replay_nodes import node_steps,template_graph,NodeReplayPage
 
 def history_example():
     t=next(t for t in map_data()['templates']if t['zone_id']=='zone_1'and len(t['nodes'])>=3)
@@ -79,15 +79,15 @@ class HistoryReaderUiTests(unittest.TestCase):
     def test_statistics_page_selects_archives_once_for_both_views(self):
         from tempfile import TemporaryDirectory
         from pathlib import Path
-        from rouge.player_history_store import RunHistoryStore
-        from rouge.player_personal_statistics import PersonalStatisticsPage
-        from rouge import player_cohort_ui as ui
+        from rouge.ui.player_history_store import RunHistoryStore
+        from rouge.ui.player_personal_statistics import PersonalStatisticsPage
+        from rouge.ui import player_cohort_ui as ui
         with TemporaryDirectory()as folder:
             page=PersonalStatisticsPage(RunHistoryStore(Path(folder)));self.addCleanup(page.close)
             with patch.object(ui,'selected_records',wraps=ui.selected_records)as selection:
                 page.render();self.assertEqual(selection.call_count,1)
     def test_unrelated_history_append_does_not_rebuild_map_projection(self):
-        from rouge import player_replay_nodes as model
+        from rouge.ui import player_replay_nodes as model
         state,t,ids=history_example();page=NodeReplayPage();self.addCleanup(page.close);page.refresh(state)
         with patch.object(model,'node_steps',wraps=model.node_steps)as projection:
             page.refresh(state);state['history'].append({'kind':'resource_updated','resource':'gold','value':120});page.refresh(state)
@@ -95,7 +95,7 @@ class HistoryReaderUiTests(unittest.TestCase):
             state['history'].append({'kind':'map_position_updated','zone_id':t['zone_id'],'current':ids[-1]});page.refresh(state)
             self.assertEqual(projection.call_count,1)
     def test_cohort_selection_does_not_requalify_every_archive_for_redundant_guard(self):
-        from rouge import player_statistics_cohorts as model
+        from rouge.ui import player_statistics_cohorts as model
         from tests.test_player_statistics_cohorts_407 import record
         records=[record('a',15,'rogue_6_band_1'),record('b',0,'rogue_6_band_3'),record('a',0)]
         with patch.object(model,'cohort',wraps=model.cohort)as qualified:

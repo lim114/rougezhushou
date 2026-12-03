@@ -1,8 +1,8 @@
 import os
 import unittest
 from copy import deepcopy
-from rouge.supplemental_skills import defaults,_cultivated_stats
-from rouge.supplemental_cultivation import compare_cultivation,cultivation_defaults
+from rouge.engine.supplemental_skills import defaults,_cultivated_stats
+from rouge.engine.supplemental_cultivation import compare_cultivation,cultivation_defaults
 from tests.test_supplemental_run_141 import environment
 
 
@@ -65,7 +65,7 @@ class Cultivation148Tests(unittest.TestCase):
     def test_ui_entry_and_pending_edit_cannot_use_stale_cultivation(self):
         try:
             from PySide6.QtWidgets import QApplication
-            from rouge.supplemental_run_view import SupplementalRunDialog
+            from rouge.ui.supplemental_run_view import SupplementalRunDialog
         except ImportError:self.skipTest('Qt unavailable')
         app=QApplication.instance() or QApplication([])
         d=SupplementalRunDialog(defaults(),environment)

@@ -18,8 +18,8 @@ def main():
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from rouge import app as app_module
-    from rouge.offline_tools_view import public_payload, run_offline_query, PRODUCT_QUERIES, QUERIES
-    from rouge.regeneration_clock import source_data
+    from rouge.ui.offline_tools_view import public_payload, run_offline_query, PRODUCT_QUERIES, QUERIES
+    from rouge.data_ref.regeneration_clock import source_data
     files = {'rouge/app.py', 'rouge/calibration.py', 'rouge/offline_tools_view.py', 'rouge/information_scope.py',
         'rouge/regeneration_clock.py', 'rouge/data/regeneration-clock-source.json',
         'rouge/mechanist_explosion_math.py', 'tests/test_regeneration_clock.py', 'scripts/verify_regeneration_window_272.py'}

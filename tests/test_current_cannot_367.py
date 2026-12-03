@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json, unittest
-from rouge import current_cannot_reference as model
+from rouge.data_ref import current_cannot_reference as model
 
 
 def clone(root):

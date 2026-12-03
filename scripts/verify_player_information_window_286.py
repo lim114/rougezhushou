@@ -80,8 +80,8 @@ def main():
         import win32gui
         import win32process
         from rouge import app as app_module
-        from rouge import map_view as map_module
-        from rouge.battle_reward_planning import reward_source_text
+        from rouge.ui import map_view as map_module
+        from rouge.data_ref.battle_reward_planning import reward_source_text
         from tests.test_route_information_scope import (
             public_information_graph, REMOVED_ATTRIBUTES, REMOVED_TABS,
         )

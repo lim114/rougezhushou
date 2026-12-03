@@ -1,6 +1,7 @@
 from copy import deepcopy
 import unittest
-from rouge.calibration import panel_layers,relic_panel_diagnostics
+from rouge.engine.panel_calculation import panel_layers
+from rouge.engine.calibration import relic_panel_diagnostics
 
 def field(rows,panel,key):
     return next(row for row in rows if row['panel']==panel and row['field']==key)

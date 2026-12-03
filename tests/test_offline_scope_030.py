@@ -2,8 +2,8 @@
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
 
 
 class OfflineScopeTests(unittest.TestCase):
@@ -33,7 +33,7 @@ class OfflineScopeTests(unittest.TestCase):
             self.assertNotIn('relic_sp_events', r)
 
     def test_received_damage_and_bound_tank_sp_cannot_change_charge(self):
-        from rouge.catalog import catalog
+        from rouge.data_ref.catalog import catalog
         op = next(op for op,p in catalog()['operators'].items() if p['profession'] == 'tank')
         s = {'operator': op, 'skill': 1}
         base = calculate_damage(s)

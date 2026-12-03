@@ -2,8 +2,8 @@ from copy import deepcopy
 from unittest.mock import patch
 import unittest
 
-from rouge import catalog as data
-from rouge import cultivation_comparison as comparison
+from rouge.data_ref import catalog as data
+from rouge.engine import cultivation_comparison as comparison
 from tests.test_cultivation_comparison_140 import proposal
 
 

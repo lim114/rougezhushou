@@ -1,9 +1,10 @@
+from rouge.engine import panel_calculation
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from rouge import calibration, damage
-from rouge.timing_calibration import timing_reference
+from rouge.engine import calibration, damage
+from rouge.engine.timing_calibration import timing_reference
 
 
 class TimingPredictionReviewTests(unittest.TestCase):
@@ -23,7 +24,7 @@ class TimingPredictionReviewTests(unittest.TestCase):
 
     def test_panel_and_timing_results_keep_independent_mutable_state(self):
         scenario = {'operator': 'kaltsit', 'skill': 1, 'relic_ids': []}
-        panel = calibration.panel_layers(scenario)
+        panel = panel_calculation.panel_layers(scenario)
         timing = timing_reference(scenario)
         token = timing['context_token']
         panel['context']['scenario']['relic_ids'].append('test-only')

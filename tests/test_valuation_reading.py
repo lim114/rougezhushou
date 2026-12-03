@@ -3,7 +3,7 @@ import unittest
 import cv2
 import numpy as np
 
-from rouge.hud_resources import read_hud_resources
+from rouge.vision.hud_resources import read_hud_resources
 
 
 class ValuationReadingTests(unittest.TestCase):

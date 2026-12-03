@@ -6,11 +6,13 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QWidget,QPushButton
-from rouge.player_note_library import NoteLibrary,NoteLibraryPanel
-from rouge.player_notes import NotesDialog,content_key
-from rouge.player_reference_window import ReferenceWindow,ToolPage
-from rouge.player_compact import CompactAssistant
-from rouge.run_state import RunState
+from rouge.storage.note_library import NoteLibrary
+from rouge.ui.player_note_library import NoteLibraryPanel
+from rouge.ui.player_notes import NotesDialog
+from rouge.storage.note_store import content_key
+from rouge.ui.player_reference_window import ReferenceWindow,ToolPage
+from rouge.ui.player_compact import CompactAssistant
+from rouge.storage.run_state import RunState
 
 
 class LibraryPageTests(unittest.TestCase):
@@ -68,15 +70,15 @@ class LibraryPageTests(unittest.TestCase):
         with patch.object(p.library,'rows',side_effect=OSError('测试：目录拒绝访问')):self.assertTrue(self.owner.open_note_library())
         self.assertEqual(p.notice.text(),'测试：目录拒绝访问');self.assertEqual(p.entries.count(),0);self.assertFalse(p.open_button.isEnabled());self.assertEqual(before,{v.name:v.read_bytes()for v in self.editor.store.folder.iterdir()})
     def test_same_name_saved_stages_show_existing_canonical_mode_labels(self):
-        from rouge.player_reference_notes import note_for
-        from rouge.player_note_selector import catalogue_snapshot
+        from rouge.data_ref.note_targets import note_for
+        from rouge.ui.player_note_selector import catalogue_snapshot
         contexts=[note_for('stages',sid)for sid in ['ro6_n_1_2','ro6_e_1_2']]
         for c in contexts:self.save(c,'作战提醒')
         self.owner.open_note_library();p=self.owner.note_library
         labels={r['context']['event_id']:r['label']for r in catalogue_snapshot()['rows']if r['context'].get('event_id')in [c['event_id']for c in contexts]}
         visible=[p.entries.item(i).text()for i,r in enumerate(p.rows)if r['content']in contexts]
         self.assertEqual(set(visible),set(labels.values()));self.assertEqual(len(set(visible)),2)
-        with patch('rouge.player_note_selector.catalogue_snapshot',return_value={'rows':[],'unavailable':['固定资料']}):p.refresh()
+        with patch('rouge.ui.player_note_selector.catalogue_snapshot',return_value={'rows':[],'unavailable':['固定资料']}):p.refresh()
         self.assertEqual([p.entries.item(i).text()for i,r in enumerate(p.rows)if r['content']in contexts],[c['title']for c in contexts])
 
 

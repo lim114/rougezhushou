@@ -1,4 +1,5 @@
 """Mechanism overview is a projection of existing exact references and icons."""
+from tests.archived_imports import compile_previous
 from copy import deepcopy
 from pathlib import Path
 from types import ModuleType
@@ -6,9 +7,9 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge.enemy_overview import overview_cells
-from rouge import current_battle_reference as model
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.ui.enemy_overview import overview_cells
+from rouge.data_ref import current_battle_reference as model
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -26,12 +27,12 @@ class EnemyOverviewReviewTests(unittest.TestCase):
   lookup={e['key']:e for e in p.result['enemies']};icons={key:icon.cacheKey()for _,key,icon in p.enemy_choices.entries()}
   for item in rows:
    key=item.data(0,Qt.ItemDataRole.UserRole);self.assertEqual([item.text(i)for i in range(7)],overview_cells(lookup[key]));self.assertEqual(item.icon(0).cacheKey(),icons[key]);self.assertIsNone(lookup[key]['expected_stats'])
-  self.assertIn('不用白值',p.enemy_overview.notice.text())
+  self.assertIn('完整面板：待补齐本局修正',p.enemy_overview.notice.text())
   with patch.object(model,'picture_for_enemy',side_effect=AssertionError('reuse verified icons')):p._sync_enemy_grid()
  def test_three_exact_stage_variants_keep_own_prior_full_result_and_each_enemy_player_text(self):
-  raw=(ROOT/'research/enemy-overview-review-20261031/before-current-battle-view.py').read_bytes();prior=ModuleType('rouge._before_enemy_overview_review');prior.__package__='rouge';exec(compile(raw,'<own-prior-battle-reader>','exec'),prior.__dict__)
+  raw=(ROOT/'research/enemy-overview-review-20261031/before-current-battle-view.py').read_bytes();prior=ModuleType('rouge._before_enemy_overview_review');prior.__package__='rouge';exec(compile_previous(raw,'<own-prior-battle-reader>','exec'),prior.__dict__)
   for sid in ['ro6_n_2_6','ro6_n_5_3','ro6_e_5_3_dlc1']:
-   before=prior.CurrentBattlePanel(sid);self.addCleanup(before.close);after=self.panel(sid);self.assertEqual(before.result,after.result)
+   before=prior.CurrentBattlePanel(sid);self.addCleanup(before.close);after=self.panel(sid);self.assertEqual(before.result,after.result);after.details_toggle.setChecked(True)
    for enemy in after.result['enemies']:
     before.enemy_choices.select_value(enemy['key']);after.enemy_choices.select_value(enemy['key']);self.assertEqual(before.enemy_player.toPlainText(),after.enemy_player.toPlainText());self.assertEqual(before.enemy_key,after.enemy_key)
  def test_group_fold_is_independent_and_survives_same_source_refresh_search_and_return(self):

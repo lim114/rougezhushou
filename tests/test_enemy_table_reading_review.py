@@ -3,8 +3,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication,QHeaderView,QAbstractItemView
-from rouge.enemy_overview import overview_cells
-from rouge.current_battle_view import CurrentBattlePanel
+from rouge.ui.enemy_overview import overview_cells
+from rouge.ui.current_battle_view import CurrentBattlePanel
 
 class EnemyTableReadingReviewTests(unittest.TestCase):
  @classmethod

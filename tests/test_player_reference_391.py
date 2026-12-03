@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from rouge import public_archive as m
+from rouge.data_ref import public_archive as m
 from scripts import update_cloud_index as ci
 class PublicReferenceTests(unittest.TestCase):
  @classmethod
@@ -39,19 +39,20 @@ class PublicReferenceTests(unittest.TestCase):
 
 class MapPresentationTests(unittest.TestCase):
  def test_single_candidate_not_revealed(self):
-  from rouge.player_map import node_style
+  from rouge.ui.widgets.map_visuals import node_style
   self.assertEqual(node_style({'prediction':{'candidates':['诡意行商']}}),(None,'类型未确认','unknown'))
  def test_passed_node_keeps_original_record(self):
-  from rouge.player_map import node_style
+  from rouge.ui.widgets.map_visuals import node_style
   self.assertEqual(node_style({'observed_type':'林间空地','remembered_type':'不期而遇'}),('林间空地','已读空地','observed'))
   hidden={'observed_type':'未知的诡秘','remembered_type':'诡意行商','template_type':'秘境行商'}
   self.assertEqual(node_style(hidden),('未知的诡秘','尚未揭示','unknown'))
   self.assertEqual(node_style(hidden,include_history=True),('诡意行商','本局记录','history'))
  def test_fixed_icon_distinguished_from_observation(self):
-  from rouge.player_map import node_style
+  from rouge.ui.widgets.map_visuals import node_style
   self.assertEqual(node_style({'template_type':'羽瞰点'})[2],'template')
  def test_map_art_pins_and_sprite_rectangles(self):
-  from rouge.player_map import ART,art_manifest,ICONS
+  from rouge.vision.map_art import ART,art_manifest
+  from rouge.ui.widgets.map_visuals import ICONS
   from hashlib import sha256
   data=art_manifest()
   for row in data['sources']:self.assertEqual(sha256((ART/row['file'].split('/')[-1]).read_bytes()).hexdigest(),row['sha256'])
@@ -60,13 +61,13 @@ class MapPresentationTests(unittest.TestCase):
    self.assertGreater(row['width'],0);self.assertLessEqual(row['x']+row['width'],row['atlasWidth']);self.assertLessEqual(row['y']+row['height'],row['atlasHeight'])
 
  def test_fixed_battle_does_not_list_unrelated_events(self):
-  from rouge.player_map_reference import node_dossier
+  from rouge.ui.player_map_reference import node_dossier
   g={'nodes':[{'id':'a','row':0,'col':0,'template_type':'作战'}]};copy=deepcopy(g)
   d=node_dossier(g,'a',{})
   self.assertEqual(g,copy);self.assertEqual(d['type_candidates'],['作战']);self.assertEqual(d['rows'],[]);self.assertTrue(d['battle_rows'])
   self.assertNotIn('observed_type',g['nodes'][0])
  def test_observed_change_overrides_original_template(self):
-  from rouge.player_map_reference import node_dossier
+  from rouge.ui.player_map_reference import node_dossier
   g={'nodes':[{'id':'a','observed_type':'林间空地','template_type':'作战'}]}
   self.assertEqual(node_dossier(g,'a',{})['type_candidates'], ['林间空地'])
   self.assertNotIn('prediction',g['nodes'][0])

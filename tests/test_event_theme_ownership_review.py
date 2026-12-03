@@ -5,10 +5,11 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtCore import QCoreApplication, QEvent
 from PySide6.QtWidgets import QApplication
-from rouge import player_theme, current_event_directory, current_node_readers
-from rouge.current_event_directory_view import make_event_dialog
-from rouge.current_node_readers_view import READERS, make_dialog
-from rouge.player_map_reader import REFERENCE_STYLE
+from rouge.ui.chrome import player_theme
+from rouge.data_ref import current_event_directory, current_node_readers
+from rouge.ui.current_event_directory_view import make_event_dialog
+from rouge.ui.current_node_readers_view import READERS, make_dialog
+from rouge.ui.chrome.reference_style import REFERENCE_STYLE
 
 
 class EventThemeOwnershipTests(unittest.TestCase):

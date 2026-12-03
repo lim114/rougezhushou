@@ -2,7 +2,7 @@ from collections import Counter
 from copy import deepcopy
 from unittest.mock import patch
 import unittest
-from rouge import current_spawn_candidates as model
+from rouge.data_ref import current_spawn_candidates as model
 from tests.test_current_spawn_candidates_355 import make_current, relation_action
 
 

@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 PACK='research/p3-current-enemy-spawns-371'
 def encoded(value):return (json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode('utf8')
 def build(root=ROOT):
-    from rouge import current_battle_reference as battle
+    from rouge.data_ref import current_battle_reference as battle
     current=battle.packet()
     if current is None:raise ValueError('Pinned complete current battle source required')
     stages={};counts=Counter()

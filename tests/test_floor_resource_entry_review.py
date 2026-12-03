@@ -1,7 +1,7 @@
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.player_floor_resources import FloorResourcesPage
-from rouge.run_config import config_data
+from rouge.ui.player_floor_resources import FloorResourcesPage
+from rouge.data_ref.run_settings import config_data
 
 class FloorResourceEntryTests(unittest.TestCase):
     @classmethod

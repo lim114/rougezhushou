@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from PySide6.QtWidgets import QApplication,QWidget
 from PySide6.QtCore import Qt
-from rouge.player_compact import CompactAssistant
+from rouge.ui.player_compact import CompactAssistant
 class Compact(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.gui=QApplication.instance()or QApplication([])

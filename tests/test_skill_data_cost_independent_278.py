@@ -19,7 +19,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 ROOT = next(path for path in (HERE, *HERE.parents) if (path / 'rouge/app.py').is_file())
 sys.path.insert(0, str(ROOT))
-MODULE_FILE = ROOT / 'rouge/skill_data_cost_reference.py'
+MODULE_FILE = ROOT / 'rouge/data_ref/skill_data_cost_reference.py'
 
 SINGLE_STAGES = ('owner_read', 'character_data_read', 'skill_data_read', 'blackboard_read',
                  'modifier_read', 'sp_data_read', 'cost_copy', 'cost_decode',

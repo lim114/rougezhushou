@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.counter_badges import _candidate_matches
+from rouge.vision.counter_badges import _candidate_matches
 
 OUT = ROOT / '.cache/research/p1-counter-training-054'
 DATA = ROOT / 'rouge/data'

@@ -8,7 +8,7 @@ import json
 import unittest
 
 from PySide6.QtWidgets import QApplication
-from rouge import player_inventory as inventory, view_catalog as pictures
+from rouge.ui import player_inventory as inventory, view_catalog as pictures
 
 
 class CatalogRefreshReviewTests(unittest.TestCase):
@@ -46,7 +46,7 @@ class CatalogRefreshReviewTests(unittest.TestCase):
         self.assertEqual(panel.detail.toPlainText(), '')
 
     def test_inventory_filter_and_summary_share_the_current_held_flags(self):
-        from rouge import player_resource_facts as facts
+        from rouge.ui import player_resource_facts as facts
         identity = 'rogue_6_relic_legacy_1'
         record = {'held': True}
         panel = inventory.InventoryPanel(SimpleNamespace(state={'relics': {identity: record}}))

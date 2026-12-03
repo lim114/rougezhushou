@@ -160,8 +160,8 @@ def image_for(item):
 
 def worker(package,case,output):
     package=Path(package).resolve();sys.path.insert(0,str(package))
-    from rouge.recognition import ScreenReader
-    assert Path(sys.modules['rouge.recognition'].__file__).resolve()==package/'rouge/recognition.py'
+    from rouge.vision.recognition import ScreenReader
+    assert Path(sys.modules['rouge.vision.recognition'].__file__).resolve()==package/'rouge/recognition.py'
     reader=ScreenReader();rows=[]
     for item in case['frames']:
         image,rect=image_for(item);result=reader.read(image,client_rect=rect)

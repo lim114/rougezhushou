@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
-from rouge import current_battle_reference as battle
-from rouge import current_hanko, current_sun_boss, current_boss_documents
+from rouge.data_ref import current_battle_reference as battle
+from rouge.data_ref import current_hanko, current_sun_boss, current_boss_documents
 
 
 class DocumentPacketReuseTests(unittest.TestCase):

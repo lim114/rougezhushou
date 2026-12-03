@@ -6,9 +6,9 @@ existing fields and do not establish native client events or unknown mechanics.
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import (format_report, event_clock_reference_sections,
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import (format_report, event_clock_reference_sections,
                              reproducible_context_sections)
 from tests.test_token_full_cast_tail_111 import scenario as token_scenario, TOKEN
 

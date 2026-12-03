@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from copy import deepcopy
 import json,shutil,unittest
-from rouge import current_battle_reference as model
+from rouge.data_ref import current_battle_reference as model
 from scripts.build_current_battle_reference_314 import build
 ROOT=Path(__file__).resolve().parents[1]
 

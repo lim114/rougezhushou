@@ -1,13 +1,13 @@
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import supplemental_cultivation as model,supplemental_run as run,supplemental_skills as skills
-from rouge.catalog import CultivationInputError
+from rouge.engine import supplemental_cultivation as model,supplemental_run as run,supplemental_skills as skills
+from rouge.data_ref.catalog import CultivationInputError
 from tests.test_supplemental_run_141 import environment
 
 
 class SupplementalCultivationBoundaryTests(TestCase):
     def test_frozen_baseline_reused_only_for_same_typed_training_and_source(self):
-        from rouge.supplemental_run import run_skill_reference
+        from rouge.engine.supplemental_run import run_skill_reference
         from copy import deepcopy
         preview = skills.defaults()
         env = environment()
@@ -31,7 +31,7 @@ class SupplementalCultivationBoundaryTests(TestCase):
         self.assertEqual(opened, before)
 
     def test_strict_training_keeps_exact_integers_and_catalog_keeps_legacy_inputs(self):
-        from rouge.catalog import operator_attributes
+        from rouge.data_ref.catalog import operator_attributes
         class TrainedInt(int):
             pass
         preview = skills.defaults()

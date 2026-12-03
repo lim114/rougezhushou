@@ -5,7 +5,7 @@ from unittest.mock import patch
 import argparse,json,os,runpy,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 import player_ui_verification
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -16,10 +16,10 @@ if __name__=='__main__':
   def check(section,window,gui,require):
    from PySide6.QtCore import Qt
    from PySide6.QtTest import QTest
-   from rouge.current_map_position_view import CurrentMapPositionDialog
-   from rouge.current_action_positions_view import CurrentActionPositionsDialog
-   from rouge.player_map_reader import make_reader
-   from rouge import current_spawn_candidates as candidates
+   from rouge.ui.current_map_position_view import CurrentMapPositionDialog
+   from rouge.ui.current_action_positions_view import CurrentActionPositionsDialog
+   from rouge.ui.player_map_reader import make_reader
+   from rouge.data_ref import current_spawn_candidates as candidates
    import win32gui,win32process
    previous(section,window,gui,require)
    def save(widget,name):

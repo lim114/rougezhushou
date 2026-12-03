@@ -2,8 +2,8 @@
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.timing import AttackTimeline
+from rouge.engine.damage import calculate_damage
+from rouge.engine.timing import AttackTimeline
 
 OP='char_110_deepcl'
 TOKEN='token_10001_deepcl_tentac'

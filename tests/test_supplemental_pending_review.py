@@ -2,8 +2,8 @@ import unittest
 from copy import deepcopy
 from unittest.mock import patch
 
-from rouge import supplemental_sp as sp
-from rouge import supplemental_healing as healing
+from rouge.engine import supplemental_sp as sp
+from rouge.engine import supplemental_healing as healing
 
 
 class SupplementalPendingReviewTests(unittest.TestCase):

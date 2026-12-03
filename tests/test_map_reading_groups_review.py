@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from unittest import TestCase
 from PySide6.QtWidgets import QApplication,QTreeWidget,QTreeWidgetItem,QLineEdit,QPlainTextEdit
-from rouge.player_map import MapPanel
+from rouge.ui.player_map import MapPanel
 
 
 class ReadingGroupTests(TestCase):

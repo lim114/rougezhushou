@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
 
 def bound_files():
     names = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'rouge').glob('*.py')}
-    from rouge import current_event_directory as model, expansion_reference as version
+    from rouge.data_ref import current_event_directory as model, expansion_reference as version
     for provider in [model, version, *model.providers().values()]:
         names.add(provider.MANIFEST); names.update(json.loads((ROOT / provider.MANIFEST).read_bytes())['files'])
     names.update(('scripts/build_current_event_directory_372.py', 'scripts/verify_current_event_directory_window_372.py',
@@ -45,7 +45,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module, current_event_directory as model
+        from rouge import app as app_module; from rouge.data_ref import current_event_directory as model
         from tests.test_current_event_directory_372 import clone
         gui = QApplication([]); require(gui.platformName() == 'windows', 'actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge372-public-') as folder, ExitStack() as stack:

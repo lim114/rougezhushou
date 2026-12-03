@@ -13,7 +13,7 @@ CANONICAL='scripts/verify_current_region_resources_window_359.py'
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_region_reference as model,expansion_reference as version
+    from rouge.data_ref import current_region_reference as model,expansion_reference as version
     for provider in(model,version):
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
     names.update((CANONICAL,'scripts/verify_full_available.py','tests/test_current_regions_359.py','tests/test_current_region_view_359.py'))
@@ -46,7 +46,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_region_reference as model
+        from rouge import app as app_module; from rouge.data_ref import current_region_reference as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge359-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

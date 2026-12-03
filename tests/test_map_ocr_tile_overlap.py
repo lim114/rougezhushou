@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from rouge.recognition import refine_map_texts
+from rouge.vision.recognition import refine_map_texts
 
 
 class MapTileOverlapTests(unittest.TestCase):

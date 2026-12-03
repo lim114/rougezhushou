@@ -4,9 +4,10 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor, QTextTable
 from PySide6.QtWidgets import QApplication
-from rouge.player_note_preview import NotePreview
-from rouge.player_note_library import NoteLibrary, NoteLibraryPanel
-from rouge.player_notes import NoteStore, content_key
+from rouge.ui.player_note_preview import NotePreview
+from rouge.storage.note_library import NoteLibrary
+from rouge.ui.player_note_library import NoteLibraryPanel
+from rouge.storage.note_store import NoteStore, content_key
 
 
 class NotebookRenderingTests(unittest.TestCase):

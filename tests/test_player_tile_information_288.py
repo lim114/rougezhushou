@@ -1,7 +1,7 @@
 """Readable declared tile information keeps unknown placement and map scope."""
 from copy import deepcopy
 import unittest
-from rouge.player_tile_information import tile_information_text
+from rouge.ui.player_tile_information import tile_information_text
 
 
 class PlayerTileInformation288Tests(unittest.TestCase):

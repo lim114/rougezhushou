@@ -2,8 +2,8 @@
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.deployment import native_deployment_cost
+from rouge.engine.damage import calculate_damage
+from rouge.engine.deployment import native_deployment_cost
 
 BIND='rogue_6_relic_fight_11'
 IRON='rogue_6_relic_book_3'

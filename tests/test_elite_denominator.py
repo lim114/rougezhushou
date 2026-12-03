@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 import cv2
 import numpy as np
-from rouge import elite_recognition as model
+from rouge.vision import elite_recognition as model
 
 
 class EliteDenominatorTests(unittest.TestCase):

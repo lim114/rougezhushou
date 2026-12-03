@@ -1,7 +1,7 @@
 import unittest
 from tempfile import TemporaryDirectory
 from pathlib import Path
-from rouge.player_notes import NoteStore,content_key
+from rouge.storage.note_store import NoteStore,content_key
 class Notes(unittest.TestCase):
  def test_explicit_local_markdown(self):
   with TemporaryDirectory()as f:

@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from copy import deepcopy
 import json,subprocess,sys,unittest
-from rouge import current_named_reward_origins as model,current_reward_origins as unified
+from rouge.data_ref import current_named_reward_origins as model,current_reward_origins as unified
 def clone(root):
     names={model.MANIFEST,*json.loads((model.ROOT/model.MANIFEST).read_bytes())['files']}
     for name in names:

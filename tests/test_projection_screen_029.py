@@ -5,7 +5,7 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge import relic_recognition as icons
+from rouge.vision import relic_recognition as icons
 
 
 def screen(image):

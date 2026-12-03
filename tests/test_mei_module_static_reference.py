@@ -1,10 +1,10 @@
 import copy,json,unittest
 from pathlib import Path
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.damage_budget import damage_sources
-from rouge.mei_module_static_reference import FLAG,MOTION,qualification,rule
-from rouge.reporting import format_report
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.damage_budget import damage_sources
+from rouge.engine.mei_module_static_reference import FLAG,MOTION,qualification,rule
+from rouge.engine.reporting import format_report
 
 def scenario(skill=1,stage=1,**extra):
     return {'operator':'char_133_mm','skill':skill,'skill_rank':10,'elite':2,'level':40,

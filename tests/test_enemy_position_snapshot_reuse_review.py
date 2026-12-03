@@ -1,7 +1,7 @@
 from copy import deepcopy
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import current_enemy_spawns as model,current_action_positions as actions,current_map_position as positions
+from rouge.data_ref import current_enemy_spawns as model,current_action_positions as actions,current_map_position as positions
 
 
 class EnemyPositionSnapshotReuseTests(TestCase):

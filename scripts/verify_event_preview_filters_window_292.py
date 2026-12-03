@@ -66,7 +66,7 @@ def main():
         from PySide6.QtWidgets import QApplication
         import win32gui,win32process
         from rouge import app as app_module
-        from rouge import node_catalog as catalog
+        from rouge.data_ref import node_catalog as catalog
         before=bound_files();gui=QApplication([]);qpa=gui.platformName()
         require(qpa=='windows','native_windows_QPA')
         class PublicWindow(app_module.MainWindow):

@@ -7,10 +7,10 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge.player_resource_facts import inventory_summary, resource_rows
-from rouge.player_resource_strip import ResourceStrip
-from rouge.player_overview import overview_facts
-from rouge.run_state import RunState
+from rouge.ui.player_resource_facts import inventory_summary, resource_rows
+from rouge.ui.player_resource_strip import ResourceStrip
+from rouge.ui.player_overview import overview_facts
+from rouge.storage.run_state import RunState
 
 
 def fixture():

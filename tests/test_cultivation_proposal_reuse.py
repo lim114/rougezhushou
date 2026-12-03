@@ -3,14 +3,14 @@ from importlib import import_module
 import unittest
 from unittest.mock import patch
 
-from rouge import cultivation_comparison as comparison
+from rouge.engine import cultivation_comparison as comparison
 from tests.test_cultivation_comparison_140 import proposal
 
 
 class CultivationProposalReuseTests(unittest.TestCase):
     def test_strict_trust_is_checked_once_and_does_not_enter_legacy_validation(self):
         import math
-        catalog = import_module('rouge.catalog')
+        catalog = import_module('rouge.data_ref.catalog')
         with patch.object(catalog, 'math', wraps=math) as numeric:
             comparison.compare_cultivation({'operator':'char_141_nights'}, {'proposals':[proposal('方案',trust=45)]})
             numeric.isfinite.assert_not_called()
@@ -18,7 +18,7 @@ class CultivationProposalReuseTests(unittest.TestCase):
             numeric.isfinite.assert_called_once_with(45)
 
     def test_skill_calculation_reuses_each_proposals_validated_attributes(self):
-        catalog = import_module('rouge.catalog')
+        catalog = import_module('rouge.data_ref.catalog')
         scenario = {'operator': 'mechanist', 'skill': 3, 'skill_rank': 7,
                     'relic_ids': ['rogue_6_relic_legacy_16']}
         preview = {'proposals': [proposal('低培养', elite=2, level=1, trust=0),

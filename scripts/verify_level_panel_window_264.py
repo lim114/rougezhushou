@@ -15,8 +15,8 @@ def main():
     args = parser.parse_args()
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
-    from rouge.calibration import panel_layers
-    from rouge.paired_calibration_view import PairedCalibrationPanel
+    from rouge.engine.panel_calculation import panel_layers
+    from rouge.ui.paired_calibration_view import PairedCalibrationPanel
     app = QApplication([])
     panel = PairedCalibrationPanel()
     panel.setWindowTitle('第264节 · 等级面板偏差测试（公共声明）')

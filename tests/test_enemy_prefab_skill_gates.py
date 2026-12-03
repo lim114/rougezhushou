@@ -4,12 +4,12 @@ import importlib.util,json,time,unittest
 from pathlib import Path
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.enemy_prefab_skill_gates import prefab_data,prefab_key_reference,prefab_skill_reference,prefab_skill_text,SCOPE
-from rouge.enemy_skills import enemy_skill_reference,enemy_skill_text,skill_data
-from rouge.enemy_skill_resources import initial_skill_resource_reference,SCOPE as SP_SCOPE
-from rouge.battle_view import BattlePreviewPanel
-from rouge.offline_tools_view import OfflineToolsPanel,run_offline_query
-from rouge.deployment import _Q32,_fp
+from rouge.data_ref.enemy_prefab_skill_gates import prefab_data,prefab_key_reference,prefab_skill_reference,prefab_skill_text,SCOPE
+from rouge.data_ref.enemy_skills import enemy_skill_reference,enemy_skill_text,skill_data
+from rouge.data_ref.enemy_skill_resources import initial_skill_resource_reference,SCOPE as SP_SCOPE
+from rouge.ui.battle_view import BattlePreviewPanel
+from rouge.ui.offline_tools_view import OfflineToolsPanel,run_offline_query
+from rouge.core.numeric import _Q32,_fp
 
 def plan(requests,**values):return {'scope':SCOPE,'requests':requests,**values}
 def fixed(plan_value=None):return enemy_skill_reference('ro6_duel_1','enemy_1320_wdrrl_2',0,prefab_gate_plan=plan_value)
@@ -89,7 +89,7 @@ class EnemyPrefabSkillGateTests(unittest.TestCase):
             (-1,8,8,'source_data_negative_override'),(16777217,8,16777216,'prefab_nonnegative_override')):
             component['initial_cooldown_override']=override
             source['compiled_configuration']['configuration']['skills'][0]['initCooldown']=source_cd
-            with patch('rouge.enemy_prefab_skill_gates.prefab_data',return_value=table):
+            with patch('rouge.data_ref.enemy_prefab_skill_gates.prefab_data',return_value=table):
                 result=prefab_skill_reference('ro6_duel_1','enemy_1320_wdrrl_2',0,source)
             row=result['skills'][0]
             self.assertEqual(row['initial_cooldown_branch'],branch)
@@ -100,7 +100,7 @@ class EnemyPrefabSkillGateTests(unittest.TestCase):
         base=fixed();table=deepcopy(prefab_data());component=table['prefabs']['enemy_1320_wdrrl_2']['skills'][0]
         for limit,passes in ((-1,True),(0,False),(1,True)):
             component['max_trigger_time']=limit
-            with patch('rouge.enemy_prefab_skill_gates.prefab_data',return_value=table):
+            with patch('rouge.data_ref.enemy_prefab_skill_gates.prefab_data',return_value=table):
                 r=prefab_skill_reference('ro6_duel_1','enemy_1320_wdrrl_2',0,base)
             self.assertEqual(r['skills'][0]['initial_count_gate_pass'],passes)
             self.assertEqual(r['skills'][0]['unlimited_by_this_counter'],limit<0)
@@ -138,18 +138,18 @@ class EnemyPrefabSkillGateTests(unittest.TestCase):
         self.assertEqual(fixed()['prefab_skill_gates']['skills'][0]['maximum_trigger_time_reference'],1)
 
     def test_prefab_identity_uses_defined_data_not_db_id_or_stage_alias(self):
-        from rouge.enemy_panel import panel_data
+        from rouge.data_ref.enemy_data import panel_data
         r=enemy_skill_reference('ro6_n_2_3','enemy_2133_shdopl_lancer',0)['prefab_skill_gates']
         self.assertEqual(r['prefab_key_reference']['key'],'enemy_2133_shdopl')
         self.assertFalse(r['prefab_key_reference']['alias_used_as_prefab_key'])
         self.assertEqual(r['state'],'unavailable_fixed_prefab')
         data=deepcopy(prefab_data());records=data['database_prefab_keys']['enemy_1320_wdrrl_2']
         records['0']={'defined':False,'value':'enemy_1320_wdrrl_2'}
-        with patch('rouge.enemy_prefab_skill_gates.prefab_data',return_value=data):
+        with patch('rouge.data_ref.enemy_prefab_skill_gates.prefab_data',return_value=data):
             reference=prefab_key_reference('ro6_duel_1','enemy_1320_wdrrl_2',0,fixed())
         self.assertFalse(reference['known']);self.assertIsNone(reference['key'])
         records['0']={'defined':True,'value':None}
-        with patch('rouge.enemy_prefab_skill_gates.prefab_data',return_value=data):
+        with patch('rouge.data_ref.enemy_prefab_skill_gates.prefab_data',return_value=data):
             result=prefab_skill_reference('ro6_duel_1','enemy_1320_wdrrl_2',0,fixed())
         self.assertTrue(result['prefab_key_reference']['known']);self.assertIsNone(result['prefab_key_reference']['key'])
         self.assertEqual(result['state'],'unavailable_fixed_prefab')
@@ -157,11 +157,11 @@ class EnemyPrefabSkillGateTests(unittest.TestCase):
     def test_prefab_key_null_defined_and_higher_level_boundaries_do_not_borrow_future(self):
         base=fixed();data=deepcopy(prefab_data());records=data['database_prefab_keys']['enemy_1320_wdrrl_2']
         records['1']={'defined':True,'value':'higher_level_resource'}
-        with patch('rouge.enemy_prefab_skill_gates.prefab_data',return_value=data):
+        with patch('rouge.data_ref.enemy_prefab_skill_gates.prefab_data',return_value=data):
             r=prefab_key_reference('ro6_duel_1','enemy_1320_wdrrl_2',0,base)
         self.assertEqual(r['key'],'enemy_1320_wdrrl_2')
         records['0']={'defined':False,'value':None}
-        with patch('rouge.enemy_prefab_skill_gates.prefab_data',return_value=data):
+        with patch('rouge.data_ref.enemy_prefab_skill_gates.prefab_data',return_value=data):
             r=prefab_key_reference('ro6_duel_1','enemy_1320_wdrrl_2',0,base)
         self.assertFalse(r['known'])
 

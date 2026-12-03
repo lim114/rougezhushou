@@ -13,8 +13,8 @@ from PySide6.QtGui import QTextCursor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from rouge import ritual_weakening as results
-from rouge.ritual_weakening_view import RitualWeakeningPanel
+from rouge.data_ref import ritual_weakening as results
+from rouge.ui.ritual_weakening_view import RitualWeakeningPanel
 
 
 EVENT = 'community_group_032'
@@ -245,7 +245,7 @@ class RitualWeakeningViewTests(unittest.TestCase):
 
     def test_battle_source_initialization_failure_clears_half_built_window_then_manual_retry(self):
         self.choose()
-        with patch('rouge.battle_view.BattlePreviewPanel', side_effect=OSError('public battle dependency missing')):
+        with patch('rouge.ui.battle_view.BattlePreviewPanel', side_effect=OSError('public battle dependency missing')):
             self.assertIs(self.panel.open_related_stage(), False)
             self.assert_cleared()
         self.panel.refresh_reference()

@@ -16,8 +16,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.battle_preview import battle_data, DATA
-from rouge.map_projection import grid_digest
+from rouge.data_ref.battle_data import battle_data, DATA
+from rouge.data_ref.map_geometry import grid_digest
 from scripts.map_fit_replay import verify_fit_replay, canonical_inverse
 
 BASE = ROOT / 'research/p3-map-ground-current'

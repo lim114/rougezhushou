@@ -3,7 +3,7 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from rouge import current_named_reward_origins as model
+from rouge.data_ref import current_named_reward_origins as model
 
 
 class NamedRewardSourceReuseTests(unittest.TestCase):

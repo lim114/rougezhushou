@@ -5,8 +5,8 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import battle_event_references as events, stage_entry_reference as configuration
-from rouge.battle_entry_reference_view import BattleEntryReferencePanel
+from rouge.data_ref import battle_event_references as events, stage_entry_reference as configuration
+from rouge.ui.battle_entry_reference_view import BattleEntryReferencePanel
 
 STAGES=('ro6_t_1','ro6_t_2','ro6_t_3','ro6_t_4','ro6_t_5','ro6_e_t_3','ro6_e_t_4','ro6_e_t_5')
 

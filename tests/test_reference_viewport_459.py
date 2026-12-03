@@ -3,7 +3,7 @@ import unittest
 from PySide6.QtCore import QSize
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QVBoxLayout
-from rouge.player_reference_window import ReferenceWindow, ToolPage
+from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
 
 
 class ReferenceViewportTests(unittest.TestCase):

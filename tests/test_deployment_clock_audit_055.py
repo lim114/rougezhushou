@@ -8,9 +8,9 @@ import copy
 import math
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.timing import AttackTimeline, periodic_charge_seconds, wine_events
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.timing import AttackTimeline, periodic_charge_seconds, wine_events
 
 
 THERAPY = ['rogue_6_relic_legacy_105', 'rogue_6_relic_legacy_106']

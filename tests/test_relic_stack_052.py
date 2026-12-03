@@ -9,8 +9,8 @@ Independent same-key FINAL_SCALER instances are proved in
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 COFFEE = 'rogue_6_relic_fight_25'
 DRAGON = 'rogue_6_start_3'

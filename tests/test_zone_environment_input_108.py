@@ -10,11 +10,11 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rouge.battle_preview import enemy_preview
-from rouge.damage import calculate_damage
-from rouge.run_config import config_data
-from rouge.run_modifiers import prepare_run
-from rouge.run_state import RunState
+from rouge.engine.battle_preview import enemy_preview
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.run_settings import config_data
+from rouge.engine.run_modifiers import prepare_run
+from rouge.storage.run_state import RunState
 
 
 BASE = {'operator': 'mechanist', 'skill': 1, 'elite': 2, 'level': 90,

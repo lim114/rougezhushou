@@ -5,10 +5,10 @@ from PySide6.QtCore import QRect,QPoint,QSize,Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication,QWidget,QComboBox
 from PySide6.QtTest import QTest,QSignalSpy
-from rouge.player_game_binding import outside_position
-from rouge.player_compact import CompactAssistant
-from rouge.branch_choice import BranchChoice
-from rouge.current_enemy_spawns_view import CurrentEnemySpawnsPanel
+from rouge.ui.player_game_binding import outside_position
+from rouge.ui.player_compact import CompactAssistant
+from rouge.ui.branch_choice import BranchChoice
+from rouge.ui.current_enemy_spawns_view import CurrentEnemySpawnsPanel
 
 
 class PlayerUrgentExperienceTests(unittest.TestCase):
@@ -59,14 +59,14 @@ class PlayerUrgentExperienceTests(unittest.TestCase):
     def test_timestamp_refresh_preserves_enemy_forecast_and_open_selection(self):
         from copy import deepcopy
         from unittest.mock import patch
-        from rouge.current_battle_view import CurrentBattlePanel
-        from rouge.current_enemy_forecast import forecasts
+        from rouge.ui.current_battle_view import CurrentBattlePanel
+        from rouge.engine.current_enemy_forecast import forecasts
         panel=CurrentBattlePanel('ro6_n_1_1');self.addCleanup(panel.close)
         config={'difficulty':{'value':15,'captured_at':1},'zone':{'id':'zone_1','captured_at':1}}
         panel.set_context(config);numbers=deepcopy(panel.enemy_forecasts)
         panel.show();panel.enemy_combo.showPopup();self.app.processEvents()
         resets=QSignalSpy(panel.enemy_combo.model().modelReset)
-        with patch('rouge.current_enemy_forecast.forecasts',wraps=forecasts)as compute:
+        with patch('rouge.engine.current_enemy_forecast.forecasts',wraps=forecasts)as compute:
             for i in range(2,12):
                 updated=deepcopy(config)
                 for row in updated.values():row['captured_at']=i

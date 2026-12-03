@@ -17,7 +17,7 @@ from unittest.mock import patch
 import numpy as np
 from PySide6.QtWidgets import QApplication
 import rouge.app as module
-from rouge.run_state import RunState
+from rouge.storage.run_state import RunState
 
 
 class NewRunCaptureView112Tests(unittest.TestCase):

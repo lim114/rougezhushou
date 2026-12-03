@@ -1,8 +1,8 @@
 """Current complete player output permits only source-supported note edits."""
 from copy import deepcopy
 import re,unittest
-from rouge import node_catalog,choice_annotations
-from rouge.player_node_information import node_information_text,_plain
+from rouge.data_ref import node_catalog,choice_annotations
+from rouge.ui.player_node_information import node_information_text,_plain
 from tests.player_presentation_legacy_307 import legacy_node_information_text
 
 NEW_TEN=((8,0,1),(14,2,0),(15,2,0),(16,8,0),(17,6,0),(23,1,0),(23,6,0),(23,9,1),(23,11,0),(31,0,1))

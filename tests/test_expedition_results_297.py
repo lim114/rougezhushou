@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge import expedition_results as model
+from rouge.data_ref import expedition_results as model
 
 
 class ExpeditionResultsTests(unittest.TestCase):

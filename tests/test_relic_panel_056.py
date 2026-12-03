@@ -1,8 +1,8 @@
 """Independent, fixed-data rune-vs-battle modifier regression examples."""
 import unittest
 import struct
-from rouge.damage import calculate_damage
-from rouge.catalog import operator_attributes, catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.catalog import operator_attributes, catalog
 
 
 def rune_integer(base, multiplier):
@@ -91,7 +91,7 @@ class RelicPanelTests(unittest.TestCase):
         self.assertAlmostEqual(r['estimate']['base_stats']['hp'], 2120 * .6 * 1.25)
 
     def test_redeploy_rune_precedes_flat_self_talent(self):
-        from rouge.relics import mechanics
+        from rouge.data_ref.relic_matching import mechanics
         rid = next(k for k, v in mechanics()['relics'].items() if any(
             e['kind'] == 'redeploy_delta' and e['value'] == -.5 for e in v['effects']))
         r = calculate_damage({'operator': 'char_1048_orchd2', 'skill': 2,
@@ -146,7 +146,7 @@ class RelicPanelTests(unittest.TestCase):
         self.assertEqual(r['estimate']['skill']['duration_seconds'], base['estimate']['skill']['duration_seconds'])
 
     def test_verified_squad_rune_adds_with_relic_before_talent(self):
-        from rouge.run_config import config_data
+        from rouge.data_ref.run_settings import config_data
         squad = next(v for v in config_data()['squads'].values() if any(
             b['key'] == 'char_attribute_mul' and any(x['key'] == 'atk' and x['value'] for x in b['blackboard'])
             for b in v['buffs']))

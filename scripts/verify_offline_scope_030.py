@@ -8,10 +8,10 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.offline_scope import partition,scope_counts
-from rouge.relics import mechanics
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.offline_scope import partition,scope_counts
+from rouge.data_ref.relic_matching import mechanics
 
 NAMES=['tests.test_offline_scope_030','tests.test_damage','tests.test_timing','tests.test_relics',
     'tests.test_relic_extension','tests.test_relic_conditions_022','tests.test_relic_events_022',

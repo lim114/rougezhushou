@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
 
-from rouge.ling_fusion_reference import (ling_fusion_reference,
+from rouge.data_ref.ling_fusion_reference import (ling_fusion_reference,
     format_ling_fusion_reference, fusion_source)
 
 
@@ -83,7 +83,7 @@ class LingFusionViewTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_ling_only_options_recompute_and_invalidate_without_modifying_training(self):
-        from rouge.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
+        from rouge.ui.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
         window = SupplementalTokenModuleDialog('char_2023_ling', TRAINING)
         try:
             window.show(); self.app.processEvents()
@@ -108,7 +108,7 @@ class LingFusionViewTests(unittest.TestCase):
             window.close(); window.deleteLater(); self.app.processEvents()
 
     def test_magallan_has_no_ling_form_or_skill_options(self):
-        from rouge.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
+        from rouge.ui.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
         window = SupplementalTokenModuleDialog('char_248_mgllan', TRAINING)
         try:
             self.assertFalse(hasattr(window, 'ling_rank'))

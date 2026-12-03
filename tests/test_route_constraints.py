@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from rouge.route_constraints import constrained_routes
+from rouge.engine.route_constraints import constrained_routes
 
 
 def graph():

@@ -2,8 +2,8 @@
 import json,hashlib,sys,time
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root))
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
 
 dbfile=root/'.cache/game-data/levels/enemydata/enemy_database.json'
 database=json.loads(dbfile.read_text(encoding='utf-8'))

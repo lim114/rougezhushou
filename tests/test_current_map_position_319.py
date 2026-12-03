@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,shutil,unittest
-from rouge import current_map_position as model
+from rouge.data_ref import current_map_position as model
 from scripts.build_current_map_position_319 import build,GEOMETRY_KEYS
 ROOT=Path(__file__).resolve().parents[1]
 

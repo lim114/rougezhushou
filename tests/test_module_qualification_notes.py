@@ -1,10 +1,10 @@
 import copy
 import unittest
 
-from rouge.catalog import catalog, operator_attributes
-from rouge.damage import calculate_damage
-from rouge.operator_engine import selected_talents
-from rouge.reporting import format_report
+from rouge.data_ref.catalog import catalog, operator_attributes
+from rouge.engine.damage import calculate_damage
+from rouge.engine.operator_engine import selected_talents
+from rouge.engine.reporting import format_report
 
 
 LOCKED_NOTE = '所选模组未满足当前精英阶段或等级门槛，本次未计模组基础属性与能力覆盖。'

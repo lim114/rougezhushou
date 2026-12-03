@@ -5,8 +5,8 @@ from unittest.mock import patch
 import json,shutil,unittest
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_reward_reference as model
-from rouge.current_reward_view import CurrentRewardPanel
+from rouge.data_ref import current_reward_reference as model
+from rouge.ui.current_reward_view import CurrentRewardPanel
 ROOT=Path(__file__).resolve().parents[1]
 
 class CurrentRewardView315Tests(unittest.TestCase):

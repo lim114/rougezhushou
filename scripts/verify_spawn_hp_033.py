@@ -6,10 +6,10 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_offline_scope_030 import NAMES,output
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
-from rouge.offline_scope import scope_counts
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import scope_counts
 from tests.test_spawn_hp_033 import scenario,target,COFFEE,PICTURE,FIRE,DRAGON
 
 FILES=('rouge/relics.py','rouge/run_modifiers.py','rouge/reporting.py','rouge/app.py',
@@ -43,7 +43,7 @@ def main():
                         manual=calculate_damage({**s,'effects':[{'kind':'attack_pct','value':.3,'target_scope':'all_units'},
                             {'kind':'hp_pct','value':.3,'target_scope':'all_units'}]})
                         actual=calculate_damage({**s,'relic_ids':[COFFEE]})
-                        with patch('rouge.relics.prepare',previous.prepare),patch('rouge.relics.finish',previous.finish):
+                        with patch('rouge.engine.relics.prepare',previous.prepare),patch('rouge.engine.relics.finish',previous.finish):
                             older=calculate_damage({**s,'relic_ids':[COFFEE]})
                         # The previous implementation also records token modifier
                         # provenance; direct test effects lack that display record.

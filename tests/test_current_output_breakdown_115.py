@@ -7,9 +7,9 @@ records only to check presentation and unknown preservation, not game results.
 from copy import deepcopy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import current_output_breakdown_sections, format_report
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import current_output_breakdown_sections, format_report
 
 
 def request(operator,skill=1,mode='frames',**extra):

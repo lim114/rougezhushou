@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from rouge import current_hanko as model
+from rouge.data_ref import current_hanko as model
 
 
 class HankoCardReuseTests(unittest.TestCase):

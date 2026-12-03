@@ -7,8 +7,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_relic_ui_025 import OfflineWindow,module,QApplication
 from PySide6.QtGui import QFontDatabase,QFont
-from rouge.battle_preview import battle_data
-from rouge.enemy_skills import enemy_skill_reference
+from rouge.data_ref.battle_data import battle_data
+from rouge.data_ref.enemy_skills import enemy_skill_reference
 
 
 def main():

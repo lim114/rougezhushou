@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from rouge.manual_scenario import parse_preview_object
+from rouge.data_ref.manual_scenario import parse_preview_object
 
 
 class ManualScenario120Tests(unittest.TestCase):

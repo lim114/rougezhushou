@@ -2,7 +2,7 @@ from copy import deepcopy
 from tests import test_batch185_mainwindow as setup_module
 import unittest
 from PySide6.QtCore import Qt
-from rouge.current_settlement_modes_view import CurrentSettlementModesPanel
+from rouge.ui.current_settlement_modes_view import CurrentSettlementModesPanel
 
 class CurrentSettlementIntegration318Tests(unittest.TestCase):
     setUpClass=classmethod(setup_module.Batch185WindowTests.setUpClass.__func__)

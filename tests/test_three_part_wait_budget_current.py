@@ -4,11 +4,11 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge.animation_reference import choices,descriptor,three_part_profile
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.three_part_wait import fixed_wait_ticks,project_wait_budget
-from rouge.timing import AttackTimeline
+from rouge.data_ref.animation_reference import choices,descriptor,three_part_profile
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.three_part_wait import fixed_wait_ticks,project_wait_budget
+from rouge.engine.timing import AttackTimeline
 
 
 class ThreePartWaitBudgetCurrentTests(unittest.TestCase):
@@ -193,7 +193,7 @@ class ThreePartWaitBudgetCurrentTests(unittest.TestCase):
         for scenario in [{'operator':'kaltsit','skill':1},{'operator':'silverash','skill':3},
                          {'operator':'mechanist','skill':2,'shield_break_count':2}]:
             before=calculate_damage(scenario)
-            with patch('rouge.three_part_wait.project_wait_budget',side_effect=AssertionError('must not auto select')):
+            with patch('rouge.engine.three_part_wait.project_wait_budget',side_effect=AssertionError('must not auto select')):
                 self.assertEqual(calculate_damage(scenario),before)
 
     def test_normal_recharge_reference_is_scoped_and_continuous_mode_does_not_fake_frame_waits(self):

@@ -1,9 +1,9 @@
 import copy
 import unittest
 
-from rouge.catalog import catalog, operator_attributes
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.data_ref.catalog import catalog, operator_attributes
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 OP = 'char_1048_orchd2'
 MODULE = 'uniequip_002_orchd2'

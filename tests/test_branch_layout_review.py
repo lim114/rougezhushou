@@ -2,7 +2,7 @@
 from PySide6.QtGui import QFont, QIcon
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QComboBox, QStyleOptionComboBox, QStyle
 import unittest
-from rouge.branch_choice import BranchChoice
+from rouge.ui.branch_choice import BranchChoice
 
 
 class BranchLayoutReviewTests(unittest.TestCase):
@@ -101,7 +101,7 @@ class BranchLayoutReviewTests(unittest.TestCase):
         self.readable_label(control)
 
     def test_real_player_battle_reader_retains_reward_source_across_resizing(self):
-        from rouge.player_map_reader import make_reader
+        from rouge.ui.player_map_reader import make_reader
         dialog = make_reader('battle', {'id': 'ro6_n_2_6', 'title': '公开固定作战'}, None)
         self.assertIsNotNone(dialog)
         self.addCleanup(dialog.close)

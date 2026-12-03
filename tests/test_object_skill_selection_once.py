@@ -1,6 +1,6 @@
 from collections import Counter
 import unittest
-from rouge import current_stage_objects as model
+from rouge.data_ref import current_stage_objects as model
 
 
 class TrackedDeclaration(dict):

@@ -2,7 +2,7 @@ from rouge.data_ref.knowledge_store import source_validation
 import json
 import unittest
 from unittest.mock import patch
-from rouge import current_route_itinerary as model
+from rouge.data_ref import current_route_itinerary as model
 
 
 class RouteItineraryErrorBoundaryTests(unittest.TestCase):

@@ -2,8 +2,8 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_battle_reference as model
-from rouge.current_battle_view import CurrentBattlePanel
+from rouge.data_ref import current_battle_reference as model
+from rouge.ui.current_battle_view import CurrentBattlePanel
 
 
 class CurrentEnemyTraitsView351Tests(unittest.TestCase):

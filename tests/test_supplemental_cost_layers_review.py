@@ -2,9 +2,9 @@ from collections import Counter
 from unittest.mock import patch
 import unittest
 
-from rouge import supplemental_cost as cost
-from rouge.supplemental_run import run_skill_reference
-from rouge.supplemental_skills import defaults
+from rouge.engine import supplemental_cost as cost
+from rouge.engine.supplemental_run import run_skill_reference
+from rouge.engine.supplemental_skills import defaults
 from tests.test_supplemental_run_141 import environment
 
 

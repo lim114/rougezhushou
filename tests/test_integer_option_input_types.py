@@ -8,10 +8,10 @@ import json
 import re
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.operator_options import OPTIONS
-from rouge.relics import mechanics
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.operator_options import OPTIONS
+from rouge.data_ref.relic_matching import mechanics
 
 
 FIELDS = {'summon_count', 'casts_used', 'slash_kills', 'amiya_slash_kills',

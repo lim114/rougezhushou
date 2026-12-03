@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_relic_ui_025 import OfflineWindow,module,QApplication,Qt
-from rouge.reporting import format_report
+from rouge.engine.reporting import format_report
 
 
 def source_hashes():
@@ -91,8 +91,8 @@ def main():
             assert '河谷祭祈' not in text
             checks.append({'scope':'unheld_river_reference_absent'})
             from unittest.mock import patch
-            from rouge.damage import _prepare_damage, _evaluate_damage
-            from rouge.relic_attributes import _apply_selected_runes
+            from rouge.engine.damage import _prepare_damage, _evaluate_damage
+            from rouge.engine.relic_attributes import _apply_selected_runes
             for op,skill,ordinary,rune,ids,base,active in (
                 ('kaltsit',1,-100,None,set(),20,50),
                 ('kaltsit',2,30,-200,set(),50,50),

@@ -21,7 +21,7 @@ import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.visual_recognition import VisualReader
+from rouge.vision.visual_recognition import VisualReader
 
 
 def sha(path):

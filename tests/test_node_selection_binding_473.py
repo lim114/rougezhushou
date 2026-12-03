@@ -4,8 +4,8 @@ import unittest
 import cv2
 import numpy as np
 
-from rouge.node_events import annotate_map_content, mark_selected_node
-from rouge.player_game_map import battle_targets
+from rouge.vision.node_events import annotate_map_content, mark_selected_node
+from rouge.ui.player_game_map import battle_targets
 
 
 class SelectionGeometryTests(unittest.TestCase):

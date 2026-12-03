@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_map_position_view as maps
-from rouge import current_sun_boss_view as sun, current_boss_documents_view as boss
+from rouge.ui import current_map_position_view as maps
+from rouge.ui import current_sun_boss_view as sun, current_boss_documents_view as boss
 
 
 class DocumentMapChildReuseTests(unittest.TestCase):

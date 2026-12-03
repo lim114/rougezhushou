@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 import json
-from rouge import current_event_directory as model
+from rouge.data_ref import current_event_directory as model
 
 
 def clone(folder):

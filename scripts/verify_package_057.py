@@ -37,8 +37,8 @@ def main():
             code="""import json
 from pathlib import Path
 import rouge
-from rouge.page_features import PageFeatureRouter
-from rouge.visual_recognition import VisualReader
+from rouge.vision.page_features import PageFeatureRouter
+from rouge.vision.visual_recognition import VisualReader
 assert Path(rouge.__file__).resolve().is_relative_to(Path.cwd())
 a=PageFeatureRouter(); b=VisualReader(cache_enabled=False)
 assert a._plan_cache is None and b.cache_enabled is False

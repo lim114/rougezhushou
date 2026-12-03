@@ -3,8 +3,8 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
-from rouge import current_cannot_reference as model
-from rouge.current_cannot_view import CurrentCannotPanel,CurrentCannotDialog
+from rouge.data_ref import current_cannot_reference as model
+from rouge.ui.current_cannot_view import CurrentCannotPanel,CurrentCannotDialog
 
 
 class CurrentCannotView367Tests(unittest.TestCase):

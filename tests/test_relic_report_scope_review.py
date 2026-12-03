@@ -1,11 +1,12 @@
 """Unknown relic effects must qualify the default report, without changing math."""
+from tests.archived_imports import compile_previous
 from copy import deepcopy
 from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
 import unittest
 
-from rouge import damage, reporting
+from rouge.engine import damage, reporting
 from tests import test_state_calculation_updates as state_tests
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ class RelicReportScopeReviewTests(unittest.TestCase):
         cls.old=ModuleType('rouge._prior_relic_report_scope')
         cls.old.__package__='rouge'
         raw=(ROOT/'research/relic-report-scope-review-20261031/before-reporting.py').read_bytes()
-        exec(compile(raw,'<own-prior-reporting>','exec'),cls.old.__dict__)
+        exec(compile_previous(raw,'<own-prior-reporting>','exec'),cls.old.__dict__)
 
     def compare(self, scenario):
         original=deepcopy(scenario)

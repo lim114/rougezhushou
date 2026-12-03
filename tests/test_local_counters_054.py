@@ -13,9 +13,9 @@ import cv2
 import numpy as np
 from rapidocr_onnxruntime import RapidOCR
 
-from rouge.counter_badges import _reference, _white as frozen_white
-from rouge.local_counters import GEOMETRY, _white, read_local_counter_badges
-from rouge.run_recognition import read_held_counters, read_run
+from rouge.vision.counter_badges import _reference, _white as frozen_white
+from rouge.vision.local_counters import GEOMETRY, _white, read_local_counter_badges
+from rouge.vision.run_recognition import read_held_counters, read_run
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,8 +36,8 @@ def probe(image, texts, engine, *, context=None):
         for name, value in (("near_number", None), ("read_config", {}),
                             ("match_held_icons", []), ("resolve_difficulty_icons", []),
                             ("read_roster", []), ("read_selected_member", None)):
-            stack.enter_context(patch("rouge.run_recognition."+name, return_value=value))
-        stack.enter_context(patch("rouge.run_recognition.resolve_owned_icons", side_effect=lambda icons, cards: icons))
+            stack.enter_context(patch("rouge.vision.run_recognition."+name, return_value=value))
+        stack.enter_context(patch("rouge.vision.run_recognition.resolve_owned_icons", side_effect=lambda icons, cards: icons))
         return read_run(image, texts, engine, run_context=context)
 
 
@@ -56,7 +56,7 @@ class LocalCounterProductionTests(unittest.TestCase):
 
     def test_original_functions_geometry_and_explicit_gray_epoch_are_frozen(self):
         frozen = ast.parse((RESEARCH / "candidate_v3.py").read_text(encoding="utf-8"))
-        actual = ast.parse((ROOT / "rouge/local_counters.py").read_text(encoding="utf-8"))
+        actual = ast.parse((ROOT / "rouge/vision/local_counters.py").read_text(encoding="utf-8"))
         wanted = {node.name: ast.dump(node, include_attributes=False) for node in frozen.body
                   if isinstance(node, ast.FunctionDef) and node.name != "bind_complete_cards"}
         observed = {node.name: ast.dump(node, include_attributes=False) for node in actual.body
@@ -152,18 +152,18 @@ class LocalCounterProductionTests(unittest.TestCase):
         for missing in ("零件箱", "干员", "编队"):
             with self.subTest(missing=missing):
                 texts = [t for t in self.missing_texts if t["text"] != missing]
-                with patch("rouge.run_recognition.read_local_counter_badges", side_effect=AssertionError("gate failed")):
+                with patch("rouge.vision.run_recognition.read_local_counter_badges", side_effect=AssertionError("gate failed")):
                     self.assertIsNone(probe(self.train, texts, self.engine))
         texts = copy.deepcopy(self.missing_texts)
         control = next(t for t in texts if t["text"] == "零件箱")
         for point in control["box"]:
             point[1] -= .2
-        with patch("rouge.run_recognition.read_local_counter_badges", side_effect=AssertionError("gate failed")):
+        with patch("rouge.vision.run_recognition.read_local_counter_badges", side_effect=AssertionError("gate failed")):
             self.assertIsNone(probe(self.train, texts, self.engine))
 
     def test_roster_scope_does_not_invoke_local_counter_reader(self):
         texts = json.loads((ROOT / "samples/native-client/run-roster-ocr.json").read_text(encoding="utf-8"))["texts"]
-        with patch("rouge.run_recognition.read_local_counter_badges", side_effect=AssertionError("roster must not scan local counters")):
+        with patch("rouge.vision.run_recognition.read_local_counter_badges", side_effect=AssertionError("roster must not scan local counters")):
             observed = probe(load("samples/native-client/run-roster.png"), texts, self.engine)
         self.assertEqual(observed["page"], "run_roster")
         self.assertEqual(observed["relics"]["counters"], [])
@@ -200,7 +200,7 @@ class LocalCounterProductionTests(unittest.TestCase):
             self.assertLess(image.shape[0]*image.shape[1], self.holdout.shape[0]*self.holdout.shape[1]*.01)
             calls.append(image.shape)
             return self.engine(image, **kwargs)
-        with patch("rouge.local_counters.cv2.matchTemplate", side_effect=AssertionError("No template sweep")):
+        with patch("rouge.vision.local_counters.cv2.matchTemplate", side_effect=AssertionError("No template sweep")):
             badges, _, _, _ = read_local_counter_badges(self.holdout, self.holdout_texts, anchor(self.holdout_texts), checked)
         self.assertEqual([b["value"] for b in badges], [1])
         self.assertEqual(len(calls), 1)

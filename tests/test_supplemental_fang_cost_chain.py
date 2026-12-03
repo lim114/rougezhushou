@@ -1,10 +1,10 @@
 import unittest
 from copy import deepcopy
 from itertools import permutations
-from rouge.supplemental_run import run_skill_reference,format_run_reference
-from rouge.supplemental_skills import defaults
-from rouge.supplemental_cost import cost_reference
-from rouge.deployment import native_deployment_cost
+from rouge.engine.supplemental_run import run_skill_reference,format_run_reference
+from rouge.engine.supplemental_skills import defaults
+from rouge.engine.supplemental_cost import cost_reference
+from rouge.engine.deployment import native_deployment_cost
 from tests.test_supplemental_run_141 import environment
 
 

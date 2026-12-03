@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_map_position_view as view
+from rouge.ui import current_map_position_view as view
 
 
 class MapSelectionReuseTests(unittest.TestCase):

@@ -15,7 +15,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULE_FILE = ROOT / 'rouge/spawn_candidates.py'
+MODULE_FILE = ROOT / 'rouge/engine/spawn_candidates.py'
 
 def load(path, suffix='test'):
     name = 'rouge._spawn_candidates_299_' + suffix

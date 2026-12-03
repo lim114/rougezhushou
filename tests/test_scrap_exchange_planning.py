@@ -6,8 +6,8 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import scrap_exchange_planning as exchange
-from rouge.scrap_exchange_view import ScrapExchangePanel
+from rouge.data_ref import scrap_exchange_planning as exchange
+from rouge.ui.scrap_exchange_view import ScrapExchangePanel
 
 
 class ExchangeTests(unittest.TestCase):
@@ -209,7 +209,7 @@ class ExchangeEntryTests(unittest.TestCase):
         cls.qt = QApplication.instance() or QApplication([])
 
     def test_actual_event_entry_retains_offered_quantity_and_account_declarations(self):
-        from rouge.node_catalog_view import NodeCatalogPanel
+        from rouge.ui.node_catalog_view import NodeCatalogPanel
         panel = NodeCatalogPanel()
         panel.show()
         index = next(i for i,e in enumerate(panel.entries)

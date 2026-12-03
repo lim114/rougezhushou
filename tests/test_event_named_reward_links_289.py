@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge import event_named_reward_links as links
+from rouge.data_ref import event_named_reward_links as links
 
 ROOT = Path(__file__).resolve().parents[1]
 KEYS = ['community_group_007:scene:0:choice:0','community_group_007:scene:0:choice:1']

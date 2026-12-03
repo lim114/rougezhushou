@@ -18,7 +18,7 @@ import uuid
 
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in (HERE, *HERE.parents) if (p / 'rouge/app.py').is_file())
-MODULE_FILE = ROOT / 'rouge/panel_native_finalization.py'
+MODULE_FILE = ROOT / 'rouge/data_ref/panel_native_finalization.py'
 Q = 4294967296
 MAX_FP = 9223372036854775806
 MIN_I64 = -(1 << 63)
@@ -555,7 +555,7 @@ class IndependentPanelParentTests(unittest.TestCase):
             self.assertEqual(payload, before)
 
     def pin_paths(self):
-        root = Path(self.subject.__file__).resolve().parents[1]
+        root = Path(self.subject.__file__).resolve().parents[2]
         manifest = Path(self.subject.SOURCE)
         data = self.subject.source_data()
         self.assertIsNotNone(data)
@@ -567,7 +567,7 @@ class IndependentPanelParentTests(unittest.TestCase):
         return root, paths
 
     def clone_public(self, original, paths, target):
-        core = Path('rouge/panel_native_finalization.py')
+        core = Path('rouge/data_ref/panel_native_finalization.py')
         for path in [*paths, core]:
             dest = target / path
             dest.parent.mkdir(parents=True, exist_ok=True)

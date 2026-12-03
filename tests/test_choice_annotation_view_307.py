@@ -3,8 +3,8 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import choice_annotations as model
-from rouge.node_catalog_view import NodeCatalogPanel,event_details_text,event_text
+from rouge.data_ref import choice_annotations as model
+from rouge.ui.node_catalog_view import NodeCatalogPanel,event_details_text,event_text
 
 
 class ChoiceAnnotationView307Tests(unittest.TestCase):

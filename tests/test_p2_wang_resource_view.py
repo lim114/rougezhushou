@@ -4,7 +4,7 @@ from copy import deepcopy
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QDialog
 
-from rouge.p2_wang_resource_view import WangReceiptDialog, WangResourceLedgerDialog
+from rouge.ui.p2_wang_resource_view import WangReceiptDialog, WangResourceLedgerDialog
 
 
 class WangResourceViewTests(unittest.TestCase):

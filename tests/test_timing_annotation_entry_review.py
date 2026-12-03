@@ -1,7 +1,7 @@
 """Output annotation consumes an existing clock without rebuilding its input."""
 import unittest
 from unittest.mock import patch
-from rouge import timing
+from rouge.engine import timing
 
 
 class TimingAnnotationEntryTests(unittest.TestCase):

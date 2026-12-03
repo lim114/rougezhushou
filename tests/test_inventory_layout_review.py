@@ -8,8 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
-from rouge.player_inventory import InventoryPanel
-from rouge import expansion_reference as reference
+from rouge.ui.player_inventory import InventoryPanel
+from rouge.data_ref import expansion_reference as reference
 
 class InventoryLayoutReview(unittest.TestCase):
  @classmethod
@@ -22,7 +22,7 @@ class InventoryLayoutReview(unittest.TestCase):
   p.refresh();self.assertTrue(p.scope.isChecked());self.assertEqual(p.search.text(),'攻击');self.assertEqual(p.entries.currentItem().data(Qt.ItemDataRole.UserRole),identity)
  def test_source_loss_remains_visible_and_recovery_does_not_reselect(self):
   p,run=self.panel();p.entries.setCurrentRow(0);self.assertTrue(p.reader.isVisible())
-  with patch('rouge.player_inventory.reference.packet',return_value=None):p.refresh()
+  with patch('rouge.ui.player_inventory.reference.packet',return_value=None):p.refresh()
   self.assertFalse(p.status.isVisible());self.assertIn('暂无收藏品资料',p.summary.text());self.assertFalse(p.reader.isVisible());self.assertEqual(p.entries.count(),0)
   p.refresh();self.assertGreater(p.entries.count(),0);self.assertIsNone(p.entries.currentItem());self.assertFalse(p.source_button.isVisible())
  @source_validation()

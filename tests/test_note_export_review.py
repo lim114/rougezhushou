@@ -7,9 +7,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.player_notes import NotesDialog
-from rouge.player_note_export import publish_bytes
-from rouge.player_note_export_acceptance import check
+from rouge.ui.player_notes import NotesDialog
+from rouge.ui.player_note_export import publish_bytes
+from tests.acceptance.player_note_export_acceptance import check
 
 
 class NoteExportReviewTests(unittest.TestCase):
@@ -42,7 +42,7 @@ class NoteExportReviewTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             path = Path(folder) / 'note.md'
             path.write_bytes(b'original')
-            with patch('rouge.player_note_export.os.replace', side_effect=OSError('publication failed')), patch.object(Path, 'unlink', side_effect=OSError('cleanup failed')):
+            with patch('rouge.ui.player_note_export.os.replace', side_effect=OSError('publication failed')), patch.object(Path, 'unlink', side_effect=OSError('cleanup failed')):
                 with self.assertRaisesRegex(OSError, '^publication failed$'):
                     publish_bytes(b'replacement', path, overwrite=True)
             self.assertEqual(path.read_bytes(), b'original')

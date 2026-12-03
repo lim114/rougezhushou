@@ -11,8 +11,8 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_map_position as m,expansion_reference as v,current_terrain as t
-    from rouge import current_named_reward_origins as named
+    from rouge.data_ref import current_map_position as m,expansion_reference as v,current_terrain as t
+    from rouge.data_ref import current_named_reward_origins as named
     providers=[m,v,t,m.battle]
     for provider in providers:
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
@@ -36,7 +36,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_map_position as model
+        from rouge import app as app_module; from rouge.data_ref import current_map_position as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge353-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -93,7 +93,7 @@ def main():
                     for reader in(panel.player,panel.technical):
                         panel.tabs.setCurrentWidget(reader);gui.processEvents();cursor=reader.textCursor();cursor.setPosition(3);cursor.setPosition(15,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(cursor);scroll=reader.verticalScrollBar();require(scroll.maximum()>0,'real_nonzero_terrain_reading_range');scroll.setValue(min(3,scroll.maximum()));prior=reading(reader);tab=panel.tabs.currentIndex();selected=panel.selected
                         require(main_panel.refresh_reference(),'actual_common_parent_refresh');gui.processEvents();require(reading(reader)==prior and panel.tabs.currentIndex()==tab and panel.selected==selected and panel.terrain_kind.currentData()=='tile_infection','two_readers_cell_type_scroll_selection_and_tab_survive_parent_refresh');refreshes.append({'before':prior,'after':reading(reader)})
-                    from rouge import current_terrain as terrain
+                    from rouge.data_ref import current_terrain as terrain
                     damaged=temporary/'damaged';manifest=json.loads((terrain.ROOT/terrain.MANIFEST).read_bytes())
                     for name in(terrain.MANIFEST,*manifest['files']):
                         path=damaged/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes((terrain.ROOT/name).read_bytes())

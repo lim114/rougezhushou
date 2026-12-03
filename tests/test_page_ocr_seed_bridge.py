@@ -3,16 +3,16 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 import numpy as np
-from rouge.dynamic_ocr import DynamicOCR
-from rouge.page_ocr import PageOCR, frame_signature
-from rouge.recognition import ScreenReader
+from rouge.vision.dynamic_ocr import DynamicOCR
+from rouge.vision.page_ocr import PageOCR, frame_signature
+from rouge.vision.recognition import ScreenReader
 
 FLAGS=('full_frame_input','full_detection','full_text_coverage','complete_current_texts')
 
 class PageOCRSeedBridgeTests(unittest.TestCase):
     def reader(self, mutate=None):
         image=np.full((480,900,3),17,np.uint8);calls=[]
-        self.enterContext(patch('rouge.recognition.prepare_frame',side_effect=lambda im,rect:(im,{'scale':1.})))
+        self.enterContext(patch('rouge.vision.recognition.prepare_frame',side_effect=lambda im,rect:(im,{'scale':1.})))
         reader=ScreenReader()
         def engine(current):calls.append(current.shape);return [[[[1,1],[9,1],[9,9],[1,9]],'current-local',.99]],None
         reader._engine=engine;reader._frame_ocr=DynamicOCR(engine)
@@ -75,7 +75,7 @@ class PageOCRSeedBridgeTests(unittest.TestCase):
     def test_digest_collision_cannot_reattribute_old_raw_to_changed_pixels(self):
         class Collision:
             def digest(self):return b'c'*32
-        with patch('rouge.page_ocr.hashlib.sha256',return_value=Collision()):
+        with patch('rouge.vision.page_ocr.hashlib.sha256',return_value=Collision()):
             reader,image,_=self.reader(lambda meta,im:im.__setitem__((30,30),99))
             reader._read(image)
         self.assertIsNone(reader._frame_ocr.image);self.assertEqual(reader._frame_ocr.raw,[])

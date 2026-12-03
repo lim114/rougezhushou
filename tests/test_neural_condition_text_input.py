@@ -3,8 +3,8 @@ from copy import deepcopy
 import re
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
 
 
 OWNERS = ('char_1042_phatm2', 'char_4204_mantra')

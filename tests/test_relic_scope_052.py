@@ -1,8 +1,9 @@
 """Known raw recipient selectors constrain unknown effect reports."""
 import unittest
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics,prepare
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
+from rouge.engine.relics import prepare
 
 HAND='rogue_6_relic_hand_4'
 SELECTOR={'aoesniper','reaperrange','skybreaker'}

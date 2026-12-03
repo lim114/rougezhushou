@@ -6,10 +6,10 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_lone_dog as model
-from rouge.current_lone_dog_view import CurrentLoneDogDialog
-from rouge.node_catalog_view import NodeCatalogPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_lone_dog as model
+from rouge.ui.current_lone_dog_view import CurrentLoneDogDialog
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_lone_dog_335 import clone
 class CurrentLoneDogView335Tests(unittest.TestCase):
  @classmethod

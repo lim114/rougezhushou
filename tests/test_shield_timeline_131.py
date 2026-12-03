@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge.shield_timeline import compare_shield_windows, format_shield_windows
-from rouge.damage import calculate_damage
+from rouge.engine.shield_timeline import compare_shield_windows, format_shield_windows
+from rouge.engine.damage import calculate_damage
 
 BASE={'operator':'mechanist','skill':2,'base_attack':1000,'skill_duration_seconds':20}
 def event(source,broke,hit):return {'source':source,'break_seconds':broke,'hit_seconds':hit}
@@ -9,7 +9,7 @@ def event(source,broke,hit):return {'source':source,'break_seconds':broke,'hit_s
 class ShieldTimelineTests(unittest.TestCase):
     def test_unsorted_and_repeated_windows_reuse_each_break_and_model(self):
         from unittest.mock import patch
-        from rouge import shield_timeline as model
+        from rouge.engine import shield_timeline as model
         events = [event('structure', 3, 6), event('owner', 0, None), event('owner', 2, 2)]
         windows = [6, 2, 6, 0, 4]
         independent = [compare_shield_windows(BASE, {'events': events, 'windows_seconds': [w]})['rows'][0]
@@ -29,7 +29,7 @@ class ShieldTimelineTests(unittest.TestCase):
         import json
         from unittest.mock import patch
         from PySide6.QtWidgets import QApplication, QWidget
-        from rouge import shield_timeline as model
+        from rouge.engine import shield_timeline as model
         from rouge.app import MainWindow
         qt = QApplication.instance() or QApplication([])
         owner = QWidget()

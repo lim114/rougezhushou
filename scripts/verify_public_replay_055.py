@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()

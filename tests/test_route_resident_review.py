@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from rouge.route_resident_review import review_resident_routes
+from rouge.engine.route_resident_review import review_resident_routes
 
 
 def graph():

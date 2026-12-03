@@ -1,9 +1,9 @@
 """Medical Amiya's reviewed same-trait INC-X ratio in offline references."""
 import copy
 import unittest
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 OP='char_1037_amiya3'
 MODULE='uniequip_002_amiya3'

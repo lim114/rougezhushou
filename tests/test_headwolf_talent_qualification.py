@@ -1,8 +1,8 @@
 """Headwolf cultivation gates the existing owner-clock reference only."""
 import unittest
 
-from rouge.damage import _prepare_damage, calculate_damage
-from rouge.operator_engine import Combat
+from rouge.engine.damage import _prepare_damage, calculate_damage
+from rouge.engine.operator_engine import Combat
 
 
 WHITW2 = 'char_1038_whitw2'

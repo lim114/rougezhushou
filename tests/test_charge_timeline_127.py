@@ -1,8 +1,8 @@
 import copy
 import unittest
 
-from rouge.charge_timeline import compare_charge_windows, format_charge_windows
-from rouge.damage import calculate_damage
+from rouge.engine.charge_timeline import compare_charge_windows, format_charge_windows
+from rouge.engine.damage import calculate_damage
 
 
 def scenario(**extra):

@@ -12,10 +12,10 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import river_reference_sections
-from rouge.river_effects import RELIC_ID, reference
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import river_reference_sections
+from rouge.data_ref.river_effects import RELIC_ID, reference
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,15 +53,15 @@ class RiverReporting060CurrentSuccessorTests(unittest.TestCase):
     def paired_full_structure(self, name):
         scenario = deepcopy(CONTROLS[name])
         original_input = deepcopy(scenario)
-        with patch('rouge.river_effects.RiverInstance',
+        with patch('rouge.data_ref.river_effects.RiverInstance',
                    side_effect=AssertionError('presentation entered a combat simulator')):
-            with patch('rouge.reporting.river_reference_sections',
+            with patch('rouge.engine.reporting.river_reference_sections',
                        wraps=river_reference_sections) as rendered:
                 current = calculate_damage(scenario)
             # This switch exists only at the test boundary.  It suppresses the
             # five reference blocks while running the same complete calculator.
             # Timing, warnings, source fields and numeric results remain present.
-            with patch('rouge.reporting.river_reference_sections', return_value=[]) as suppressed:
+            with patch('rouge.engine.reporting.river_reference_sections', return_value=[]) as suppressed:
                 control = calculate_damage(scenario)
         held = RELIC_ID in scenario.get('relic_ids', [])
         self.assertEqual(rendered.call_count, int(held))
@@ -141,7 +141,7 @@ class RiverReporting060CurrentSuccessorTests(unittest.TestCase):
         self.assertFalse(result['neural_relic_reference']['periodic_damage_scheduled'])
 
     def test_reference_parameters_match_exact_sealed_post060_public_source(self):
-        raw = (ROOT / 'rouge/river_effects.py').read_bytes()
+        raw = (ROOT / 'rouge/data_ref/river_effects.py').read_bytes()
         sealed = json.loads((ROOT / 'FINAL_0.60_VERIFICATION.json').read_text(encoding='utf-8'))
         self.assertEqual(sealed['source_sha256']['rouge/river_effects.py'], POST060_REFERENCE_SHA)
         self.assertEqual(hashlib.sha256(raw).hexdigest(), POST060_REFERENCE_SHA)

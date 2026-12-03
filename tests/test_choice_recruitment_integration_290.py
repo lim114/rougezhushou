@@ -1,4 +1,5 @@
 """Documented recruitment results are alternatives, never eligibility or grants."""
+from tests.archived_imports import compile_previous
 from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
@@ -12,9 +13,9 @@ from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from rouge import node_catalog as catalog, event_planning
-from rouge.node_catalog_view import NodeCatalogPanel, event_details_text
-from rouge.player_node_information import node_information_text
+from rouge.data_ref import node_catalog as catalog, event_planning
+from rouge.ui.node_catalog_view import NodeCatalogPanel, event_details_text
+from rouge.ui.player_node_information import node_information_text
 
 ROOT = Path(__file__).resolve().parents[1]
 EVENT = 'community_group_018'
@@ -32,7 +33,7 @@ def previous_planning():
     module = types.ModuleType('rouge._event_planning_289_comparison')
     module.__package__ = 'rouge'
     module.__file__ = str(ROOT / 'rouge/event_planning.py')
-    exec(compile(raw, str(path), 'exec'), module.__dict__)
+    exec(compile_previous(raw, str(path), 'exec'), module.__dict__)
     return module
 
 
@@ -186,7 +187,7 @@ class RecruitmentIntegration290Tests(unittest.TestCase):
 
     @source_validation()
     def test_valid_then_tampered_source_restores_unknown_and_original_annotation(self):
-        from rouge import choice_recruitment_results as model
+        from rouge.data_ref import choice_recruitment_results as model
         manifest=json.loads((ROOT/model.MANIFEST).read_text(encoding='utf8'))
         with tempfile.TemporaryDirectory(prefix='rouge-290-public-source-') as directory:
             clone=Path(directory)

@@ -34,7 +34,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_lake as model
+        from rouge import app as app_module; from rouge.data_ref import current_lake as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge328-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -96,7 +96,7 @@ def main():
                     for reader in(panel.player,panel.technical):
                         panel.tabs.setCurrentWidget(reader);gui.processEvents();cursor=reader.textCursor();cursor.setPosition(3);cursor.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(cursor);bar=reader.verticalScrollBar();require(bar.maximum()>0,'real_reader_nonzero_scroll');bar.setValue(min(4,bar.maximum()));prior=reading(reader);tab=panel.tabs.currentIndex();require(main_panel.refresh_reference(),'same_source_parent_refresh');gui.processEvents();require(reading(reader)==prior and panel.tabs.currentIndex()==tab and panel.scene_id==sid(7)and panel.choice_id==cid(9)and child.isVisible()and battle.isVisible()and child.panel.stages.currentData()=='ro6_e_t_5','parent_refresh_keeps_both_readers_phase_and_nested_map');refreshes.append({'reader':'player'if reader is panel.player else'technical','before':prior,'after':reading(reader),'phase':panel.scene_id})
                     shot('urgent-with-map')
-                    with patch('rouge.current_event_battles.locate',return_value=None):require(panel.refresh_reference()and panel.result is not None and not panel.battle_button.isEnabled()and not child.isVisible()and not battle.isVisible(),'optional_map_index_loss_keeps_lake_dialogue')
+                    with patch('rouge.data_ref.current_event_battles.locate',return_value=None):require(panel.refresh_reference()and panel.result is not None and not panel.battle_button.isEnabled()and not child.isVisible()and not battle.isVisible(),'optional_map_index_loss_keeps_lake_dialogue')
                     require(panel.refresh_reference()and panel.open_battle(),'optional_map_index_recovery_manual');child=panel.battle_dialog
                     damaged=temporary/'public';clone(damaged);file=damaged/model.DATA;raw=file.read_bytes()
                     with patch.object(model,'ROOT',damaged):

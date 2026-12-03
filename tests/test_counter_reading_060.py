@@ -13,12 +13,12 @@ import cv2
 import numpy as np
 from rapidocr_onnxruntime import RapidOCR
 
-from rouge.damage import calculate_damage
-from rouge.local_counters import read_local_counter_badges
-from rouge.recognition import prepare_frame
-from rouge.relic_counter_semantics import counter_resources
-from rouge.run_recognition import read_held_counters
-from rouge.run_state import RunState
+from rouge.engine.damage import calculate_damage
+from rouge.vision.local_counters import read_local_counter_badges
+from rouge.vision.recognition import prepare_frame
+from rouge.data_ref.relic_counter_semantics import counter_resources
+from rouge.vision.run_recognition import read_held_counters
+from rouge.storage.run_state import RunState
 
 ROOT = Path(__file__).resolve().parents[1]
 ALTAR = 'rogue_6_relic_legacy_103'

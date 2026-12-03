@@ -6,10 +6,10 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_lake as model
-from rouge.current_lake_view import CurrentLakePanel
-from rouge.current_event_battles_view import CurrentEventBattlesPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_lake as model
+from rouge.ui.current_lake_view import CurrentLakePanel
+from rouge.ui.current_event_battles_view import CurrentEventBattlesPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_lake_328 import clone,cid,sid
 class CurrentLakeView328Tests(unittest.TestCase):
     @classmethod
@@ -45,7 +45,7 @@ class CurrentLakeView328Tests(unittest.TestCase):
     @source_validation()
     def test_optional_map_loss_core_damage_and_manual_recovery_close_children(self):
         p=self.panel(5);p.open_battle();child=p.battle_dialog
-        with patch('rouge.current_event_battles.locate',return_value=None):self.assertTrue(p.refresh_reference());self.assertIsNotNone(p.result);self.assertFalse(p.battle_button.isEnabled());self.assertFalse(child.isVisible());self.assertFalse(p.open_battle())
+        with patch('rouge.data_ref.current_event_battles.locate',return_value=None):self.assertTrue(p.refresh_reference());self.assertIsNotNone(p.result);self.assertFalse(p.battle_button.isEnabled());self.assertFalse(child.isVisible());self.assertFalse(p.open_battle())
         p.refresh_reference();self.assertTrue(p.open_battle());child=p.battle_dialog
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);f=root/model.DATA;raw=f.read_bytes()

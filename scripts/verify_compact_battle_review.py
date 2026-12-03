@@ -6,7 +6,7 @@ from unittest.mock import patch
 import argparse,json,os,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -17,8 +17,8 @@ if __name__=='__main__':
         from PySide6.QtGui import QTextCursor
         from PySide6.QtGui import QPalette
         import win32gui,win32process
-        from rouge.player_map_reader import make_reader
-        from rouge import current_battle_reference as battle,current_reward_reference as reward_model
+        from rouge.ui.player_map_reader import make_reader
+        from rouge.data_ref import current_battle_reference as battle,current_reward_reference as reward_model
         before=deepcopy(window.run.state);window.show_compact();window.hide();gui.processEvents()
         dialog=make_reader('battle',{'id':'ro6_n_2_6','title':'公开固定关卡'},window.compact_window)
         require(dialog is not None,'actual_player_map_reference_factory_available');dialog.resize(760,650);dialog.show();gui.processEvents();p=dialog.panel

@@ -1,6 +1,6 @@
 import unittest
-from rouge.supplemental_run import run_skill_reference,format_run_reference
-from rouge.supplemental_skills import defaults,_cultivated_stats
+from rouge.engine.supplemental_run import run_skill_reference,format_run_reference
+from rouge.engine.supplemental_skills import defaults,_cultivated_stats
 from tests.test_supplemental_run_141 import environment
 
 

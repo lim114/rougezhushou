@@ -4,8 +4,8 @@ import runpy
 import unittest
 from pathlib import Path
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
 
 MEDIC = 'rogue_6_relic_legacy_74'
 GENERAL = ['rogue_6_relic_legacy_' + str(n) for n in (2, 3, 4)]
@@ -86,7 +86,7 @@ class NaturalSpSources(unittest.TestCase):
         self.assertEqual(effects[0]['profession'], 'medic')
 
     def test_regeneration_preserves_completed_river_reference_descriptions(self):
-        from rouge.relics import mechanics
+        from rouge.data_ref.relic_matching import mechanics
         module = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/build_relic_mechanics.py'))
         identity = 'rogue_6_relic_fight_22'
         pending = []

@@ -1,10 +1,10 @@
 import copy
 import unittest
 from unittest.mock import patch
-from rouge.animation_reference import choices, descriptor, references, static_bindings
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.timing import AttackTimeline
+from rouge.data_ref.animation_reference import choices, descriptor, references, static_bindings
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.timing import AttackTimeline
 
 
 class StaticActionSelectionTests(unittest.TestCase):
@@ -67,7 +67,7 @@ class StaticActionSelectionTests(unittest.TestCase):
         s={'operator':'kaltsit','skill':3}
         baseline=calculate_damage(s)
         empty=copy.deepcopy(static_bindings());empty['operators']={}
-        with patch('rouge.animation_reference.static_bindings',return_value=empty):
+        with patch('rouge.data_ref.animation_reference.static_bindings',return_value=empty):
             self.assertEqual(calculate_damage(s),baseline)
         self.assertFalse(baseline['timing']['streams'][0]['known_animation'])
         self.assertNotIn('original_animation_reference',baseline['timing']['streams'][0])
@@ -90,17 +90,17 @@ class StaticActionSelectionTests(unittest.TestCase):
         r=choices('mechanist',3)[0]
         changed=copy.deepcopy(references())
         next(x for x in changed['operators']['mechanist']['records'] if x['id']==r['id'])['source']['sha256']='changed'
-        with patch('rouge.animation_reference.references',return_value=changed):
+        with patch('rouge.data_ref.animation_reference.references',return_value=changed):
             self.assertNotIn(r['id'],[x['id'] for x in choices('mechanist',3)])
             with self.assertRaises(ValueError):descriptor('mechanist',3,{'animation_reference':r['id']})
         changed=copy.deepcopy(references())
         record=next(x for x in changed['operators']['mechanist']['records'] if x['id']==r['id'])
         next(e for e in record['events'] if e['name']=='OnAttack')['seconds']=.5
-        with patch('rouge.animation_reference.references',return_value=changed):
+        with patch('rouge.data_ref.animation_reference.references',return_value=changed):
             self.assertNotIn(r['id'],[x['id'] for x in choices('mechanist',3)])
         changed=copy.deepcopy(static_bindings())
         changed['operators']['mechanist']['3']['records'][0]['native_animation_loop']=True
-        with patch('rouge.animation_reference.static_bindings',return_value=changed):
+        with patch('rouge.data_ref.animation_reference.static_bindings',return_value=changed):
             self.assertNotIn(r['id'],[x['id'] for x in choices('mechanist',3)])
 
     def test_repeated_calls_do_not_share_mutable_binding_or_original_event_rows(self):

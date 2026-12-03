@@ -1,5 +1,5 @@
 import unittest
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 
 class FrameTimingTests(unittest.TestCase):

@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,subprocess,sys,unittest
-from rouge import current_resting as model,node_catalog
+from rouge.data_ref import current_resting as model,node_catalog
 
 def clone(root):
     names={model.MANIFEST,*json.loads((model.ROOT/model.MANIFEST).read_bytes())['files'],model.packet()['data']['icon_reference']['file']}
@@ -86,7 +86,7 @@ class CurrentResting345Tests(unittest.TestCase):
         r['data']['choices'].clear();r['scenes'].clear();self.assertEqual(len(model.reference()['scenes']),25)
     def test_full_legacy_context_identity_and_old293_conflicts_preserved(self):
         e=deepcopy(node_catalog._event('community_group_023'));b=model.catalogue_binding(e);self.assertEqual(len(b['exact_scene_links']),18);self.assertEqual(len({x['current_original_scene_id']for x in b['exact_scene_links']}),12);e['scenes'][0]['description']+='x';self.assertIsNone(model.catalogue_binding(e))
-        from rouge import resting_corner_results as old
+        from rouge.data_ref import resting_corner_results as old
         d=old.source_data();self.assertFalse(d['current_server_verified']);self.assertFalse(d['full_actual_pool_known']);self.assertEqual(sum(not c['count_matches']for c in d['cards']),2)
 
 if __name__=='__main__':unittest.main()

@@ -1,8 +1,9 @@
+from rouge.data_ref import note_targets
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, patch
 from PySide6.QtWidgets import QApplication, QMenu
-from rouge import player_reference_notes as notes
+from rouge.ui import player_reference_notes as notes
 
 
 class ReferenceNoteEntryTests(TestCase):
@@ -21,7 +22,7 @@ class ReferenceNoteEntryTests(TestCase):
     def test_menu_and_click_revalidate_separately_but_click_reads_once(self):
         window, panel = self.window()
         content = {'kind': 'reference-stage', 'title': '公开资料', 'event_id': 'stage', 'variant_id': 'source'}
-        with patch.object(notes, 'note_for', return_value=content) as read:
+        with patch.object(note_targets, 'note_for', return_value=content) as read:
             panel.query_menu.menu.aboutToShow.emit()
             self.assertEqual(read.call_count, 1)
             panel.reference_note_action.trigger()
@@ -30,7 +31,7 @@ class ReferenceNoteEntryTests(TestCase):
 
     def test_source_loss_between_menu_and_click_refuses_open(self):
         window, panel = self.window()
-        with patch.object(notes, 'note_for', side_effect=[{'title': '可用'}, None]):
+        with patch.object(note_targets, 'note_for', side_effect=[{'title': '可用'}, None]):
             panel.query_menu.menu.aboutToShow.emit()
             panel.reference_note_action.trigger()
         window.show_compact.assert_not_called()
@@ -46,4 +47,4 @@ class ReferenceNoteEntryTests(TestCase):
     def test_missing_required_source_name_is_exposed(self):
         with patch.object(notes.model, 'detail', return_value={'row': {}}):
             with self.assertRaises(KeyError):
-                notes.note_for('stages', 'stage')
+                note_targets.note_for('stages', 'stage')

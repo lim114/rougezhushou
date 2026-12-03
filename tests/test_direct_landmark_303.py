@@ -13,9 +13,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge.battle_preview import DATA as PUBLIC_DATA
-from rouge import fixed_landmark_mapping as landmarks
-from rouge import map_projection as projections
+from rouge.data_ref.battle_data import DATA as PUBLIC_DATA
+from rouge.engine import fixed_landmark_mapping as landmarks
+from rouge.engine import map_projection as projections
 from scripts import extend_direct_landmark_294 as historical_builder
 
 

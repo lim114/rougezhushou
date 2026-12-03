@@ -5,7 +5,7 @@ import sys,json,time,tempfile
 from pathlib import Path
 import cv2,numpy as np
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root))
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 from PySide6.QtWidgets import QApplication
 import rouge.app as module
 source=cv2.imdecode(np.fromfile(root/'samples/native-client/run-info-trade.png',dtype=np.uint8),1)[45:-2,2:-2]

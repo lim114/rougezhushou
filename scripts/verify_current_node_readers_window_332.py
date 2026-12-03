@@ -34,7 +34,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_node_readers as model
+        from rouge import app as app_module; from rouge.data_ref import current_node_readers as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge332-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -89,7 +89,7 @@ def main():
                     main_panel.open_current_event_reference();require(not dialog.isVisible()and not config.isVisible()and not battle.isVisible(),'repeated_open_closes_entire_previous_reader_tree');dialog=main_panel.current_reference_window;panel=dialog.panel;catalogue('community_group_001');require(not dialog.isVisible(),'changed_catalogue_selection_closes_previous_reader');dialog=main_panel.current_reference_window;main_panel.list.setCurrentRow(next(i for i,e in enumerate(main_panel.entries)if e['kind']=='function'));gui.processEvents();require(not dialog.isVisible()and not main_panel.current_reference_button.isVisible()and not main_panel.open_current_event_reference(),'unrelated_node_type_has_no_event_reader')
                     graph={'zone_id':'zone_1','template_id':'t','nodes':[{'id':'a','row':1,'col':2,'observed_type':'林间空地','remembered_type':'不期而遇','remembered_content':{'kind':'event','title':'桑尼的邀请'}}]};original=deepcopy(graph);main_panel.set_map_context(graph,{'floor':1},epoch='first',historical=True);main_panel.set_node(graph,'a',floor=1);main_panel.bind_current_node();main_panel.list.setCurrentRow(next(i for i,e in enumerate(main_panel.entries)if e['kind']=='event'and e['title']=='桑尼的邀请'));gui.processEvents();require(main_panel.open_current_event_reference(),'historical_node_reference_available');dialog=main_panel.current_reference_window;panel=dialog.panel;require('历史节点'in dialog.node_reference_banner.text()and panel.result['actual_eligible']is None,'history_reference_not_actual_current_event');shot('historical-node');main_panel.refresh();require(dialog.isVisible(),'unchanged_history_refresh_keeps_reader');main_panel.set_map_context(graph,{'floor':1},epoch='second',historical=True);require(not dialog.isVisible()and graph==original,'changed_run_epoch_closes_history_without_mutating_map')
                     main_panel.show_directory();dialog=catalogue('community_group_016');panel=dialog.panel;prior=main_panel.player_detail.toPlainText()
-                    with patch('rouge.current_lake.reference',return_value=None):
+                    with patch('rouge.data_ref.current_lake.reference',return_value=None):
                         main_panel.show_selected();require(not dialog.isVisible()and not main_panel.current_reference_button.isVisible(),'optional_current_reader_source_failure_closes_old_window');require(main_panel.player_detail.toPlainText()==prior,'old_catalogue_text_remains_available_when_optional_reader_fails')
                     main_panel.show_selected();require(main_panel.open_current_event_reference(),'source_recovery_allows_manual_open');dialog=main_panel.current_reference_window;panel=dialog.panel;shot('lake-overview')
                     damaged=temporary/'public';clone(damaged);file=damaged/model.DATA;raw=file.read_bytes()

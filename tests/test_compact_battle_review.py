@@ -5,10 +5,10 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge.current_reward_view import CurrentRewardPanel
-from rouge import current_battle_reference as battle, current_reward_reference as rewards
-from rouge import current_settlement_modes_reference as settlement
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.ui.current_reward_view import CurrentRewardPanel
+from rouge.data_ref import current_battle_reference as battle, current_reward_reference as rewards
+from rouge.data_ref import current_settlement_modes_reference as settlement
 
 
 class CompactBattleReviewTests(unittest.TestCase):

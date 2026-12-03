@@ -1,7 +1,7 @@
 from copy import deepcopy
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import current_spawn_candidates as model,current_map_position as positions,current_action_positions as actions
+from rouge.data_ref import current_spawn_candidates as model,current_map_position as positions,current_action_positions as actions
 
 
 class CandidatePositionSnapshotTests(TestCase):

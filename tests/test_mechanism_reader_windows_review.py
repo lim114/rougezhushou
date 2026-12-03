@@ -4,8 +4,8 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication,QDialog,QPushButton
 from PySide6.QtTest import QTest
-from rouge import battle_enemy_readers as readers
-from rouge.player_window_frame import PlayerDialog
+from rouge.ui import battle_enemy_readers as readers
+from rouge.ui.chrome.player_window_frame import PlayerDialog
 
 
 class MechanismReaderWindowsReview(unittest.TestCase):
@@ -13,7 +13,7 @@ class MechanismReaderWindowsReview(unittest.TestCase):
  def setUpClass(cls):
   cls.qt=QApplication.instance()or QApplication([]);cls.fixtures=[]
   for name,spec in readers._READERS.items():
-   model=import_module('rouge.'+spec.provider);sid=model.STAGES[0];ref=model.reference(sid);row=(ref.get('rows')or ref.get('entities'))[0];key=row['enemy_key']if name=='boss_documents'else row['key'];view=import_module('rouge.'+spec.provider.removesuffix('_reference')+'_view');cls.fixtures.append((name,getattr(view,spec.dialog),sid,key))
+   model=import_module('rouge.data_ref.'+spec.provider);sid=model.STAGES[0];ref=model.reference(sid);row=(ref.get('rows')or ref.get('entities'))[0];key=row['enemy_key']if name=='boss_documents'else row['key'];view=import_module('rouge.ui.'+spec.provider.removesuffix('_reference')+'_view');cls.fixtures.append((name,getattr(view,spec.dialog),sid,key))
  def dialog(self,fixture,show=True):
   _,ctor,sid,key=fixture;d=ctor(sid,key);self.addCleanup(d.deleteLater)
   if show:d.show();QTest.qWait(20)

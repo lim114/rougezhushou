@@ -6,10 +6,10 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_vine_events as model
-from rouge.current_vine_events_view import CurrentVineEventsDialog
-from rouge.expansion_view import ExpansionUpdatePanel
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import current_vine_events as model
+from rouge.ui.current_vine_events_view import CurrentVineEventsDialog
+from rouge.ui.expansion_view import ExpansionUpdatePanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 from tests.test_current_vine_events_333 import clone,by_original
 class CurrentVineEventsView333Tests(unittest.TestCase):
  @classmethod

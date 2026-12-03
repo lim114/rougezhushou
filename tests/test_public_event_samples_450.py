@@ -6,10 +6,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge import public_event_samples as model,node_catalog
-from rouge.player_map_acceptance import fixtures
-from rouge.player_map_hover import NodeHoverCard,NodeEntryButton
-from rouge.player_map import PreviewMapView
+from rouge.data_ref import public_event_samples as model,node_catalog
+from tests.acceptance.player_map_acceptance import fixtures
+from rouge.ui.player_map_hover import NodeHoverCard,NodeEntryButton
+from rouge.ui.player_map import PreviewMapView
 
 
 class PublicEventSamplesTests(unittest.TestCase):

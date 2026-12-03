@@ -6,8 +6,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge import current_battle_reference as model
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.data_ref import current_battle_reference as model
 
 
 class SpawnReadingReview(unittest.TestCase):
@@ -46,7 +46,7 @@ class SpawnReadingReview(unittest.TestCase):
   p=self.panel();p.resize(640,650);self.qt.processEvents();item=p.actions.item(0);item.setText('长条目测试：'+'同名不同引用保留为独立候选，不能相加。'*20);p.actions.doItemsLayout();self.qt.processEvents();rect=p.actions.visualItemRect(item);self.assertGreater(rect.height(),p.actions.fontMetrics().height()*5);self.assertEqual(p.actions.textElideMode(),Qt.TextElideMode.ElideNone)
   p.refresh_reference();p.tabs.setCurrentIndex(2);self.qt.processEvents();p.actions.setCurrentRow(p.actions.count()-1);p.actions.verticalScrollBar().setValue(p.actions.verticalScrollBar().maximum()//2);self.qt.processEvents();old=p.actions.verticalScrollBar().value();key=p.action_key;self.assertGreater(old,0);p.refresh_reference();self.qt.processEvents();self.assertEqual(p.actions.verticalScrollBar().value(),old);self.assertEqual(p.action_key,key)
  def test_real_reader_repeated_narrow_to_large_keeps_requested_window_size(self):
-  from rouge.player_map_reader import make_reader
+  from rouge.ui.player_map_reader import make_reader
   owner=QWidget();self.addCleanup(owner.close);d=make_reader('battle',{'id':'ro6_n_2_6','title':'公开固定资料'},owner);self.addCleanup(d.close);d.show();d.panel.tabs.setCurrentIndex(2)
   for w,h in ((920,720),(640,650),(1250,720),(640,650),(920,720)):
    d.resize(w,h);QTest.qWait(100);self.qt.processEvents();self.assertEqual((d.width(),d.height()),(w,h));self.assertTrue(all(s>0 for s in d.panel.action_split.sizes()));self.assertEqual(d.panel.wave_scroll.horizontalScrollBar().maximum(),0)

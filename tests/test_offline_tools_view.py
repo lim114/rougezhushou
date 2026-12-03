@@ -5,7 +5,7 @@ import time
 import unittest
 
 from PySide6.QtWidgets import QApplication
-from rouge.offline_tools_view import (OfflineToolsPanel, QUERIES, public_payload,
+from rouge.ui.offline_tools_view import (OfflineToolsPanel, QUERIES, public_payload,
     run_offline_query, render_offline_result)
 
 

@@ -9,9 +9,10 @@ import numpy as np
 import cv2
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QIcon
-from rouge.player_shop_hover import shop_snapshot,ShopNameReader
-from rouge.player_shop_memory import qualified,remember,compare_shops,comparison_text,recorded_shops,ShopMemoryPanel
-from rouge.run_state import RunState
+from rouge.vision.player_shop_hover import shop_snapshot,ShopNameReader
+from rouge.storage.shop_memory import qualified,remember,compare_shops,comparison_text,recorded_shops
+from rouge.ui.player_shop_memory import ShopMemoryPanel
+from rouge.storage.run_state import RunState
 ROOT=Path(__file__).resolve().parents[1]
 
 def public_frame(second):return json.loads((ROOT/f'research/shop-price-443/public-{second}-ocr.json').read_bytes())
@@ -120,15 +121,15 @@ class ShopPriceWidgets443Tests(unittest.TestCase):
         self.assertIn('0源石锭',panel.detail.toPlainText());self.assertIn('标价：0',panel.entries.item(0).text())
         self.assertIn('不证明持有、购买',panel.detail.toPlainText())
     def test_shop_and_part_catalog_reuse_the_existing_exact_part_images(self):
-        from rouge.view_catalog import relic_icon,DATA
-        from rouge.player_parts import part_rows
+        from rouge.ui.view_catalog import relic_icon,DATA
+        from rouge.ui.player_parts import part_rows
         rows=part_rows();self.assertEqual(len(rows),44)
         for row in rows:
             expected=QIcon(str(DATA/'part-icons'/(row['icon']+'.png'))).pixmap(72,72).toImage()
             self.assertFalse(expected.isNull(),row['id'])
             self.assertEqual(relic_icon(row['icon']).pixmap(72,72).toImage(),expected,row['id'])
     def test_current_and_historical_shop_share_one_collapsible_comparison(self):
-        from rouge.player_shop_replay import ShopReplayPage
+        from rouge.ui.player_shop_replay import ShopReplayPage
         page=ShopReplayPage();self.addCleanup(page.close)
         self.assertIs(page.comparison_toggle,page.panel.comparison_toggle)
         self.assertFalse(page.comparison_toggle.isChecked());self.assertTrue(page.panel.comparison.isHidden())

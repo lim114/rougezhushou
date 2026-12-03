@@ -2,8 +2,8 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 from hashlib import sha256
 import unittest
-from rouge.player_note_library import NoteLibrary
-from rouge.player_notes import NoteStore,content_key
+from rouge.storage.note_library import NoteLibrary
+from rouge.storage.note_store import NoteStore,content_key
 
 class NoteLibraryTests(unittest.TestCase):
     def write_note(self,folder,content,text):

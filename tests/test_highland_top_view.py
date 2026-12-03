@@ -3,10 +3,10 @@ import copy
 import unittest
 
 from PySide6.QtWidgets import QApplication
-from rouge.battle_preview import DATA, battle_data
-from rouge.fixed_landmark_mapping import landmark_data
-from rouge.highland_top_mapping import highland_top_data
-from rouge.highland_top_view import HighlandTopDialog
+from rouge.data_ref.battle_data import DATA, battle_data
+from rouge.engine.fixed_landmark_mapping import landmark_data
+from rouge.data_ref.highland_top_mapping import highland_top_data
+from rouge.ui.highland_top_view import HighlandTopDialog
 
 
 class HighlandTopViewTests(unittest.TestCase):
@@ -82,7 +82,7 @@ class HighlandTopEntryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
     def test_actual_battle_entry_retains_unknown_cell_and_separate_lowland_data(self):
-        from rouge.battle_view import BattlePreviewPanel
+        from rouge.ui.battle_view import BattlePreviewPanel
         before=copy.deepcopy(landmark_data())
         panel=BattlePreviewPanel();panel.show();panel.set_stage('ro6_n_4_1')
         self.assertTrue(panel.highland_top_button.isEnabled());panel.highland_top_button.click()

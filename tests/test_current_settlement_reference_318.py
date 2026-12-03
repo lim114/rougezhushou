@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,shutil,unittest
-from rouge import current_settlement_reference as model
+from rouge.data_ref import current_settlement_reference as model
 from scripts.build_current_settlement_318 import build,quantity
 ROOT=Path(__file__).resolve().parents[1]
 

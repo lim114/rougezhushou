@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from capture_phase_baseline_036 import scenarios
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 FILES=('rouge/app.py','rouge/relics.py','rouge/relic_events.py','rouge/reporting.py',
        'rouge/damage.py','rouge/operator_engine.py','rouge/data/relic-mechanics.json',
        'tests/test_relic_extension.py','pyproject.toml','PROJECT_PROGRESS.md','WORK_IN_PROGRESS.md',
@@ -26,7 +26,7 @@ def main():
     (folder/'baseline.json').write_text(json.dumps({'cases':len(rows),'seconds':time.perf_counter()-start,
         'source_hashes':manifest},indent=2),encoding='utf-8')
     print(json.dumps({'public_cases':len(rows)}),flush=True)
-    from rouge.catalog import catalog
+    from rouge.data_ref.catalog import catalog
     rows=[]
     for op,p in catalog()['operators'].items():
         for skill,entry in enumerate(p['skills'],1):

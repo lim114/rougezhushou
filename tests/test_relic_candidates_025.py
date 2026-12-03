@@ -4,10 +4,10 @@ import math
 import unittest
 from unittest.mock import patch
 
-from rouge.catalog import stage_previews
-from rouge.damage import calculate_damage
-from rouge.enemy_panel import enemy_panel_reference
-from rouge.reporting import format_report
+from rouge.data_ref.catalog import stage_previews
+from rouge.engine.damage import calculate_damage
+from rouge.engine.enemy_panel import enemy_panel_reference
+from rouge.engine.reporting import format_report
 
 
 FIRE = 'rogue_6_relic_cargo_11'
@@ -165,7 +165,7 @@ class RelicCandidates025Tests(unittest.TestCase):
         # Inject a missing field at that source, rather than an obsolete preview copy.
         panel = copy.deepcopy(enemy_panel_reference(TARGET['stage_id'], TARGET['enemy_id'], TARGET['level']))
         panel['attributes']['massLevel'] = None
-        with patch('rouge.enemy_panel.enemy_panel_reference', return_value=panel):
+        with patch('rouge.engine.enemy_panel.enemy_panel_reference', return_value=panel):
             result = calculate_damage({'operator': 'mechanist', 'skill': 3,
                 'target_enemy': TARGET, 'relic_ids': [GRAVITY]})
         record = result['relic_resolution']['records'][0]

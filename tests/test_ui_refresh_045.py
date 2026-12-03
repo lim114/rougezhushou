@@ -14,10 +14,11 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication, QPlainTextEdit
 import rouge.app as module
-from rouge.battle_preview import battle_data, spawn_rows
-from rouge.battle_view import BattlePreviewPanel
-from rouge.catalog import stage_previews
-from rouge.ui_state import replace_text, append_text
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import spawn_rows
+from rouge.ui.battle_view import BattlePreviewPanel
+from rouge.data_ref.catalog import stage_previews
+from rouge.ui.ui_state import replace_text, append_text
 
 
 APP = QApplication.instance() or QApplication([])
@@ -180,7 +181,7 @@ class BattleRefreshTests(unittest.TestCase):
         p = self.panel; selected = p.grid.selected['id']
         rows = copy.deepcopy(p.rows)
         next(r for r in rows if r['id']==selected)['action']['count'] = 2
-        with patch('rouge.battle_view.spawn_rows', return_value=rows):
+        with patch('rouge.ui.battle_view.spawn_rows', return_value=rows):
             p.render_rows()
         self.assertEqual(p.grid.selected['id'], selected)
         self.assertEqual(p.occurrence.value(), 2)

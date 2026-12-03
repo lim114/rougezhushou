@@ -13,7 +13,7 @@ CANONICAL='scripts/verify_current_portal_rules_window_358.py'
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_portal_rules as model,current_portal as portal,expansion_reference as version
+    from rouge.data_ref import current_portal_rules as model,current_portal as portal,expansion_reference as version
     for provider in(model,portal,version):
         names.add(provider.MANIFEST);manifest=json.loads((ROOT/provider.MANIFEST).read_bytes());names.update(manifest['files'])
     names.update((CANONICAL,'scripts/verify_full_available.py','tests/test_current_portal_rules_358.py','tests/test_current_portal_rules_view_358.py'))
@@ -47,7 +47,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication,QTabWidget,QPlainTextEdit
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_portal_rules as model,current_portal as portal
+        from rouge import app as app_module; from rouge.data_ref import current_portal_rules as model,current_portal as portal
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge358-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

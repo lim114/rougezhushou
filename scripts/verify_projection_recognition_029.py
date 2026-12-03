@@ -15,10 +15,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge import relic_recognition as current
-from rouge.recognition import ScreenReader
-from rouge.recognition_cache import ExactImageCache
-from rouge import run_recognition
+from rouge.vision import relic_recognition as current
+from rouge.vision.recognition import ScreenReader
+from rouge.vision.recognition_cache import ExactImageCache
+from rouge.vision import run_recognition
 
 DEST = ROOT / '.cache/recognition-029'
 BASELINE = ROOT / '.cache/batch-029-before/rouge/relic_recognition.py'

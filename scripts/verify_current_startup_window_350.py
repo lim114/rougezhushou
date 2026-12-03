@@ -11,8 +11,8 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_startup as m,expansion_reference as v,current_reward_origins as n
-    from rouge import current_named_reward_origins as named
+    from rouge.data_ref import current_startup as m,expansion_reference as v,current_reward_origins as n
+    from rouge.data_ref import current_named_reward_origins as named
     providers=[m,v]
     for provider in providers:
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
@@ -36,7 +36,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_startup as model
+        from rouge import app as app_module; from rouge.data_ref import current_startup as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge350-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -70,7 +70,7 @@ def main():
                     def select(widget,key):
                         index=next(i for i in range(widget.count())if widget.item(i).data(Qt.ItemDataRole.UserRole)==key);item=widget.item(index);widget.scrollToItem(item);gui.processEvents();QTest.mouseClick(widget.viewport(),Qt.MouseButton.LeftButton,pos=widget.visualItemRect(item).center());gui.processEvents();require(widget.currentItem().data(Qt.ItemDataRole.UserRole)==key,'actual_mouse_selects_exact_item_or_document_group')
                     from tests.test_current_startup_350 import clone
-                    from rouge import current_reward_origins as unified
+                    from rouge.data_ref import current_reward_origins as unified
                     main_panel=panel
                     def origins_entry(category,key):
                         nonlocal main_panel

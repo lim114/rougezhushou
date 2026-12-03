@@ -1,9 +1,10 @@
 """Prepared calculation inputs and grouped cells are reused at their owners."""
+from rouge.engine import panel_calculation
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
-from rouge import calibration, damage
-from rouge import branch_position_overview as positions
+from rouge.engine import calibration, damage
+from rouge.engine import branch_position_overview as positions
 
 
 class PreparationReuseTests(unittest.TestCase):
@@ -13,7 +14,7 @@ class PreparationReuseTests(unittest.TestCase):
         before = deepcopy(scenario)
         with patch.object(damage, '_prepare_damage', wraps=damage._prepare_damage) as prepare, \
                 patch.object(calibration, '_prepare_damage', prepare):
-            result = calibration.panel_layers(scenario)
+            result = panel_calculation.panel_layers(scenario)
         self.assertEqual(prepare.call_count, 1)
         self.assertEqual(scenario, before)
         self.assertEqual(result['panels']['培养与模组']['attack'], 573)
@@ -32,7 +33,7 @@ class PreparationReuseTests(unittest.TestCase):
                 self.assertEqual(compute.call_count, expected)
 
     def test_silverash_deployment_needs_companion_attack_only_for_positive_stacks(self):
-        from rouge.condition_inputs import RunConditionError
+        from rouge.data_ref.condition_inputs import RunConditionError
         scenario = {'operator': 'silverash', 'skill': 2, 'deployment_stacks': 0}
         self.assertEqual(len(damage.calculate_damage(scenario)['components']), 1)
         scenario['deployment_stacks'] = 1

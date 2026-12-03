@@ -17,9 +17,9 @@ from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
 from rouge import app as app_module
-from rouge import map_view as map_module
-from rouge.map_reporting import format_connections, format_node
-from rouge.offline_tools_view import (
+from rouge.ui import map_view as map_module
+from rouge.engine.map_reporting import format_connections, format_node
+from rouge.ui.offline_tools_view import (
     OfflineToolsPanel, PRODUCT_QUERIES, QUERIES, public_payload,
     run_offline_query,
 )
@@ -142,7 +142,7 @@ class RouteInformationScopeTests(unittest.TestCase):
         self.assertEqual(self.window.map_view.selected, 'd')
 
     def test_selection_renders_the_same_connections_once_for_summary_and_detail(self):
-        from rouge import map_reporting
+        from rouge.engine import map_reporting
         self.install_graph()
         with patch.object(map_reporting, '_connection_text', wraps=map_reporting._connection_text) as render:
             self.window.map_view.select_node('d')
@@ -173,7 +173,7 @@ class RouteInformationScopeTests(unittest.TestCase):
         self.assertNotIn('本帧林间空地',history)
 
     def test_chat_scope_prompts_keep_node_information_policy_without_sending(self):
-        from rouge.information_scope import analysis_system_prompt,desktop_analysis_prompt,NODE_INFORMATION_POLICY
+        from rouge.data_ref.information_scope import analysis_system_prompt,desktop_analysis_prompt,NODE_INFORMATION_POLICY
         context={'fixture':'公开声明','node':'类型未确认'};before=deepcopy(context)
         for supplied in (None,context):
             system=analysis_system_prompt(supplied);desktop=desktop_analysis_prompt('列出事件条件',supplied)
@@ -198,7 +198,7 @@ class RouteInformationScopeTests(unittest.TestCase):
             self.assertEqual((panel.current_query(), panel.editor.toPlainText()), before)
 
     def test_default_backend_rejects_all_four_routes_before_running_historical_algorithms(self):
-        from rouge import exploration_planning
+        from rouge.engine import exploration_planning
         for command in REMOVED_COMMANDS:
             with self.subTest(command=command):
                 with patch.dict(exploration_planning.COMMANDS, {command: lambda **_: self.fail('historical route executed')}):
@@ -206,7 +206,7 @@ class RouteInformationScopeTests(unittest.TestCase):
                         run_offline_query('exploration', command, public_payload('exploration', command))
 
     def test_injected_combo_entry_cannot_bypass_current_product_backend(self):
-        from rouge import exploration_planning
+        from rouge.engine import exploration_planning
         panel = self.window.offline_tools
         panel.select_query('exploration', 'targets')
         panel.query.blockSignals(True)
@@ -301,8 +301,8 @@ class RouteInformationScopeTests(unittest.TestCase):
         self.assertEqual(self.window.run.state['maps']['zone_1'], graph)
 
     def test_fixed_enemy_path_sources_and_battle_preview_remain_available(self):
-        from rouge.battle_preview import battle_data, route_reference
-        from rouge.battle_planning import route_segments
+        from rouge.data_ref.battle_data import battle_data, route_reference
+        from rouge.engine.battle_planning import route_segments
         stage_id = 'ro6_n_1_2'; stage = battle_data()['stages'][stage_id]
         index = next(i for i, route in enumerate(stage['routes']) if route['motionMode'] in ('WALK', 'FLY'))
         result = route_reference(stage, index)

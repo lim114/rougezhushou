@@ -8,11 +8,12 @@ import json,unittest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge import public_node_statistics as statistics,player_map_reference as model
-from rouge.node_statistics_source import NodeStatisticsSource
-from rouge.player_map import MapPanel,PreviewMapView
-from rouge.player_map_hover import NodeHoverCard
-from rouge.player_map_acceptance import fixtures
+from rouge.data_ref import public_node_statistics as statistics
+from rouge.ui import player_map_reference as model
+from rouge.ui.node_statistics_source import NodeStatisticsSource
+from rouge.ui.player_map import MapPanel,PreviewMapView
+from rouge.ui.player_map_hover import NodeHoverCard
+from tests.acceptance.player_map_acceptance import fixtures
 
 
 def public_example(trader=70):
@@ -73,7 +74,7 @@ class SourceAndCardTests(unittest.TestCase):
         for metadata in (None,[],True,12,'missing'):
             bad=public_example();bad['metadata']=metadata
             with self.assertRaises(ValueError):source.accept(bad)
-        with patch('rouge.node_statistics_source.os.replace',side_effect=OSError('test write failure')):
+        with patch('rouge.ui.node_statistics_source.os.replace',side_effect=OSError('test write failure')):
             with self.assertRaises(OSError):source.accept(public_example(80))
         self.assertEqual(source.cache.read_bytes(),raw);self.assertEqual(source.index.identity,identity)
         self.assertEqual(source.index.rows('0',2)[0]['frequency'],.7);self.assertEqual(events,[])
@@ -89,7 +90,7 @@ class SourceAndCardTests(unittest.TestCase):
             self.assertIsNone(damaged.data);self.assertEqual(model.historical_rows('zone_1',2,damaged.index),())
 
     def test_statistics_dialog_and_source_keep_same_snapshot_after_failed_update(self):
-        from rouge.public_node_statistics_view import StatisticsPanel
+        from rouge.ui.public_node_statistics_view import StatisticsPanel
         source=self.source();source.accept(public_example());dialog=StatisticsPanel(source.cache,source=source)
         self.addCleanup(dialog.close);dialog.distance.setValue(2)
         self.assertEqual(dialog.table.item(0,1).text(),'70.00%')
@@ -106,7 +107,7 @@ class SourceAndCardTests(unittest.TestCase):
         return panel,node_id
 
     def test_accepted_update_reaches_map_pinned_card_and_overlay_without_sampling(self):
-        from rouge.player_game_map import GameMapOverlay
+        from rouge.ui.player_game_map import GameMapOverlay
         source=self.source();source.accept(public_example());panel,node_id=self.map(source)
         panel.set_type_filter('诡意行商');graph=panel.view.graph
         binding=(panel.epoch,graph['zone_id'],graph['template_id'],node_id)

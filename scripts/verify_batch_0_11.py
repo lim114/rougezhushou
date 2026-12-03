@@ -9,9 +9,9 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import Qt
 import rouge.app as app_module
 from rouge.app import MainWindow
-from rouge.recognition import ScreenReader
-from rouge.damage import calculate_damage
-from rouge.catalog import catalog
+from rouge.vision.recognition import ScreenReader
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
 
 with tempfile.TemporaryDirectory() as directory:
     app_module.OPERATOR_STATE=Path(directory)/'operator-state.json'

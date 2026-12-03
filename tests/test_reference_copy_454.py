@@ -1,8 +1,8 @@
 import unittest
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication, QLabel
-from rouge.reference_copy import mechanism_copy
-from rouge.mechanism_reading import MechanismTextBrowser, replace_mechanism_text
+from rouge.ui.reference_copy import mechanism_copy
+from rouge.ui.mechanism_reading import MechanismTextBrowser, replace_mechanism_text
 
 
 class ReferenceCopyTests(unittest.TestCase):

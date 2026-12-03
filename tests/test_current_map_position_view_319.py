@@ -7,9 +7,9 @@ from PySide6.QtCore import Qt,QPointF
 from PySide6.QtGui import QTextCursor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge import current_map_position as model
-from rouge.current_map_position_view import CurrentMapPositionPanel
-from rouge.current_battle_view import CurrentBattleDialog
+from rouge.data_ref import current_map_position as model
+from rouge.ui.current_map_position_view import CurrentMapPositionPanel
+from rouge.ui.current_battle_view import CurrentBattleDialog
 from tests import test_current_map_position_319 as source_tests
 ROOT=Path(__file__).resolve().parents[1]
 

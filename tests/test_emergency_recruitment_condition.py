@@ -6,8 +6,9 @@ researched. These tests do not establish native attachment or lifecycle.
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.relics import context_value, mechanics
+from rouge.engine.damage import calculate_damage
+from rouge.engine.relics import context_value
+from rouge.data_ref.relic_matching import mechanics
 
 
 RID = 'rogue_6_relic_cargo_10'

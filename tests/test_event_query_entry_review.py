@@ -2,8 +2,8 @@ import unittest
 from unittest.mock import patch
 from copy import deepcopy
 from PySide6.QtWidgets import QApplication
-from rouge import current_event_directory as model
-from rouge.current_event_directory_view import CurrentEventDirectoryPanel
+from rouge.data_ref import current_event_directory as model
+from rouge.ui.current_event_directory_view import CurrentEventDirectoryPanel
 
 class EventQueryEntryReview(unittest.TestCase):
     @classmethod

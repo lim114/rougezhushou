@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from rouge.route_resource_ledger import route_resource_ledger
+from rouge.engine.route_resource_ledger import route_resource_ledger
 
 
 def payload():

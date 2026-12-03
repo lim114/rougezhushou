@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge.player_statistics_samples import sample_rows,sample_binding
-from rouge.player_personal_statistics import statistics
+from rouge.engine.statistics_samples import sample_rows,sample_binding
+from rouge.engine.personal_statistics import statistics
 from tests.test_player_statistics_406 import record
 
 class StatisticSampleProvenance(unittest.TestCase):
@@ -13,7 +13,7 @@ class StatisticSampleProvenance(unittest.TestCase):
   rows=sample_rows([record('one',relic_count=2),record('one',relic_count=100)],'relic_count')
   self.assertEqual(len(rows),1);self.assertEqual(rows[0]['value'],2)
  def test_relic_missing_inventory_is_not_confirmed_absence(self):
-  from rouge.catalog import catalog
+  from rouge.data_ref.catalog import catalog
   identity=next(iter(catalog()['relics']))
   records=[record('held',relics={identity:{'held':True}},relic_count=1,inventory_verified=True),record('not-held',relic_count=0,inventory_verified=True),record('unknown')]
   rows=sample_rows(records,'relic',identity);self.assertEqual([r['value']for r in rows],[True,False,None]);self.assertEqual(sum(r['included']for r in rows),statistics(records,identity)['relic']['sample_count'])
@@ -21,7 +21,7 @@ class StatisticSampleProvenance(unittest.TestCase):
   for value in(True,-1,float('nan'),float('inf'),'10',1.2,10**1000):
    rows=sample_rows([record('one',resources={'gold':{'value':value}})],'gold');self.assertFalse(rows[0]['included']);self.assertIsNone(rows[0]['value'])
  def test_malformed_resource_fields_remain_unknown_without_hiding_internal_errors(self):
-  from rouge.player_statistics_samples import numeric_value
+  from rouge.engine.statistics_samples import numeric_value
   for malformed in(None,[],True,7,'bad'):
    self.assertIsNone(numeric_value({'resources':malformed},'gold'))
    self.assertIsNone(numeric_value({'resources':{'gold':malformed}},'gold'))

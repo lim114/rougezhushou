@@ -2,7 +2,7 @@ from pathlib import Path
 from copy import deepcopy
 from unittest.mock import patch
 import unittest,json
-from rouge import current_route_itinerary as model,current_battle_reference as battle
+from rouge.data_ref import current_route_itinerary as model,current_battle_reference as battle
 from scripts.build_current_route_itinerary_375 import build
 ROOT=Path(__file__).resolve().parents[1]
 class CurrentRouteItinerary375Tests(unittest.TestCase):

@@ -6,7 +6,7 @@ import argparse, json, sys
 
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -17,8 +17,8 @@ if __name__=='__main__':
         from PySide6.QtCore import Qt
         from PySide6.QtWidgets import QDialog,QVBoxLayout
         from PySide6.QtTest import QTest
-        from rouge import current_battle_reference as model
-        from rouge.expansion_view import ExpansionUpdatePanel
+        from rouge.data_ref import current_battle_reference as model
+        from rouge.ui.expansion_view import ExpansionUpdatePanel
         original(section,window,gui,require)
         dialog=window.compact_window.map_popup.panel.reference_popup;panel=dialog.panel
         require(panel.result is not None,'exact_battle_from_map_is_available')

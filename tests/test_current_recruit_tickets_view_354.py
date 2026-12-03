@@ -8,8 +8,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_recruit_tickets as model
-from rouge.current_recruit_tickets_view import CurrentRecruitTicketsDialog
+from rouge.data_ref import current_recruit_tickets as model
+from rouge.ui.current_recruit_tickets_view import CurrentRecruitTicketsDialog
 from tests.test_current_recruit_tickets_354 import clone
 
 

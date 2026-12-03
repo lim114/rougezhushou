@@ -4,8 +4,8 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
-from rouge.relics import mechanics
-from rouge.offline_scope import partition,scope_counts
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import partition,scope_counts
 from verify_launch_038 import windows,foreground,verify_process
 
 def read(name):return json.loads((ROOT/name).read_text(encoding='utf-8-sig'))

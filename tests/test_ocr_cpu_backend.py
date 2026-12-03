@@ -6,14 +6,14 @@ import unittest
 import cv2
 import numpy as np
 
-from rouge.ocr_engine import create_engine
+from rouge.vision.ocr_engine import create_engine
 
 
 @unittest.skipUnless(find_spec('rapidocr_onnxruntime'), 'requires the pinned OCR provider')
 class TextRowCropTests(unittest.TestCase):
     def test_mixed_boxes_preserve_provider_pixels_order_rotation_and_ownership(self):
         from rapidocr_onnxruntime import RapidOCR
-        from rouge.ocr_engine import _crop_text_rows
+        from rouge.vision.ocr_engine import _crop_text_rows
         image = np.random.default_rng(7).integers(0, 256, (70, 110, 3), dtype=np.uint8)[:, ::-1]
         boxes = np.array([
             [[80, 3], [110, 3], [110, 12], [80, 12]],
@@ -50,7 +50,7 @@ class CPUBackendTests(unittest.TestCase):
         from threading import Barrier
         from types import SimpleNamespace
         from unittest.mock import patch
-        from rouge.ocr_cpu_inference import use_cpu_inference
+        from rouge.vision.ocr_cpu_inference import use_cpu_inference
 
         all_started = Barrier(3, timeout=3)
         def compile_model(core, path):
@@ -58,7 +58,7 @@ class CPUBackendTests(unittest.TestCase):
             return Path(path).name
         engine = SimpleNamespace(text_det=SimpleNamespace(), text_cls=SimpleNamespace(),
                                  text_rec=SimpleNamespace())
-        with patch('rouge.ocr_cpu_inference.CPUInference', side_effect=compile_model):
+        with patch('rouge.vision.ocr_cpu_inference.CPUInference', side_effect=compile_model):
             use_cpu_inference(engine)
         self.assertIn('_det_', engine.text_det.infer)
         self.assertIn('_cls_', engine.text_cls.infer)
@@ -73,7 +73,7 @@ class CPUBackendTests(unittest.TestCase):
 
     def test_gpu_trial_routes_only_the_compiled_shape(self):
         from unittest.mock import Mock
-        from rouge.ocr_cpu_inference import FixedShapeGPU
+        from rouge.vision.ocr_cpu_inference import FixedShapeGPU
 
         core, cpu = Mock(), Mock()
         shape = (6, 3, 48, 320)

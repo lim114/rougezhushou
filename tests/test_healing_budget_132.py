@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge.healing_budget import healing_budget, healing_sources, format_healing_budget
-from rouge.damage import calculate_damage
+from rouge.engine.healing_budget import healing_budget, healing_sources, format_healing_budget
+from rouge.engine.damage import calculate_damage
 
 BASE={'operator':'char_196_sunbr','skill':1,'base_attack':1000}
 def preview():return {'recipients':[{'id':'甲','max_hp':3000,'hp':2000},{'id':'乙','max_hp':2000,'hp':500}], 'events':[]}
@@ -13,7 +13,7 @@ class HealingBudgetTests(unittest.TestCase):
         from unittest.mock import patch
         from PySide6.QtWidgets import QApplication, QWidget
         from rouge.app import MainWindow
-        from rouge import healing_budget as model
+        from rouge.engine import healing_budget as model
         qt = QApplication.instance() or QApplication([])
         owner = QWidget()
         self.addCleanup(owner.close)

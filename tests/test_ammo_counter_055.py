@@ -2,10 +2,10 @@
 import copy
 import unittest
 
-from rouge.ammo_counter import AmmoCounter,ExtraModeCounters,poll_book
-from rouge.ammo_reference import refill_parameters
-from rouge.damage import calculate_damage
-from rouge.relic_events import ammunition_rounds
+from rouge.data_ref.ammo_counter import AmmoCounter,ExtraModeCounters,poll_book
+from rouge.data_ref.ammo_reference import refill_parameters
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_events import ammunition_rounds
 
 BOOK='rogue_6_relic_legacy_139'
 YA='rogue_6_relic_legacy_140'

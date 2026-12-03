@@ -2,7 +2,7 @@
 import unittest
 from pathlib import Path
 import cv2,numpy as np
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 
 ROOT=Path(__file__).resolve().parents[1]
 

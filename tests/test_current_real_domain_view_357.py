@@ -7,8 +7,8 @@ import json,unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_real_domain as model
-from rouge.current_real_domain_view import CurrentRealDomainDialog
+from rouge.data_ref import current_real_domain as model
+from rouge.ui.current_real_domain_view import CurrentRealDomainDialog
 from tests.test_current_real_domain_357 import clone
 
 

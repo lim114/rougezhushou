@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
 
-from rouge.p2_wang_resource_ledger import (POOLS, format_wang_resource_ledger,
+from rouge.engine.p2_wang_resource_ledger import (POOLS, format_wang_resource_ledger,
     source_data, wang_resource_ledger, wang_resource_reference)
 
 

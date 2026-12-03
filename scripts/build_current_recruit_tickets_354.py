@@ -44,7 +44,7 @@ def build(source_root=ROOT, artifact_root=ROOT):
     spec = importlib.util.spec_from_file_location('rouge._recruit_ticket_builder_354', ROOT/'rouge/current_recruit_tickets.py')
     model = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(model)
-    from rouge import current_exit, current_rest_travel
+    from rouge.data_ref import current_exit, current_rest_travel
     current = json.loads((source_root/'research/p3-expansion-313/current-topic.json').read_bytes())['details']
     full = (artifact_root/PACK/'topic-page.html').read_bytes()
     download = json.loads((artifact_root/PACK/'source-download.json').read_bytes())

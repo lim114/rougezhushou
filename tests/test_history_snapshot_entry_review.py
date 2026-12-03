@@ -2,8 +2,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock,patch
 from PySide6.QtWidgets import QApplication,QComboBox
-from rouge.player_shop_memory import qualified,ShopMemoryPanel,remember,recorded_shops
-from rouge.player_floor_resources import snapshots
+from rouge.storage.shop_memory import qualified,remember,recorded_shops
+from rouge.ui.player_shop_memory import ShopMemoryPanel
+from rouge.storage.floor_resources import snapshots
 from tests.test_player_feature_426 import observations
 
 class SnapshotEntryReview(unittest.TestCase):
@@ -28,7 +29,7 @@ class SnapshotEntryReview(unittest.TestCase):
 
     def test_write_gate_keeps_exact_two_second_and_run_boundaries(self):
         run=SimpleNamespace(state={'id':'current'},save=Mock(return_value=True))
-        with patch('rouge.player_shop_memory.time.time',return_value=100),patch('rouge.player_shop_memory.record_shop',return_value=True)as record:
+        with patch('rouge.storage.shop_memory.time.time',return_value=100),patch('rouge.storage.shop_memory.record_shop',return_value=True)as record:
             for value in (None,True,'100',float('nan'),float('inf'),-float('inf'),97.999,100.001,10**1000,-10**1000):
                 self.assertFalse(remember(run,{},'current',value))
             self.assertFalse(remember(run,{},'other',100))

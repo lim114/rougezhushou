@@ -9,10 +9,11 @@ from itertools import permutations
 from unittest.mock import patch
 from pathlib import Path
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.relics import prepare, mechanics as source_mechanics
-from rouge.relic_healing_factors import healing_factor, regeneration_factor
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.relics import prepare
+from rouge.data_ref.relic_matching import mechanics as source_mechanics
+from rouge.engine.relic_healing_factors import healing_factor, regeneration_factor
 
 SOURCE_IDS = ('rogue_6_relic_legacy_81', 'rogue_6_relic_legacy_82', 'rogue_6_relic_legacy_83')
 ROSE = 'unproved_healing_order_source_a'
@@ -52,7 +53,7 @@ def combinations(result):
 
 class RelicWarningOrderTests(unittest.TestCase):
     def setUp(self):
-        fixture = patch('rouge.relics.mechanics', return_value=unverified_order_mechanics())
+        fixture = patch('rouge.engine.relics.mechanics', return_value=unverified_order_mechanics())
         fixture.start()
         self.addCleanup(fixture.stop)
 
@@ -132,13 +133,13 @@ class RelicWarningOrderTests(unittest.TestCase):
     def test_complete_public_result_and_three_texts_are_hash_seed_independent(self):
         root = Path(__file__).resolve().parents[1]
         code = '''import json
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import format_report
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import format_report
 from tests.test_relic_warning_order import unverified_order_mechanics
 from unittest.mock import patch
 args = json.loads(__import__('sys').argv[1])
-with patch('rouge.relics.mechanics', return_value=unverified_order_mechanics()):
+with patch('rouge.engine.relics.mechanics', return_value=unverified_order_mechanics()):
     r = calculate_damage(args)
 print(json.dumps([r, format_estimate(r), format_report(r), format_report(r, technical=True)], ensure_ascii=False, sort_keys=True))
 '''

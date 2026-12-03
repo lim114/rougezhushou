@@ -4,9 +4,9 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge import battle_enemy_readers as readers
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge.player_reference_window import ReferenceWindow, ToolPage
+from rouge.ui import battle_enemy_readers as readers
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
 
 
 class EnemyNavigationTests(unittest.TestCase):
@@ -15,7 +15,7 @@ class EnemyNavigationTests(unittest.TestCase):
         cls.qt = QApplication.instance() or QApplication([])
         cls.fixtures = []
         for name, spec in readers._READERS.items():
-            provider = import_module('rouge.'+spec.provider)
+            provider = import_module('rouge.data_ref.'+spec.provider)
             stage = provider.STAGES[0]
             result = provider.reference(stage)
             row = (result.get('rows') or result.get('entities'))[0]
@@ -128,14 +128,14 @@ class EnemyNavigationTests(unittest.TestCase):
         mechanism = self.host.pages.currentWidget()
         mechanism.panel.open_map()
         mapped = self.host.pages.currentWidget()
-        with patch('rouge.current_map_position.stage_reference', return_value=None):
+        with patch('rouge.data_ref.current_map_position.stage_reference', return_value=None):
             self.assertFalse(self.owner.present(mapped))
         self.assertIs(self.host.pages.currentWidget(), mechanism)
         self.assertIsNotNone(mechanism.panel.result)
         self.assertNotIn(mapped, self.host.history)
 
     def test_boss_related_enemy_returns_to_exact_battle_selection(self):
-        from rouge import current_boss_documents as model
+        from rouge.data_ref import current_boss_documents as model
         spec = readers._READERS['boss_documents']
         root, parent = self.battle(('boss_documents', spec, 'ro6_b_5', '0'))
         self.assertTrue(parent.open_boss_documents())

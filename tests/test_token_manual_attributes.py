@@ -2,9 +2,9 @@ import copy
 import unittest
 from unittest.mock import patch
 
-from rouge.damage import calculate_damage, _prepare_damage
-from rouge.operator_engine import Combat
-from rouge.summons import module_rules
+from rouge.engine.damage import calculate_damage, _prepare_damage
+from rouge.engine.operator_engine import Combat
+from rouge.engine.summons import module_rules
 
 OP='char_110_deepcl';TOKEN='token_10001_deepcl_tentac';MODULE='uniequip_002_deepcl'
 PERFUME='rogue_6_relic_legacy_91';POEM='rogue_6_relic_legacy_134'
@@ -119,7 +119,7 @@ class TokenManualAttributesTests(unittest.TestCase):
 
     def test_unverified_module_hp_layer_stays_unknown_in_panel_and_regeneration(self):
         rules=copy.deepcopy(module_rules());rules[MODULE]['hp_composition_verified']=False
-        with patch('rouge.summons.module_rules',return_value=rules):
+        with patch('rouge.engine.summons.module_rules',return_value=rules):
             result=calculate_damage(scenario(effects=[effect('hp_pct',.5)],relic_ids=[PERFUME]))
         token=self.token(result)
         self.assertIsNone(token['hp'])

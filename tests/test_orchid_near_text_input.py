@@ -1,11 +1,11 @@
 """Orchid's selected near-location talent rejects text after existing errors."""
 from copy import deepcopy
 import unittest
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.operator_engine import selected_talents
-from rouge.reporting import format_report
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.operator_engine import selected_talents
+from rouge.engine.reporting import format_report
 
 OP='char_1048_orchd2'
 MOD='uniequip_002_orchd2'

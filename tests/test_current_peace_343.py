@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,subprocess,sys,unittest
-from rouge import current_peace as model,node_catalog
+from rouge.data_ref import current_peace as model,node_catalog
 
 def clone(root):
     names={model.MANIFEST,*json.loads((model.ROOT/model.MANIFEST).read_bytes())['files'],model.packet()['data']['icon_reference']['file']}
@@ -63,7 +63,7 @@ class CurrentPeace343Tests(unittest.TestCase):
         r['choices'].clear();r['data']['movement_exception_reference'].clear();self.assertEqual(len(model.reference()['choices']),4)
     def test_full_catalogue_exact_identity_and_old291_boundary_preserved(self):
         e=deepcopy(node_catalog._event('community_group_019'));self.assertEqual(len(model.catalogue_binding(e)['exact_scene_links']),3);e['scenes'][0]['description']+='x';self.assertIsNone(model.catalogue_binding(e))
-        from rouge import peace_guardian_results as old
+        from rouge.data_ref import peace_guardian_results as old
         d=old.source_data();self.assertFalse(d['source_scene_link_verified']);self.assertFalse(d['complete_movement_result_known']);self.assertTrue(d['completion_exception_reference']['one_way_implication']);self.assertFalse(d['completion_exception_reference']['negation_implies_successful_movement_verified'])
 
 if __name__=='__main__':unittest.main()

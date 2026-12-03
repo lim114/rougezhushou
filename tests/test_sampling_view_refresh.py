@@ -49,7 +49,7 @@ class SamplingViewRefreshTests(unittest.TestCase):
             self.assertEqual(refresh.call_count,1)
 
     def test_map_epoch_and_freshness_are_current_before_hidden_view_opens(self):
-        from rouge.player_map_acceptance import fixtures as maps
+        from tests.acceptance.player_map_acceptance import fixtures as maps
         panel=self.window.node_catalog;graph=deepcopy(maps()[0][0])
         panel.set_map_context(graph,{'floor':1},epoch='first',historical=False,defer_refresh=True)
         graph['captured_at']=999
@@ -60,7 +60,7 @@ class SamplingViewRefreshTests(unittest.TestCase):
 
     def test_hidden_inventory_skips_run_refresh_but_opens_with_latest_holdings(self):
         panel=self.window.inventory_panel
-        from rouge.player_inventory import inventory_rows
+        from rouge.ui.player_inventory import inventory_rows
         identity=inventory_rows({},held_only=False)[0]['id']
         self.window.run.state['relics'][identity]={'held':True,'captured_at':time.time(),'source':'isolated_test'}
         with patch.object(panel,'refresh',wraps=panel.refresh) as refresh:

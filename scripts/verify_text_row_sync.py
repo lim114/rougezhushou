@@ -20,7 +20,7 @@ def main():
     args=parser.parse_args();args.output.mkdir(exist_ok=False,parents=True)
     paths=sorted(args.frames.glob('*.png'),key=lambda p:int(p.stem))
     assert len(paths)>=3
-    from rouge.recognition import ScreenReader
+    from rouge.vision.recognition import ScreenReader
     baseline=ModuleType('rouge._prior_text_row_reader');baseline.__package__='rouge'
     before=subprocess.check_output(['git','show','6f98c7fe7ea13f10f0164a23f9aec51f8d367fe3:rouge/recognition.py'],cwd=ROOT)
     exec(compile(before,'prior_recognition.py','exec'),baseline.__dict__)

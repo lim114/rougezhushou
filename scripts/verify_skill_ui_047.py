@@ -106,7 +106,7 @@ def main():
             assert book_panels==174 and refill_panels==9 and unknown_panels==9 and combo_panels==9
             window.select_operator('kaltsit')
             window.skill.setCurrentIndex(window.skill.findData(2))
-            with patch('rouge.ammo_reference.refill_before_empty_is_safe',return_value=False):
+            with patch('rouge.data_ref.ammo_reference.refill_before_empty_is_safe',return_value=False):
                 select({BOOKS[0]})
             assert '耗尽前检查窗口不足' in window.damage_text.toPlainText()
             assert '单次技能总治疗：未知' in window.damage_text.toPlainText()

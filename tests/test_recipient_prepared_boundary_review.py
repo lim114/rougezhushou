@@ -2,7 +2,7 @@ from copy import deepcopy
 from unittest.mock import patch
 import unittest
 
-from rouge import recipient_native_ratio as native
+from rouge.data_ref import recipient_native_ratio as native
 
 
 class RecipientPreparedBoundaryReviewTests(unittest.TestCase):

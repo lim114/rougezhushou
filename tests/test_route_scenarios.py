@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from rouge.route_scenarios import scenario_route_matrix
+from rouge.engine.route_scenarios import scenario_route_matrix
 
 
 def payload():

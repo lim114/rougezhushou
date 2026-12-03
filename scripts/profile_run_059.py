@@ -21,9 +21,9 @@ from rapidocr_onnxruntime import RapidOCR
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.recognition_cache import CachedOCR,ExactImageCache
-from rouge.run_recognition import read_run
-from rouge.viewport import prepare_frame,map_evidence
+from rouge.vision.recognition_cache import CachedOCR,ExactImageCache
+from rouge.vision.run_recognition import read_run
+from rouge.vision.viewport import prepare_frame,map_evidence
 
 
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()

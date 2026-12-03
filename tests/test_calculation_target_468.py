@@ -3,7 +3,8 @@ from unittest.mock import patch,Mock
 import unittest
 from PySide6.QtWidgets import QPushButton
 from PySide6.QtGui import QTextCursor
-from rouge import current_battle_reference as model,player_calculation_target as route
+from rouge.data_ref import current_battle_reference as model
+from rouge.ui import player_calculation_target as route
 from tests import test_state_calculation_updates as fixture
 
 class CalculationTargetTests(unittest.TestCase):

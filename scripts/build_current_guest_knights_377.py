@@ -5,7 +5,7 @@ R=next(p for p in Path(__file__).resolve().parents if(p/'rouge/app.py').is_file(
 def main():
  p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');a=p.parse_args()
  if not a.check:raise ValueError('Compiled public source evidence is immutable; explicit --check required')
- sys.path.insert(0,str(R));from rouge import current_guest_knights as model
+ sys.path.insert(0,str(R));from rouge.data_ref import current_guest_knights as model
  d=model.packet()
  if d is None:raise ValueError('Compiled current bindings or full source evidence differ')
  for sid,binding in d['data']['bindings'].items():

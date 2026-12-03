@@ -127,9 +127,9 @@ def main():
         import win32gui
         import win32process
         from rouge import app as app_module
-        from rouge import battle_event_references as events
-        from rouge import stage_entry_reference as configurations
-        from rouge import stage_context
+        from rouge.data_ref import battle_event_references as events
+        from rouge.data_ref import stage_entry_reference as configurations
+        from rouge.data_ref import stage_context
         before = bound_files()
         gui = QApplication([]); qpa = gui.platformName()
         require(qpa == 'windows', 'native_windows_QPA')
@@ -340,7 +340,7 @@ def main():
                     require(catalog.event_scene_filter.currentData() == current['scene_key']
                         and catalog.event_choice_filter.currentData() == current['choice_key'],
                         'manual_reference_selects_complete_scene_and_choice_not_same_title')
-                    from rouge.player_node_information import _plain
+                    from rouge.ui.player_node_information import _plain
                     reader = catalog.player_detail; cursor = reader.textCursor(); document = reader.document()
                     expected_heading = f'选项 {current["choice_number"]}：{_plain(current["choice_title"])}'
                     scene_cursor = document.find(f'【场景 {current["scene_number"]}】')

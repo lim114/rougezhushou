@@ -5,10 +5,10 @@ from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-import rouge.damage as current
-import rouge.catalog as catalogs
-import rouge.relics as relics
-import rouge.run_modifiers as run_modifiers
+import rouge.engine.damage as current
+import rouge.data_ref.catalog as catalogs
+import rouge.engine.relics as relics
+import rouge.engine.run_modifiers as run_modifiers
 
 
 def main():

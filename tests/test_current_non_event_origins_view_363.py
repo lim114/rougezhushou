@@ -7,8 +7,8 @@ import json,unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_non_event_origins as model
-from rouge.current_non_event_origins_view import CurrentNonEventOriginsDialog
+from rouge.data_ref import current_non_event_origins as model
+from rouge.ui.current_non_event_origins_view import CurrentNonEventOriginsDialog
 from tests.test_current_non_event_origins_363 import clone
 
 

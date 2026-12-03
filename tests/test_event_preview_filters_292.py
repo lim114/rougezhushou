@@ -5,9 +5,9 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge.node_catalog_view import NodeCatalogPanel
-from rouge import event_planning
-from rouge import node_catalog
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import event_planning
+from rouge.data_ref import node_catalog
 
 
 ROLE=Qt.ItemDataRole.UserRole+1

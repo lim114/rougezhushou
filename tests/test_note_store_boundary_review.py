@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from rouge.player_notes import NoteStore
+from rouge.storage.note_store import NoteStore
 
 
 class NoteStoreBoundaryTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class NoteStoreBoundaryTests(unittest.TestCase):
             note = store.path('isolated-linked-key')
             note.write_text('保留原件内容', encoding='utf8')
             with patch.object(Path, 'is_symlink', return_value=True):
-                with patch.object(Path, 'read_bytes') as read, patch('rouge.player_notes.os.replace') as publish:
+                with patch.object(Path, 'read_bytes') as read, patch('rouge.storage.note_store.os.replace') as publish:
                     with self.assertRaisesRegex(ValueError, '链接'):
                         store.read('isolated-linked-key')
                     with self.assertRaisesRegex(ValueError, '链接'):

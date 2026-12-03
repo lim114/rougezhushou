@@ -96,9 +96,9 @@ def main():
         import win32gui
         import win32process
         from rouge import app as app_module
-        from rouge import node_catalog as catalog
-        from rouge import event_planning
-        from rouge.event_named_reward_links import source_data
+        from rouge.data_ref import node_catalog as catalog
+        from rouge.data_ref import event_planning
+        from rouge.data_ref.event_named_reward_links import source_data
 
         before = bound_files()
         require(source_data() is not None, 'fresh_supplemental_source_packet_valid')

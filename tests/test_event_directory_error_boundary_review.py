@@ -1,7 +1,7 @@
 from rouge.data_ref.knowledge_store import source_validation
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import current_event_directory as model
+from rouge.data_ref import current_event_directory as model
 
 
 class EventDirectoryErrorBoundaryTests(TestCase):

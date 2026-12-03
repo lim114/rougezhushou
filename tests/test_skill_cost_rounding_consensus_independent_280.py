@@ -18,7 +18,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in (HERE, *HERE.parents) if (p / 'rouge/app.py').is_file())
 sys.path.insert(0, str(ROOT))
-MODULE_FILE = ROOT / 'rouge/skill_cost_rounding_consensus.py'
+MODULE_FILE = ROOT / 'rouge/data_ref/skill_cost_rounding_consensus.py'
 STAGES = ('modifier_read', 'cost_decode', 'int32_to_single', 'single_operation', 'round')
 UNKNOWNS = ('actual_cost_after', 'actual_sp_after', 'complete_cycle')
 SCALAR_KEYS = {'operation', 'cost_int32', 'modifier_bits', 'status', 'rc_pair_scope',

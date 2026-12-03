@@ -7,9 +7,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge.battle_preview import DATA, battle_data
-from rouge.fixed_landmark_mapping import direct_reference_for
-from rouge.map_projection import projection_data
+from rouge.data_ref.battle_data import DATA, battle_data
+from rouge.engine.fixed_landmark_mapping import direct_reference_for
+from rouge.engine.map_projection import projection_data
 from scripts.extend_map_direct_continuation import BASE, build
 
 
@@ -20,7 +20,7 @@ class MapDirectContinuationTests(unittest.TestCase):
 
     def reference(self, stage):
         image = stage['image']
-        with patch('rouge.fixed_landmark_mapping.landmark_data', return_value=self.candidate):
+        with patch('rouge.engine.fixed_landmark_mapping.landmark_data', return_value=self.candidate):
             return direct_reference_for(stage, image['sha256'], (image['width'], image['height']))
 
     def test_frozen_sources_readings_all_acceptance_and_unknowns_remain_auditable(self):

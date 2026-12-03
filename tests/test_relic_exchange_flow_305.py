@@ -8,7 +8,7 @@ import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
-from rouge import relic_exchange_flow as flow,node_catalog
+from rouge.data_ref import relic_exchange_flow as flow,node_catalog
 
 ROOT=Path(__file__).resolve().parents[1]
 EVENT='community_group_025'

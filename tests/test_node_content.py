@@ -5,10 +5,10 @@ import tempfile
 import unittest
 import cv2
 import numpy as np
-from rouge.recognition import ScreenReader
-from rouge.run_state import RunState
+from rouge.vision.recognition import ScreenReader
+from rouge.storage.run_state import RunState
 from tests.test_map_templates import first_map
-from rouge.map_recognition import map_data
+from rouge.data_ref.map_prediction import map_data
 
 
 def source_graph(template_id, hidden_node):
@@ -121,7 +121,7 @@ class NodeContentTests(unittest.TestCase):
             if 'Noto Sans CJK SC' not in fallback_families:
                 raise RuntimeError('Configured CJK font fixture has no usable Noto Sans CJK SC family: '+str(fallback_file))
             font_family='Noto Sans CJK SC'
-        from rouge.node_events import event_data
+        from rouge.vision.node_events import event_data
         scene=event_data()['scenes']['scene_ro6_wish_2']
         image=QImage(1280,720,QImage.Format.Format_RGB888);image.fill(QColor('#101820'))
         painter=QPainter(image);painter.setPen(QColor('white'));painter.setFont(QFont(font_family,24))
@@ -166,7 +166,7 @@ class NodeContentTests(unittest.TestCase):
         nodes={n['id']:n for n in observed['map']['nodes']}
         self.assertEqual(nodes['0,2']['content']['title'],'遗忘时间')
         self.assertNotIn('content',nodes['1,2'])
-        from rouge.map_reporting import format_node
+        from rouge.engine.map_reporting import format_node
         detail=format_node(observed['map'],'0,2')
         self.assertIn('宝箱生成候选',detail)
         self.assertIn('恶笼草',detail)

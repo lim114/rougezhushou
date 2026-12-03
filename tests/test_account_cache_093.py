@@ -14,9 +14,9 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
-from rouge import account_cache as cache_module
-from rouge.account_cache import AccountCache
-from rouge.catalog import catalog, operator_profiles
+from rouge.storage import account_cache as cache_module
+from rouge.storage.account_cache import AccountCache
+from rouge.data_ref.catalog import catalog, operator_profiles
 
 
 MISSING = object()

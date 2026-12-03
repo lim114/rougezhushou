@@ -4,11 +4,11 @@ import json,unittest
 from pathlib import Path
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge import choice_held_requirements as held,event_planning as p,node_catalog as c
-from rouge.node_catalog_view import NodeCatalogPanel,event_details_text
+from rouge.data_ref import choice_held_requirements as held,event_planning as p,node_catalog as c
+from rouge.ui.node_catalog_view import NodeCatalogPanel,event_details_text
 from tests.test_event_planning import event,context
 from tests import test_event_run_context as context_tests
-from rouge.event_run_context import observed_event_context
+from rouge.data_ref.event_run_context import observed_event_context
 
 ROOT=Path(__file__).resolve().parents[1]
 CONTROLLER='rogue_6_scrap_G_12';FOSSIL='rogue_6_relic_legacy_113'

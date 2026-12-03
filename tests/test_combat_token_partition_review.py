@@ -2,9 +2,9 @@ from collections import Counter
 from unittest.mock import patch
 import unittest
 
-from rouge import relic_attributes
-from rouge.damage import calculate_damage
-from rouge.operator_engine import Combat
+from rouge.engine import relic_attributes
+from rouge.engine.damage import calculate_damage
+from rouge.engine.operator_engine import Combat
 
 
 class CombatTokenPartitionReviewTests(unittest.TestCase):

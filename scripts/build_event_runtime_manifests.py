@@ -12,7 +12,7 @@ def write(p,v):
 def manifest(pack,schema,files):
  name=pack+'/runtime-manifest.json';write(name,{'schema':schema,'game_commit':'bee3f83c5d60590b5e1cd42b8d09d00ce32ab10d','files':{n:pin(n)for n in sorted(files)}});return pin(name)['sha256']
 if sys.argv[1]=='directory':
- from rouge import current_event_directory as model
+ from rouge.data_ref import current_event_directory as model
  original='research/p3-current-event-directory-372';old_manifest_name=original+'/runtime-manifest.json';old_manifest=json.loads((R/old_manifest_name).read_bytes());old_notes=json.loads((R/original/'source-notes.json').read_bytes());code={n:v for n,v in old_notes['original_sources'].items()if n.endswith('.py')}
  assert len(code)==24
  assert all(pin(n)==v for n,v in old_manifest['files'].items()if not n.endswith('.py'))
@@ -23,7 +23,7 @@ if sys.argv[1]=='directory':
  digest=manifest(pack,'current_event_directory_runtime_manifest_v2',{model.DATA,pack+'/source-notes.json',*notes['original_sources']})
  print(json.dumps({'pack':pack,'sha256':digest,'historical_code_sources':len(code),'runtime_files':len(notes['original_sources'])+2}))
 elif sys.argv[1]=='derived':
- from rouge import current_event_directory as directory,current_event_resources as resources,current_event_item_uses as uses,expansion_reference as version
+ from rouge.data_ref import current_event_directory as directory,current_event_resources as resources,current_event_item_uses as uses,expansion_reference as version
  base=directory.packet();assert base is not None
  results={}
  for tag,model,field,schema in [('resources',resources,'directory_source_identity','current_event_resources_runtime_manifest_v2'),('item-uses',uses,'source_directory_identity','current_event_item_uses_runtime_manifest_v2')]:

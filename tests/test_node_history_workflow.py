@@ -2,8 +2,8 @@
 from copy import deepcopy
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge import node_catalog as catalog
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import node_catalog as catalog
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 from tests.test_node_map_navigation import graph
 from tests import test_batch185_mainwindow as setup_module
 

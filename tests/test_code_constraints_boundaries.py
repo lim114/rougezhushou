@@ -3,7 +3,8 @@ import unittest
 from unittest.mock import patch
 
 import pywintypes
-from rouge import capture, credentials
+from rouge.platform import win32_windows
+from rouge.platform import credentials
 
 
 class NativeBoundaryTests(unittest.TestCase):
@@ -21,18 +22,18 @@ class NativeBoundaryTests(unittest.TestCase):
             self.assertEqual(credentials.read_key('isolated-test'), 'test-only')
 
     def test_window_disappearing_during_enumeration_is_skipped(self):
-        with patch.object(capture, 'process_names', return_value={}), \
-             patch.object(capture.win32gui, 'EnumWindows', side_effect=lambda visit, arg: visit(123, arg)), \
-             patch.object(capture.win32gui, 'IsWindowVisible', return_value=True), \
-             patch.object(capture.win32gui, 'GetWindowText', return_value='明日方舟'), \
-             patch.object(capture.win32process, 'GetWindowThreadProcessId', side_effect=pywintypes.error(1400, 'GetWindowThreadProcessId', 'invalid handle')):
-            self.assertEqual(capture.list_game_windows(), [])
+        with patch.object(win32_windows, 'process_names', return_value={}), \
+             patch.object(win32_windows.win32gui, 'EnumWindows', side_effect=lambda visit, arg: visit(123, arg)), \
+             patch.object(win32_windows.win32gui, 'IsWindowVisible', return_value=True), \
+             patch.object(win32_windows.win32gui, 'GetWindowText', return_value='明日方舟'), \
+             patch.object(win32_windows.win32process, 'GetWindowThreadProcessId', side_effect=pywintypes.error(1400, 'GetWindowThreadProcessId', 'invalid handle')):
+            self.assertEqual(win32_windows.list_game_windows(), [])
 
     def test_window_programming_error_is_not_an_empty_window_list(self):
-        with patch.object(capture, 'process_names', return_value={}), \
-             patch.object(capture.win32gui, 'EnumWindows', side_effect=lambda visit, arg: visit(123, arg)), \
-             patch.object(capture.win32gui, 'IsWindowVisible', return_value=True), \
-             patch.object(capture.win32gui, 'GetWindowText', return_value='明日方舟'), \
-             patch.object(capture.win32process, 'GetWindowThreadProcessId', side_effect=RuntimeError('programming error')):
+        with patch.object(win32_windows, 'process_names', return_value={}), \
+             patch.object(win32_windows.win32gui, 'EnumWindows', side_effect=lambda visit, arg: visit(123, arg)), \
+             patch.object(win32_windows.win32gui, 'IsWindowVisible', return_value=True), \
+             patch.object(win32_windows.win32gui, 'GetWindowText', return_value='明日方舟'), \
+             patch.object(win32_windows.win32process, 'GetWindowThreadProcessId', side_effect=RuntimeError('programming error')):
             with self.assertRaisesRegex(RuntimeError, 'programming error'):
-                capture.list_game_windows()
+                win32_windows.list_game_windows()

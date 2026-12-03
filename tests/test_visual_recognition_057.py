@@ -6,7 +6,7 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge.visual_recognition import VisualReader
+from rouge.vision.visual_recognition import VisualReader
 from tests.test_adaptive_recognition import sample
 
 
@@ -94,7 +94,7 @@ class VisualExactCacheTests(unittest.TestCase):
         changed=image.copy();changed[100,100]=(20,20,26)
         self.assertTrue(np.array_equal(cv2.cvtColor(image,cv2.COLOR_BGR2GRAY),
                                        cv2.cvtColor(changed,cv2.COLOR_BGR2GRAY)))
-        with patch('rouge.visual_recognition.match_potential',side_effect=[{'value':6},{'value':1}]) as current:
+        with patch('rouge.vision.visual_recognition.match_potential',side_effect=[{'value':6},{'value':1}]) as current:
             first=reader.read(image);second=reader.read(changed)
         self.assertEqual(current.call_count,2)
         self.assertEqual(first['operator']['fields'],{'potential':6})

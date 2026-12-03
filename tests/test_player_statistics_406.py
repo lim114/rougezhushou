@@ -1,7 +1,8 @@
 from copy import deepcopy
 import unittest
-from rouge.catalog import catalog
-from rouge.player_personal_statistics import statistics,statistics_text,complete_inventory
+from rouge.data_ref.catalog import catalog
+from rouge.engine.personal_statistics import statistics,statistics_text
+from rouge.engine.inventory_summary import complete_inventory
 
 def record(identity,**fields):
     return {'state':{'id':identity,'resources':{},'relics':{},'tactical_tools':{},**fields}}

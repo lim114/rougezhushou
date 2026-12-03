@@ -7,9 +7,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap,QIcon,QColor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge.player_map_hover import NodeHoverCard,NodeEntryButton
-from rouge.player_map import PreviewMapView
-from rouge.player_map_acceptance import fixtures
+from rouge.ui.player_map_hover import NodeHoverCard,NodeEntryButton
+from rouge.ui.player_map import PreviewMapView
+from tests.acceptance.player_map_acceptance import fixtures
 
 class NodeVisualTests(unittest.TestCase):
     @classmethod

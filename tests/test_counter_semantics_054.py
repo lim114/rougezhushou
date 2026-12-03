@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rouge.relic_counter_semantics import (
+from rouge.data_ref.relic_counter_semantics import (
     COUNTER_BINDINGS,_verified_bindings,counter_resources,valid_counter_resource)
-from rouge.run_state import RunState
+from rouge.storage.run_state import RunState
 
 
 class CounterSemanticsTests(unittest.TestCase):

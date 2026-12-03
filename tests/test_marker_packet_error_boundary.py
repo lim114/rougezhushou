@@ -2,7 +2,7 @@ from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from unittest.mock import patch
 import unittest
-from rouge import current_map_markers, boss_map_markers
+from rouge.data_ref import current_map_markers, boss_map_markers
 
 
 class MarkerPacketErrorBoundaryTests(unittest.TestCase):

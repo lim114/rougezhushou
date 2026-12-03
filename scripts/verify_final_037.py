@@ -4,8 +4,8 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
-from rouge.relics import mechanics
-from rouge.offline_scope import partition,scope_counts
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import partition,scope_counts
 from verify_launch_037 import windows,foreground,verify_process
 
 

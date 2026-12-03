@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from rouge import current_portal_rules as model
+from rouge.data_ref import current_portal_rules as model
 
 
 class CurrentPortalRules358Tests(unittest.TestCase):

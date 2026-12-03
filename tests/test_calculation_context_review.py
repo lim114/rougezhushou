@@ -45,12 +45,12 @@ class CalculationContextReviewTests(unittest.TestCase):
         self.valid();w=self.window;w.skill.blockSignals(True);w.skill.setCurrentIndex(-1);w.skill.blockSignals(False)
         w.calculate();self.cleared();self.assertIn('尚无已实现的技能',w.damage_text.toPlainText())
     def test_unimplemented_operator_clears_previous_current_cache(self):
-        from rouge.catalog import operator_profiles,catalog
+        from rouge.data_ref.catalog import operator_profiles,catalog
         self.valid();identity=next(i for i in operator_profiles()if i not in catalog()['operators'])
         self.window.select_operator(identity);self.window.calculate();self.cleared()
         self.assertIn('尚未实现',self.window.damage_text.toPlainText())
     def test_all_catalog_skill_scenarios_results_and_reports_remain_equal(self):
-        from rouge.catalog import catalog
+        from rouge.data_ref.catalog import catalog
         w=self.window;COMPARISONS.clear()
         for op,profile in catalog()['operators'].items():
             w.select_operator(op)
@@ -62,7 +62,7 @@ class CalculationContextReviewTests(unittest.TestCase):
                 COMPARISONS.append({'operator':op,'skill':skill,'complete_result_and_report_equal':True})
         self.assertEqual(len(COMPARISONS),sum(len(p['skills'])for p in catalog()['operators'].values()))
     def test_batched_input_does_not_publish_an_intermediate_invalid_cache(self):
-        from rouge.ui_state import calculation_batch
+        from rouge.ui.ui_state import calculation_batch
         self.valid();w=self.window;before=deepcopy(w.damage_result)
         with calculation_batch(w):
             w.timing_scenario.setPlainText('{')

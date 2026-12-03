@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.reference_copy import mechanism_copy
-from rouge import current_hanko_view as hanko, current_sun_boss_view as sun
+from rouge.ui.reference_copy import mechanism_copy
+from rouge.ui import current_hanko_view as hanko, current_sun_boss_view as sun
 
 
 class DocumentPanelSelectionTests(unittest.TestCase):

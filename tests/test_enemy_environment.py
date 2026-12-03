@@ -2,9 +2,9 @@ import unittest
 import tempfile,time
 from pathlib import Path
 import cv2,numpy as np
-from rouge.damage import calculate_damage
-from rouge.recognition import ScreenReader
-from rouge.run_state import RunState
+from rouge.engine.damage import calculate_damage
+from rouge.vision.recognition import ScreenReader
+from rouge.storage.run_state import RunState
 
 class EnemyEnvironmentTests(unittest.TestCase):
     def test_relic_enemy_modifiers_follow_stage_and_difficulty_and_are_reported(self):

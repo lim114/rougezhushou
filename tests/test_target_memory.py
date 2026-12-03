@@ -2,7 +2,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from rouge.run_state import RunState
+from rouge.storage.run_state import RunState
 
 
 class TargetMemoryTests(unittest.TestCase):

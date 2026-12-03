@@ -1,4 +1,5 @@
 """Content-linked scrap rewards, separate costs, and unchanged source identity."""
+from tests.archived_imports import compile_previous
 from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
@@ -12,10 +13,10 @@ from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from rouge import node_catalog as catalog, event_planning
-from rouge.node_rewards import _reference
-from rouge.node_catalog_view import NodeCatalogPanel, event_details_text
-from rouge.player_node_information import node_information_text
+from rouge.data_ref import node_catalog as catalog, event_planning
+from rouge.data_ref.node_rewards import _reference
+from rouge.ui.node_catalog_view import NodeCatalogPanel, event_details_text
+from rouge.ui.player_node_information import node_information_text
 
 ROOT = Path(__file__).resolve().parents[1]
 EVENT = 'community_group_007'
@@ -32,7 +33,7 @@ def legacy_catalog():
     module.__package__ = 'rouge'
     # Both query versions intentionally read the same unchanged fixed data.
     module.__file__ = str(ROOT / 'rouge/node_catalog.py')
-    exec(compile(raw, str(path), 'exec'), module.__dict__)
+    exec(compile_previous(raw, str(path), 'exec'), module.__dict__)
     return module
 
 
@@ -45,7 +46,7 @@ def entry(**extra):
 class EventRewardIntegration289Tests(unittest.TestCase):
     @source_validation()
     def test_warm_source_failure_is_visible_in_both_pages_without_losing_original_prose(self):
-        from rouge import event_named_reward_links as model
+        from rouge.data_ref import event_named_reward_links as model
         manifest = json.loads((ROOT / model.MANIFEST).read_text(encoding='utf8'))
         with tempfile.TemporaryDirectory(prefix='rouge-289-public-source-') as temporary:
             clone = Path(temporary)

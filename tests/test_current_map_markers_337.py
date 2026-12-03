@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,shutil,unittest
-from rouge import current_map_markers as symbols,current_map_position as positions,current_battle_reference as battle,current_action_positions as actions
+from rouge.data_ref import current_map_markers as symbols,current_map_position as positions,current_battle_reference as battle,current_action_positions as actions
 from scripts import build_current_map_markers_337 as builder
 ROOT=Path(__file__).resolve().parents[1]
 def clone(root):

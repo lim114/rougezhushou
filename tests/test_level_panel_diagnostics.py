@@ -4,9 +4,9 @@ import json
 import unittest
 from unittest.mock import patch
 
-from rouge.calibration import panel_layers
-from rouge.level_panel_diagnostics import diagnose_panel_levels, level_ranges
-from rouge.paired_calibration import public_paired_payload
+from rouge.engine.panel_calculation import panel_layers
+from rouge.engine.level_panel_diagnostics import diagnose_panel_levels, level_ranges
+from rouge.engine.paired_calibration import public_paired_payload
 
 
 def record(operator='mechanist', level=90, values=None, panel='培养与模组', **conditions):
@@ -79,7 +79,7 @@ class LevelPanelTests(unittest.TestCase):
             r = panel_layers(s)
             r['panels']['培养与模组']['hp'] = None
             return r
-        with patch('rouge.level_panel_diagnostics.panel_layers', side_effect=unknown):
+        with patch('rouge.engine.level_panel_diagnostics.panel_layers', side_effect=unknown):
             r = diagnose_panel_levels(**source)
         self.assertEqual(r['conclusion'], 'incomplete_model_search')
         self.assertIn(60, r['unresolved_levels'])
@@ -93,7 +93,7 @@ class LevelPanelTests(unittest.TestCase):
             if s.get('level') == 60:
                 raise ValueError('独立测试：该候选模型不可用')
             return panel_layers(s)
-        with patch('rouge.level_panel_diagnostics.panel_layers', side_effect=incomplete):
+        with patch('rouge.engine.level_panel_diagnostics.panel_layers', side_effect=incomplete):
             r = diagnose_panel_levels(**source)
         self.assertEqual(r['unresolved_levels'], [60])
         self.assertEqual(r['rows'][59]['status'], 'unavailable')
@@ -152,7 +152,7 @@ class LevelPanelWindowTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_entry_keeps_evidence_refresh_selection_and_pair_result_unchanged(self):
-        from rouge.paired_calibration_view import PairedCalibrationPanel
+        from rouge.ui.paired_calibration_view import PairedCalibrationPanel
         panel = PairedCalibrationPanel()
         try:
             panel.run_button.click()
@@ -174,7 +174,7 @@ class LevelPanelWindowTests(unittest.TestCase):
             panel.close()
 
     def test_error_does_not_open_new_window_or_overwrite_snapshot(self):
-        from rouge.paired_calibration_view import PairedCalibrationPanel
+        from rouge.ui.paired_calibration_view import PairedCalibrationPanel
         panel = PairedCalibrationPanel()
         try:
             panel.before_levels_button.click()

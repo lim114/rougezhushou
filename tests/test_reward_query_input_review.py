@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from rouge import current_reward_origins, current_named_reward_origins, current_critical_reward_origins
+from rouge.data_ref import current_reward_origins, current_named_reward_origins, current_critical_reward_origins
 
 
 class RewardQueryInputTests(unittest.TestCase):

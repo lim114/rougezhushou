@@ -1,8 +1,8 @@
 import copy,unittest
-from rouge.catalog import catalog
-from rouge.token_counts import token_count_reference,count_rules
-from rouge.token_module_comparison import compare_token_module
-from rouge.token_budget import token_budget
+from rouge.data_ref.catalog import catalog
+from rouge.engine.token_counts import token_count_reference,count_rules
+from rouge.engine.token_module_comparison import compare_token_module
+from rouge.engine.token_budget import token_budget
 
 OP='char_2027_wang';TOKEN='token_10064_wang_stone1';MODULE='uniequip_002_wang'
 def counts(**options):

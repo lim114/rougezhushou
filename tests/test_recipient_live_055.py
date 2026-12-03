@@ -11,8 +11,8 @@ import cv2
 import numpy as np
 from rapidocr_onnxruntime import RapidOCR
 
-from rouge.recipient_recognition import read_recipient_buffs
-from rouge.run_state import RunState
+from rouge.vision.recipient_recognition import read_recipient_buffs
+from rouge.storage.run_state import RunState
 
 
 ROOT = Path(__file__).resolve().parents[1]

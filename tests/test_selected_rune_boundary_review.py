@@ -2,9 +2,9 @@ from collections import Counter
 from unittest.mock import patch
 import unittest
 
-from rouge import relic_attributes as runes, supplemental_run as run
-from rouge.damage import calculate_damage
-from rouge.supplemental_skills import defaults
+from rouge.engine import relic_attributes as runes, supplemental_run as run
+from rouge.engine.damage import calculate_damage
+from rouge.engine.supplemental_skills import defaults
 from tests.test_supplemental_run_141 import environment
 
 
@@ -21,7 +21,7 @@ class SelectedRuneBoundaryReviewTests(unittest.TestCase):
         self.assertTrue(all(n==1 for n in counts.values()),counts)
 
     def test_token_finish_classifies_each_applicable_effect_once(self):
-        from rouge import relics
+        from rouge.engine import relics
         original=relics.finish;calls=[]
 
         def finish(*args,**kwargs):

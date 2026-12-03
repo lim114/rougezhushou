@@ -5,9 +5,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge.mechanist_explosion_math import (mechanist_explosion_reference,public_example,magical_damage_reference,
+from rouge.data_ref.mechanist_explosion_math import (mechanist_explosion_reference,public_example,magical_damage_reference,
     final_attack_reference,multiply,ONE,MIN_RAW,MAX_RAW,SOURCE,SOURCE_SHA256)
-from rouge.mechanist_barrier_ledger import mechanist_barrier_ledger,public_example as barrier_example
+from rouge.engine.mechanist_barrier_ledger import mechanist_barrier_ledger,public_example as barrier_example
 
 
 def info(atk=1000*ONE,scale=2*ONE,addition=0,kind='MAGICAL'):
@@ -132,13 +132,13 @@ class ExplosionMathTests(unittest.TestCase):
         for field in ('target_enumerated','source_attributes_available'):
             p=public_example();p['calls'][0][field]=None
             self.assertIsNone(mechanist_explosion_reference(p)['declared_calls_scaled_damage_raw_total'])
-        with patch('rouge.mechanist_explosion_math.source_valid',return_value=False):
+        with patch('rouge.data_ref.mechanist_explosion_math.source_valid',return_value=False):
             r=mechanist_explosion_reference(public_example())
             self.assertFalse(r['source_valid']);self.assertIsNone(r['declared_calls_scaled_damage_raw_total'])
             self.assertIsNone(final_attack_reference(info())['final_atk_raw_reference'])
 
     def test_all_ten_skill_parameters_and_partial_calls_keep_total_unknown(self):
-        from rouge.catalog import catalog
+        from rouge.data_ref.catalog import catalog
         for rank,level in enumerate(catalog()['operators']['mechanist']['skills'][1]['levels'],1):
             p=public_example();p['skill_rank']=rank;r=mechanist_explosion_reference(p)
             self.assertEqual(r['nominal_atk_scale'],level['values']['atk_scale'])
@@ -194,7 +194,7 @@ class ExplosionViewTests(unittest.TestCase):
         cls.app=QApplication.instance() or QApplication([])
 
     def test_chinese_dual_branch_query_and_refresh_preserve_independent_inputs(self):
-        from rouge.offline_tools_view import OfflineToolsPanel,public_payload,run_offline_query,render_offline_result
+        from rouge.ui.offline_tools_view import OfflineToolsPanel,public_payload,run_offline_query,render_offline_result
         panel=OfflineToolsPanel();panel.select_query('calibration','explosion-values')
         p=public_payload('calibration','explosion-values');r=run_offline_query('calibration','explosion-values',p)
         html=render_offline_result('calibration','explosion-values',r)

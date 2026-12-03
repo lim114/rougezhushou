@@ -2,9 +2,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock,patch
 from PySide6.QtWidgets import QApplication,QComboBox
-from rouge.ui_state import calculation_batch
-from rouge.current_spawn_candidates_view import CurrentSpawnCandidatesPanel
-from rouge.current_elbert_view import CurrentElbertPanel
+from rouge.ui.ui_state import calculation_batch
+from rouge.ui.current_spawn_candidates_view import CurrentSpawnCandidatesPanel
+from rouge.ui.current_elbert_view import CurrentElbertPanel
 
 
 class ApprovedFinallyTests(unittest.TestCase):

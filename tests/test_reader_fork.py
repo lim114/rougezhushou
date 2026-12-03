@@ -5,7 +5,7 @@ import unittest
 import cv2
 import numpy as np
 
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 
 
 def facts(value):

@@ -63,7 +63,7 @@ def build(source_root=ROOT, artifact_root=ROOT):
             raise ValueError('Challenge responses are not source evidence')
         html[key]=text; downloads[key]=record
     section,tools,documented,documented_tools,spans=source_sections(html)
-    from rouge import current_rest_travel as rest
+    from rouge.data_ref import current_rest_travel as rest
     p=rest.packet(); target=rest.locate('choices',model.REST_CHOICE)
     choice=snapshot['details']['choices'][model.REST_CHOICE]
     if p is None or target is None or choice['displayData']['itemId']!='rogue_6_upgrade_ticket_all' or choice['description']!='获得高级物资配给券':

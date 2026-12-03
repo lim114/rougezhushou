@@ -34,7 +34,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_event_battles as model
+        from rouge import app as app_module; from rouge.data_ref import current_event_battles as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge326-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -85,7 +85,7 @@ def main():
                     dialog=event_entry('scenes','scene_ro6_normal2_enter');panel=dialog.panel;require(panel.event_id=='黑诞'and panel.choice_id is None,'scene_entry_overview_not_inferred_parent_choice');select(panel.choices,'choice_ro6_normal2_2');require(panel.stages.count()==7 and '多个作战名称'in panel.player.toPlainText(),'black_three_names_six_configs_no_auto_choice');shot('black-six-configurations')
                     # Exercise all twelve caption bindings and twenty admitted references without traversal.
                     dialog.close()
-                    from rouge.current_event_battles_view import CurrentEventBattlesDialog
+                    from rouge.ui.current_event_battles_view import CurrentEventBattlesDialog
                     dialog=CurrentEventBattlesDialog(parent=main_panel);dialog.show();panel=dialog.panel;gui.processEvents();require(panel.choices.count()==12,'complete_twelve_documented_battle_options')
                     for row in panel.result['rows']:
                         select(panel.choices,row['id']);require(panel.stages.count()==len(row['stage_ids'])+1 and panel.stages.currentData()is None,'each_choice_preserves_all_configs_without_default')

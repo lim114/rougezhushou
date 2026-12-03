@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QApplication
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import rouge.app as app_module
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 
 with tempfile.TemporaryDirectory() as directory:
     app_module.OPERATOR_STATE = Path(directory)/'operators.json'

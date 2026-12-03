@@ -2,10 +2,10 @@ from unittest.mock import patch
 from copy import deepcopy
 import unittest
 
-from rouge import mei_module_static_reference as reference
-from rouge import mei_module_reference as parameters
-from rouge.damage import calculate_damage
-from rouge.catalog import catalog
+from rouge.engine import mei_module_static_reference as reference
+from rouge.data_ref import mei_module_reference as parameters
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
 
 
 class MeiReferenceReuseReviewTests(unittest.TestCase):

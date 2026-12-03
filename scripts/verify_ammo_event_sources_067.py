@@ -94,7 +94,7 @@ def main():
         ('char_1041_angel2',1):['char_1041_angel2/Modes/S1/Body/Attack'],
         ('char_1041_angel2',2):['char_1041_angel2/Modes/S2/Body/Attack','char_1041_angel2/Modes/S2_Down/Body/Attack'],
         ('char_1041_angel2',3):['char_1041_angel2/Modes/S3/Body/Attack/Common','char_1041_angel2/Modes/S3_Down/Body/Attack/Common']}
-    from rouge.ammo_counter import _CONSUMPTION_BINDINGS
+    from rouge.data_ref.ammo_counter import _CONSUMPTION_BINDINGS
     assert set(bindings)==set(_CONSUMPTION_BINDINGS)
     checks=[]
     for binding,hierarchies in bindings.items():

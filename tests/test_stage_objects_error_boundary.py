@@ -1,7 +1,7 @@
 from rouge.data_ref.knowledge_store import source_validation
 import unittest
 from unittest.mock import patch
-from rouge import current_stage_objects as model
+from rouge.data_ref import current_stage_objects as model
 
 
 class StageObjectsErrorBoundaryTests(unittest.TestCase):

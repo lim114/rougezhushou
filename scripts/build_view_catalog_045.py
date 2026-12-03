@@ -11,8 +11,8 @@ from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
-from rouge.catalog import catalog,operator_profiles
-from rouge.battle_preview import battle_data
+from rouge.data_ref.catalog import catalog,operator_profiles
+from rouge.data_ref.battle_data import battle_data
 from build_battle_previews_039 import resolve
 
 BASE=ROOT/'.cache/research/visual-catalog-045'

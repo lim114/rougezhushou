@@ -1,16 +1,17 @@
 """Public conditional settlements, source boundaries and actual Qt entry points."""
+from rouge.data_ref import settlement_data
 from copy import deepcopy
 import json,time,unittest
 from pathlib import Path
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import base_settlement_planning as p
-from rouge.battle_reward_planning import stage_reward_sources,reward_source_text
-from rouge.offline_tools_view import (OfflineToolsPanel,QUERIES,public_payload,exploration_presets,
+from rouge.data_ref import base_settlement_planning as p
+from rouge.data_ref.battle_reward_planning import stage_reward_sources,reward_source_text
+from rouge.ui.offline_tools_view import (OfflineToolsPanel,QUERIES,public_payload,exploration_presets,
     run_offline_query,render_offline_result)
-from rouge.node_catalog_view import NodeCatalogPanel
-from rouge.battle_view import BattlePreviewPanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.ui.battle_view import BattlePreviewPanel
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -20,7 +21,7 @@ def declaration(stage='ro6_n_1_1',floor=1,entry='map_battle',special=False,victo
 class BaseSettlementTests(unittest.TestCase):
     def test_source_reconstruction_all_tables_and_exact_stage_pages(self):
         from scripts.build_base_settlement_reference import build
-        data=p.reference_data();self.assertEqual(build(ROOT),data)
+        data=settlement_data.reference_data();self.assertEqual(build(ROOT),data)
         self.assertEqual(len(data['stages']),105);self.assertEqual(len(data['main_floor_table']),6)
         self.assertEqual(len(data['special_battle_table']),18)
         self.assertEqual(len({key for rule in data['special_battle_table'] for key in rule['stage_ids']}),27)
@@ -40,7 +41,7 @@ class BaseSettlementTests(unittest.TestCase):
             self.assertIsNone(r['actual_reward_total']);self.assertFalse(r['actual_victory_verified'])
 
     def test_sixth_floor_uses_exact_public_zero_area_proof_without_changing_old_metadata(self):
-        data=p.reference_data();ids={k for k,row in data['stages'].items() if row['floor_zero_binding']}
+        data=settlement_data.reference_data();ids={k for k,row in data['stages'].items() if row['floor_zero_binding']}
         self.assertEqual(ids,{'ro6_n_6_1','ro6_n_6_2','ro6_e_6_1','ro6_e_6_2','ro6_b_6'})
         for identity in ids:
             r=p.stage_base_rewards(identity,6,'map_battle',False)

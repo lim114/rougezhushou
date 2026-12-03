@@ -57,10 +57,10 @@ def main():
         if sys.platform!='win32':raise RuntimeError('Actual Windows required.')
         if Path(__file__).resolve()!=(ROOT/CANONICAL).resolve():raise RuntimeError('Cache candidate must not be executed.')
         before=bound_files()
-        from rouge import app as app_module,boss_phase_reference as model
-        from rouge.battle_view import BattlePreviewPanel
-        from rouge.battle_preview import battle_data
-        from rouge.branch_choice import OVERVIEW
+        from rouge import app as app_module; from rouge.data_ref import boss_phase_reference as model
+        from rouge.ui.battle_view import BattlePreviewPanel
+        from rouge.data_ref.battle_data import battle_data
+        from rouge.ui.branch_choice import OVERVIEW
         from PySide6.QtCore import Qt,QTimer
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication

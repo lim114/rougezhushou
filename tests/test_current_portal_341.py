@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,subprocess,sys,unittest
-from rouge import current_portal as m,node_catalog
+from rouge.data_ref import current_portal as m,node_catalog
 
 def clone(root):
     for name in {m.MANIFEST,*json.loads((m.ROOT/m.MANIFEST).read_bytes())['files']}:

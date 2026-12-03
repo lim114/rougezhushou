@@ -3,7 +3,7 @@ os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.token_budget_view import TokenBudgetDialog
+from rouge.ui.token_budget_view import TokenBudgetDialog
 
 
 class TokenBudgetErrorsReviewTests(unittest.TestCase):
@@ -25,13 +25,13 @@ class TokenBudgetErrorsReviewTests(unittest.TestCase):
     def test_internal_missing_field_and_type_error_propagate(self):
         for error in (KeyError('internal_field'),TypeError('internal_type')):
             with self.subTest(error=type(error).__name__):
-                with patch('rouge.token_budget_view.token_budget',side_effect=error):
+                with patch('rouge.ui.token_budget_view.token_budget',side_effect=error):
                     with self.assertRaises(type(error)):
                         self.dialog.calculate()
                 self.assertIsNone(self.dialog.result)
                 self.assertFalse(self.dialog.copy_button.isEnabled())
 
     def test_rendering_error_is_not_an_input_error(self):
-        with patch('rouge.token_budget_view.format_token_budget',side_effect=ValueError('rendering defect')):
+        with patch('rouge.ui.token_budget_view.format_token_budget',side_effect=ValueError('rendering defect')):
             with self.assertRaisesRegex(ValueError,'rendering defect'):
                 self.dialog.calculate()

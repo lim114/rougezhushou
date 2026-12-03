@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import unittest
 
-from rouge.attack_state_sequence import (sequence_choices, project_attack_state_sequence,
+from rouge.engine.attack_state_sequence import (sequence_choices, project_attack_state_sequence,
     public_sequence_payload, format_attack_state_sequence)
 
 
@@ -155,7 +155,7 @@ class AttackStateSequenceSourceTests(unittest.TestCase):
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtWidgets import QApplication
-from rouge.attack_state_sequence_view import AttackStateSequencePanel
+from rouge.ui.attack_state_sequence_view import AttackStateSequencePanel
 
 
 class AttackStateSequenceViewTests(unittest.TestCase):

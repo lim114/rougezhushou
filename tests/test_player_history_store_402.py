@@ -6,7 +6,7 @@ from unittest.mock import patch
 import json
 import math,struct
 import unittest
-from rouge.player_history_store import RunHistoryStore, archive_before_manual_reset
+from rouge.ui.player_history_store import RunHistoryStore, archive_before_manual_reset
 
 def state(identity='fixture-run'):
     return {'id':identity,'operators':{},'relics':{},'maps':{},'resources':{},'config':{},'history':[],'last_read':None}
@@ -26,17 +26,17 @@ class HistoryStoreTests(unittest.TestCase):
     def test_same_state_deduplicates_and_versions_of_one_run_count_once(self):
         with TemporaryDirectory()as tmp:
             saved=state();saved['last_read']=2;store=RunHistoryStore(tmp)
-            with patch('rouge.player_history_store.time.time',return_value=5):first=store.archive(saved)
+            with patch('rouge.ui.player_history_store.time.time',return_value=5):first=store.archive(saved)
             self.assertEqual(store.archive(saved),first)
             saved['last_read']=3
-            with patch('rouge.player_history_store.time.time',return_value=8):second=store.archive(saved)
+            with patch('rouge.ui.player_history_store.time.time',return_value=8):second=store.archive(saved)
             records,issues=store.records();self.assertEqual(len(records),1);self.assertEqual(records[0]['state']['last_read'],3)
             self.assertNotEqual(first,second);self.assertTrue(first.is_file());self.assertFalse(issues)
 
     def test_failed_atomic_publication_never_changes_current_run(self):
         with TemporaryDirectory()as tmp:
             saved=state();saved['last_read']=1;before=deepcopy(saved)
-            with patch('rouge.player_history_store.os.link',side_effect=OSError('no atomic links')):
+            with patch('rouge.ui.player_history_store.os.link',side_effect=OSError('no atomic links')):
                 with self.assertRaises(OSError):archive_before_manual_reset(SimpleNamespace(state=saved),tmp)
             self.assertEqual(saved,before);self.assertEqual(list(Path(tmp).glob('*.json')),[])
 

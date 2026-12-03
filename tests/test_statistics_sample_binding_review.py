@@ -1,7 +1,8 @@
+from rouge.engine import statistics_samples
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import player_statistics_samples as model
+from rouge.ui import player_statistics_samples as model
 
 class SampleBindingReview(unittest.TestCase):
     @classmethod
@@ -12,7 +13,7 @@ class SampleBindingReview(unittest.TestCase):
         records=[{'state':{'id':'one','resources':{'gold':{'value':7}}},'state_sha256':'a'*64},
                  {'state':{'id':'bad'},'state_sha256':'invalid'}]
         received=[];page.archiveRequested.connect(received.append)
-        with patch.object(model,'sample_binding',wraps=model.sample_binding)as parse:
+        with patch.object(statistics_samples,'sample_binding',wraps=statistics_samples.sample_binding)as parse:
             page.install(records,None);self.assertEqual(parse.call_count,2)
             page.table.selectRow(0);self.assertTrue(page.open_button.isEnabled())
             page.request_archive();page.request_archive()

@@ -2,8 +2,8 @@ from copy import deepcopy
 from unittest.mock import patch
 import unittest
 
-from rouge import relics
-from rouge.damage import calculate_damage
+from rouge.engine import relics
+from rouge.engine.damage import calculate_damage
 
 
 class ScopeProbe(dict):

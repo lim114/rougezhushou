@@ -14,8 +14,8 @@ import cv2
 import numpy as np
 from PySide6.QtCore import QTimer
 
-from rouge.recognition_cache import CachedOCR
-from rouge.map_text_preview import read_frame as _read
+from rouge.vision.recognition_cache import CachedOCR
+from rouge.ui.map_text_preview import read_frame as _read
 
 
 class ReplayMapLane:

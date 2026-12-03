@@ -5,8 +5,8 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication, QDialog
-from rouge import current_boss_documents as model
-from rouge.current_boss_documents_view import CurrentBossDocumentsPanel, CurrentBossDocumentsDialog
+from rouge.data_ref import current_boss_documents as model
+from rouge.ui.current_boss_documents_view import CurrentBossDocumentsPanel, CurrentBossDocumentsDialog
 
 
 class CurrentBossDocumentsView369Tests(unittest.TestCase):

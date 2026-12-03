@@ -5,8 +5,8 @@ No active run, game control, or guessed creation/tick rules are involved.
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
 
 
 ROSE = 'rogue_6_relic_legacy_81'

@@ -1,6 +1,6 @@
 import copy
 import unittest
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 def evaluate(**extra):
     return calculate_damage({'operator':'char_1037_amiya3','skill':2,'base_attack':1000,**extra})

@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from rouge.recognition import ScreenReader
-from rouge.player_map_acceptance import fixtures
+from rouge.vision.recognition import ScreenReader
+from tests.acceptance.player_map_acceptance import fixtures
 
 
 class MapProgressTests(unittest.TestCase):
@@ -32,16 +32,16 @@ class MapProgressTests(unittest.TestCase):
                     return deepcopy(graph if recovered else current)
                 def icons(*args,**kwargs):order.append('icons');return []
                 def publish(observation):order.append('map');progress.append(observation)
-                with patch('rouge.recognition.read_operator',return_value=None), \
-                     patch('rouge.recognition.read_module_page',return_value=None), \
-                     patch('rouge.player_shop_hover.shop_snapshot',return_value={'items':[]} if mode=='shop' else None), \
-                     patch('rouge.recognition.read_node_content',return_value=None), \
-                     patch('rouge.recognition.read_map',side_effect=locate), \
-                     patch('rouge.recognition.refine_map_texts',side_effect=retry), \
-                     patch('rouge.run_recognition.read_config',return_value=config), \
-                     patch('rouge.run_recognition.read_resources',return_value={'life':{'value':3}}), \
-                     patch('rouge.run_recognition.near_number',return_value=3), \
-                     patch('rouge.run_recognition.match_held_icons',side_effect=icons):
+                with patch('rouge.vision.recognition.read_operator',return_value=None), \
+                     patch('rouge.vision.recognition.read_module_page',return_value=None), \
+                     patch('rouge.vision.player_shop_hover.shop_snapshot',return_value={'items':[]} if mode=='shop' else None), \
+                     patch('rouge.vision.recognition.read_node_content',return_value=None), \
+                     patch('rouge.vision.recognition.read_map',side_effect=locate), \
+                     patch('rouge.vision.recognition.refine_map_texts',side_effect=retry), \
+                     patch('rouge.vision.run_recognition.read_config',return_value=config), \
+                     patch('rouge.vision.run_recognition.read_resources',return_value={'life':{'value':3}}), \
+                     patch('rouge.vision.run_recognition.near_number',return_value=3), \
+                     patch('rouge.vision.run_recognition.match_held_icons',side_effect=icons):
                     expected=reader._interpret(image,viewport,rows,lambda name:None,{})
                     order.clear()
                     actual=reader._interpret(image,viewport,rows,lambda name:None,{},on_map=publish,on_hud=lambda hud:order.append('hud'))

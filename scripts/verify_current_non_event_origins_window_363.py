@@ -14,8 +14,8 @@ sys.path.insert(0, str(ROOT))
 
 def bound_files():
     names = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'rouge').glob('*.py')}
-    from rouge import current_non_event_origins as model, expansion_reference as version
-    from rouge import current_recruit_tickets as recruit, current_rest_travel as rest
+    from rouge.data_ref import current_non_event_origins as model, expansion_reference as version
+    from rouge.data_ref import current_recruit_tickets as recruit, current_rest_travel as rest
     for provider in (model, version, recruit, rest):
         names.add(provider.MANIFEST)
         names.update(json.loads((ROOT / provider.MANIFEST).read_bytes())['files'])
@@ -53,7 +53,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module, current_non_event_origins as model
+        from rouge import app as app_module; from rouge.data_ref import current_non_event_origins as model
         gui = QApplication([]); require(gui.platformName() == 'windows', 'actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge363-public-') as folder, ExitStack() as stack:
             temporary = Path(folder)

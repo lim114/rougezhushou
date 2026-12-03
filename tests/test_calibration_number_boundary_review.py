@@ -1,6 +1,6 @@
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import timing_calibration, bounded_calibration
+from rouge.engine import timing_calibration, bounded_calibration
 
 
 class CalibrationNumberBoundaryTests(TestCase):

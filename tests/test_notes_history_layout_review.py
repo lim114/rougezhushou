@@ -5,10 +5,10 @@ import unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import Qt
 from tests import test_notebook_layout_review as notebook
-from rouge.run_state import RunState
-from rouge.player_replay import ReplayPanel
-from rouge.player_replay_archive import card_text,reload_history
-from rouge.relic_quantities import KETTLE,kettle_copies
+from rouge.storage.run_state import RunState
+from rouge.ui.player_replay import ReplayPanel
+from rouge.ui.player_replay_archive import card_text,reload_history
+from rouge.data_ref.relic_quantities import KETTLE,kettle_copies
 from tests.test_inventory_modes_446 import observe,OTHER,TOOL
 from tests.test_history_reader_review import history_example
 

@@ -2,8 +2,8 @@
 from pathlib import Path
 from unittest.mock import patch
 import json
-from rouge import choice_recruitment_results as recruit,current_reward_reference as current,event_named_reward_links as links,moving_reward_reference as moving,peace_guardian_results as peace,resting_corner_results as resting,stage_entry_reference as entry,node_catalog as catalog,node_rewards
-from rouge import current_event_directory,current_event_resources,current_event_item_uses
+from rouge.data_ref import choice_recruitment_results as recruit,current_reward_reference as current,event_named_reward_links as links,moving_reward_reference as moving,peace_guardian_results as peace,resting_corner_results as resting,stage_entry_reference as entry,node_catalog as catalog,node_rewards
+from rouge.data_ref import current_event_directory,current_event_resources,current_event_item_uses
 from tests.test_runtime_reference_review import outputs,battle,items,ritual
 
 MODELS=[(recruit,'recruitment'),(current,'current-rewards'),(links,'event-named-links'),(moving,'moving-rewards'),(peace,'peace-guardian'),(resting,'resting-corner'),(entry,'stage-entry')]

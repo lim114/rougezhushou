@@ -67,7 +67,7 @@ def build(source_root=ROOT,artifact_root=ROOT):
     observations=json.loads((artifact_root/PACK/'web-observations.json').read_bytes())
     if observations['full_original_html_archived']is not False or observations['current_topic_timing_proven']is not False:
         raise ValueError('Do not promote rendered excerpts or old-theme timing into current original proof')
-    from rouge import current_recruit_tickets as recruits
+    from rouge.data_ref import current_recruit_tickets as recruits
     recruit_packet=recruits.packet()
     if recruit_packet is None:raise ValueError('Existing354 exact recruitment reader required')
     rows=model.source_rows(current);documents=documented_rows(html,rows,observations)

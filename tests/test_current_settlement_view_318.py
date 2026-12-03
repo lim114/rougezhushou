@@ -5,9 +5,9 @@ from unittest.mock import patch
 import json,shutil,unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge import current_settlement_reference as model
-from rouge.current_settlement_view import CurrentSettlementPanel
-from rouge.current_battle_view import CurrentBattlePanel
+from rouge.data_ref import current_settlement_reference as model
+from rouge.ui.current_settlement_view import CurrentSettlementPanel
+from rouge.ui.current_battle_view import CurrentBattlePanel
 ROOT=Path(__file__).resolve().parents[1]
 
 class CurrentSettlementView318Tests(unittest.TestCase):

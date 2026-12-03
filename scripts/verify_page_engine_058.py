@@ -14,8 +14,8 @@ from rapidocr_onnxruntime import RapidOCR
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.page_features import PageFeatureRouter
-from rouge.page_ocr import PageOCR
+from rouge.vision.page_features import PageFeatureRouter
+from rouge.vision.page_ocr import PageOCR
 
 
 def sha(path):

@@ -4,9 +4,10 @@ import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
-from rouge.battle_preview import battle_data, route_reference, enemy_preview, enemy_text
-from rouge.rare_reward_sources import rare_reward_data, rare_stage_reward_sources, documented_reward_rule, enemy_reward_reference
-from rouge.battle_reward_planning import stage_reward_sources, reward_source_text, reward_data
+from rouge.data_ref.battle_data import battle_data, route_reference
+from rouge.engine.battle_preview import enemy_preview, enemy_text
+from rouge.data_ref.rare_reward_sources import rare_reward_data, rare_stage_reward_sources, documented_reward_rule, enemy_reward_reference
+from rouge.data_ref.battle_reward_planning import stage_reward_sources, reward_source_text, reward_data
 from scripts.build_rare_reward_sources import build, extract_level, BASE
 
 IDS = ('enemy_2001_duckmi','enemy_2002_bearmi','enemy_2034_sythef','enemy_2085_skzjxd')
@@ -101,7 +102,7 @@ class RareRewardSourcesTests(unittest.TestCase):
         key = fake['stages'][stage['id']]['level_key']
         fake['levels'][key]['actions'][0]['branch'] = True
         fake['levels'][key]['actions'][0]['raw']['routeIndex'] = 0
-        with patch('rouge.rare_reward_sources.rare_reward_data', return_value=fake):
+        with patch('rouge.data_ref.rare_reward_sources.rare_reward_data', return_value=fake):
             row = rare_stage_reward_sources(stage['id'])['rows'][0]
             self.assertIsNone(row['display_cell'])
             self.assertIsNone(row['nominal_route_reference'])
@@ -115,7 +116,7 @@ class RareRewardSourcesTests(unittest.TestCase):
                 row[key]['sha256'] = 'changed'
             else:
                 row[key] = 'changed'
-            with patch('rouge.rare_reward_sources.battle_data', return_value=data), self.assertRaises(ValueError):
+            with patch('rouge.data_ref.rare_reward_sources.battle_data', return_value=data), self.assertRaises(ValueError):
                 rare_stage_reward_sources('ro6_n_1_1')
         for value in (None,'',True,[],'unknown-same-name-stage'):
             with self.assertRaises(ValueError):
@@ -197,7 +198,7 @@ class RareRewardViewTests(unittest.TestCase):
 
     def test_fixed_battle_selector_places_rare_reference_and_preserves_reading(self):
         from PySide6.QtGui import QTextCursor
-        from rouge.battle_view import BattlePreviewPanel
+        from rouge.ui.battle_view import BattlePreviewPanel
         panel = BattlePreviewPanel()
         self.addCleanup(panel.close)
         panel.resize(1200,850)
@@ -234,7 +235,7 @@ class RareRewardViewTests(unittest.TestCase):
         self.assertIsNone(panel.grid.reference_cell)
 
     def test_node_catalog_includes_conditional_relic_reference_and_keeps_exact_stage_link(self):
-        from rouge.node_catalog_view import NodeCatalogPanel
+        from rouge.ui.node_catalog_view import NodeCatalogPanel
         panel = NodeCatalogPanel()
         self.addCleanup(panel.close)
         index = next(i for i,e in enumerate(panel.entries) if e['kind'] == 'battle' and e['record'].get('id') == 'ro6_n_1_1')

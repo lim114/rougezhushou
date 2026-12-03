@@ -1,8 +1,8 @@
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
-from rouge import catalog as data
-from rouge.summons import token_attributes
+from rouge.data_ref import catalog as data
+from rouge.engine.summons import token_attributes
 
 
 class SingleLevelCultivationTests(unittest.TestCase):

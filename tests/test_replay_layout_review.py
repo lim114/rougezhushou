@@ -6,10 +6,10 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
-from rouge.run_state import RunState
-from rouge.player_replay import ReplayPanel
-from rouge.player_replay_archive import reload_history,card_text
-from rouge.player_replay_nodes import NodeReplayPage
+from rouge.storage.run_state import RunState
+from rouge.ui.player_replay import ReplayPanel
+from rouge.ui.player_replay_archive import reload_history,card_text
+from rouge.ui.player_replay_nodes import NodeReplayPage
 from tests import test_history_reader_review as old
 
 
@@ -19,7 +19,7 @@ class ReplayLayoutReviewTests(unittest.TestCase):
         state=scene_state()
         self.run.state.update(history=state['history'],node_contents=state['node_contents'])
         self.panel.refresh()
-        with patch('rouge.player_shop_memory.recorded_shops') as shops:
+        with patch('rouge.storage.shop_memory.recorded_shops') as shops:
             self.panel.entries.setCurrentRow(0)
             self.panel.selected()
         shops.assert_not_called()
@@ -33,7 +33,7 @@ class ReplayLayoutReviewTests(unittest.TestCase):
         self.run=RunState(root/'run.json');self.run.state['id']='public-current'
         self.panel=ReplayPanel(self.run);self.addCleanup(self.panel.close)
     def test_content_only_change_rechecks_selected_history_without_reopening_old_context(self):
-        from rouge import player_recorded_scene
+        from rouge.ui import player_recorded_scene
         from tests.test_player_feature_430 import scene_state
         state = scene_state()
         self.run.state.update(history=state['history'], node_contents=state['node_contents'])
@@ -84,7 +84,7 @@ class ReplayLayoutReviewTests(unittest.TestCase):
         self.assertIn('已确认藏品 1 件 · 干员 1 名',text);self.assertIn('结算分数与种子尚未确认',text)
 
     def test_same_source_refresh_reuses_card_objects_and_does_not_rescan_archives(self):
-        from rouge import player_replay_archive as module
+        from rouge.ui import player_replay_archive as module
         self.archive();self.archive('second');self.open('archive:public-old')
         items=[self.panel.session_cards.item(i)for i in range(self.panel.session_cards.count())]
         with patch.object(module,'card_text',wraps=module.card_text)as summary,patch.object(self.panel.history_store,'records',side_effect=AssertionError('unsolicited disk scan')):
@@ -129,8 +129,8 @@ class ReplayLayoutReviewTests(unittest.TestCase):
         self.assertEqual(page.entries.currentItem().data(Qt.ItemDataRole.UserRole),selected)
 
     def test_resource_strip_current_mode_is_unchanged_after_historical_rows(self):
-        from rouge.player_resource_strip import ResourceStrip
-        from rouge.player_resource_facts import resource_rows
+        from rouge.ui.player_resource_strip import ResourceStrip
+        from rouge.ui.player_resource_facts import resource_rows
         strip=ResourceStrip();self.addCleanup(strip.close)
         strip.set_rows([{'key':'history:gold','name':'源石锭','value':'7','note':'historical fixture'}])
         strip.refresh({'resources':{'gold':{'value':9}}})

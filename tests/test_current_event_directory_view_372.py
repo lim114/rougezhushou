@@ -4,8 +4,8 @@ from unittest import TestCase
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import Qt
-from rouge import current_event_directory as model
-from rouge.current_event_directory_view import CurrentEventDirectoryPanel, CurrentEventDirectoryDialog, make_event_dialog
+from rouge.data_ref import current_event_directory as model
+from rouge.ui.current_event_directory_view import CurrentEventDirectoryPanel, CurrentEventDirectoryDialog, make_event_dialog
 from tests.test_current_event_directory_372 import clone
 
 _APP = QApplication.instance() or QApplication([])

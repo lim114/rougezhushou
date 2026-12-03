@@ -11,9 +11,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rouge.run_config import confirmed_config
-from rouge.run_state import RunState
-from rouge.damage import calculate_damage
+from rouge.data_ref.run_settings import confirmed_config
+from rouge.storage.run_state import RunState
+from rouge.engine.damage import calculate_damage
 
 OWNER='char_151_myrtle'
 BUFFS=['rogue_6_from_relic_1','rogue_6_from_relic_13']

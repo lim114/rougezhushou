@@ -1,6 +1,8 @@
+from rouge.engine import panel_calculation
+from rouge.engine import panel_calculation as panel_calculation_module
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import calibration_experiment as model
+from rouge.engine import calibration_experiment as model
 
 
 class ExperimentResidualBoundaryTests(TestCase):
@@ -24,20 +26,20 @@ class ExperimentResidualBoundaryTests(TestCase):
             self.assertIsNone(row['residual_interval'])
 
     def test_missing_model_context_is_an_internal_failure(self):
-        from rouge import calibration
+        from rouge.engine import calibration
         payload=model.public_experiment_payload()
-        real=calibration._panel_snapshot;count=0
+        real=panel_calculation_module._panel_snapshot;count=0
         def panel(*args):
             nonlocal count
             count+=1
             result=real(*args)
             if count==2:result.pop('context')
             return result
-        with patch.object(calibration,'_panel_snapshot',side_effect=panel):
+        with patch.object(panel_calculation_module,'_panel_snapshot',side_effect=panel):
             with self.assertRaises(KeyError):model.calibration_experiment(**payload)
 
     def test_missing_calculated_panel_field_is_an_internal_failure(self):
-        from rouge import calibration
+        from rouge.engine import calibration
         payload = model.public_experiment_payload()
         calculate = calibration._calculate_prepared
         def missing_field(scenario, prepared, **options):
@@ -50,20 +52,20 @@ class ExperimentResidualBoundaryTests(TestCase):
                 model.calibration_experiment(**payload)
 
     def test_corrupt_cultivation_source_is_not_a_record_error(self):
-        from rouge import calibration
+        from rouge.engine import calibration
         payload = model.public_experiment_payload()
-        original = calibration._cultivated
+        original = panel_calculation_module._cultivated
         for fault in (KeyError, IndexError, ValueError):
             def broken(scenario, **overrides):
                 if scenario.get('level') == 75:
                     raise fault('cultivation defect')
                 return original(scenario, **overrides)
-            with self.subTest(fault=fault), patch.object(calibration, '_cultivated', side_effect=broken):
+            with self.subTest(fault=fault), patch.object(panel_calculation_module, '_cultivated', side_effect=broken):
                 with self.assertRaisesRegex(fault, 'cultivation defect'):
                     model.calibration_experiment(**payload)
 
     def test_skill_selection_separates_bad_input_from_internal_defects(self):
-        from rouge import damage
+        from rouge.engine import damage
         payload = model.public_experiment_payload()
         selected = damage._damage_selection
         for kind in (ValueError, TypeError, KeyError, IndexError, OverflowError):
@@ -80,7 +82,7 @@ class ExperimentResidualBoundaryTests(TestCase):
         self.assertEqual(report['records'][1]['state'], 'evaluable')
 
     def test_run_resolution_source_defects_escape_but_bad_conditions_only_block_one_row(self):
-        from rouge import run_modifiers
+        from rouge.engine import run_modifiers
         payload = model.public_experiment_payload()
         original = run_modifiers._run_settings
         for fault in (KeyError, IndexError, ValueError, OverflowError):
@@ -101,7 +103,7 @@ class ExperimentResidualBoundaryTests(TestCase):
             self.assertEqual(report['records'][1]['state'], 'evaluable')
 
     def test_enemy_resolution_structure_errors_still_reach_the_caller(self):
-        from rouge import enemy_environment
+        from rouge.engine import enemy_environment
         payload = model.public_experiment_payload()
         payload['experiment']['records'][1]['data']['scenario']['target_enemy'] = {'stage_id': 'ro6_n_1_1'}
         original = enemy_environment._resolve_target
@@ -115,7 +117,7 @@ class ExperimentResidualBoundaryTests(TestCase):
                     model.calibration_experiment(**payload)
 
     def test_damaged_fixed_enemy_panel_is_not_an_invalid_experiment_record(self):
-        from rouge import enemy_panel
+        from rouge.engine import enemy_panel
         payload = model.public_experiment_payload()
         target = {'stage_id':'ro6_n_1_1', 'enemy_id':'enemy_2001_duckmi', 'level':0}
         payload['experiment']['records'][0]['data']['scenario']['target_enemy'] = target
@@ -125,8 +127,8 @@ class ExperimentResidualBoundaryTests(TestCase):
             read.assert_called_once_with(target['stage_id'], target['enemy_id'], target['level'])
 
     def test_invalid_stage_id_and_orb_mode_only_block_their_record(self):
-        from rouge.enemy_environment import EnemyReferenceError
-        from rouge.run_modifiers import prepare_run
+        from rouge.engine.enemy_environment import EnemyReferenceError
+        from rouge.engine.run_modifiers import prepare_run
         for field in ('stage_id', 'orb_mode'):
             for invalid in ([], {}):
                 target = {'stage_id': 'ro6_b_5', 'enemy_id': 'enemy_2148_shorbb', 'level': 0, field: invalid}
@@ -140,7 +142,7 @@ class ExperimentResidualBoundaryTests(TestCase):
                     self.assertEqual(result['records'][1]['state'], 'evaluable')
 
     def test_internal_result_aggregation_errors_escape_the_record_input_boundary(self):
-        from rouge import calibration
+        from rouge.engine import calibration
         payload = model.public_experiment_payload()
         original = calibration._calculate_prepared
         for fault in (ValueError, TypeError, KeyError, IndexError, OverflowError):
@@ -153,7 +155,7 @@ class ExperimentResidualBoundaryTests(TestCase):
                     model.calibration_experiment(**payload)
 
     def test_missing_internal_phase_metric_is_not_an_invalid_observation(self):
-        from rouge import damage
+        from rouge.engine import damage
         payload = model.public_experiment_payload()
         prepare = damage._prepare_effects
         def unknown_clock(scenario, *args):
@@ -172,7 +174,7 @@ class ExperimentResidualBoundaryTests(TestCase):
                 model.calibration_experiment(**payload)
 
     def test_deployment_clock_requires_initial_time_from_engine_output(self):
-        from rouge import damage
+        from rouge.engine import damage
         payload = model.public_experiment_payload()
         prepare = damage._prepare_effects
         evaluate = damage._evaluate_damage_once
@@ -199,14 +201,14 @@ class ExperimentResidualBoundaryTests(TestCase):
             self.assertEqual(report['records'][1]['state'], 'evaluable')
 
     def test_unknown_skill_attack_has_no_numeric_delta(self):
-        from rouge import calibration
-        scenario = calibration._scenario({'operator': 'mechanist'})
-        cult = calibration._cultivated(scenario)
+        from rouge.engine import calibration
+        scenario = panel_calculation._scenario({'operator': 'mechanist'})
+        cult = panel_calculation_module._cultivated(scenario)
         prepared = calibration._prepare_damage(scenario, cultivated_attributes=cult)
         from copy import deepcopy
         calculation = calibration._calculate_prepared(scenario, deepcopy(prepared))
         calculation['estimate']['skill']['skill_attack'] = None
-        snapshot = calibration._panel_snapshot(*calibration._panel_context(scenario), cult, prepared, calculation)
+        snapshot = panel_calculation_module._panel_snapshot(*panel_calculation_module._panel_context(scenario), cult, prepared, calculation)
         attack = next(row for row in snapshot['rows'] if row['field'] == 'attack')
         self.assertIsNone(attack['stages'][-1]['value'])
         self.assertIsNone(attack['stages'][-1]['delta_from_previous'])
@@ -221,7 +223,7 @@ class ExperimentResidualBoundaryTests(TestCase):
             self.assertEqual(result['records'][1]['state'], 'evaluable')
 
     def test_internal_context_or_normalization_failure_is_not_an_invalid_record(self):
-        from rouge import calibration
+        from rouge.engine import calibration
         payload = model.public_experiment_payload()
         for name in ('_scenario', '_panel_context'):
             real = getattr(calibration, name)
@@ -240,7 +242,7 @@ class ExperimentResidualBoundaryTests(TestCase):
         self.assertEqual(report['records'][1]['state'],'evaluable')
 
     def test_panel_comparison_internal_errors_are_not_record_errors(self):
-        from rouge import calibration
+        from rouge.engine import calibration
         payload=model.public_experiment_payload()
         for error in (ValueError('comparison defect'),TypeError('comparison defect'),KeyError('comparison defect')):
             with self.subTest(error=type(error).__name__),patch.object(calibration,'_compare_prediction',side_effect=error):
@@ -255,7 +257,7 @@ class ExperimentResidualBoundaryTests(TestCase):
         self.assertEqual(result['records'][1]['state'],'evaluable')
 
     def test_timing_computation_errors_escape_input_handler(self):
-        from rouge import bounded_calibration as bounded
+        from rouge.engine import bounded_calibration as bounded
         payload=model.public_experiment_payload('mechanist','timing')
         for error in (ValueError('interval defect'),TypeError('interval defect'),KeyError('interval defect'),IndexError('interval defect'),OverflowError('interval defect')):
             with self.subTest(error=type(error).__name__),patch.object(bounded._OrderBounds,'difference',side_effect=error):

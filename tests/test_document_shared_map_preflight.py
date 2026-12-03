@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge.player_reference_window import ReferenceWindow, ToolPage
-from rouge import current_sun_boss_view as sun, current_boss_documents_view as boss
-from rouge import current_map_position as maps
+from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
+from rouge.ui import current_sun_boss_view as sun, current_boss_documents_view as boss
+from rouge.data_ref import current_map_position as maps
 
 
 class DocumentSharedMapPreflightTests(unittest.TestCase):

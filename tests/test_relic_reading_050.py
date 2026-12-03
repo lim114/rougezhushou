@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rouge.damage import calculate_damage
-from rouge.run_state import RunState
+from rouge.engine.damage import calculate_damage
+from rouge.storage.run_state import RunState
 
 
 OLD_RELICS = ['rogue_6_relic_cargo_1', 'rogue_6_relic_fight_26']

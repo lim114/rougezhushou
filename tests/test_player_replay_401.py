@@ -1,6 +1,7 @@
 from copy import deepcopy
 import unittest
-from rouge.player_replay import history_rows, observation_time, event_text
+from rouge.storage.replay_history import history_rows, event_text
+from rouge.core.formatting import observation_time
 
 class ReplayTests(unittest.TestCase):
     def test_saved_order_is_not_reordered_by_timestamps(self):

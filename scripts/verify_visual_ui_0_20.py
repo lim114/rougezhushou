@@ -5,8 +5,8 @@ os.environ['QT_QPA_PLATFORM']='offscreen'
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from PySide6.QtWidgets import QApplication
 import rouge.app as app_module
-from rouge.recognition import ScreenReader
-from rouge.visual_recognition import VisualReader
+from rouge.vision.recognition import ScreenReader
+from rouge.vision.visual_recognition import VisualReader
 import cv2,numpy as np
 with tempfile.TemporaryDirectory() as directory:
     app_module.OPERATOR_STATE=Path(directory)/'operators.json'

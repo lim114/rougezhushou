@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from rouge import current_sun_boss as model
+from rouge.data_ref import current_sun_boss as model
 
 
 class SunCardReuseTests(unittest.TestCase):

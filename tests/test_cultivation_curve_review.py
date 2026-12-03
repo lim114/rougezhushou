@@ -3,7 +3,7 @@ from copy import deepcopy
 from importlib import import_module
 from unittest.mock import patch
 import unittest
-from rouge import calibration as c
+from rouge.engine import calibration as c
 
 
 class CultivationCurveReviewTests(unittest.TestCase):
@@ -22,7 +22,7 @@ class CultivationCurveReviewTests(unittest.TestCase):
         self.assertGreater(c.cultivation_curve(source, levels=[59])['rows'][0]['cultivated']['attack'], 0)
 
     def test_talent_times_reuse_cultivation_but_keep_time_dependent_results(self):
-        catalog = import_module('rouge.catalog')
+        catalog = import_module('rouge.data_ref.catalog')
         source = {'operator': 'silverash', 'skill': 3}
         before = deepcopy(source)
         with patch.object(catalog, 'operator_attributes', wraps=catalog.operator_attributes) as attributes, \

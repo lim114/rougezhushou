@@ -1,8 +1,8 @@
 import unittest
 from copy import deepcopy
-from rouge.cultivation_comparison import compare_cultivation,format_cultivation
-from rouge.catalog import operator_attributes,operator_profiles
-from rouge.damage import calculate_damage
+from rouge.engine.cultivation_comparison import compare_cultivation,format_cultivation
+from rouge.data_ref.catalog import operator_attributes,operator_profiles
+from rouge.engine.damage import calculate_damage
 
 
 def proposal(name,elite=1,level=54,trust=100,potential=1,module_id=None,module_level=0):
@@ -11,7 +11,7 @@ def proposal(name,elite=1,level=54,trust=100,potential=1,module_id=None,module_l
 
 class Cultivation140Tests(unittest.TestCase):
     def test_unverified_potential_keeps_only_affected_attribute_unknown(self):
-        from rouge.catalog import _attribute_values
+        from rouge.data_ref.catalog import _attribute_values
         profile = deepcopy(operator_profiles()['char_253_greyy'])
         phase = profile['phases'][2]
         profile['potential_bonuses'] = [[{'attributeType':'ATK', 'formulaItem':'MULTIPLIER', 'value':2}],

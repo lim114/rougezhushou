@@ -10,10 +10,10 @@ import cv2
 import numpy as np
 from rapidocr_onnxruntime import RapidOCR
 
-from rouge.recipient_recognition import read_owned_popup_member,read_recipient_buffs
-from rouge.recognition_cache import CachedOCR,ExactImageCache
-from rouge.run_recognition import read_run
-from rouge.run_state import RunState
+from rouge.vision.recipient_recognition import read_owned_popup_member,read_recipient_buffs
+from rouge.vision.recognition_cache import CachedOCR,ExactImageCache
+from rouge.vision.run_recognition import read_run
+from rouge.storage.run_state import RunState
 
 ROOT=Path(__file__).resolve().parents[1]
 DEST=ROOT/'.cache/research/p1-live-recipient-055'

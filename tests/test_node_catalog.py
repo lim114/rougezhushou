@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from rouge import node_catalog as c
+from rouge.data_ref import node_catalog as c
 
 class NodeCatalogTests(unittest.TestCase):
     def test_route_checks_each_input_node_once(self):
@@ -120,10 +120,10 @@ class NodeCatalogTests(unittest.TestCase):
         good=c.event_reward_options(e['id']);row=next(x for x in good['rows'] if x['rewards'])
         self.assertTrue(row['named_reward_found']);self.assertFalse(row['full_reward_pool_known'])
         self.assertTrue(row['unknown_reward_pool'])
-        from rouge.node_rewards import _reference
+        from rouge.data_ref.node_rewards import _reference
         bad=deepcopy(_reference());cid=row['rewards'][0]['choice_id']
         bad['event_rewards'][cid]['choice_title']='不同选项'
-        with patch('rouge.node_rewards._reference',return_value=bad):
+        with patch('rouge.data_ref.node_rewards._reference',return_value=bad):
             changed=next(x for x in c.event_reward_options(e['id'])['rows'] if x['choice_id']==row['choice_id'])
         self.assertFalse(changed['rewards']);self.assertTrue(changed['rejected_reward_links'])
     def test_178(self):

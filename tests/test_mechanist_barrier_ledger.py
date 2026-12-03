@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge.mechanist_barrier_ledger import (mechanist_barrier_ledger, public_example,
+from rouge.engine.mechanist_barrier_ledger import (mechanist_barrier_ledger, public_example,
     ONE, EPSILON, SOURCE, SOURCE_SHA256)
 
 
@@ -120,7 +120,7 @@ class BarrierLedgerTests(unittest.TestCase):
         for native in (None,False):
             p=single(110*ONE);p['ordinary_native_path']=native
             self.assertIsNone(mechanist_barrier_ledger(p)['absorbed_raw_total'])
-        with patch('rouge.mechanist_barrier_ledger._source_valid',return_value=False):
+        with patch('rouge.engine.mechanist_barrier_ledger._source_valid',return_value=False):
             out=mechanist_barrier_ledger(single(110*ONE))
             self.assertIsNone(out['absorbed_raw_total']);self.assertEqual(out['known_packets'],0)
 
@@ -162,7 +162,7 @@ class BarrierLedgerViewTests(unittest.TestCase):
         cls.app=QApplication.instance() or QApplication([])
 
     def test_readable_query_import_gate_and_refresh_preserve_edits(self):
-        from rouge.offline_tools_view import OfflineToolsPanel,run_offline_query,render_offline_result,public_payload
+        from rouge.ui.offline_tools_view import OfflineToolsPanel,run_offline_query,render_offline_result,public_payload
         panel=OfflineToolsPanel();panel.query.setCurrentIndex(panel.query.findData('barrier-ledger'))
         payload=public_payload('calibration','barrier-ledger');result=run_offline_query('calibration','barrier-ledger',payload)
         text=render_offline_result('calibration','barrier-ledger',result)

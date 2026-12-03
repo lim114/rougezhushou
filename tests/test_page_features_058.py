@@ -7,7 +7,7 @@ import unittest
 import cv2
 import numpy as np
 
-from rouge.page_features import PageFeatureRouter
+from rouge.vision.page_features import PageFeatureRouter
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / 'samples/native-client'

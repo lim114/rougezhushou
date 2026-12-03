@@ -130,7 +130,7 @@ def inventory():
 
 def load_reader(folder, frozen=False):
     sys.path.insert(0, str(folder / "baseline-source" if frozen else ROOT))
-    from rouge.recognition import ScreenReader
+    from rouge.vision.recognition import ScreenReader
     return ScreenReader
 
 

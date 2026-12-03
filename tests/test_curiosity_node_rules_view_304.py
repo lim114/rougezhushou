@@ -4,9 +4,9 @@ from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge import curiosity_node_rules as model
-from rouge.curiosity_node_rules_view import CuriosityNodeRulesPanel, reference_text
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import curiosity_node_rules as model
+from rouge.ui.curiosity_node_rules_view import CuriosityNodeRulesPanel, reference_text
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 
 A='community_group_030'
 B='community_group_031'

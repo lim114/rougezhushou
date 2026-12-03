@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from rouge import timing
+from rouge.engine import timing
 
 
 class RequiredTimingProfilesTests(unittest.TestCase):

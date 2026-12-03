@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,subprocess,sys,unittest
-from rouge import current_agency as model,node_catalog
+from rouge.data_ref import current_agency as model,node_catalog
 
 def clone(root,icons=True):
     names={model.MANIFEST,*json.loads((model.ROOT/model.MANIFEST).read_bytes())['files']}
@@ -76,6 +76,6 @@ class CurrentAgency340Tests(unittest.TestCase):
     def test_direct_promotion_term_no_fabricated_cultivation_or_free_recruit(self):
         r=model.reference();c=r['choices']['choice_ro6_hire1_1'];text=model.player_text(r,c['scene_id'],c['id']);self.assertIn('首次招募时即获得已进阶效果',text);self.assertIn('具体等级、精英阶段、技能、模组、潜能或信赖',text);self.assertIn('不能把获得2希望视为免费招募',text)
     def test_old290_legacy_annotation_preserved_with_its_original_scope(self):
-        from rouge import choice_recruitment_results as old
+        from rouge.data_ref import choice_recruitment_results as old
         d=old.source_data();self.assertIsNotNone(d);self.assertFalse(d['original_entry_scene_verified']);self.assertEqual(len(d['variants']),4)
 if __name__=='__main__':unittest.main()

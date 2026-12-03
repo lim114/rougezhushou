@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
-from rouge.map_recognition import map_data
-from rouge.player_replay_nodes import node_steps,template_graph,zone_label
+from rouge.data_ref.map_prediction import map_data
+from rouge.ui.player_replay_nodes import node_steps,template_graph,zone_label
 
 class ReplayNodeTests(unittest.TestCase):
     def setUp(self):

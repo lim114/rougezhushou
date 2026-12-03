@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QPlainTextEdit
-from rouge import current_spawn_candidates as model
-from rouge.current_spawn_candidates_view import CurrentSpawnCandidatesPanel
+from rouge.data_ref import current_spawn_candidates as model
+from rouge.ui.current_spawn_candidates_view import CurrentSpawnCandidatesPanel
 
 
 class CurrentSpawnCandidatesView355Tests(unittest.TestCase):

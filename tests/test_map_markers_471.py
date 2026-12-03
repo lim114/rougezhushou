@@ -5,9 +5,9 @@ import unittest,json
 from PySide6.QtCore import Qt,QPoint,QPointF
 from PySide6.QtTest import QTest,QSignalSpy
 from PySide6.QtWidgets import QApplication,QMenu
-from rouge import current_map_position as model
-from rouge.current_map_position_view import CurrentMapPositionPanel,CurrentOriginalCenters
-from rouge.current_action_positions_view import CurrentActionPositionsPanel
+from rouge.data_ref import current_map_position as model
+from rouge.ui.current_map_position_view import CurrentMapPositionPanel,CurrentOriginalCenters
+from rouge.ui.current_action_positions_view import CurrentActionPositionsPanel
 
 
 class MapMarkerTests(unittest.TestCase):

@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QApplication
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_relic_ui_025 import OfflineWindow,module
-from rouge.animation_reference import choices,references
+from rouge.data_ref.animation_reference import choices,references
 
 
 def digest(name):return hashlib.sha256((ROOT/name).read_bytes()).hexdigest()

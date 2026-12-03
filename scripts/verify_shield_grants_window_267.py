@@ -16,7 +16,7 @@ def main():
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from rouge import app as app_module
-    from rouge.offline_tools_view import run_offline_query,public_payload
+    from rouge.ui.offline_tools_view import run_offline_query,public_payload
     gui=QApplication([])
     source_files=('rouge/app.py','rouge/calibration.py','rouge/offline_tools_view.py',
         'rouge/mechanist_shield_grants.py','rouge/barrier_blackboard.py','rouge/mechanist_barrier_ledger.py','rouge/data/barrier-blackboard-source.json')

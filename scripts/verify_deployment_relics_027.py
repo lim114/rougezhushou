@@ -10,10 +10,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.catalog import catalog, stage_previews
-from rouge.damage import calculate_damage
-from rouge.deployment import finish_deployment
-from rouge.relics import mechanics, prepare
+from rouge.data_ref.catalog import catalog, stage_previews
+from rouge.engine.damage import calculate_damage
+from rouge.engine.deployment import finish_deployment
+from rouge.data_ref.relic_matching import mechanics
+from rouge.engine.relics import prepare
 from tests.test_deployment_relics_027 import BIND, FIRE, STAGES, scenario, target
 
 DEST = ROOT / '.cache/relic-027'

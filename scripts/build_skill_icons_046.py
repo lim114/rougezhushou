@@ -5,7 +5,7 @@ from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.catalog import operator_profiles
+from rouge.data_ref.catalog import operator_profiles
 BASE=ROOT/'.cache/research/skills-046'
 ASSETS=ROOT/'rouge/data/skill-icons'
 COMMIT='d0b5af0b004b044d322397ce5ae79632b6d9fcdd'

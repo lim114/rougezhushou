@@ -3,11 +3,12 @@ import hashlib,json,sys,time,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.damage import calculate_damage
-from rouge.battle_preview import battle_data,enemy_preview
-from rouge.enemy_skills import skill_data,enemy_skill_reference
-from rouge.relics import mechanics
-from rouge.offline_scope import scope_counts
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import enemy_preview
+from rouge.data_ref.enemy_skills import skill_data,enemy_skill_reference
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import scope_counts
 
 
 def read(name):return json.loads((ROOT/name).read_text(encoding='utf-8-sig'))

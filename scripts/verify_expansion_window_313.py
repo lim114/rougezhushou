@@ -32,7 +32,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,expansion_reference as model
+        from rouge import app as app_module; from rouge.data_ref import expansion_reference as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge313-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -85,7 +85,7 @@ def main():
                     # compact scrolling in a second real owned reader rather than
                     # pretend the main tab shrank or add synthetic text padding.
                     main_panel=panel
-                    from rouge.expansion_view import ExpansionUpdatePanel
+                    from rouge.ui.expansion_view import ExpansionUpdatePanel
                     panel=ExpansionUpdatePanel();panel.setWindowTitle('第313节 · 紧凑阅读验收');panel.resize(900,400);panel.show();gui.processEvents()
                     category('choices');panel.search.setText('帮助倒下');choose('choice_ro6_final1_8')
                     compact_native=native(panel)

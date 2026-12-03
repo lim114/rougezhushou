@@ -9,8 +9,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge import player_hotkey as hotkeys
-from rouge.player_compact import CompactAssistant
+from rouge.ui import player_hotkey as hotkeys
+from rouge.ui.player_compact import CompactAssistant
 from tests.test_player_hotkey_393 import Api
 
 

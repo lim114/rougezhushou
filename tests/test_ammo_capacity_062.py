@@ -1,8 +1,8 @@
 """Explicit offline count transitions; no inferred skill callback timeline."""
 import unittest
 
-from rouge.ammo_counter import AmmoCounter, ExtraModeCounters, poll_book
-from rouge.ammo_reference import refill_parameters
+from rouge.data_ref.ammo_counter import AmmoCounter, ExtraModeCounters, poll_book
+from rouge.data_ref.ammo_reference import refill_parameters
 
 
 class AmmoCapacity062Tests(unittest.TestCase):

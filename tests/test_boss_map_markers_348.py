@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from copy import deepcopy
 import json,unittest
-from rouge import boss_map_markers as model,current_map_position as positions,current_battle_reference as battle,current_map_markers as old_symbols,current_action_positions as actions
+from rouge.data_ref import boss_map_markers as model,current_map_position as positions,current_battle_reference as battle,current_map_markers as old_symbols,current_action_positions as actions
 from scripts import build_boss_map_markers_348 as builder
 ROOT=Path(__file__).resolve().parents[1]
 def clone(root):
@@ -50,7 +50,7 @@ class BossMapMarkers348Tests(unittest.TestCase):
         old=positions.packet()['data'];self.assertEqual(len(old['compatible_stages']),33);self.assertEqual(len(old_symbols.STAGES),2);self.assertEqual(len(set(old['all_current_stage_ids'])-set(old['compatible_stages'])-set(old_symbols.STAGES)-set(model.STAGES)),133)
         for sid in old_symbols.STAGES:self.assertEqual(len(positions.stage_reference(sid)['points']),8)
         self.assertEqual(positions.stage_reference('ro6_n_6_2')['points'],old['compatible_stages']['ro6_n_6_2']['points']);self.assertEqual(positions.stage_reference('ro6_n_2_1')['points'],[])
-        from rouge import observed_map_symbols as extra
+        from rouge.data_ref import observed_map_symbols as extra
         observed=json.loads((extra.ROOT/extra.DATA).read_bytes())
         self.assertEqual(positions.stage_reference('ro6_n_1_2')['points'],observed['bindings']['ro6_n_1_2']['points'])
     def test_nominal_action_cells_gain_only_matching_symbols_no_actual_path_or_clock(self):

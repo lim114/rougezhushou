@@ -7,8 +7,8 @@ from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from rouge import boss_phase_reference as model
-from rouge.boss_phase_view import BossPhaseReferencePanel,target_identity
+from rouge.data_ref import boss_phase_reference as model
+from rouge.ui.boss_phase_view import BossPhaseReferencePanel,target_identity
 
 KEY=('ro6_b_6','enemy_2150_shchmr',0)
 

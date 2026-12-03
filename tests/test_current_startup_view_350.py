@@ -6,9 +6,9 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_startup as m
-from rouge.current_startup_view import CurrentStartupDialog
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_startup as m
+from rouge.ui.current_startup_view import CurrentStartupDialog
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_startup_350 import clone
 class CurrentStartupView350Tests(unittest.TestCase):
     @classmethod

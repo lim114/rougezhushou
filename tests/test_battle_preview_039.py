@@ -1,8 +1,9 @@
 import copy,hashlib,json,unittest
 from pathlib import Path
-from rouge.battle_preview import (battle_data,display_cell,route_reference,spawn_rows,
+from rouge.data_ref.battle_data import (battle_data,display_cell,route_reference)
+from rouge.engine.battle_preview import (spawn_rows,
     hidden_group_reference,enemy_preview,enemy_text,spawn_text)
-from rouge.catalog import catalog,stage_previews
+from rouge.data_ref.catalog import catalog,stage_previews
 
 ROOT=Path(__file__).resolve().parents[1]
 SID='ro6_n_1_2'

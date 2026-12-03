@@ -4,8 +4,8 @@ from unittest.mock import patch
 from PySide6.QtCore import QByteArray, QBuffer, QIODevice, Qt
 from PySide6.QtGui import QImage, QColor, QPainter
 from PySide6.QtWidgets import QApplication
-from rouge.reference_image import ReferenceImage
-from rouge.current_battle_view import CurrentBattlePanel
+from rouge.ui.reference_image import ReferenceImage
+from rouge.ui.current_battle_view import CurrentBattlePanel
 
 
 def image_bytes():
@@ -73,9 +73,9 @@ class ReaderReviewTests(unittest.TestCase):
         self.qt.processEvents(); self.assertTrue(label.pixmap() is None or label.pixmap().isNull())
 
     def test_children_read_once_and_match_standalone_complete_results(self):
-        from rouge import current_reward_reference as rewards, current_settlement_modes_reference as settlement
-        from rouge.current_reward_view import CurrentRewardPanel
-        from rouge.current_settlement_modes_view import CurrentSettlementModesPanel
+        from rouge.data_ref import current_reward_reference as rewards, current_settlement_modes_reference as settlement
+        from rouge.ui.current_reward_view import CurrentRewardPanel
+        from rouge.ui.current_settlement_modes_view import CurrentSettlementModesPanel
         with patch.object(rewards, 'stage_rewards', wraps=rewards.stage_rewards) as r, \
              patch.object(settlement, 'stage_reference', wraps=settlement.stage_reference) as s:
             panel = self.panel()
@@ -110,7 +110,7 @@ class ReaderReviewTests(unittest.TestCase):
         self.assertEqual(panel.action_focus.currentData(), 'enemy')
 
     def test_panel_and_dialog_close_clear_their_owned_reader_results(self):
-        from rouge.current_battle_view import CurrentBattleDialog
+        from rouge.ui.current_battle_view import CurrentBattleDialog
         for cls in (CurrentBattlePanel, CurrentBattleDialog):
             owner = cls('ro6_n_1_2'); self.addCleanup(owner.close)
             panel = owner.panel if cls is CurrentBattleDialog else owner

@@ -1,6 +1,6 @@
 import unittest
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.player_workspace import PlayerWorkspace
+from rouge.ui.player_workspace import PlayerWorkspace
 class MapWorkspaceTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.gui=QApplication.instance()or QApplication([])

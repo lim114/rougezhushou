@@ -13,7 +13,7 @@ CANONICAL = 'scripts/verify_current_hanko_window_365.py'
 
 
 def bound_files():
-    from rouge import current_hanko as model, current_battle_reference as battle, expansion_reference as version
+    from rouge.data_ref import current_hanko as model, current_battle_reference as battle, expansion_reference as version
     names = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'rouge').glob('*.py')}
     for provider in (model, battle, version):
         names.add(provider.MANIFEST); names.update(json.loads((ROOT / provider.MANIFEST).read_bytes())['files'])
@@ -50,7 +50,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module, current_hanko as model, current_battle_reference as battle_model
+        from rouge import app as app_module; from rouge.data_ref import current_hanko as model, current_battle_reference as battle_model
         gui = QApplication([]); require(gui.platformName() == 'windows', 'actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge365-public-') as folder, ExitStack() as stack:
             temporary = Path(folder)

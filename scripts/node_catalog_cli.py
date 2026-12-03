@@ -2,7 +2,7 @@
 import argparse,json,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from rouge.node_catalog import COMMANDS
+from rouge.data_ref.node_catalog import COMMANDS
 def main():
     p=argparse.ArgumentParser(description='黑流树海节点内容目录（无生成概率）')
     p.add_argument('command',choices=sorted(COMMANDS));p.add_argument('--input',type=Path)

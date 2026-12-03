@@ -16,7 +16,7 @@ def enc(value):
 
 def build(source_root, output_root):
     sys.path.insert(0, str(source_root))
-    spec = importlib.util.spec_from_file_location('rouge.current_initial_recruit', BASE / 'rouge/current_initial_recruit.py')
+    spec = importlib.util.spec_from_file_location('rouge.data_ref.current_initial_recruit', BASE / 'rouge/current_initial_recruit.py')
     model = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(model)
     inputs = {}

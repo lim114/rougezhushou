@@ -19,8 +19,8 @@ def main():
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from rouge import app as app_module
-    from rouge.offline_tools_view import public_payload, run_offline_query, PRODUCT_QUERIES, QUERIES
-    from rouge.skill_data_cost_reference import source_data
+    from rouge.ui.offline_tools_view import public_payload, run_offline_query, PRODUCT_QUERIES, QUERIES
+    from rouge.data_ref.skill_data_cost_reference import source_data
     if not source_data()['valid']:
         raise RuntimeError('Unbound skill data cost source')
     files = {'rouge/app.py', 'rouge/calibration.py', 'rouge/offline_tools_view.py',

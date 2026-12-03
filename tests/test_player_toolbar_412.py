@@ -3,8 +3,8 @@ import unittest
 from PySide6.QtCore import Qt,QPoint
 from PySide6.QtWidgets import QApplication,QWidget
 from PySide6.QtTest import QTest
-from rouge.player_toolbar import DockButton,DIAMETER,ORDER
-from rouge.player_compact import CompactAssistant
+from rouge.ui.player_toolbar import DockButton,DIAMETER,ORDER
+from rouge.ui.player_compact import CompactAssistant
 
 class ToolbarTests(unittest.TestCase):
     @classmethod

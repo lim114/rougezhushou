@@ -1,10 +1,12 @@
+from rouge.ui.widgets import map_visuals
+from rouge.ui.widgets import map_visuals as map_visuals_module
 from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication,QComboBox,QLabel,QLineEdit,QPushButton
-from rouge import player_map
-from rouge.player_map_acceptance import fixtures
+from rouge.ui import player_map
+from tests.acceptance.player_map_acceptance import fixtures
 
 
 class MapFinderEntryTests(unittest.TestCase):
@@ -16,7 +18,7 @@ class MapFinderEntryTests(unittest.TestCase):
         page=SimpleNamespace(graphs=graphs,node_results=QComboBox(),coverage_notice=QLabel(),node_query=QLineEdit(),read_scope=QComboBox(),find_node=QPushButton())
         page.read_scope.addItem('全部',None)
         count=sum(len(g['nodes'])for g in graphs.values())
-        with patch.object(player_map,'node_style',wraps=player_map.node_style)as style,patch.object(player_map,'zone_info',wraps=player_map.zone_info)as zone:
+        with patch.object(map_visuals_module,'node_style',wraps=map_visuals_module.node_style)as style,patch.object(map_visuals,'zone_info',wraps=map_visuals.zone_info)as zone:
             player_map.MapPanel.update_node_finder(page)
             self.assertEqual(style.call_count,count)
             self.assertEqual(zone.call_count,len(graphs))

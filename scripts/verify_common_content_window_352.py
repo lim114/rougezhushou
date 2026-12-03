@@ -11,8 +11,8 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_battle_reference as m,expansion_reference as v,current_reward_origins as n
-    from rouge import current_named_reward_origins as named
+    from rouge.data_ref import current_battle_reference as m,expansion_reference as v,current_reward_origins as n
+    from rouge.data_ref import current_named_reward_origins as named
     providers=[m,v]
     for provider in providers:
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
@@ -38,7 +38,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication,QDialog,QVBoxLayout
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_battle_reference as model
+        from rouge import app as app_module; from rouge.data_ref import current_battle_reference as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge352-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -104,7 +104,7 @@ def main():
                     home('difficulty');require(not child.isVisible(),'real_setup_tab_mouse_change_closes_item_reader');select(panel.entries,'NORMAL|16')
                     home('relics');require(panel is item_page and panel.search.text()=='谒日之祈'and panel.result['row']['id']=='rogue_6_relic_final_7','each_common_page_keeps_its_own_search_selection_and_reading')
                     main_panel=panel
-                    from rouge.expansion_view import ExpansionUpdatePanel
+                    from rouge.ui.expansion_view import ExpansionUpdatePanel
                     compact=QDialog(window);compact.setWindowTitle('第352节 · 常用页面紧凑阅读验收');compact.resize(900,430)
                     compact_layout=QVBoxLayout(compact);panel=ExpansionUpdatePanel(categories=('relics','scrap'),full_catalog=True);compact_layout.addWidget(panel);compact.show();gui.processEvents()
                     panel.search.setText('谒日之祈');select(panel.entries,'rogue_6_relic_final_7');shot('compact-common-reader')

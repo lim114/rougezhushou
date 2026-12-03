@@ -1,4 +1,5 @@
 """Reward overview keeps actual quantities conditional and routes exact records."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from types import ModuleType
 from copy import deepcopy
@@ -7,16 +8,16 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QHeaderView
-from rouge import current_reward_reference as model
-from rouge.current_reward_view import CurrentRewardPanel
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge.player_map_reader import make_reader
+from rouge.data_ref import current_reward_reference as model
+from rouge.ui.current_reward_view import CurrentRewardPanel
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.ui.player_map_reader import make_reader
 
 ROOT=Path(__file__).resolve().parents[1]
 class RewardOverviewReviewTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  cls.qt=QApplication.instance()or QApplication([]);cls.prior=ModuleType('rouge._before_reward_overview_reference');cls.prior.__package__='rouge';cls.prior.__file__=str(ROOT/'rouge/current_reward_reference.py');exec(compile((ROOT/'research/reward-overview-20261101/before-current_reward_reference.py').read_bytes(),'<exact-own-prior-reward-text>','exec'),cls.prior.__dict__)
+  cls.qt=QApplication.instance()or QApplication([]);cls.prior=ModuleType('rouge._before_reward_overview_reference');cls.prior.__package__='rouge';cls.prior.__file__=str(ROOT/'rouge/current_reward_reference.py');exec(compile_previous((ROOT/'research/reward-overview-20261101/before-current_reward_reference.py').read_bytes(),'<exact-own-prior-reward-text>','exec'),cls.prior.__dict__)
  def panel(self,sid='ro6_n_2_6'):
   p=CurrentRewardPanel(sid);p.resize(900,600);p.show();self.qt.processEvents();self.addCleanup(p.close);return p
  def rows(self,p):return[p.overview.topLevelItem(i).child(j)for i in range(p.overview.topLevelItemCount())for j in range(p.overview.topLevelItem(i).childCount())]

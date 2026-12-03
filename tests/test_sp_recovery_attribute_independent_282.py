@@ -19,7 +19,7 @@ import uuid
 
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in (HERE, *HERE.parents) if (p / 'rouge/app.py').is_file())
-MODULE_FILE = ROOT / 'rouge/sp_recovery_attribute_reference.py'
+MODULE_FILE = ROOT / 'rouge/data_ref/sp_recovery_attribute_reference.py'
 Q = 4294967296
 UNKNOWNS = ('actual_attribute_values', 'actual_cache_or_dirty_state', 'actual_sp_after', 'actual_timer', 'complete_cycle')
 INIT_STAGES = ('attributes_read', 'sp_data_access', 'increments_read', 'increments_guard', 'slot0_read',
@@ -35,7 +35,7 @@ def load_module(path):
     path = Path(path).resolve(strict=True)
     package_name = 'sp282_independent_' + uuid.uuid4().hex
     package = types.ModuleType(package_name)
-    package.__path__ = [str(path.parent)]
+    package.__path__ = [str(path.parents[1])]
     package.__package__ = package_name
     package.__spec__ = importlib.machinery.ModuleSpec(package_name, loader=None, is_package=True)
     sys.modules[package_name] = package
@@ -472,7 +472,7 @@ class IndependentSpAttributeTests(unittest.TestCase):
                 self.subject.sp_recovery_attribute_reference(value, **{key: {}})
 
     def public_pin_paths(self):
-        root = Path(self.subject.__file__).resolve().parents[1]
+        root = Path(self.subject.__file__).resolve().parents[2]
         packet = Path('research/p2-sp-recovery-attributes-282')
         manifest = json.loads((root / packet / 'source_manifest.json').read_bytes())
         paths = [Path(p) for p in manifest['files_sha256']]
@@ -481,12 +481,12 @@ class IndependentSpAttributeTests(unittest.TestCase):
         return root, paths
 
     def clone_public(self, original, paths, target):
-        for rel in [*paths, Path('rouge/sp_recovery_attribute_reference.py')]:
+        for rel in [*paths, Path('rouge/data_ref/sp_recovery_attribute_reference.py')]:
             destination = (target / rel).resolve()
             self.assertTrue(destination.is_relative_to(target))
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(original / rel, destination)
-        return load_module(target / 'rouge/sp_recovery_attribute_reference.py')
+        return load_module(target / 'rouge/data_ref/sp_recovery_attribute_reference.py')
 
     def assert_invalid_source_suppresses_all_groups(self, subject):
         self.assertFalse(subject.source_data()['valid'])

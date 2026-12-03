@@ -12,7 +12,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import win32gui
 from PySide6.QtWidgets import QApplication, QLabel
 from rouge.app import MainWindow
-from rouge.catalog import operator_profiles,catalog
+from rouge.data_ref.catalog import operator_profiles,catalog
 
 root=Path(__file__).resolve().parents[1]
 app=QApplication([])

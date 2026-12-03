@@ -5,10 +5,10 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge.barrier_blackboard import (blackboard_storage_reference, shield_product_reference,
+from rouge.data_ref.barrier_blackboard import (blackboard_storage_reference, shield_product_reference,
     float32_number_raw, ONE, MAX_RAW, SOURCE, SOURCE_SHA256)
-from rouge.mechanist_shield_grants import mechanist_shield_grants, public_snapshots
-from rouge.mechanist_barrier_ledger import mechanist_barrier_ledger, public_example
+from rouge.engine.mechanist_shield_grants import mechanist_shield_grants, public_snapshots
+from rouge.engine.mechanist_barrier_ledger import mechanist_barrier_ledger, public_example
 
 
 class BlackboardPrecisionTests(unittest.TestCase):
@@ -43,7 +43,7 @@ class BlackboardPrecisionTests(unittest.TestCase):
 
     def test_unknown_rounding_and_source_remain_unknown(self):
         self.assertIsNone(blackboard_storage_reference(100*ONE,None)['readback_raw'])
-        with patch('rouge.barrier_blackboard.source_valid',return_value=False):
+        with patch('rouge.data_ref.barrier_blackboard.source_valid',return_value=False):
             self.assertIsNone(shield_product_reference(1000*ONE,ONE,'nearest_even')['product_raw'])
         for value in (-1,True,1.5):
             with self.assertRaises(ValueError):blackboard_storage_reference(value,'nearest_even')
@@ -161,7 +161,7 @@ class ShieldGrantViewTests(unittest.TestCase):
         cls.app=QApplication.instance() or QApplication([])
 
     def test_query_render_import_and_refresh_preserve_declarations(self):
-        from rouge.offline_tools_view import OfflineToolsPanel,public_payload,run_offline_query,render_offline_result
+        from rouge.ui.offline_tools_view import OfflineToolsPanel,public_payload,run_offline_query,render_offline_result
         p=OfflineToolsPanel();p.select_query('calibration','shield-grants')
         data=run_offline_query('calibration','shield-grants',public_payload('calibration','shield-grants'))
         html=render_offline_result('calibration','shield-grants',data)

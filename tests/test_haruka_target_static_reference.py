@@ -1,9 +1,9 @@
 import copy,json,unittest
 from pathlib import Path
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.haruka_target_static_reference import FLAG,MODULE,OP,qualification,rule
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.data_ref.haruka_target_static_reference import FLAG,MODULE,OP,qualification,rule
 
 def scenario(**extra):
     return {'operator':OP,'skill':2,'skill_rank':7,'elite':2,'level':60,'module_id':MODULE,

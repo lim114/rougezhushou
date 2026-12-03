@@ -48,16 +48,16 @@ from pathlib import Path
 from importlib.metadata import version
 import numpy as np
 import rouge
-from rouge.page_features import PageFeatureRouter
-from rouge.visual_recognition import VisualReader
-from rouge.page_ocr import PageOCR
-from rouge.recipient_state import lifecycle_rules
-from rouge.relics import mechanics
+from rouge.vision.page_features import PageFeatureRouter
+from rouge.vision.visual_recognition import VisualReader
+from rouge.vision.page_ocr import PageOCR
+from rouge.storage.recipient_state import lifecycle_rules
+from rouge.engine.relics import mechanics
 assert mechanics()['relics']['rogue_6_relic_legacy_74']['effects'][0]['profession']=='medic'
-from rouge.attribute_limits import effective_attack_speed, attack_speed_attribute
+from rouge.engine.attribute_limits import effective_attack_speed, attack_speed_attribute
 assert effective_attack_speed(0)==20 and attack_speed_attribute(1000)==1000
 assert len(lifecycle_rules())==7
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 r=calculate_damage({'operator':'char_110_deepcl','skill':1,'elite':2,'level':70,
     'module_id':'uniequip_002_deepcl','module_level':3,'relic_ids':['rogue_6_relic_legacy_134','rogue_6_relic_legacy_91']})
 t=r['relic_token_stats'][0]
@@ -73,7 +73,7 @@ except ValueError:pass
 else:raise AssertionError('Unequipped default cap must stay four.')
 assert Path(rouge.__file__).resolve().is_relative_to(Path.cwd())
 assert version('rouge-blackflow-helper')=='0.70.0'
-from rouge.multi_melee import relative_wait
+from rouge.engine.multi_melee import relative_wait
 assert relative_wait(.6)[2]==4
 wine=calculate_damage({'operator':'char_1042_phatm2','skill':1,'base_attack':1000,'window_seconds':.51})
 assert wine['total_damage']==1500 and wine['estimate']['skill']['total_damage']==9000

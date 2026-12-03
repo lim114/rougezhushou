@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from rouge.route_comparison import compare_routes
+from rouge.engine.route_comparison import compare_routes
 
 
 def sample():

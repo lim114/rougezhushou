@@ -11,7 +11,7 @@ from pathlib import Path
 sys.dont_write_bytecode=True
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge import sp_initialization_reference as module
+from rouge.data_ref import sp_initialization_reference as module
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--dll-path',required=True,type=Path)

@@ -14,8 +14,8 @@ CANONICAL = 'scripts/verify_current_legacy_window_361.py'
 
 def bound_files():
     names = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'rouge').glob('*.py')}
-    from rouge import current_legacy as model, current_startup as startup, expansion_reference as version
-    from rouge import seed_cultivation_planning as seed, duel_reward_planning as parts
+    from rouge.data_ref import current_legacy as model, current_startup as startup, expansion_reference as version
+    from rouge.data_ref import seed_cultivation_planning as seed, duel_reward_planning as parts
     for provider in (model, startup, version):
         names.add(provider.MANIFEST)
         manifest = json.loads((ROOT / provider.MANIFEST).read_bytes()); names.update(manifest['files'])
@@ -58,7 +58,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication, QTabWidget, QPlainTextEdit
         from PySide6.QtTest import QTest
-        from rouge import app as app_module, current_legacy as model, current_startup as startup
+        from rouge import app as app_module; from rouge.data_ref import current_legacy as model, current_startup as startup
         gui = QApplication([]); require(gui.platformName() == 'windows', 'actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge361-public-') as folder, ExitStack() as stack:
             temporary = Path(folder)

@@ -1,4 +1,12 @@
 """Native player assistant and explicit diagnostic workspaces."""
+from rouge.core.constants import NORMAL_GRADES
+from rouge.data_ref.map_conditions import map_conditions
+from rouge.data_ref.run_settings import difficulty_value
+from rouge.engine.reporting import has_healing
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.ui.player_compact import CompactAssistant
+from rouge.ui.player_notes import NotesDialog
+from rouge.ui.player_reference_notes import install as install_reference_notes
 import json
 import os
 import sys
@@ -12,31 +20,32 @@ from PySide6.QtGui import QImage, QPixmap, QIcon
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QFormLayout, QPushButton, QLabel, QComboBox, QTabWidget, QPlainTextEdit, QLineEdit,
     QDoubleSpinBox, QSpinBox, QCheckBox, QListWidget, QListWidgetItem, QSplitter,QScrollArea,QDialog,QTableWidget,QTableWidgetItem,QGridLayout)
-from .capture import GameCapture, list_game_windows
-from .catalog import catalog,operator_profiles,stage_previews
-from .operator_summary import format_operator_observation
-from .account_cache import AccountCache
-from .run_state import RunState
-from .record_flags import active_record
-from .damage import calculate_damage
-from .manual_scenario import parse_preview_object
-from .relics import mechanics,matches
-from .offline_scope import active_effects,partition
-from .operator_options import OPTIONS
-from .estimate import format_estimate
-from .reporting import format_report
-from .animation_reference import choices as animation_choices, label as animation_label
-from .recognition import ScreenReader
-from .map_reporting import format_map, format_node, format_rewards, format_route, node_reports, location
-from .map_view import MapView
-from .battle_view import BattlePreviewPanel
-from .chat import ProviderConfig, stream_chat
-from .credentials import save_key, read_key
-from .desktop_backend import DesktopBackend
-from .ui_state import replace_text,append_text,calculation_batch
-from .view_catalog import (operator_groups,stage_groups,enemy_groups,skill_icon,
+from rouge.vision.capture import GameCapture
+from rouge.platform.win32_windows import list_game_windows
+from rouge.data_ref.catalog import catalog,operator_profiles,stage_previews
+from rouge.data_ref.operator_summary import format_operator_observation
+from rouge.storage.account_cache import AccountCache
+from rouge.storage.run_state import RunState
+from rouge.data_ref.record_flags import active_record
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.manual_scenario import parse_preview_object
+from rouge.data_ref.relic_matching import mechanics,matches
+from rouge.data_ref.offline_scope import active_effects,partition
+from rouge.data_ref.operator_options import OPTIONS
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import format_report
+from rouge.data_ref.animation_reference import choices as animation_choices, label as animation_label
+from rouge.vision.recognition import ScreenReader
+from rouge.engine.map_reporting import format_map, format_node, format_rewards, format_route, node_reports, location
+from rouge.ui.map_view import MapView
+from rouge.ui.battle_view import BattlePreviewPanel
+from rouge.platform.chat import ProviderConfig, stream_chat
+from rouge.platform.credentials import save_key, read_key
+from rouge.platform.desktop_backend import DesktopBackend
+from rouge.ui.ui_state import replace_text,append_text,calculation_batch
+from rouge.ui.view_catalog import (operator_groups,stage_groups,enemy_groups,skill_icon,
                            SubjectPicture,PROFESSIONS,ENEMY_TIERS,profession_branch_icons)
-from .branch_choice import BranchChoice
+from rouge.ui.branch_choice import BranchChoice
 
 ROOT = Path(__file__).resolve().parents[1]
 SETTINGS = ROOT / 'local-settings.json'
@@ -112,7 +121,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.session_recorder = session_recorder
         self.diagnostic_layout=(os.environ.get('ROUGE_DIAGNOSTIC_LAYOUT')=='1' if diagnostic_layout is None else diagnostic_layout)
-        from .information_scope import require_query_scope
+        from rouge.data_ref.information_scope import require_query_scope
         require_query_scope('exploration',None,include_historical_route_diagnostics)
         self.include_historical_route_diagnostics=include_historical_route_diagnostics
         self.setWindowTitle('黑流树海助手 · 局外计算与节点测试')
@@ -120,21 +129,21 @@ class MainWindow(QMainWindow):
         self.resize(1050, 830)
         self.reader = ScreenReader(backend=ocr_backend)
         self.settling_detection = None
-        from .ocr_engine import default_backend
+        from rouge.vision.ocr_engine import default_backend
         backend = default_backend() if ocr_backend is None else ocr_backend
         self.map_preview_pool = None
         if backend == 'openvino-gpu':
-            from .map_text_preview import CurrentMapPreview
+            from rouge.ui.map_text_preview import CurrentMapPreview
             self.map_preview_pool = CurrentMapPreview(self)
         self.capture = GameCapture(pace_updates=True, prioritize_scene_changes=backend == 'openvino-gpu')
         if backend in ('openvino', 'openvino-gpu'):
-            from .page_detection import SettlingDetection
+            from rouge.vision.page_detection import SettlingDetection
             self.settling_detection = SettlingDetection(whole_page_only=backend == 'openvino')
         self.secondary_reader = None
         self.reserve_reader = None
         self.sample_jobs = {}
         self.next_sample_job = 0
-        from .recognition_priority import ReadPriority
+        from rouge.vision.recognition_priority import ReadPriority
         self.read_priority = ReadPriority()
         self.visual_reader = None
         self.events = Events()
@@ -182,7 +191,7 @@ class MainWindow(QMainWindow):
         self.desktop = DesktopBackend(ROOT/'.local/desktop-chat',self.events.desktop_state.emit)
         self.events.sample.connect(self.sample_received)
         self.events.sample_error.connect(self.sample_failed)
-        from .busy_gold import BusyGold
+        from rouge.ui.busy_gold import BusyGold
         self.busy_gold = BusyGold(self)
         self.events.hud_read.connect(self.show_sample_hud)
         self.events.held_names_read.connect(self.show_held_names)
@@ -200,9 +209,9 @@ class MainWindow(QMainWindow):
         self.events.chunk.connect(self.chat_chunk)
         self.events.chat_done.connect(self.chat_finished)
         self.events.desktop_state.connect(self.desktop_state_received)
-        from .player_workspace import PlayerWorkspace
+        from rouge.ui.player_workspace import PlayerWorkspace
         if self.diagnostic_layout:
-            from .diagnostic_workspace import DiagnosticWorkspace
+            from rouge.ui.diagnostic_workspace import DiagnosticWorkspace
             tabs=DiagnosticWorkspace()
         else:tabs = PlayerWorkspace(developer_tools=include_historical_route_diagnostics)
         self.workspace=tabs
@@ -217,7 +226,6 @@ class MainWindow(QMainWindow):
         self.battle_preview.currentStageReferenceRequested.connect(lambda _stage:self.open_calculation_target(source='stage'))
         self.battle_preview.entryEventSelected.connect(self.show_battle_event_reference)
         tabs.addTab(self.battle_preview,'战斗计算参考')
-        from .node_catalog_view import NodeCatalogPanel
         self.node_catalog=NodeCatalogPanel()
         self.node_catalog.bind_button.clicked.disconnect(self.node_catalog.bind_current_node)
         self.node_catalog.bind_button.clicked.connect(self.show_selected_map_node_contents)
@@ -225,7 +233,7 @@ class MainWindow(QMainWindow):
         self.node_catalog.mapNodeSelected.connect(self.show_catalog_map_node)
         tabs.addTab(self.node_catalog,'本图节点')
         tabs.combine_map_and_node(self.exploration_map_tab,self.node_catalog)
-        from .expansion_view import ExpansionUpdatePanel
+        from rouge.ui.expansion_view import ExpansionUpdatePanel
         self.common_reference_panels={}
         self.common_reference_categories={}
         for name,label,categories in (
@@ -239,60 +247,60 @@ class MainWindow(QMainWindow):
             for category in categories:self.common_reference_categories[category]=name
             tabs.addTab(panel,label)
         tabs.activePageChanged.connect(self._common_page_changed)
-        from .player_inventory import InventoryPanel
+        from rouge.ui.player_inventory import InventoryPanel
         self.inventory_panel=InventoryPanel(self.run,ROOT/'.local/public-reference/archive.json')
         self.inventory_panel.openPoolReference.connect(self.open_public_pool_reference)
         self.inventory_panel.openExchangeReference.connect(lambda version,identity:(self.show_compact(),self.compact_window.open_exchange(version,identity)))
         self.inventory_panel.openReference.connect(self.open_item_reference)
         tabs.addTab(self.inventory_panel,'本局藏品')
-        from .offline_tools_view import OfflineToolsPanel
+        from rouge.ui.offline_tools_view import OfflineToolsPanel
         self.offline_tools=OfflineToolsPanel(include_historical_route_diagnostics=include_historical_route_diagnostics)
         self.offline_tools.mapNodeSelected.connect(self.show_catalog_map_node)
         tabs.addTab(self.offline_tools,'局外工具')
         self.offline_tools.set_stage(self.target_stage.currentData())
-        from .paired_calibration_view import PairedCalibrationPanel
+        from rouge.ui.paired_calibration_view import PairedCalibrationPanel
         self.paired_calibration=PairedCalibrationPanel()
         tabs.addTab(self.paired_calibration,'前后校准')
         if include_historical_route_diagnostics:
-            from .route_constraints_view import RouteConstraintsPanel
+            from rouge.ui.route_constraints_view import RouteConstraintsPanel
             self.route_constraints=RouteConstraintsPanel()
             self.route_constraints.mapNodeSelected.connect(self.show_catalog_map_node)
             tabs.addTab(self.route_constraints,'路线约束')
-            from .route_resident_review_view import ResidentRouteReviewPanel
+            from rouge.ui.route_resident_review_view import ResidentRouteReviewPanel
             self.resident_route_review=ResidentRouteReviewPanel()
             self.resident_route_review.mapNodeSelected.connect(self.show_catalog_map_node)
             tabs.addTab(self.resident_route_review,'居民路线')
-            from .route_resource_ledger_view import RouteResourceLedgerPanel
+            from rouge.ui.route_resource_ledger_view import RouteResourceLedgerPanel
             self.route_resource_ledger=RouteResourceLedgerPanel()
             self.route_resource_ledger.mapNodeSelected.connect(self.show_catalog_map_node)
             tabs.addTab(self.route_resource_ledger,'路线资源')
-            from .route_scenarios_view import RouteScenarioMatrixPanel
+            from rouge.ui.route_scenarios_view import RouteScenarioMatrixPanel
             self.route_scenarios=RouteScenarioMatrixPanel()
             self.route_scenarios.mapNodeSelected.connect(self.show_catalog_map_node)
             tabs.addTab(self.route_scenarios,'多情景路线')
-            from .route_continuation_view import RouteContinuationPanel
+            from rouge.ui.route_continuation_view import RouteContinuationPanel
             self.route_continuation=RouteContinuationPanel()
             self.route_continuation.mapNodeSelected.connect(self.show_catalog_map_node)
             tabs.addTab(self.route_continuation,'路线续接')
-        from .inventory_capacity_view import InventoryCapacityPanel
+        from rouge.ui.inventory_capacity_view import InventoryCapacityPanel
         self.inventory_capacity=InventoryCapacityPanel()
         tabs.addTab(self.inventory_capacity,'零件箱整理')
-        from .attack_state_sequence_view import AttackStateSequencePanel
+        from rouge.ui.attack_state_sequence_view import AttackStateSequencePanel
         self.attack_state_sequence=AttackStateSequencePanel()
         tabs.addTab(self.attack_state_sequence,'攻击状态序列')
-        from .timing_calibration_view import TimingCalibrationPanel
+        from rouge.ui.timing_calibration_view import TimingCalibrationPanel
         self.timing_calibration=TimingCalibrationPanel()
         tabs.addTab(self.timing_calibration,'时刻校准')
-        from .bounded_calibration_view import BoundedCalibrationPanel
+        from rouge.ui.bounded_calibration_view import BoundedCalibrationPanel
         self.bounded_calibration=BoundedCalibrationPanel()
         tabs.addTab(self.bounded_calibration,'有界校准')
-        from .calibration_experiment_view import CalibrationExperimentPanel
+        from rouge.ui.calibration_experiment_view import CalibrationExperimentPanel
         self.calibration_experiment=CalibrationExperimentPanel()
         tabs.addTab(self.calibration_experiment,'多记录实验')
-        from .recipient_native_ratio_view import RecipientNativeRatioPanel
+        from rouge.ui.recipient_native_ratio_view import RecipientNativeRatioPanel
         self.recipient_native_ratio=RecipientNativeRatioPanel()
         tabs.addTab(self.recipient_native_ratio,'HP原值资格')
-        from .relic_order_precision_view import RelicOrderPrecisionPanel
+        from rouge.ui.relic_order_precision_view import RelicOrderPrecisionPanel
         self.relic_order_precision=RelicOrderPrecisionPanel()
         tabs.addTab(self.relic_order_precision,'藏品处理精度')
         self._scenario_receivers = (
@@ -301,7 +309,7 @@ class MainWindow(QMainWindow):
             self.bounded_calibration.set_scenario, self.calibration_experiment.set_scenario,
             self.recipient_native_ratio.set_context, self.relic_order_precision.set_context,
         )
-        from .technology_view import TechnologyReferencePanel
+        from rouge.ui.technology_view import TechnologyReferencePanel
         self.technology_reference=TechnologyReferencePanel(account_path=Path(OPERATOR_STATE).with_name('technology-state.json'))
         tabs.addTab(self.technology_reference,'长期科技')
         self.battle_preview.set_stage(self.target_stage.currentData())
@@ -323,12 +331,10 @@ class MainWindow(QMainWindow):
         self.sync_run_config()
         self.sync_run_relics()
         self.render_map()
-        from .player_context import ContextBar
+        from rouge.ui.player_context import ContextBar
         self.context_bar=ContextBar(self.run,self.open_recent_content,self)
         self.addToolBar(self.context_bar)
-        from .player_notes import NotesDialog
         self.player_notes=NotesDialog(ROOT/'.local/player-notes',self)
-        from .player_reference_notes import install as install_reference_notes
         install_reference_notes(self)
         self.notes_button=QPushButton('场景笔记');self.notes_button.clicked.connect(self.open_scene_notes)
         self.context_bar.addWidget(self.notes_button)
@@ -343,10 +349,10 @@ class MainWindow(QMainWindow):
         from PySide6.QtGui import QShortcut,QKeySequence
         self.back_shortcut=QShortcut(QKeySequence('Alt+Left'),tabs);self.back_shortcut.activated.connect(tabs.go_back)
         if self.diagnostic_layout:
-            from .player_action_menu import ButtonMenu
+            from rouge.ui.player_action_menu import ButtonMenu
             self.context_bar.hide();self.run_cards.hide();self.capture_details.toggle.setChecked(True);self.damage_tools_fold.toggle.setChecked(True)
             for menu in self.findChildren(ButtonMenu):menu.expose_original_controls()
-            from .diagnostic_workspace import record_layout
+            from rouge.ui.diagnostic_workspace import record_layout
             record_layout(self,'constructed')
 
     def show(self):
@@ -354,12 +360,11 @@ class MainWindow(QMainWindow):
             return self.compact_window.open_full()
         returned=super().show()
         if self.diagnostic_layout:
-            from .diagnostic_workspace import record_layout
+            from rouge.ui.diagnostic_workspace import record_layout
             record_layout(self,'show')
         return returned
 
     def show_compact(self):
-        from .player_compact import CompactAssistant
         if self.compact_window is None:
             self.compact_window=CompactAssistant(self,ROOT/'.local/player-shortcut.json')
             self.compact_window.resources_refreshed.connect(self.reapply_sample_hud)
@@ -373,7 +378,7 @@ class MainWindow(QMainWindow):
 
     def node_statistics_source(self):
         if self._node_statistics_source is None:
-            from .node_statistics_source import NodeStatisticsSource
+            from rouge.ui.node_statistics_source import NodeStatisticsSource
             self._node_statistics_source=NodeStatisticsSource(ROOT/'.local/public-statistics/nodes.json',self)
         return self._node_statistics_source
 
@@ -399,7 +404,7 @@ class MainWindow(QMainWindow):
         panel.entries.setCurrentRow(-1);return False
 
     def open_recent_content(self):
-        from .player_context import recent_content
+        from rouge.ui.player_context import recent_content
         title=recent_content(self.run.state)
         if not title:return
         panel=self.node_catalog
@@ -411,13 +416,13 @@ class MainWindow(QMainWindow):
     def make_capture_tab(self):
         tab = QWidget()
         layout = QVBoxLayout(tab)
-        from .player_overview import RunOverviewPanel
+        from rouge.ui.player_overview import RunOverviewPanel
         self.run_cards=RunOverviewPanel(self.run,
             show_map=lambda:self.workspace.setCurrentWidget(self.exploration_map_tab),
             show_operators=lambda:self.workspace.show_group('干员计算'),
             show_items=lambda:self.workspace.setCurrentWidget(self.inventory_panel))
         layout.addWidget(self.run_cards)
-        from .player_context import Fold
+        from rouge.ui.player_context import Fold
         details=QWidget();details_layout=QVBoxLayout(details)
         self.capture_details=Fold('连接与采样设置、读取详情',details)
         layout.addWidget(self.capture_details)
@@ -456,7 +461,6 @@ class MainWindow(QMainWindow):
         layout.addLayout(methods)
         presets = QHBoxLayout()
         self.difficulty = QComboBox()
-        from .run_config import NORMAL_GRADES
         for grade in NORMAL_GRADES:
             self.difficulty.addItem(f'保密等级 {grade}',grade)
         self.ending = QComboBox()
@@ -551,7 +555,6 @@ class MainWindow(QMainWindow):
             self.node_catalog.bind_button.setEnabled(type(node_id) is str and
                 any(node.get('id')==node_id for node in graph.get('nodes',[])))
             if update_catalog:
-                from .node_catalog_view import map_conditions
                 self.node_catalog.set_node(graph,node_id,**map_conditions(graph,self.run.state.get('config',{})))
         self.map_nodes.blockSignals(True)
         self.map_nodes.setCurrentIndex(max(0,self.map_nodes.findData(node_id or None)))
@@ -599,8 +602,7 @@ class MainWindow(QMainWindow):
             for label,value in choices:self.map_nodes.addItem(label,value)
             self.map_nodes.setCurrentIndex(max(0,self.map_nodes.findData(previous)));self.map_nodes.blockSignals(False)
         self.map_view.set_map(remembered,image,historical=not fresh)
-        from .node_catalog_view import map_conditions
-        from .event_run_context import observed_event_context
+        from rouge.data_ref.event_run_context import observed_event_context
         context=observed_event_context(self.run)
         self.node_catalog.set_map_context(remembered,map_conditions(remembered,self.run.state.get('config',{})),
             epoch=self.run.state['id'],historical=not fresh,runtime_context=context,defer_refresh=True)
@@ -792,7 +794,7 @@ class MainWindow(QMainWindow):
         if frame is not None:self.prefer_current_capture=not preferred if stats['pending'] else True
         marker=(epoch,generation,self.run.state['id'])
         if self.timeline_marker!=marker:
-            from .observation_timeline import ObservationTimeline
+            from rouge.data_ref.observation_timeline import ObservationTimeline
             self.observation_timeline=ObservationTimeline(self.run,self.account_cache);self.timeline_marker=marker
         timeline=self.observation_timeline
         slot=next(slot for slot in (0,1,2) if all(job['slot'] != slot for job in self.sample_jobs.values()))
@@ -849,7 +851,7 @@ class MainWindow(QMainWindow):
                 and frame['seq'] > self.last_sample_seq and self.waiting_for_current_map()):
             engine = selected_reader._engine
             if engine is not None:
-                from .map_text_preview import read_alongside_full_frame
+                from rouge.ui.map_text_preview import read_alongside_full_frame
                 def eligible():
                     popup = self.compact_window.map_popup
                     return (not self.closing and self.auto.isChecked() and job_id in self.sample_jobs
@@ -871,7 +873,7 @@ class MainWindow(QMainWindow):
                 capture_ms=(time.perf_counter()-capture_start)*1000
                 if mode=='visual':
                     if self.visual_reader is None:
-                        from .visual_recognition import VisualReader
+                        from rouge.vision.visual_recognition import VisualReader
                         self.visual_reader=VisualReader()
                     reader=self.visual_reader
                 else:reader=selected_reader
@@ -897,7 +899,7 @@ class MainWindow(QMainWindow):
                     options['on_hud'] = publish
                     if automatic and selected['image'].nbytes <= 32*1024*1024:
                         def provide_reference(observation, line_reader):
-                            from .busy_gold import GoldReference
+                            from rouge.ui.busy_gold import GoldReference
                             reference = GoldReference(marker, selected, observation, line_reader)
                             self.busy_gold.reference_ready.emit(reference)
                         options['on_gold_reference'] = provide_reference
@@ -937,7 +939,7 @@ class MainWindow(QMainWindow):
             return
         panel = self.compact_window.inventory_popup.panel
         if panel.isVisible():
-            from .held_cards import held_item_index
+            from rouge.data_ref.held_cards import held_item_index
             _, identities = held_item_index()
             relics = catalog()['relics']
             panel.preview_ids = {ids[0] for name in names if len(ids := identities.get(name, ())) == 1
@@ -1107,7 +1109,7 @@ class MainWindow(QMainWindow):
                 selected=observation['run']['selected_operator']
                 profile=operator_profiles()[selected]
                 self.capture_operator_picture.set_subject('operator',selected,profile['name']+' · '+PROFESSIONS[profile['profession']])
-                from .training_view import format_run_training_observation
+                from rouge.ui.training_view import format_run_training_observation
                 replace_text(self.operator_summary,format_run_training_observation(selected,self.run.state['operators'][selected]))
             elif current_frame:
                 self.capture_operator_picture.set_subject(None,None,'')
@@ -1149,7 +1151,7 @@ class MainWindow(QMainWindow):
         tab = QWidget()
         layout = QVBoxLayout(tab)
         selectors=QFormLayout();layout.addLayout(selectors)
-        from .expansion_reference import LEGACY_NOTICE
+        from rouge.data_ref.expansion_reference import LEGACY_NOTICE
         self.damage_version_notice=QLabel(LEGACY_NOTICE);self.damage_version_notice.setWordWrap(True)
         scope=QLabel('计算基准：更新前档案');scope.setToolTip(LEGACY_NOTICE);layout.addWidget(scope)
         self.calculation_scope=QComboBox();self.calculation_scope.addItem('套用本局分队与难度','run');self.calculation_scope.addItem('档案预览：不套用分队与难度','archive')
@@ -1324,7 +1326,7 @@ class MainWindow(QMainWindow):
         self.shield_inventory_button.clicked.connect(self.show_shield_inventory)
         self.explosion_values_button=QPushButton('爆炸双分支定点计算（独立快照）')
         self.explosion_values_button.clicked.connect(self.show_explosion_values)
-        from .player_context import Fold
+        from rouge.ui.player_context import Fold
         mechanism_tools=QWidget();mechanism_layout=QVBoxLayout(mechanism_tools)
         for button in(self.barrier_ledger_button,self.shield_grant_button,self.shield_inventory_button,self.explosion_values_button):mechanism_layout.addWidget(button)
         self.mechanist_reference_tools=Fold('技能机制资料（技术核对）',mechanism_tools)
@@ -1350,7 +1352,7 @@ class MainWindow(QMainWindow):
             for key,label,default,maximum,skills in entries:
                 if key=='healing_targets':continue
                 if default is None:
-                    from .susuro_healing_view import RecipientRatioInput
+                    from rouge.ui.susuro_healing_view import RecipientRatioInput
                     widget=RecipientRatioInput()
                     widget.setToolTip('受疗者独立生命比例情景；不使用干员自身生命、缺失生命或截图百分比推断。基包LE比较有Q32.32容差，恰好50%也生效；实际血量变化及时钟未知。')
                     if key=='guardian_healing_target_hp_ratio':
@@ -1374,7 +1376,7 @@ class MainWindow(QMainWindow):
         self.condition_cultivation_explanation.setWordWrap(True)
         form.addRow('条件培养来源',self.condition_cultivation_explanation)
         form.setRowVisible(self.condition_cultivation_explanation,False)
-        from .condition_cultivation import TARGET_OPERATORS,TARGET_FIELDS
+        from rouge.engine.condition_cultivation import TARGET_OPERATORS,TARGET_FIELDS
         for owner,key,skills,widget in self.model_option_widgets:
             if owner not in TARGET_OPERATORS or key not in TARGET_FIELDS:continue
             signal=widget.toggled if isinstance(widget,QCheckBox) else widget.valueChanged
@@ -1409,7 +1411,7 @@ class MainWindow(QMainWindow):
         input_widget=QWidget();input_widget.setLayout(columns)
         scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setWidget(input_widget)
         scroll.setMinimumHeight(220);scroll.setMaximumHeight(320)
-        from .collapsible_section import QCollapsible
+        from rouge.ui.collapsible_section import QCollapsible
         self.damage_settings_fold=QCollapsible('培养、藏品与目标设置',collapsedIcon='›',expandedIcon='⌄')
         self.damage_settings_fold.addWidget(scroll);self.damage_settings_fold.collapse(animate=False);layout.addWidget(self.damage_settings_fold)
         calculate = QPushButton('重新计算')
@@ -1476,10 +1478,10 @@ class MainWindow(QMainWindow):
                 self.supplemental_skill_button,self.damage_budget_button,self.cultivation_comparison_button,
                 self.wang_resource_button,self.supplemental_token_module_button)):
             layout.removeWidget(button);tools_layout.addWidget(button,index//2,index%2)
-        from .player_context import Fold
+        from rouge.ui.player_context import Fold
         tool_content=QWidget();tool_content.setLayout(tools_layout)
         self.damage_tools_fold=Fold('更多计算与比较',tool_content)
-        from .mechanism_reading import MechanismTextBrowser
+        from rouge.ui.mechanism_reading import MechanismTextBrowser
         self.damage_text = MechanismTextBrowser()
         self.damage_text.setReadOnly(True)
         self.damage_sections.currentIndexChanged.connect(lambda:self.damage_text.scrollToAnchor(self.damage_sections.currentData()or'mechanism-block-0'))
@@ -1525,7 +1527,7 @@ class MainWindow(QMainWindow):
         if hasattr(self,'offline_tools'):self.offline_tools.set_stage(sid)
 
     def open_calculation_target(self,*,source='calculator'):
-        from .player_calculation_target import open_target
+        from rouge.ui.player_calculation_target import open_target
         return open_target(self,source=source)
 
     def show_catalog_battle(self,sid):
@@ -1537,7 +1539,7 @@ class MainWindow(QMainWindow):
         """Navigate the assistant only, rejecting stale run/template/position links."""
         graph=self.map_view.graph or {}
         if isinstance(binding,dict) and binding.get('reference_kind')=='resident_location_reference':
-            from .resident_location_references import resident_binding_matches
+            from rouge.data_ref.resident_location_references import resident_binding_matches
             if not resident_binding_matches(graph,binding,epoch=self.run.state['id'],historical=self.map_view.historical):
                 self.node_catalog.status.setText('据点位置链接已过期或证据改变；请重新选择资料位置。');return
         node=next((n for n in graph.get('nodes',[]) if n['id']==node_id),None)
@@ -1556,7 +1558,7 @@ class MainWindow(QMainWindow):
 
     def map_reference_node_selected(self,node_id):
         """Revalidate UI reference origin against the latest graph, run and historical context."""
-        from .resident_location_references import resident_binding_matches
+        from rouge.data_ref.resident_location_references import resident_binding_matches
         graph=self.map_view.graph or {};binding=self.map_view.reference_binding
         if (not isinstance(binding,dict) or binding.get('node_id')!=node_id
                 or not resident_binding_matches(graph,binding,epoch=self.run.state['id'],historical=self.map_view.historical)):
@@ -1587,7 +1589,7 @@ class MainWindow(QMainWindow):
         return self.operator_choices.set_overview(self.recruited_operator_ids(),emit=False)
 
     def show_fruit_marker_flow(self):
-        from .fruit_marker_view import FruitMarkerPanel
+        from rouge.ui.fruit_marker_view import FruitMarkerPanel
         if self.fruit_marker_dialog is None:
             self.fruit_marker_dialog=FruitMarkerPanel(self)
             self.fruit_marker_dialog.nodePreviewRequested.connect(self.show_fruit_marker_declaration)
@@ -1600,7 +1602,7 @@ class MainWindow(QMainWindow):
         self.workspace.setCurrentWidget(self.exploration_map_tab)
 
     def show_movement_sources(self):
-        from .movement_source_view import MovementSourcePanel
+        from rouge.ui.movement_source_view import MovementSourcePanel
         if self.movement_source_dialog is None:
             self.movement_source_dialog=MovementSourcePanel(self)
             self.movement_source_dialog.mapNodeSelected.connect(self.show_catalog_map_node)
@@ -1612,7 +1614,7 @@ class MainWindow(QMainWindow):
         self.movement_source_dialog.show()
 
     def show_battle_event_reference(self,token):
-        from .battle_event_references import resolve_stage_event_reference
+        from rouge.data_ref.battle_event_references import resolve_stage_event_reference
         stage_id=self.battle_preview.current_stage
         if not resolve_stage_event_reference(stage_id,token):return False
         if not self.node_catalog.open_battle_event_reference(stage_id,token):return False
@@ -1653,16 +1655,16 @@ class MainWindow(QMainWindow):
         if not self.damage_result:return
         scenario=self.damage_result['scenario']
         if scenario['operator']!='mechanist' or scenario['skill']!=3:return
-        from .charge_timeline_view import ChargeTimelineDialog
+        from rouge.ui.charge_timeline_view import ChargeTimelineDialog
         previous=getattr(self,'charge_timeline_dialog',None)
         if previous is not None:previous.close();previous.deleteLater()
         dialog=ChargeTimelineDialog(scenario,self.damage_result['result']['estimate']['skill']['duration_seconds'],self)
         self.charge_timeline_dialog=dialog;dialog.show()
 
     def show_cultivation_comparison(self):
-        from .catalog import CultivationInputError, operator_profiles
-        from .cultivation_comparison import compare_cultivation,format_cultivation
-        from .reference_dialog import ReferenceDialog
+        from rouge.data_ref.catalog import CultivationInputError, operator_profiles
+        from rouge.engine.cultivation_comparison import compare_cultivation,format_cultivation
+        from rouge.ui.reference_dialog import ReferenceDialog
         from copy import deepcopy
         scenario=deepcopy(self.damage_result['scenario']) if self.damage_result else {
             'operator':self.operator.currentData(),'skill':self.skill.currentData() or 1,'skill_rank':7,
@@ -1687,10 +1689,10 @@ class MainWindow(QMainWindow):
 
     def show_damage_budget(self):
         if not self.damage_result:return
-        from .damage_budget import DamageBudgetInputError, damage_sources, damage_budget, format_damage_budget
-        from .healing_budget import AmountInputError
-        from .charge_timeline import DeclaredTimeError
-        from .reference_dialog import ReferenceDialog
+        from rouge.engine.damage_budget import DamageBudgetInputError, damage_sources, damage_budget, format_damage_budget
+        from rouge.engine.healing_budget import AmountInputError
+        from rouge.engine.charge_timeline import DeclaredTimeError
+        from rouge.ui.reference_dialog import ReferenceDialog
         from copy import deepcopy
         scenario=deepcopy(self.damage_result['scenario']);sources=damage_sources(self.damage_result['result'])
         if not sources:return
@@ -1706,8 +1708,8 @@ class MainWindow(QMainWindow):
         self.damage_budget_dialog.show()
 
     def show_supplemental_skills(self):
-        from .supplemental_skills import defaults,supplemental_profiles
-        from .supplemental_run_view import SupplementalRunDialog
+        from rouge.engine.supplemental_skills import defaults,supplemental_profiles
+        from rouge.ui.supplemental_run_view import SupplementalRunDialog
         profiles=supplemental_profiles()['operators'];identity=self.operator.currentData()
         if identity not in profiles:identity=next(iter(profiles))
         previous=getattr(self,'supplemental_skill_dialog',None)
@@ -1716,7 +1718,7 @@ class MainWindow(QMainWindow):
         if identity==self.operator.currentData():
             conditions=self.training_conditions()
             preview.update({key:conditions[key] for key in ('elite','level','trust','potential')})
-            from .skill_cultivation import select_rank
+            from rouge.data_ref.skill_cultivation import select_rank
             preview['skill_rank']=select_rank(operator_profiles()[identity],1,conditions['elite'],
                 state=self.current_operator_state(),account=self.account_cache.view(identity))['rank']
             preview.update(enemy_defense=self.defense.value(),enemy_resistance=self.resistance.value())
@@ -1725,8 +1727,8 @@ class MainWindow(QMainWindow):
 
     def supplemental_run_environment(self):
         from copy import deepcopy
-        from .supplemental_skills import supplemental_profiles
-        from .training_view import run_operator_metadata
+        from rouge.engine.supplemental_skills import supplemental_profiles
+        from rouge.ui.training_view import run_operator_metadata
         ids=(self.run.held_relic_ids() if self.auto_relics.isChecked() else
              [self.relic_list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.relic_list.count())
               if self.relic_list.item(i).checkState()==Qt.CheckState.Checked])
@@ -1747,7 +1749,7 @@ class MainWindow(QMainWindow):
 
     def show_scenario_library(self):
         if not self.damage_result:return
-        from .scenario_library_view import ScenarioLibraryDialog
+        from rouge.ui.scenario_library_view import ScenarioLibraryDialog
         previous=getattr(self,'scenario_library_dialog',None)
         if previous is not None:previous.close();previous.deleteLater()
         self.scenario_library_dialog=ScenarioLibraryDialog(self.damage_result['scenario'],
@@ -1756,7 +1758,7 @@ class MainWindow(QMainWindow):
 
     def show_enemy_comparison(self):
         if not self.damage_result:return
-        from .enemy_comparison_view import EnemyComparisonDialog
+        from rouge.ui.enemy_comparison_view import EnemyComparisonDialog
         previous=getattr(self,'enemy_comparison_dialog',None)
         if previous is not None:previous.close();previous.deleteLater()
         self.enemy_comparison_dialog=EnemyComparisonDialog(self.damage_result['scenario'],self)
@@ -1765,9 +1767,9 @@ class MainWindow(QMainWindow):
     def show_skill_upgrades(self):
         if not self.damage_result:return
         from copy import deepcopy
-        from .skill_upgrade_comparison import RankListError, compare_skill_upgrades, format_skill_upgrades
-        from .damage import SkillSelectionError
-        from .reference_dialog import ReferenceDialog
+        from rouge.engine.skill_upgrade_comparison import RankListError, compare_skill_upgrades, format_skill_upgrades
+        from rouge.engine.damage import SkillSelectionError
+        from rouge.ui.reference_dialog import ReferenceDialog
         scenario=deepcopy(self.damage_result['scenario'])
         previous=getattr(self,'skill_upgrade_dialog',None)
         if previous is not None:previous.close();previous.deleteLater()
@@ -1781,9 +1783,9 @@ class MainWindow(QMainWindow):
     def show_healing_budget(self):
         if not self.damage_result:return
         from copy import deepcopy
-        from .healing_budget import healing_sources, _healing_budget, format_healing_budget, HealingBudgetInputError
-        from .charge_timeline import DeclaredTimeError
-        from .reference_dialog import ReferenceDialog
+        from rouge.engine.healing_budget import healing_sources, _healing_budget, format_healing_budget, HealingBudgetInputError
+        from rouge.engine.charge_timeline import DeclaredTimeError
+        from rouge.ui.reference_dialog import ReferenceDialog
         scenario=deepcopy(self.damage_result['scenario'])
         sources=healing_sources(self.damage_result['result'])
         if not sources:return
@@ -1801,9 +1803,9 @@ class MainWindow(QMainWindow):
     def show_shield_timeline(self):
         if not self.damage_result:return
         from copy import deepcopy
-        from .reference_dialog import ReferenceDialog
-        from .shield_timeline import compare_shield_windows, format_shield_windows, ShieldTimelineInputError
-        from .charge_timeline import DeclaredTimeError
+        from rouge.ui.reference_dialog import ReferenceDialog
+        from rouge.engine.shield_timeline import compare_shield_windows, format_shield_windows, ShieldTimelineInputError
+        from rouge.engine.charge_timeline import DeclaredTimeError
         scenario=deepcopy(self.damage_result['scenario'])
         if scenario['operator']!='mechanist' or scenario['skill']!=2:return
         previous=getattr(self,'shield_timeline_dialog',None)
@@ -1820,7 +1822,7 @@ class MainWindow(QMainWindow):
         op=self.operator.currentData()
         if op not in catalog()['operators'] or not catalog()['operators'][op].get('tokens'):
             self.show_damage_text('当前干员没有已接入的独立召唤物配额资料。');return
-        from .token_budget_view import TokenBudgetDialog
+        from rouge.ui.token_budget_view import TokenBudgetDialog
         previous=getattr(self,'token_budget_dialog',None)
         if previous is not None:previous.close();previous.deleteLater()
         self.token_budget_dialog=TokenBudgetDialog(op,self.training_conditions(),self)
@@ -1829,7 +1831,7 @@ class MainWindow(QMainWindow):
     def show_supplemental_token_modules(self):
         owner=self.operator.currentData()
         if owner not in ('char_2023_ling','char_248_mgllan'):return
-        from .p2_supplemental_token_module_view import SupplementalTokenModuleDialog
+        from rouge.ui.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
         previous=getattr(self,'supplemental_token_module_dialog',None)
         if previous:previous.close()
         self.supplemental_token_module_dialog=SupplementalTokenModuleDialog(owner,self.training_conditions(),self)
@@ -1838,7 +1840,7 @@ class MainWindow(QMainWindow):
     def show_wang_resources(self):
         if self.operator.currentData()!='char_2027_wang' or self.skill.currentData() not in (1,2):
             self.show_damage_text('分池资源链仅覆盖望S1/S2的固定来源；其它来源保持未知。');return
-        from .p2_wang_resource_view import WangResourceLedgerDialog
+        from rouge.ui.p2_wang_resource_view import WangResourceLedgerDialog
         previous=getattr(self,'wang_resource_dialog',None)
         if previous is not None:previous.close();previous.deleteLater()
         self.wang_resource_dialog=WangResourceLedgerDialog(self.training_conditions(),self,
@@ -1846,7 +1848,7 @@ class MainWindow(QMainWindow):
         self.wang_resource_dialog.show()
 
     def show_token_module_comparison(self):
-        from .token_module_comparison import compare_token_module
+        from rouge.engine.token_module_comparison import compare_token_module
         op=self.operator.currentData();profile=catalog()['operators'][op]
         if not profile.get('tokens'):return
         training=self.training_conditions()
@@ -1892,7 +1894,7 @@ class MainWindow(QMainWindow):
         self.token_comparison_dialog=dialog;dialog.show()
 
     def current_operator_state(self,*,preserve_level=None):
-        from .training_view import select_training_view
+        from rouge.ui.training_view import select_training_view
         op=self.operator.currentData()
         account=self.account_cache.view(op)
         member=self.run.state['operators'].get(op) if self.use_run_training.isChecked() else None
@@ -1903,7 +1905,7 @@ class MainWindow(QMainWindow):
         return result['state']
 
     def current_run_operator_state(self):
-        from .training_view import run_operator_metadata
+        from rouge.ui.training_view import run_operator_metadata
         op=self.operator.currentData()
         member=self.run.state['operators'].get(op)
         return run_operator_metadata(member,enabled=self.use_run_training.isChecked())
@@ -1926,7 +1928,7 @@ class MainWindow(QMainWindow):
                 'module_level':fields.get('module_level',0)}
 
     def skill_rank_selection(self):
-        from .skill_cultivation import select_rank
+        from rouge.data_ref.skill_cultivation import select_rank
         op=self.operator.currentData()
         profile=operator_profiles().get(op)
         state=self.current_operator_state()
@@ -1950,7 +1952,7 @@ class MainWindow(QMainWindow):
         self.run_common_skill_reference.blockSignals(False)
 
     def update_skill_rank_source(self):
-        from .skill_cultivation import explanation,format_explanation
+        from rouge.data_ref.skill_cultivation import explanation,format_explanation
         op,skill=self.operator.currentData(),self.skill.currentData()
         key=(op,skill)
         if key!=self.account_skill_reference_key:
@@ -2087,7 +2089,6 @@ class MainWindow(QMainWindow):
         if refresh_player and self.compact_window is not None:self.compact_window.refresh()
         if hasattr(self,'battle_preview'):self.battle_preview.set_context(self.run.state.get('config',{}))
         difficulty=self.run.state.get('config',{}).get('difficulty')
-        from .run_config import difficulty_value
         grade=difficulty_value(difficulty)
         self.difficulty.setEnabled(grade is None)
         self.difficulty.setToolTip('自动读取本局保密等级；切换页面后保留最近确认值。' if grade is not None else
@@ -2114,10 +2115,10 @@ class MainWindow(QMainWindow):
 
     def reset_run(self):
         with calculation_batch(self):
-            from .player_history_store import archive_before_manual_reset
+            from rouge.ui.player_history_store import archive_before_manual_reset
             try:archive_before_manual_reset(self.run,Path(self.run.file).parent/'run-history')
             except(OSError,ValueError,TypeError,RecursionError)as error:
-                from .player_file_messages import file_issue
+                from rouge.ui.player_file_messages import file_issue
                 self.capture_status.setText('未开始新局：上一局本机归档未完成。'+file_issue(error)+' 当前记录保持，请处理后重试。');self.capture_status.setToolTip(str(error));return False
             self.sample_epoch += 1
             self.clear_held_names()
@@ -2153,7 +2154,7 @@ class MainWindow(QMainWindow):
 
     def update_base_attack(self):
         if not hasattr(self,'attack'):return
-        from .catalog import operator_attributes
+        from rouge.data_ref.catalog import operator_attributes
         values=operator_attributes(self.operator.currentData(),**self.training_conditions())
         attack = values["attack"]
         self.attack.setText(f'{attack:g}（自动计算）' if attack is not None else '待确认')
@@ -2166,7 +2167,6 @@ class MainWindow(QMainWindow):
         self.update_skill_rank_source()
         current=profile['skills'][skill-1]['levels'][self.skill_rank_value()-1] if skill else {}
         self.skill_picture.set_subject('skill',profile['skills'][skill-1]['id'],current['name']) if skill else self.skill_picture.set_subject(None,None,'')
-        from .reporting import has_healing
         implemented=op in catalog()['operators']
         self.wang_resource_button.setVisible(op=='char_2027_wang' and skill in (1,2))
         self.supplemental_token_module_button.setVisible(op in ('char_2023_ling','char_248_mgllan'))
@@ -2185,26 +2185,26 @@ class MainWindow(QMainWindow):
         for owner,key,skills,widget in self.model_option_widgets:
             visible=owner==op and skill in skills
             if key=='healing_target_hp_ratio':
-                from .susuro_healing import selected_trait
+                from rouge.data_ref.susuro_healing import selected_trait
                 visible=visible and selected_trait(profile,{'operator':op,**self.training_conditions()}) is not None
             if key=='guardian_healing_target_hp_ratio':
-                from .guardian_healing import selected_trait as selected_guardian_trait
+                from rouge.data_ref.guardian_healing import selected_trait as selected_guardian_trait
                 visible=visible and selected_guardian_trait(profile,{'operator':op,**self.training_conditions()}) is not None
             if owner=='mechanist' and key=='mechanist_module_static_reference':
-                from .mechanist_module_reference import qualification
+                from rouge.engine.mechanist_module_reference import qualification
                 visible=visible and qualification({'operator':op,'skill':skill,**self.training_conditions()})['qualified']
                 widget.setToolTip('默认关闭。仅按已封存版本计算本体伤害包；在局外情景JSON声明当前目标由谁阻挡。实际阻挡、来源存续、碰撞和完整总量未知。一级原件只开放第一技能。')
             if owner=='char_133_mm' and key=='mei_module_static_reference':
-                from .mei_module_static_reference import qualification
+                from rouge.engine.mei_module_static_reference import qualification
                 visible=visible and qualification({'operator':op,'skill':skill,**self.training_conditions()})['qualified']
                 widget.setToolTip('默认关闭。仅当前 MAR-X 精二40级及以上可选；局外 JSON 声明目标当前是否满足 FLY_ONLY。基础敌人飞行分类不代替当前状态，实际附着、攻击时钟与完整总量未知。')
             if owner=='char_4202_haruka' and key=='haruka_module_target_static_reference':
-                from .haruka_target_static_reference import qualification
+                from rouge.data_ref.haruka_target_static_reference import qualification
                 visible=visible and qualification({'operator':op,'skill':skill,**self.training_conditions()})['qualified']
                 widget.setToolTip('默认关闭。明确采用封存原件的满额潜在治疗人数和S2合成规则；沿用受疗人数声明，实际获取、回调和完整总量未知。')
             self.damage_form.setRowVisible(widget,visible)
             if owner==op=='char_110_deepcl' and key=='summon_count':
-                from .summons import token_concurrent_limit
+                from rouge.engine.summons import token_concurrent_limit
                 cap=token_concurrent_limit(profile,{'operator':op,**self.training_conditions()},'token_10001_deepcl_tentac')
                 widget.blockSignals(True)
                 widget.setMaximum(cap if cap is not None else 4)
@@ -2213,7 +2213,7 @@ class MainWindow(QMainWindow):
         self.update_condition_cultivation_explanations(op,skill)
         self.healing_targets.blockSignals(True)
         if op=='char_4202_haruka' and skill:
-            from .haruka_healing_reference import conditional_input_limit
+            from rouge.data_ref.haruka_healing_reference import conditional_input_limit
             limit=conditional_input_limit(profile,{'operator':op,**self.training_conditions(),
                 'skill_rank':self.skill_rank_value()},current)
             tooltip='按当前培养和原表特性/技能参数声明满额潜在受疗数；可明确选择已封存BLS-Y静态组合参考，实际友方获取和完整总量未知。默认继续保留独立来源与额外组合份额。'
@@ -2229,12 +2229,12 @@ class MainWindow(QMainWindow):
             self.rank.setText('无可用技能')
             self.calculate()
             return
-        from .skill_cultivation import rank_label
+        from rouge.data_ref.skill_cultivation import rank_label
         self.rank.setText(rank_label(self.skill_rank_selection()))
         self.calculate()
 
     def update_condition_cultivation_explanations(self,op,skill):
-        from .condition_cultivation import TARGET_OPERATORS,TARGET_FIELDS,explanations,format_explanation
+        from rouge.engine.condition_cultivation import TARGET_OPERATORS,TARGET_FIELDS,explanations,format_explanation
         self.condition_cultivation_rows=[]
         self.condition_cultivation_explanation.setText('')
         self.damage_form.setRowVisible(self.condition_cultivation_explanation,False)
@@ -2333,13 +2333,13 @@ class MainWindow(QMainWindow):
         for owner,key,skills,widget in self.model_option_widgets:
             if owner==op and self.skill.currentData() in skills:
                 if owner=='mechanist' and key=='mechanist_module_static_reference':
-                    from .mechanist_module_reference import qualification
+                    from rouge.engine.mechanist_module_reference import qualification
                     if not qualification(scenario)['qualified']:continue
                 if owner=='char_133_mm' and key=='mei_module_static_reference':
-                    from .mei_module_static_reference import qualification
+                    from rouge.engine.mei_module_static_reference import qualification
                     if not qualification(scenario)['qualified']:continue
                 if owner=='char_4202_haruka' and key=='haruka_module_target_static_reference':
-                    from .haruka_target_static_reference import qualification
+                    from rouge.data_ref.haruka_target_static_reference import qualification
                     if not qualification(scenario)['qualified']:continue
                 scenario[key]=widget.isChecked() if isinstance(widget,QCheckBox) else widget.value()
         state=self.current_operator_state()
@@ -2460,12 +2460,12 @@ class MainWindow(QMainWindow):
             for receive in self._scenario_receivers:receive(scenario)
             self.charge_timeline_button.setEnabled(op=='mechanist' and scenario['skill']==3)
             self.shield_timeline_button.setEnabled(op=='mechanist' and scenario['skill']==2)
-            from .healing_budget import healing_sources
+            from rouge.engine.healing_budget import healing_sources
             self.healing_budget_button.setEnabled(bool(healing_sources(result)))
             self.skill_upgrade_button.setEnabled(True)
             self.enemy_comparison_button.setEnabled(True)
             self.scenario_library_button.setEnabled(True)
-            from .damage_budget import damage_sources
+            from rouge.engine.damage_budget import damage_sources
             self.damage_budget_button.setEnabled(bool(damage_sources(result)))
             self.render_damage()
         except Exception as error:
@@ -2518,7 +2518,7 @@ class MainWindow(QMainWindow):
                 self.target_buff_list.addItem(item)
             self.target_buff_list.blockSignals(False);self.target_preview_operator=op
         self.damage_form.setRowVisible(self.target_buff_list,self.target_buff_test.isChecked() and self.target_buff_list.count()>0)
-        from .run_metadata_view import format_run_buff_status
+        from rouge.ui.run_metadata_view import format_run_buff_status
         self.target_buff_status.setText(format_run_buff_status(self.current_run_operator_state(),mechanics()['char_buffs']))
 
     def render_damage(self):
@@ -2596,7 +2596,7 @@ class MainWindow(QMainWindow):
         save.clicked.connect(self.save_settings)
         buttons.addWidget(save)
         connection_layout.addLayout(buttons)
-        from .collapsible_section import QCollapsible
+        from rouge.ui.collapsible_section import QCollapsible
         self.chat_connection_fold=QCollapsible('连接设置',collapsedIcon='›',expandedIcon='⌄')
         self.chat_connection_fold.setContent(connection);self.chat_connection_fold.collapse(animate=False);layout.addWidget(self.chat_connection_fold)
         self.chat_status = QLabel('展开连接设置，选择并绑定普通 ChatGPT 会话。')
@@ -2726,7 +2726,7 @@ class MainWindow(QMainWindow):
             pass
 
     def send_chat(self):
-        from .information_scope import analysis_system_prompt,desktop_analysis_prompt
+        from rouge.data_ref.information_scope import analysis_system_prompt,desktop_analysis_prompt
         if self.chat_busy or self.desktop_request_busy:
             return
         question = self.question.toPlainText().strip()

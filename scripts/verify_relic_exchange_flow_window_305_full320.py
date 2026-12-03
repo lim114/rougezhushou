@@ -155,8 +155,8 @@ def main():
                 and all(sha(ROOT/name) == value for name, value in EXPECTED_SOURCE_PINS.items()),
                 'frozen_relic_flow_authority_data_UI_and_parent_exact_before_window')
         before = bound_files()
-        from rouge import relic_exchange_flow as model, node_catalog as catalog
-        from rouge import scrap_exchange_planning as old_scrap
+        from rouge.data_ref import relic_exchange_flow as model, node_catalog as catalog
+        from rouge.data_ref import scrap_exchange_planning as old_scrap
         packet = model.event_reference(EVENT)
         require(packet['source_valid'] is True and len(packet['scenes']) == 11 and len(packet['choices']) == 19
                 and len(packet['catalogue']) == 272, 'complete_fixed_event_11_scenes_19_rows_and_272_relics_before_Qt')

@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
-from rouge.player_notes import NotesDialog
+from rouge.ui.player_notes import NotesDialog
 class AutosaveTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.gui=QApplication.instance()or QApplication([])

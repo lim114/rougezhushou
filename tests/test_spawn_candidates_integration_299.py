@@ -13,10 +13,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from rouge import spawn_candidates as model
-from rouge.battle_preview import spawn_rows
-from rouge.battle_reward_planning import stage_reward_sources
-from rouge.battle_view import BattlePreviewPanel
+from rouge.engine import spawn_candidates as model
+from rouge.engine.battle_preview import spawn_rows
+from rouge.data_ref.battle_reward_planning import stage_reward_sources
+from rouge.ui.battle_view import BattlePreviewPanel
 
 
 NORMAL = 'ro6_n_2_1'

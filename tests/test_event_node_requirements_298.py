@@ -9,7 +9,7 @@ import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
-from rouge import event_node_requirements as model
+from rouge.data_ref import event_node_requirements as model
 
 
 class EventNodeRequirementsTests(unittest.TestCase):

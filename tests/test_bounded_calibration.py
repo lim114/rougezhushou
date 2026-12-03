@@ -5,9 +5,9 @@ import json
 import math
 import unittest
 
-from rouge.bounded_calibration import bounded_calibration, public_bounded_payload, _OrderBounds, _classify
-from rouge.paired_calibration import compare_paired_panels, public_paired_payload
-from rouge.timing_calibration import compare_timing_observation, public_timing_payload, timing_reference
+from rouge.engine.bounded_calibration import bounded_calibration, public_bounded_payload, _OrderBounds, _classify
+from rouge.engine.paired_calibration import compare_paired_panels, public_paired_payload
+from rouge.engine.timing_calibration import compare_timing_observation, public_timing_payload, timing_reference
 
 
 def row(result, key, cycle='A'):
@@ -304,7 +304,7 @@ class BoundedCalibrationViewTests(unittest.TestCase):
         cls.qt = QApplication.instance() or QApplication([])
 
     def setUp(self):
-        from rouge.bounded_calibration_view import BoundedCalibrationPanel
+        from rouge.ui.bounded_calibration_view import BoundedCalibrationPanel
         self.panel = BoundedCalibrationPanel()
         self.panel.resize(1150, 900)
         self.panel.show()
@@ -377,7 +377,7 @@ class BoundedCalibrationViewTests(unittest.TestCase):
         self.panel.use_panel.setChecked(False)
         self.panel.run_button.click()
         self.assertIsNone(self.panel.result_snapshot()['panel'])
-        from rouge.bounded_calibration_view import bounded_calibration_html
+        from rouge.ui.bounded_calibration_view import bounded_calibration_html
         payload = public_bounded_payload()
         payload['timing']['observation']['source'] = '<script>source</script>'
         rendered = bounded_calibration_html(bounded_calibration(**payload))

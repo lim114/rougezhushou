@@ -2,9 +2,9 @@ import unittest
 from unittest.mock import patch
 from copy import deepcopy
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.player_source_cards import source_cards
-from rouge.player_item_sources import ItemSourceIndex
-from rouge.player_item_hover import ItemHoverCard
+from rouge.ui.player_source_cards import source_cards
+from rouge.ui.player_item_sources import ItemSourceIndex
+from rouge.ui.player_item_hover import ItemHoverCard
 from tests.test_player_item_sources_394 import fixture
 class SourceCardTests(unittest.TestCase):
  @classmethod
@@ -60,8 +60,8 @@ class SourceCardTests(unittest.TestCase):
 
  def test_single_item_statistics_do_not_render_other_members(self):
   index = ItemSourceIndex(fixture())
-  with patch('rouge.public_archive.members', side_effect=AssertionError('whole pool rendered')), \
-       patch('rouge.public_compendium.resolve', side_effect=AssertionError('unneeded descriptions')):
+  with patch('rouge.data_ref.public_archive.members', side_effect=AssertionError('whole pool rendered')), \
+       patch('rouge.data_ref.public_compendium.resolve', side_effect=AssertionError('unneeded descriptions')):
    cards = source_cards(index, 'base', 'a')
    description = index.describe('base', 'a', 'pool1')
   self.assertIn('20.00%', cards['pools'][0]['frequency'])

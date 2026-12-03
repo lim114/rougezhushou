@@ -1,4 +1,5 @@
 """Exact original pointers with independent condition / battle preview boundaries."""
+from rouge.data_ref import node_original
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -8,9 +9,9 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import node_catalog as catalog,original_destinations as nav
-from rouge.node_catalog_view import NodeCatalogPanel
-from rouge.original_destinations_view import OriginalDestinationPanel
+from rouge.data_ref import node_catalog as catalog,original_destinations as nav
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.ui.original_destinations_view import OriginalDestinationPanel
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -18,7 +19,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class OriginalDestinationTests(unittest.TestCase):
     def test_all_original_fields_match_complete_primary_selected_source(self):
         selected=json.loads((ROOT/'research/p3-original-destinations/selected-original.json').read_text(encoding='utf8'))
-        original=catalog._original()
+        original=node_original._original()
         self.assertEqual(selected['source'],original['source']['game_data'])
         self.assertEqual(len(selected['choices']),396);self.assertEqual(len(selected['choiceScenes']),338)
         for key,row in original['choices'].items():
@@ -31,11 +32,11 @@ class OriginalDestinationTests(unittest.TestCase):
 
     def test_all_306_literal_destinations_and_90_missing_are_preserved(self):
         found=empty=battle_count=0
-        for key,choice in catalog._original()['choices'].items():
+        for key,choice in node_original._original()['choices'].items():
             result=nav.destination_reference(key)
             self.assertEqual(result['destination_scene_id'],choice['nextSceneId'])
             if choice['nextSceneId']:
-                found+=1;self.assertEqual(result['destination_scene'],catalog._original()['scenes'][choice['nextSceneId']])
+                found+=1;self.assertEqual(result['destination_scene'],node_original._original()['scenes'][choice['nextSceneId']])
                 battle_count+=any(r['battle_links']['rows'] for r in result['catalog_references'])
             else:
                 empty+=1;self.assertIsNone(result['destination_scene']);self.assertEqual(result['catalog_references'],[])
@@ -53,7 +54,7 @@ class OriginalDestinationTests(unittest.TestCase):
         self.assertEqual(portal['catalog_references'],[])
         self.assertEqual(portal['destination_scene_id'],'scene_ro6_portal1a_3')
         self.assertIn('只显示原文',nav.destination_text(portal))
-        no_pointer=next(k for k,r in catalog._original()['choices'].items() if r['type']=='NEXT_PROB' and not r['nextSceneId'])
+        no_pointer=next(k for k,r in node_original._original()['choices'].items() if r['type']=='NEXT_PROB' and not r['nextSceneId'])
         self.assertIsNone(nav.destination_reference(no_pointer)['destination_scene'])
         with self.assertRaises(ValueError):nav.destination_reference('choice_ro6_bat1_not_a_real_id')
 
@@ -101,8 +102,8 @@ class OriginalDestinationTests(unittest.TestCase):
     def test_file_and_record_identity_guards_fail_without_guessing_or_mutation(self):
         frozen=deepcopy(nav._data());frozen['runtime_source_sha256']['node-events.json']='0'*64
         with patch.object(nav,'_data',return_value=frozen),self.assertRaises(ValueError):nav.destination_reference('choice_ro6_bat1_1')
-        original=deepcopy(catalog._original());original['choices']['choice_ro6_bat1_1']['nextSceneId']='scene_ro6_bat2_1'
-        with patch.object(catalog,'_original',return_value=original),self.assertRaises(ValueError):nav.destination_reference('choice_ro6_bat1_1')
+        original=deepcopy(node_original._original());original['choices']['choice_ro6_bat1_1']['nextSceneId']='scene_ro6_bat2_1'
+        with patch.object(node_original,'_original',return_value=original),self.assertRaises(ValueError):nav.destination_reference('choice_ro6_bat1_1')
         current=deepcopy(catalog._data());event=next(e for e in current['events'] if e['id']=='community_group_012')
         event['scenes'][1]['game_scene_ids']=[]
         with patch.object(catalog,'_data',return_value=current),self.assertRaises(ValueError):nav.destination_reference('choice_ro6_bat1_1')

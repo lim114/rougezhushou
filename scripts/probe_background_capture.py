@@ -6,7 +6,8 @@ import time
 from pathlib import Path
 import win32gui
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from rouge.capture import list_game_windows, GameCapture
+from rouge.platform.win32_windows import list_game_windows
+from rouge.vision.capture import GameCapture
 
 targets=list_game_windows()
 if not targets:

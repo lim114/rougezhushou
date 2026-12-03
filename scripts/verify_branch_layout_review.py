@@ -5,7 +5,7 @@ from hashlib import sha256
 import argparse,json,os,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -16,8 +16,8 @@ if __name__=='__main__':
         from PySide6.QtWidgets import QStyleOptionComboBox,QStyle,QWidget,QVBoxLayout,QComboBox
         from PySide6.QtGui import QIcon,QFont
         import win32gui,win32process
-        from rouge.player_map_reader import make_reader
-        from rouge.branch_choice import BranchChoice
+        from rouge.ui.player_map_reader import make_reader
+        from rouge.ui.branch_choice import BranchChoice
         initial=deepcopy(window.run.state)
         def save(widget,name):
             gui.processEvents();h=int(widget.winId());require(widget.isVisible()and win32gui.IsWindowVisible(h)and win32process.GetWindowThreadProcessId(h)[1]==os.getpid(),name+'_owned_visible')

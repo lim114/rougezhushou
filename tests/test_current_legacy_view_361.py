@@ -5,8 +5,8 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
-from rouge import current_legacy as model
-from rouge.current_legacy_view import CurrentLegacyPanel
+from rouge.data_ref import current_legacy as model
+from rouge.ui.current_legacy_view import CurrentLegacyPanel
 
 
 class CurrentLegacyView361Tests(unittest.TestCase):

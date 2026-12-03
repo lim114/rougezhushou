@@ -10,7 +10,7 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge.page_features import PageFeatureRouter
+from rouge.vision.page_features import PageFeatureRouter
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / 'samples/native-client'
@@ -194,13 +194,13 @@ class PageFeatureTests(unittest.TestCase):
                 PageFeatureRouter(directory=directory)
 
     def test_invalid_decoded_patch_is_explicit_value_error(self):
-        with patch('rouge.page_features.cv2.imdecode', return_value=None):
+        with patch('rouge.vision.page_features.cv2.imdecode', return_value=None):
             with self.assertRaisesRegex(ValueError, 'Invalid static-control patch'):
                 PageFeatureRouter()
 
     def test_corrupt_patch_checksum_falls_back_to_whole_current_frame(self):
-        from rouge.dynamic_ocr import DynamicOCR
-        from rouge.recognition import ScreenReader
+        from rouge.vision.dynamic_ocr import DynamicOCR
+        from rouge.vision.recognition import ScreenReader
         with tempfile.TemporaryDirectory(prefix='feature-asset-', dir=ROOT/'.cache') as directory:
             directory = Path(directory)
             for asset in (ROOT/'rouge/data/page-features').iterdir():
@@ -216,7 +216,7 @@ class PageFeatureTests(unittest.TestCase):
             reader=ScreenReader();reader._engine=engine;reader._frame_ocr=DynamicOCR(engine)
             reader._interpret=lambda *args, **kwargs: {'page':'unknown','operator':None,
                 'run':None,'node_content':None,'performance':{'stages_ms':{}}}
-            with patch('rouge.page_features.PageFeatureRouter',
+            with patch('rouge.vision.page_features.PageFeatureRouter',
                        side_effect=lambda:PageFeatureRouter(directory=directory)):
                 result=reader._read(image)
             self.assertEqual(calls,[image.shape])

@@ -1,6 +1,6 @@
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import relic_damage_factors as factors
+from rouge.data_ref import relic_damage_factors as factors
 from tests.test_relic_damage_composition import rule, EP
 
 

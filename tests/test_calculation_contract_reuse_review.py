@@ -1,6 +1,6 @@
 from unittest import TestCase
-from rouge import panel_native_bridge as bridge
-from rouge.calibration_experiment import calibration_experiment, public_experiment_payload
+from rouge.engine import panel_native_bridge as bridge
+from rouge.engine.calibration_experiment import calibration_experiment, public_experiment_payload
 
 
 class CalculationContractReuseTests(TestCase):

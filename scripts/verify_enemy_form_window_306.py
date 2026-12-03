@@ -67,9 +67,9 @@ def main():
         if sys.platform!='win32':raise RuntimeError('Actual native Windows required.')
         if Path(__file__).resolve()!=(ROOT/CANONICAL).resolve():raise RuntimeError('Promote this canonical script before actual acceptance.')
         before=bound_files()
-        from rouge import enemy_form_reference as model,app as app_module
-        from rouge.battle_view import BattlePreviewPanel
-        from rouge.branch_choice import OVERVIEW
+        from rouge.data_ref import enemy_form_reference as model; from rouge import app as app_module
+        from rouge.ui.battle_view import BattlePreviewPanel
+        from rouge.ui.branch_choice import OVERVIEW
         from PySide6.QtCore import Qt,QTimer
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
@@ -145,7 +145,7 @@ def main():
                 require(dialog.body_picture.key[:2]==('enemy',key[1])and dialog.disguise_picture.key[:2]==('enemy',target['id']),'body_and_disguise_picture_subjects_are_independent')
                 pictures=[]
                 for picture,eid in((dialog.body_picture,key[1]),(dialog.disguise_picture,target['id'])):
-                    from rouge.view_catalog import portrait_record
+                    from rouge.ui.view_catalog import portrait_record
                     record=portrait_record('enemy',eid);pixmap=picture.image.pixmap()
                     exists=record is not None
                     require((exists and pixmap is not None and not pixmap.isNull())or(not exists and picture.image.text()=='图片未取得'),'exact_available_portrait_or_explicit_missing_no_borrowed_image')

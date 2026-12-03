@@ -5,9 +5,9 @@ from unittest.mock import patch
 import json,shutil,unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge import ending_event_reference as model
-from rouge.ending_event_view import EndingEventPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import ending_event_reference as model
+from rouge.ui.ending_event_view import EndingEventPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 ROOT=Path(__file__).resolve().parents[1]
 
 class EndingEventView316Tests(unittest.TestCase):

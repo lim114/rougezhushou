@@ -3,9 +3,9 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import boss_cycle_reference as model
-from rouge.battle_preview import battle_data
-from rouge.battle_view import BattlePreviewPanel
+from rouge.data_ref import boss_cycle_reference as model
+from rouge.data_ref.battle_data import battle_data
+from rouge.ui.battle_view import BattlePreviewPanel
 
 KEYS=(('ro6_b_5','enemy_2147_shophm',0),('ro6_b_5','enemy_2148_shorbb',0))
 

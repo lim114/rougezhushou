@@ -6,13 +6,13 @@ range scheduling. Complete old/candidate public records are compared by Root.
 from copy import deepcopy
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import format_report
-from rouge.relics import prepare
-from rouge.sp_events import charge as event_charge
-from rouge.timing import AttackTimeline, FPS, charge_seconds, mixed_charge_seconds
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import format_report
+from rouge.engine.relics import prepare
+from rouge.engine.sp_events import charge as event_charge
+from rouge.engine.timing import AttackTimeline, FPS, charge_seconds, mixed_charge_seconds
 
 
 OP = 'char_4182_oblvns'

@@ -7,9 +7,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
-from rouge import current_exchange_reference as model
-from rouge.current_exchange_view import CurrentExchangePanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_exchange_reference as model
+from rouge.ui.current_exchange_view import CurrentExchangePanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_exchange_reference_323 import clone
 
 

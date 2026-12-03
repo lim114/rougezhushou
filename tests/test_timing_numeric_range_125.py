@@ -2,9 +2,9 @@
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.manual_scenario import parse_preview_object
-from rouge.timing import finite,frame_time
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.manual_scenario import parse_preview_object
+from rouge.engine.timing import finite,frame_time
 from tests.test_unit_lifetime_123 import OP,TOKEN
 
 

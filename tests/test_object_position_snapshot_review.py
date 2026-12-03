@@ -1,7 +1,7 @@
 from copy import deepcopy
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import current_stage_objects as model,current_map_position as positions
+from rouge.data_ref import current_stage_objects as model,current_map_position as positions
 
 
 class ObjectPositionSnapshotTests(TestCase):

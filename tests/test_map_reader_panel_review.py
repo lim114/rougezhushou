@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, patch
-from rouge.player_map import MapPanel
+from rouge.ui.player_map import MapPanel
 
 
 class ReaderPanelTests(TestCase):
@@ -34,7 +34,7 @@ class ReaderPanelTests(TestCase):
     def test_stale_event_binding_closes_before_panel_access(self):
         owner=self.owner(SimpleNamespace())
         owner.reference_popup.node_reference_binding={'identity':'public'}
-        with patch('rouge.current_node_readers.recheck',return_value=None) as recheck:
+        with patch('rouge.data_ref.current_node_readers.recheck',return_value=None) as recheck:
             MapPanel.check_reference(owner)
         recheck.assert_called_once_with({'identity':'public'})
         owner.close_reference.assert_called_once()

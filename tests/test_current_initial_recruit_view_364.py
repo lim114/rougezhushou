@@ -5,8 +5,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
-from rouge import current_initial_recruit as model
-from rouge.current_initial_recruit_view import CurrentInitialRecruitPanel, CurrentInitialRecruitDialog
+from rouge.data_ref import current_initial_recruit as model
+from rouge.ui.current_initial_recruit_view import CurrentInitialRecruitPanel, CurrentInitialRecruitDialog
 
 
 class CurrentInitialRecruitView364Tests(unittest.TestCase):

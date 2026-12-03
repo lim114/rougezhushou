@@ -5,8 +5,9 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import cv2
 import win32gui
-from rouge.capture import GameCapture,list_game_windows
-from rouge.recognition import ScreenReader
+from rouge.vision.capture import GameCapture
+from rouge.platform.win32_windows import list_game_windows
+from rouge.vision.recognition import ScreenReader
 root=Path(__file__).resolve().parents[1]
 targets=list_game_windows()
 if len(targets)!=1:raise RuntimeError('需要唯一、可渲染的游戏窗口。')

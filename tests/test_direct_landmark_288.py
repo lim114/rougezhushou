@@ -9,9 +9,11 @@ import shutil
 import unittest
 from unittest.mock import patch
 
-from rouge.battle_preview import battle_data,DATA,spawn_rows
-from rouge.fixed_landmark_mapping import landmark_data
-from rouge.map_projection import projection_for,projection_data,grid_digest
+from rouge.data_ref.battle_data import battle_data,DATA
+from rouge.engine.battle_preview import spawn_rows
+from rouge.engine.fixed_landmark_mapping import landmark_data
+from rouge.engine.map_projection import projection_for,projection_data
+from rouge.data_ref.map_geometry import grid_digest
 from scripts import extend_direct_landmark_288 as builder
 
 STAGES=('ro6_t_1','ro6_t_3','ro6_e_t_3')
@@ -128,10 +130,10 @@ class DirectRoad288Tests(unittest.TestCase):
         stage=battle_data()['stages']['ro6_t_1']
         for tag in (None,False,1,[],{},'tile_wall','tile_forbidden','LOWLAND','tile_floor'):
             data=copy.deepcopy(self.output);data['references']['ro6_t_1']['points'][0]['tile_key']=tag
-            with self.subTest(tag=tag),patch('rouge.fixed_landmark_mapping.landmark_data',return_value=data):
+            with self.subTest(tag=tag),patch('rouge.engine.fixed_landmark_mapping.landmark_data',return_value=data):
                 self.assertIsNone(projected(stage))
         data=copy.deepcopy(self.output);data['references']['ro6_t_1']['points'][0].pop('tile_key')
-        with patch('rouge.fixed_landmark_mapping.landmark_data',return_value=data):self.assertIsNone(projected(stage))
+        with patch('rouge.engine.fixed_landmark_mapping.landmark_data',return_value=data):self.assertIsNone(projected(stage))
         old=next(s for s in builder.read(builder.BASE/'prior-direct-references.json')['stages'])
         self.assertIsNotNone(projected(battle_data()['stages'][old]))
 
@@ -141,7 +143,7 @@ class DirectRoad288Tests(unittest.TestCase):
             point=data['references']['ro6_t_1']['points'][0];r,c=point['row'],point['col']
             tile=stage['tiles'][stage['map'][r][c]];tile['heightType']=height;tile['tileKey']=key
             data['references']['ro6_t_1']['grid_sha256']=grid_digest(stage)
-            with self.subTest(height=height,key=key),patch('rouge.fixed_landmark_mapping.landmark_data',return_value=data):
+            with self.subTest(height=height,key=key),patch('rouge.engine.fixed_landmark_mapping.landmark_data',return_value=data):
                 self.assertIsNone(projected(stage))
 
     def test_10_original_four_pixel_agreement_boundary_and_finite_pixels(self):
@@ -149,7 +151,7 @@ class DirectRoad288Tests(unittest.TestCase):
         for dx,dy,accepted in ((4,0,True),(4,1,False),(float('nan'),0,False)):
             data=copy.deepcopy(self.output);point=data['references']['ro6_t_1']['points'][0]
             point['independent_pixel']=[point['observed_pixel'][0]+dx,point['observed_pixel'][1]+dy]
-            with patch('rouge.fixed_landmark_mapping.landmark_data',return_value=data):
+            with patch('rouge.engine.fixed_landmark_mapping.landmark_data',return_value=data):
                 self.assertEqual(projected(stage) is not None,accepted)
 
     def test_11_each_alias_keeps_image_filename_level_grid_and_size_guards(self):
@@ -174,7 +176,7 @@ class DirectRoad288WidgetTests(unittest.TestCase):
         cls.app=QApplication.instance() or QApplication([])
 
     def test_12_source_pixels_scale_at_three_sizes_without_unknown_markers(self):
-        from rouge.battle_view import MapOriginal
+        from rouge.ui.battle_view import MapOriginal
         for sid in STAGES:
             stage=battle_data()['stages'][sid];view=MapOriginal()
             try:
@@ -195,7 +197,7 @@ class DirectRoad288WidgetTests(unittest.TestCase):
     def test_13_real_grid_selection_refreshes_same_center_and_unknown_clears_it(self):
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
-        from rouge.battle_view import BattlePreviewPanel
+        from rouge.ui.battle_view import BattlePreviewPanel
         for sid in STAGES:
             panel=BattlePreviewPanel()
             try:
@@ -218,7 +220,7 @@ class DirectRoad288WidgetTests(unittest.TestCase):
         from PySide6.QtCore import Qt
         from PySide6.QtGui import QPainter
         from PySide6.QtTest import QTest
-        from rouge.battle_view import MapOriginal
+        from rouge.ui.battle_view import MapOriginal
         calls=[]
         class Recorder(QPainter):
             def drawLine(self,*args):calls.append(args);return super().drawLine(*args)
@@ -230,7 +232,7 @@ class DirectRoad288WidgetTests(unittest.TestCase):
                 cells=[{'row':r,'col':c} for r,c,*_ in view.projection.points[:2]]
                 view.selected={'route':{'start':None,'points':cells,'continuous_reference':True}}
                 calls.clear()
-                with patch('rouge.battle_view.QPainter',Recorder):view.grab()
+                with patch('rouge.ui.battle_view.QPainter',Recorder):view.grab()
                 self.assertEqual(calls,[])
                 view.show();self.app.processEvents();clicked=[];view.cellSelected.connect(clicked.append)
                 QTest.mouseClick(view,Qt.MouseButton.LeftButton,pos=view.cell_center(cells[0]).toPoint())

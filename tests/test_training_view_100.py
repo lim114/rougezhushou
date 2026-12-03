@@ -6,9 +6,9 @@ actual Qt window, including the unresolved large-integer conversion boundary.
 import copy
 import unittest
 
-from rouge.catalog import catalog, operator_profiles
-from rouge.operator_summary import format_operator_observation
-from rouge.training_view import (select_training_view, training_view_issue,
+from rouge.data_ref.catalog import catalog, operator_profiles
+from rouge.data_ref.operator_summary import format_operator_observation
+from rouge.ui.training_view import (select_training_view, training_view_issue,
                                 format_run_training_observation, run_operator_metadata)
 
 

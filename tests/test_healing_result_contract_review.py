@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from rouge import susuro_healing,guardian_healing
+from rouge.data_ref import susuro_healing,guardian_healing
 
 FIELDS=('total_healing','phase_healing','window_healing','cycle_healing','cycle_hps','window_hps')
 

@@ -2,9 +2,9 @@ from collections import Counter
 from copy import deepcopy
 import unittest
 
-from rouge.catalog import catalog
-from rouge.summons import token_attributes
-from rouge.token_counts import token_count_reference
+from rouge.data_ref.catalog import catalog
+from rouge.engine.summons import token_attributes
+from rouge.engine.token_counts import token_count_reference
 from tests.test_token_budget_module_identity_review import CountingModules
 
 

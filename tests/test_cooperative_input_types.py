@@ -3,8 +3,8 @@ from copy import deepcopy
 import re
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
 
 
 TEXTS = ('false', 'False', 'true', '0', '1', '', ' ', 'unknown')

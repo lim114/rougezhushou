@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_boss_documents_view as view
+from rouge.ui import current_boss_documents_view as view
 
 
 class BossSelectionReuseTests(unittest.TestCase):

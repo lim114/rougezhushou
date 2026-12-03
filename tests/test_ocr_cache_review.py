@@ -2,16 +2,16 @@
 from copy import deepcopy
 import unittest
 import numpy as np
-from rouge.page_ocr import PageOCR
-from rouge.recognition_cache import ExactImageCache
+from rouge.vision.page_ocr import PageOCR
+from rouge.vision.recognition_cache import ExactImageCache
 from tests.test_page_ocr_058 import _Provider
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 from unittest.mock import patch
 
 
 class OCRCacheReviewTests(unittest.TestCase):
     def test_disabled_row_cache_never_serializes_normalized_rows(self):
-        from rouge import page_ocr
+        from rouge.vision import page_ocr
         class UnserializedTensor(np.ndarray):
             def tobytes(self,*args,**kwargs):
                 raise AssertionError('Disabled row cache serialized its input')
@@ -26,7 +26,7 @@ class OCRCacheReviewTests(unittest.TestCase):
         self.assertEqual(reader.metrics['inferred_text_rows'],len(result))
 
     def test_unchanged_full_frame_keeps_owned_image_and_returns_detached_text(self):
-        from rouge.dynamic_ocr import DynamicOCR
+        from rouge.vision.dynamic_ocr import DynamicOCR
         image=np.zeros((160,200,3),np.uint8)
         source=[[[[2,2],[10,2],[10,8],[2,8]],'原文',.99]]
         reader=DynamicOCR(lambda frame:(source,None))
@@ -42,7 +42,7 @@ class OCRCacheReviewTests(unittest.TestCase):
         self.assertEqual(snapshot[0,0].tolist(),[0,0,0])
 
     def test_focused_read_snapshots_changed_exterior_even_without_local_ocr(self):
-        from rouge.dynamic_ocr import DynamicOCR
+        from rouge.vision.dynamic_ocr import DynamicOCR
         frame=np.zeros((160,200,3),np.uint8)
         reader=DynamicOCR(lambda crop:([],None))
         region=[(0,0,50,40)]

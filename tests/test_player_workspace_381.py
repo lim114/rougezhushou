@@ -1,6 +1,6 @@
 import unittest
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.player_workspace import PlayerWorkspace,GROUPS
+from rouge.ui.player_workspace import PlayerWorkspace,GROUPS
 
 class WorkspaceTests(unittest.TestCase):
  @classmethod

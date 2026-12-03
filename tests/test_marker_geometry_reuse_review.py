@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import current_map_position as positions, current_map_markers, boss_map_markers
+from rouge.data_ref import current_map_position as positions, current_map_markers, boss_map_markers
 
 
 class MarkerGeometryReuseTests(TestCase):

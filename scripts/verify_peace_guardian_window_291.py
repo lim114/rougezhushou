@@ -133,9 +133,9 @@ def main():
         from PySide6.QtWidgets import QApplication, QScrollArea, QLabel
         import win32gui
         import win32process
-        from rouge import app as app_module, event_planning
-        from rouge import node_catalog as catalog
-        from rouge import peace_guardian_results
+        from rouge import app as app_module; from rouge.data_ref import event_planning
+        from rouge.data_ref import node_catalog as catalog
+        from rouge.data_ref import peace_guardian_results
 
         before = bound_files()
         require(peace_guardian_results.source_data() is not None, 'fresh_MOVE_source_packet_valid')
@@ -206,7 +206,7 @@ def main():
             def install(historical=False, bound=False, conditions=None):
                 # Populate the public-fixture map selector as render_map does,
                 # without installing a real run observation or triggering capture.
-                from rouge.map_reporting import location
+                from rouge.engine.map_reporting import location
                 window.map_nodes.blockSignals(True)
                 window.map_nodes.clear();window.map_nodes.addItem('请选择地图上的节点',None)
                 for node in sorted(source['nodes'],key=lambda item:(item['row'],item['col'])):

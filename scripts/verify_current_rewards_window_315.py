@@ -40,7 +40,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_reward_reference as model
+        from rouge import app as app_module; from rouge.data_ref import current_reward_reference as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge315-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -103,7 +103,7 @@ def main():
                             for reader in(panel.player,panel.technical):
                                 panel.tabs.setCurrentWidget(reader);gui.processEvents();c=reader.textCursor();c.setPosition(2);c.setPosition(12,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);scroll=reader.verticalScrollBar();require(scroll.maximum()>0,'actual_reward_reader_has_nonzero_scroll_without_padding');scroll.setValue(min(7,scroll.maximum()));prior=reading(reader);keys=(panel.combo.currentData(),panel.source_combo.currentData(),panel.tabs.currentIndex(),panel.choices.branch.currentData());require(current.refresh_button.isVisible(),'shared_parent_refresh_really_visible');QTest.mouseClick(current.refresh_button,Qt.MouseButton.LeftButton);gui.processEvents();require(reading(reader)==prior and keys==(panel.combo.currentData(),panel.source_combo.currentData(),panel.tabs.currentIndex(),panel.choices.branch.currentData()),'reward_refresh_preserves_branch_row_source_tab_scroll_and_selection');refreshes.append({'before':prior,'after':reading(reader),'keys':keys,'actual_dialog_size':[dialog.width(),dialog.height()]})
                         dialog.close();panel=main_panel;gui.processEvents()
-                    from rouge.current_reward_view import CurrentRewardPanel
+                    from rouge.ui.current_reward_view import CurrentRewardPanel
                     panel=CurrentRewardPanel('ro6_n_2_6');panel.resize(950,600);panel.show();gui.processEvents();panel.choices.select_value(panel.result['rows'][0]['id']);panel.source_combo.setCurrentIndex(1)
                     clone=temporary/'public-clone';manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
                     for name in(model.MANIFEST,*manifest['files']):

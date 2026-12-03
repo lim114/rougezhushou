@@ -141,7 +141,7 @@ class KnowledgeStore:
             return None
         if not text.strip():
             return []
-        phrase = '"' + tokens(text).replace('"', '""') + '"'
+        phrase = ' '.join('"' + tokens(word).replace('"', '""') + '"' for word in text.split())
         rows = db.execute("""SELECT r.kind,r.record_id,r.version_scope,r.title
             FROM search_fts AS f JOIN records AS r USING(kind,record_id,version_scope)
             WHERE search_fts MATCH ?

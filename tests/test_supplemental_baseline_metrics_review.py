@@ -1,11 +1,11 @@
 from unittest.mock import patch
 import unittest
 
-from rouge import supplemental_comparison as comparison
-from rouge import supplemental_cultivation as cultivation
-from rouge import supplemental_enemies as enemies
-from rouge import supplemental_skills as skills
-from rouge.supplemental_skills import defaults
+from rouge.engine import supplemental_comparison as comparison
+from rouge.engine import supplemental_cultivation as cultivation
+from rouge.engine import supplemental_enemies as enemies
+from rouge.engine import supplemental_skills as skills
+from rouge.engine.supplemental_skills import defaults
 from tests.test_supplemental_run_141 import environment
 
 

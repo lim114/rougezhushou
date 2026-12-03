@@ -4,7 +4,7 @@ from unittest.mock import patch
 from PySide6.QtCore import QByteArray, QUrl
 from PySide6.QtGui import QTextDocument
 from PySide6.QtWidgets import QApplication
-from rouge import player_note_preview as module
+from rouge.ui import player_note_preview as module
 
 
 class NotePreviewBoundaryTests(unittest.TestCase):

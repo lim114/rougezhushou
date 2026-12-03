@@ -4,10 +4,11 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
-from rouge import current_battle_reference as model
-from rouge.current_enemy_forecast import forecasts,component_numbers
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge.player_map_reader import make_reader
+from rouge.data_ref import current_battle_reference as model
+from rouge.engine.current_enemy_forecast import forecasts
+from rouge.data_ref.enemy_components import component_numbers
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.ui.player_map_reader import make_reader
 
 
 class CurrentEnemyForecastReviewTests(unittest.TestCase):
@@ -20,7 +21,7 @@ class CurrentEnemyForecastReviewTests(unittest.TestCase):
         return {'difficulty':{'value':grade},'zone':{'id':zone}}
 
     def test_fresh_stage_uses_its_own_environment_basis_and_later_context_requalifies(self):
-        from rouge import current_enemy_environment as source
+        from rouge.engine import current_enemy_environment as source
         panel = CurrentBattlePanel('ro6_n_2_6')
         self.addCleanup(panel.close)
         panel.set_context(self.config())
@@ -35,7 +36,7 @@ class CurrentEnemyForecastReviewTests(unittest.TestCase):
         self.assertEqual(panel.enemy_forecasts, forecasts(panel.result, self.config(grade=14)))
 
     def test_one_set_of_stage_rules_per_query_and_new_read_on_next_query(self):
-        from rouge import current_enemy_environment as source
+        from rouge.engine import current_enemy_environment as source
         stage = model.stage_reference('ro6_n_2_6')
         with patch.object(source, 'fixed_stage_modifiers', wraps=source.fixed_stage_modifiers) as read:
             first = forecasts(stage, self.config())

@@ -20,7 +20,7 @@ def load_subject():
     if explicit:
         spec=importlib.util.spec_from_file_location('rouge._candidate_named_reward_items301',explicit)
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
-    return importlib.import_module('rouge.named_reward_items')
+    return importlib.import_module('rouge.data_ref.named_reward_items')
 
 
 class NamedRewardItemsTests(unittest.TestCase):
@@ -44,7 +44,12 @@ class NamedRewardItemsTests(unittest.TestCase):
         manifest=json.loads((self.subject.ROOT/self.subject.MANIFEST).read_bytes())
         for relative in(self.subject.MANIFEST,*manifest['files']):
             target=root/relative;target.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(self.subject.ROOT/relative,target)
+            source = {
+                'rouge/node_catalog.py': 'research/runtime-reference-loaders-20261031/baseline/historical-299/rouge/node_catalog.py',
+                'rouge/node_rewards.py': 'research/knowledge-source-originals/node_rewards.py.txt',
+                'rouge/event_named_reward_links.py': 'research/remaining-runtime-guards-20261031/baseline/event_named_reward_links.py',
+            }.get(relative, relative)
+            shutil.copyfile(self.subject.ROOT/source,target)
         return manifest
 
     def actual_unknown(self,result):
@@ -154,28 +159,28 @@ class NamedRewardItemsTests(unittest.TestCase):
         self.assertNotIn({'fake':True},self.detail()['reference']['conditions'])
 
     def test_complete_current_catalog_event_including_unselected_last_scene_is_checked(self):
-        from rouge import node_catalog
+        from rouge.data_ref import node_catalog
         event='community_group_010';changed=deepcopy(node_catalog._event(event))
         changed['scenes'][-1]['attributes']['data-name']='wrong unselected scene'
         with patch.object(node_catalog,'_event',return_value=changed):
             self.assertFalse(self.event(event)['source_valid'])
 
     def test_complete_current_typed17_including_unbound_ticket_is_checked(self):
-        from rouge import node_rewards
+        from rouge.data_ref import node_rewards
         changed=deepcopy(node_rewards._reference())
         changed['event_rewards']['choice_ro6_rest_4']['description']='corrupt unrelated original record'
         with patch.object(node_rewards,'_reference',return_value=changed):
             self.assertFalse(self.event()['source_valid'])
 
     def test_current_reward_query_complete_object_is_not_replaced_by_title_match(self):
-        from rouge import node_catalog
+        from rouge.data_ref import node_catalog
         changed=deepcopy(node_catalog.event_reward_options('community_group_005'))
         changed['notice']='corrupt extra field'
         with patch.object(node_catalog,'event_reward_options',return_value=changed):
             self.assertFalse(self.event()['source_valid'])
 
     def test_typed_comparison_rejects_false_replaced_by_integer_zero(self):
-        from rouge import node_catalog
+        from rouge.data_ref import node_catalog
         changed=deepcopy(node_catalog.event_reward_options('community_group_005'))
         self.assertIs(changed['inventory_updated'],False);changed['inventory_updated']=0
         with patch.object(node_catalog,'event_reward_options',return_value=changed):
@@ -193,7 +198,7 @@ class NamedRewardItemsTests(unittest.TestCase):
 
     @source_validation()
     def test_coordinated_cached_expected_event_and_legacy_mutation_cannot_self_validate(self):
-        from rouge import node_catalog
+        from rouge.data_ref import node_catalog
         self.assertTrue(self.event()['source_valid'])
         cache=self.subject._parsed_packet[2]
         cache['expected_events']['community_group_005']['description']='coordinated'
@@ -250,7 +255,7 @@ class NamedRewardItemsTests(unittest.TestCase):
         self.assertEqual(set(seen),set(manifest['runtime_files'])|{self.subject.MANIFEST})
 
     def test_all_thirtyeight_original_reward_queries_and_original17_remain_equal(self):
-        from rouge import node_catalog,node_rewards
+        from rouge.data_ref import node_catalog,node_rewards
         baseline=json.loads((self.subject.ROOT/'research/p3-named-reward-items-301/prior-38-reward-query-baseline.json').read_bytes())
         self.assertEqual(len(baseline['queries']),38);self.assertEqual(len(node_rewards._reference()['event_rewards']),17)
         before={event:node_catalog.event_reward_options(event)for event in baseline['queries']}

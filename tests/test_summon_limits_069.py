@@ -1,9 +1,9 @@
 import copy
 import unittest
 from unittest.mock import patch
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.summons import module_rules,token_concurrent_limit
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.summons import module_rules,token_concurrent_limit
 
 OP='char_110_deepcl';TOKEN='token_10001_deepcl_tentac';MOD='uniequip_002_deepcl'
 POEM='rogue_6_relic_legacy_134';PERFUME='rogue_6_relic_legacy_91'
@@ -66,10 +66,10 @@ class SummonLimitTests(unittest.TestCase):
     def test_inventory_alone_never_determines_concurrent_cap(self):
         rules=copy.deepcopy(module_rules());rules[MOD]['stages']['3']['stock_add']=999
         s=self.scenario();p=catalog()['operators'][OP]
-        with patch('rouge.summons.module_rules',return_value=rules):
+        with patch('rouge.engine.summons.module_rules',return_value=rules):
             self.assertEqual(token_concurrent_limit(p,s,TOKEN),7)
         rules[MOD]['concurrent_limit_verified']=False
-        with patch('rouge.summons.module_rules',return_value=rules):
+        with patch('rouge.engine.summons.module_rules',return_value=rules):
             self.assertIsNone(token_concurrent_limit(p,s,TOKEN))
         self.assertIsNone(token_concurrent_limit(p,s,'unknown_token'))
 

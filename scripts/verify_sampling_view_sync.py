@@ -18,9 +18,9 @@ def main():
     import time,numpy as np
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QDialog
-    from rouge import player_acceptance
-    from rouge.observation_timeline import ObservationTimeline
-    from rouge.player_inventory import inventory_rows
+    from tests.acceptance import player_acceptance
+    from rouge.data_ref.observation_timeline import ObservationTimeline
+    from rouge.ui.player_inventory import inventory_rows
     import player_ui_verification as ui
     def check(section,w,gui,require):
         before=deepcopy(w.run.state);account=deepcopy(w.account_cache.records)

@@ -15,6 +15,37 @@ include = ["rouge*", "third_party.qframelesswindow*"]
 [tool.setuptools.package-data]
 "rouge.data_ref" = ["knowledge.sha256"]
 rouge = ["data/knowledge.sqlite","data/map-art/*.png","data/map-art/*.json","data/map-event-art/*.png","data/map-event-art/*.json","data/part-icons/*.png","data/relic-display-icons/*.png","data/expansion-maps/*.png","data/current-enemies/*.png","data/*.json","data/*.txt","data/ui-icons/*.png","data/relic-icons/*.png","data/run-badges/*.webp","data/battle-maps/*.png","data/portraits/*.png","data/skill-icons/*.png","data/profession-icons/*.png","data/page-features/*.json","data/page-features/*.npz","data/page-features/*.png","data/visual-anchors/*.json","data/visual-anchors/*.png","data/player-theme/*.qss","data/player-theme/*.json","data/player-theme/*.txt","data/player-theme/icons/*.svg"]
-"rouge.bridge" = ["*.cjs"]
+"rouge.platform.bridge" = ["*.cjs"]
 
 "third_party.qframelesswindow" = ["LICENSE", "COPYING", "NOTICE.md", "_rc/*.qrc", "_rc/title_bar/*.svg"]
+
+[tool.importlinter]
+root_package = "rouge"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "All production packages follow the dependency hierarchy"
+type = "layers"
+containers = ["rouge"]
+layers = ["app", "ui", "engine | storage | vision", "data_ref", "platform", "core"]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "Core is independent of GUI, Windows and vision libraries"
+type = "forbidden"
+source_modules = ["rouge.core"]
+forbidden_modules = ["PySide6", "cv2", "openvino", "rapidocr_onnxruntime", "windows_capture",
+                     "win32gui", "win32api", "win32process", "win32cred"]
+
+[[tool.importlinter.contracts]]
+name = "Headless packages have no Qt dependency"
+type = "forbidden"
+source_modules = ["rouge.engine", "rouge.storage", "rouge.vision", "rouge.data_ref", "rouge.platform"]
+forbidden_modules = ["PySide6"]
+
+[[tool.importlinter.contracts]]
+name = "Domain calculations and references are independent of Windows and vision"
+type = "forbidden"
+source_modules = ["rouge.engine", "rouge.data_ref"]
+forbidden_modules = ["rouge.platform", "win32gui", "win32api", "win32process",
+                     "cv2", "openvino", "rapidocr_onnxruntime", "windows_capture"]

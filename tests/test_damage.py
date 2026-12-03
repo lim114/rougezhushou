@@ -1,5 +1,5 @@
 import unittest
-from rouge.damage import calculate_damage as evaluate_damage
+from rouge.engine.damage import calculate_damage as evaluate_damage
 
 
 def calculate_damage(scenario):

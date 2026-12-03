@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from rouge import battle_event_references as model, node_catalog, event_planning
+from rouge.data_ref import battle_event_references as model, node_catalog, event_planning
 
 ROOT=Path(__file__).resolve().parents[1]
 OLD='research/p3-battle-event-references-296/source-manifest.json'

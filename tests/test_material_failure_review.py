@@ -2,7 +2,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 from PySide6.QtWidgets import QApplication, QPushButton
-from rouge import current_ritual_view as view, player_reference_links as links, current_exchange_reference as offers
+from rouge.ui import current_ritual_view as view, player_reference_links as links
+from rouge.data_ref import current_exchange_reference as offers
 
 
 class MaterialFailureReviewTests(unittest.TestCase):

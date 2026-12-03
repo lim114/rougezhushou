@@ -3,7 +3,7 @@ import hashlib,json,subprocess,sys,time,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 def read(name):return json.loads((ROOT/name).read_text(encoding='utf-8'))
 def sha(name):return hashlib.sha256((ROOT/name).read_bytes()).hexdigest()

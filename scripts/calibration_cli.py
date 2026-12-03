@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from rouge.calibration import COMMANDS
+from rouge.engine.calibration import COMMANDS
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description='首批三名干员局外校准工具')

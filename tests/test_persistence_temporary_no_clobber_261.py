@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge.account_cache import AccountCache
-from rouge.run_state import RunState
-from rouge.persistence_install import record_save_lock
+from rouge.storage.account_cache import AccountCache
+from rouge.storage.run_state import RunState
+from rouge.platform.persistence_install import record_save_lock
 
 
 class TemporaryRecordNoClobberTests(unittest.TestCase):

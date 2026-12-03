@@ -6,8 +6,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication,QLabel
-from rouge.player_personal_statistics import PersonalStatisticsPage
-from rouge.relic_quantities import KETTLE
+from rouge.ui.player_personal_statistics import PersonalStatisticsPage
+from rouge.data_ref.relic_quantities import KETTLE
 from tests.test_player_statistics_cohorts_407 import record
 
 
@@ -36,7 +36,7 @@ class PresentationCard447(unittest.TestCase):
  def test_missing_artwork_keeps_values_and_explicit_picture_gap(self):
   from unittest.mock import patch
   row=record('public-card-no-art');row['state'].update(inventory_verified=True,relic_count=1,relics={KETTLE:{'held':True}});p=self.page([row]);p.relic.setCurrentIndex(p.relic.findData(KETTLE))
-  with patch('rouge.expansion_reference.packet',return_value=None):self.assertTrue(p.card_controls.generate())
+  with patch('rouge.data_ref.expansion_reference.packet',return_value=None):self.assertTrue(p.card_controls.generate())
   self.assertTrue(any(v.text()=='无图'for v in p.card_controls.card.findChildren(QLabel)));self.assertIn('归档时持有率：100.0%','\n'.join(p.card_controls.card.lines))
  def test_no_fields_or_known_empty_history_still_explains_unknown(self):
   p=self.page([]);c=p.card_controls;c.generate();self.assertIn('本机归档样本：0局','\n'.join(c.card.lines));self.assertNotIn('0.0%','\n'.join(c.card.lines))

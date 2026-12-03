@@ -5,11 +5,11 @@ from PySide6.QtWidgets import QApplication,QWidget
 from PySide6.QtCore import QPoint,QRectF
 from PySide6.QtTest import QTest
 from PySide6.QtGui import QPixmap
-from rouge.player_map_reader import make_reader
-from rouge.current_battle_view import CurrentBattleDialog
-from rouge.current_map_position_view import CurrentMapPositionDialog
-from rouge.player_window_frame import PlayerDialog
-from rouge import current_battle_reference as model
+from rouge.ui.player_map_reader import make_reader
+from rouge.ui.current_battle_view import CurrentBattleDialog
+from rouge.ui.current_map_position_view import CurrentMapPositionDialog
+from rouge.ui.chrome.player_window_frame import PlayerDialog
+from rouge.data_ref import current_battle_reference as model
 
 
 class MapThumbnailFitReview(unittest.TestCase):

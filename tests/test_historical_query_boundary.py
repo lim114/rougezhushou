@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import Mock, patch
-from rouge import player_map_reference as maps, public_node_statistics as statistics
+from rouge.ui import player_map_reference as maps
+from rouge.data_ref import public_node_statistics as statistics
 from tests.test_node_card_source_review import public_example
 
 

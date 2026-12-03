@@ -1,3 +1,5 @@
+from rouge.engine import movement_rules
+from rouge.engine import movement_rules as movement_rules_module
 from copy import deepcopy
 import hashlib
 import json
@@ -7,10 +9,10 @@ import unittest
 
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import exploration_planning as p
-from rouge.node_arrival import arrival_reference,arrival_source,arrival_data
+from rouge.engine import exploration_planning as p
+from rouge.data_ref.node_arrival import arrival_reference,arrival_source,arrival_data
 from scripts.build_node_arrival_reference import build
-from rouge.offline_tools_view import OfflineToolsPanel,exploration_presets,render_offline_result
+from rouge.ui.offline_tools_view import OfflineToolsPanel,exploration_presets,render_offline_result
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -55,20 +57,20 @@ class NodeArrivalPlanningTests(unittest.TestCase):
 
     def test_occupied_light_grant_and_budget_do_not_borrow_future_return(self):
         payload=next(r['payload'] for r in exploration_presets('options') if r['id']=='fresh-light-occupied')
-        result=p.movement_options(**payload)
+        result=movement_rules_module.movement_options(**payload)
         walking=next(r for r in result['options'] if r['id']=='walking')
         self.assertTrue(walking['node_arrival_reference']['occupied_light_source_exception'])
         self.assertEqual(walking['nominal_ap_after_combined_grants_reference'],2)
         spring=next(r for r in result['options'] if r['id']=='spring')
         self.assertEqual((spring['item_ap_grant_reference'],spring['node_arrival_reference']['node_arrival_ap_reference']),(3,1))
         self.assertEqual(spring['nominal_ap_after_combined_grants_reference'],6)
-        result=p.movement_options(payload['graph'],'light',action_points=0)
+        result=movement_rules_module.movement_options(payload['graph'],'light',action_points=0)
         self.assertFalse(result['options'][0]['base_cost_affordable'])
         self.assertIsNone(result['options'][0]['nominal_ap_after_combined_grants_reference'])
         self.assertIsNone(result['minimum_base_ap_cost_reference'])
 
     def test_positive_ap_chain_separates_item_and_node_grants_and_only_updates_scratch(self):
-        payload=fixture();before=deepcopy(payload);result=p.itinerary(**payload)
+        payload=fixture();before=deepcopy(payload);result=movement_rules_module.itinerary(**payload)
         self.assertEqual(payload,before)
         self.assertEqual((result['known_base_ap_cost_sum'],result['known_stated_ap_grant_sum'],result['known_node_arrival_ap_grant_sum']),(2,0,1))
         self.assertEqual(result['nominal_final_ap'],1);self.assertIsNone(result['stopped_reason'])
@@ -77,7 +79,7 @@ class NodeArrivalPlanningTests(unittest.TestCase):
         self.assertIsNone(result['actual_final_ap']);self.assertIsNone(result['actual_final_inventory'])
 
     def test_payment_zero_preserves_return_reference_and_independent_tail_not_actual_stop(self):
-        payload=fixture();payload['action_points']=1;result=p.itinerary(**payload)
+        payload=fixture();payload['action_points']=1;result=movement_rules_module.itinerary(**payload)
         self.assertEqual(result['steps'][0]['nominal_ap_after_payment'],0)
         self.assertEqual(result['steps'][0]['nominal_ap_after_stated_grant'],1)
         self.assertEqual(result['stopped_reason'],'zero_ap_callback_order_unverified')
@@ -92,7 +94,7 @@ class NodeArrivalPlanningTests(unittest.TestCase):
         payload=fixture();payload['action_points']=0
         payload['inventory']=[{'instance_id':'spring','item_id':'rogue_6_scrap_M_12','remaining_uses':1}]
         payload['steps'][0]['mode']='spring'
-        result=p.itinerary(**payload)
+        result=movement_rules_module.itinerary(**payload)
         self.assertEqual(result['steps'][0]['base_ap_cost'],0)
         self.assertEqual(result['steps'][0]['stated_ap_grant'],3)
         self.assertEqual(result['steps'][0]['nominal_ap_after_stated_grant'],4)
@@ -102,13 +104,13 @@ class NodeArrivalPlanningTests(unittest.TestCase):
 
     def test_unknown_light_state_and_repeat_plan_stop_dependency_without_double_count(self):
         payload=fixture();payload['graph']['nodes'][1].pop('light_arrival_declaration')
-        result=p.itinerary(**payload)
+        result=movement_rules_module.itinerary(**payload)
         self.assertEqual(result['stopped_reason'],'node_arrival_ap_condition_unknown')
         self.assertEqual(result['steps'][0]['unknown_ap_components'],['node_arrival'])
         self.assertIsNone(result['steps'][0]['nominal_ap_after_stated_grant'])
         self.assertIsNone(result['nominal_final_ap']);self.assertEqual(result['steps'][1]['status'],'not_evaluated_after_stop')
         payload=next(r['payload'] for r in exploration_presets('itinerary') if r['id']=='light-revisit')
-        result=p.itinerary(**payload)
+        result=movement_rules_module.itinerary(**payload)
         self.assertEqual(result['known_node_arrival_ap_grant_sum'],1)
         third=result['steps'][2]['node_arrival_reference']
         self.assertEqual(third['first_component_remaining_ap_reference'],0)
@@ -127,7 +129,7 @@ class NodeArrivalPlanningTests(unittest.TestCase):
     def test_source_body_and_original_type_are_exact_and_copies_do_not_change_source(self):
         source=arrival_source();path=ROOT/source['community_file']
         self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),source['community_sha256'])
-        self.assertEqual(p.reference_data()['node_types']['LIGHT']['name'],'羽瞰点')
+        self.assertEqual(movement_rules.reference_data()['node_types']['LIGHT']['name'],'羽瞰点')
         self.assertEqual(source['community_license'],'CC BY-NC-SA 4.0')
         self.assertEqual(build(),arrival_data())
         self.assertEqual(source['original_node_type_field'],'$.details.rogue_6.nodeTypeData.LIGHT')

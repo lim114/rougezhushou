@@ -10,9 +10,9 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge.run_recognition import read_run
-from rouge.run_state import RunState
-from rouge.viewport import map_evidence
+from rouge.vision.run_recognition import read_run
+from rouge.storage.run_state import RunState
+from rouge.vision.viewport import map_evidence
 
 ROOT=Path(__file__).resolve().parents[1]
 RESEARCH=ROOT/'.cache/research/p1-recipient-training-054'
@@ -29,7 +29,7 @@ class RecipientIntegrationTests(unittest.TestCase):
     def read(self,texts=None):
         # Actual member identity/roster/popup readers stay live. Isolate the
         # unrelated held-strip icon scan and extra unread skill text only.
-        with patch('rouge.run_recognition.match_held_icons',return_value=[]):
+        with patch('rouge.vision.run_recognition.match_held_icons',return_value=[]):
             return read_run(self.image,copy.deepcopy(self.fixture['texts']) if texts is None else texts,
                             lambda *a,**kw:([],0))
 

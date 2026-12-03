@@ -116,9 +116,9 @@ def main():
         if Path(__file__).resolve() != (ROOT / CANONICAL).resolve():
             raise RuntimeError('A cache candidate must not be executed.')
         before = bound_files()
-        from rouge import app as app_module, gold_boss_reference as model
-        from rouge.battle_view import BattlePreviewPanel
-        from rouge.branch_choice import OVERVIEW
+        from rouge import app as app_module; from rouge.data_ref import gold_boss_reference as model
+        from rouge.ui.battle_view import BattlePreviewPanel
+        from rouge.ui.branch_choice import OVERVIEW
         from PySide6.QtCore import Qt, QTimer
         from PySide6.QtGui import QTextCursor
         from PySide6.QtTest import QTest

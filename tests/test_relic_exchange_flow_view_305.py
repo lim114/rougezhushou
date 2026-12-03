@@ -3,9 +3,9 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge import relic_exchange_flow as model
-from rouge.relic_exchange_flow_view import RelicExchangeFlowPanel
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import relic_exchange_flow as model
+from rouge.ui.relic_exchange_flow_view import RelicExchangeFlowPanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 EVENT='community_group_025'
 
 class RelicExchangeView305Tests(unittest.TestCase):

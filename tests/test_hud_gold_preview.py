@@ -4,8 +4,8 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from rouge.hud_gold_preview import LABELS, match_digits, read_gold_preview
-from rouge.recognition import ScreenReader
+from rouge.vision.hud_gold_preview import LABELS, match_digits, read_gold_preview
+from rouge.vision.recognition import ScreenReader
 
 
 GLYPHS = {
@@ -48,19 +48,19 @@ class GoldPreviewTests(unittest.TestCase):
             self.assertTrue(started.wait(2))
             published.set()
         reader._page_router.classify.side_effect = classify
-        with patch('rouge.hud_gold_preview.read_initial_gold', return_value={'value': 0}):
+        with patch('rouge.vision.hud_gold_preview.read_initial_gold', return_value={'value': 0}):
             result = reader.read(np.zeros((600, 1000, 3), np.uint8), on_hud=publish)
         self.assertEqual(result['performance']['routing']['fallback_reason'], 'visual_unavailable:ValueError')
         reader._frame_ocr.assert_called_once()
 
     def test_first_entry_requires_current_labels_and_the_real_amount_field(self):
-        from rouge.hud_gold_preview import read_initial_gold
+        from rouge.vision.hud_gold_preview import read_initial_gold
         image = np.zeros((800, 1280, 3), np.uint8)
         # A cyan component proposes a layout but cannot authorize a reading.
         image[7:38, 1111:1147] = (175, 211, 2)
         good = [([(name, .99)], None) for name in LABELS]
         self.assertIsNone(read_initial_gold(image, Mock(side_effect=good)))
-        with patch('rouge.hud_gold_preview.read_plate_gold', return_value={'value': 0}) as plate:
+        with patch('rouge.vision.hud_gold_preview.read_plate_gold', return_value={'value': 0}) as plate:
             self.assertEqual(read_initial_gold(image, Mock(side_effect=good)), {'value': 0})
             plate.assert_called_once()
             for bad in [([('商品', .99)], None), ([('收藏品', .89)], None)]:
@@ -84,8 +84,8 @@ class GoldPreviewTests(unittest.TestCase):
         image = self.prior.copy()
         image[8, 165] = 255  # The former collectibles label now belongs to the open panel.
         engine = Mock(return_value=([['收起', .99]], None))
-        with patch('rouge.hud_gold_preview.read_plate_gold') as digits, \
-             patch('rouge.hud_gold_preview.find_gold_icon') as icon:
+        with patch('rouge.vision.hud_gold_preview.read_plate_gold') as digits, \
+             patch('rouge.vision.hud_gold_preview.find_gold_icon') as icon:
             self.assertIsNone(read_gold_preview(image, self.prior, self.seed, self.view, engine))
         self.assertEqual(engine.call_count, 1)
         digits.assert_not_called()
@@ -118,13 +118,13 @@ class GoldPreviewTests(unittest.TestCase):
         self.view.update(source_size=[500, 220], content_rect=[7, 11, 487, 211])
         for text in self.seed['texts']:
             text['box'] = ((np.array(text['box']) * (480, 200) + (7, 11)) / (500, 220)).tolist()
-        with patch('rouge.hud_gold_preview.find_gold_icon', return_value=(.97, .76, .15)):
+        with patch('rouge.vision.hud_gold_preview.find_gold_icon', return_value=(.97, .76, .15)):
             self.assertEqual(read_gold_preview(now, bordered, self.seed, self.view, Mock())['value'], 22)
 
     def test_only_current_icon_and_four_qualified_labels_authorize_a_value(self):
         image = number_frame('22')
         engine = Mock(return_value=([['wrong', .99]], None))
-        with patch('rouge.hud_gold_preview.find_gold_icon', return_value=(.97, .76, .15)) as icon:
+        with patch('rouge.vision.hud_gold_preview.find_gold_icon', return_value=(.97, .76, .15)) as icon:
             def read():
                 return read_gold_preview(image, self.prior, self.seed, self.view, engine)
             self.assertEqual(read()['value'], 22)
@@ -145,7 +145,7 @@ class GoldPreviewTests(unittest.TestCase):
         self.seed['texts'].append(price)
         def read():
             return read_gold_preview(number_frame('22'), self.prior, self.seed, self.view, Mock())
-        with patch('rouge.hud_gold_preview.find_gold_icon', return_value=(.97, .76, .15)):
+        with patch('rouge.vision.hud_gold_preview.find_gold_icon', return_value=(.97, .76, .15)):
             for page in ('shop', 'unknown'):
                 self.seed['page'] = page
                 self.assertEqual(read()['value'], 22)

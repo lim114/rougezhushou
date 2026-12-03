@@ -9,8 +9,8 @@ import json,unittest
 from PySide6.QtCore import Qt,QPointF
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge import observed_map_symbols as extra,current_map_position as model
-from rouge.current_map_position_view import CurrentMapPositionPanel
+from rouge.data_ref import observed_map_symbols as extra,current_map_position as model
+from rouge.ui.current_map_position_view import CurrentMapPositionPanel
 
 
 class FloorMapSymbolTests(unittest.TestCase):

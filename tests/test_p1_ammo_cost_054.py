@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 BOOK = 'rogue_6_relic_legacy_139'
 YA = 'rogue_6_relic_legacy_140'
@@ -79,7 +79,7 @@ class PartialLastAmmoPacket054Tests(unittest.TestCase):
                 self.assertIsNone(result['estimate']['skill']['total_damage'])
 
     def test_polling_race_is_not_unlocked_by_partial_packet_support(self):
-        with patch('rouge.ammo_reference.refill_before_empty_is_safe', return_value=False):
+        with patch('rouge.data_ref.ammo_reference.refill_before_empty_is_safe', return_value=False):
             result = calc([BOOK])
         self.assertFalse(result['relic_resolution']['complete'])
         self.assertIsNone(result['estimate']['skill']['total_damage'])

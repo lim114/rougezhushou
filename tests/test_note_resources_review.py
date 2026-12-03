@@ -14,7 +14,7 @@ from PySide6.QtGui import QColor, QImage, QTextDocument
 from PySide6.QtNetwork import QSslCertificate
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge.player_note_preview import NotePreview
+from rouge.ui.player_note_preview import NotePreview
 
 
 class NoteResourcesTests(unittest.TestCase):
@@ -161,7 +161,7 @@ class NoteResourcesTests(unittest.TestCase):
 
     def test_script_media_and_custom_protocol_are_not_executed(self):
         base, calls = self.server()
-        with patch('rouge.player_note_preview.QDesktopServices.openUrl') as opened:
+        with patch('rouge.ui.player_note_preview.QDesktopServices.openUrl') as opened:
             self.view.read_markdown(f'<script src="{base}/script.js"></script>\n<audio src="{base}/audio.mp3"></audio>\n[附件]({base}/file.zip)\n[应用](custom-app:run)')
             QTest.qWait(40); opened.assert_not_called(); self.assertEqual(calls, [])
             self.view.anchorClicked.emit(QUrl('custom-app:run')); opened.assert_not_called()

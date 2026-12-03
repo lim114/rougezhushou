@@ -7,11 +7,11 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication,QTabWidget
-from rouge import app as app_module, battle_event_references as events
-from rouge.battle_view import BattlePreviewPanel
-from rouge.node_catalog_view import NodeCatalogPanel
-from rouge.player_node_information import node_information_text
-from rouge import node_catalog as catalog
+from rouge import app as app_module; from rouge.data_ref import battle_event_references as events
+from rouge.ui.battle_view import BattlePreviewPanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.ui.player_node_information import node_information_text
+from rouge.data_ref import node_catalog as catalog
 
 STAGES=('ro6_t_1','ro6_t_2','ro6_t_3','ro6_t_4','ro6_t_5','ro6_e_t_3','ro6_e_t_4','ro6_e_t_5')
 
@@ -56,7 +56,7 @@ class BattleEntryIntegration296Tests(unittest.TestCase):
                 self.assertEqual(selected['record']['id'],row['event_id'])
                 self.assertEqual(self.node.event_scene_filter.currentData(),row['scene_key'])
                 self.assertEqual(self.node.event_choice_filter.currentData(),row['choice_key'])
-                from rouge.player_node_information import _plain
+                from rouge.ui.player_node_information import _plain
                 reader=self.node.player_detail;cursor=reader.textCursor();document=reader.document()
                 self.assertIs(self.node.reading_tabs.currentWidget(),reader)
                 self.assertEqual(cursor.selectedText(),f'选项 {row["choice_number"]}：{_plain(row["choice_title"])}')

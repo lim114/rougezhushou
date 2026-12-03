@@ -112,8 +112,8 @@ def main():
         import win32gui
         import win32process
         from rouge import app as app_module
-        from rouge import node_catalog as catalog
-        from rouge import resting_corner_results as results
+        from rouge.data_ref import node_catalog as catalog
+        from rouge.data_ref import resting_corner_results as results
         before = bound_files()
         gui = QApplication([]); qpa = gui.platformName()
         require(qpa == 'windows', 'native_windows_QPA')

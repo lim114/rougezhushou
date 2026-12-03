@@ -10,7 +10,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge import recovery_attributes as module
+from rouge.data_ref import recovery_attributes as module
 
 ROOT = Path(__file__).resolve().parents[1]
 Q = 4294967296

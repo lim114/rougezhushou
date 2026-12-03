@@ -2,9 +2,9 @@ from copy import deepcopy
 from unittest.mock import patch
 import unittest
 
-from rouge.catalog import catalog, operator_attributes
-from rouge.operator_engine import Combat
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import catalog, operator_attributes
+from rouge.engine.operator_engine import Combat
+from rouge.engine.damage import calculate_damage
 
 
 class CombatRecipientPreparationReviewTests(unittest.TestCase):
@@ -30,7 +30,7 @@ class CombatRecipientPreparationReviewTests(unittest.TestCase):
                     attributes = operator_attributes(operator, level=level, module_id=module_id, module_level=stage)
                     scenario = {'operator': operator, 'skill': 1, 'base_attack': attributes['attack'],
                                 'module_id': module_id, 'module_level': stage, 'level': level}
-                    with patch('rouge.operator_engine.catalog', return_value=data):
+                    with patch('rouge.engine.operator_engine.catalog', return_value=data):
                         combat = Combat(scenario, attributes)
                     reference = (combat.susuro_module_healing_reference if operator == 'char_298_susuro'
                                  else combat.guardian_module_healing_reference)
@@ -39,7 +39,7 @@ class CombatRecipientPreparationReviewTests(unittest.TestCase):
 
     def test_public_entry_rejects_invalid_stages_before_combat(self):
         for stage in (0, -1, 4, True, 1.0, '1', None):
-            with self.subTest(stage=stage), patch('rouge.operator_engine.Combat') as combat:
+            with self.subTest(stage=stage), patch('rouge.engine.operator_engine.Combat') as combat:
                 with self.assertRaises(ValueError):
                     calculate_damage({'operator': 'char_298_susuro', 'skill': 1,
                                       'module_id': 'uniequip_002_susuro', 'module_level': stage})

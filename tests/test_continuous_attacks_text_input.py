@@ -3,9 +3,9 @@ from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import unittest
 
-from rouge.condition_inputs import read_continuous_attacks, validate_continuous_attacks
-from rouge.damage import calculate_damage
-from rouge.sp_events import charge
+from rouge.data_ref.condition_inputs import read_continuous_attacks, validate_continuous_attacks
+from rouge.engine.damage import calculate_damage
+from rouge.engine.sp_events import charge
 
 ERROR = '^continuous_attacks 不接受文本条件；请使用布尔值。$'
 

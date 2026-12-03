@@ -1,13 +1,13 @@
 import unittest
 from unittest.mock import patch
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 
 class UnknownRegenerationTests(unittest.TestCase):
     def test_unknown_multiplier_retains_subtotals_not_complete_rates(self):
         scenario={'operator':'char_110_deepcl','skill':1,'relic_ids':['rogue_6_relic_legacy_91','rogue_6_relic_legacy_22']}
         known=calculate_damage(scenario)
-        with patch('rouge.relic_healing_factors.regeneration_factor',return_value=None):
+        with patch('rouge.engine.relic_healing_factors.regeneration_factor',return_value=None):
             result=calculate_damage(scenario)
         self.assertIsNone(result['relic_regeneration_multiplier'])
         self.assertIsNone(result['relic_regeneration_rate'])
@@ -33,7 +33,7 @@ class UnknownRegenerationTests(unittest.TestCase):
         self.assertTrue(all('known_regeneration_rate' not in t for t in result['relic_token_stats']))
 
     def test_regeneration_components_keep_labeled_subtotals(self):
-        with patch('rouge.relic_healing_factors.regeneration_factor',return_value=None):
+        with patch('rouge.engine.relic_healing_factors.regeneration_factor',return_value=None):
             result=calculate_damage({'operator':'char_1037_amiya3','skill':1})
         components=[c for c in result['components'] if c['damage_type']=='regeneration']
         self.assertTrue(components)

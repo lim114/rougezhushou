@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_relic_ui_025 import OfflineWindow,module,QApplication,Qt
 from PySide6.QtGui import QFont,QFontDatabase
-from rouge.run_config import config_data
+from rouge.data_ref.run_settings import config_data
 
 COFFEE='rogue_6_relic_fight_25';DRAGON='rogue_6_start_3';PROBE='rogue_6_relic_fight_30'
 HAND='rogue_6_relic_hand_4';PICTURE='rogue_6_relic_legacy_84'

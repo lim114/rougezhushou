@@ -1,18 +1,19 @@
 """Public calculation boundary stays intact after private duplicate removal."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from types import ModuleType
 from copy import deepcopy
 from hashlib import sha256
 from unittest.mock import patch
 import json,math,unittest
-from rouge import damage
+from rouge.engine import damage
 
 ROOT=Path(__file__).resolve().parents[1];COMPARISONS=[]
 
 class CoreCalculationReviewTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  raw=(ROOT/'research/core-calculation-review-20261031/before-damage.py').read_bytes();cls.old=ModuleType('rouge._before_core_calculation_review');cls.old.__package__='rouge';exec(compile(raw,'<own-prior-damage>','exec'),cls.old.__dict__)
+  raw=(ROOT/'research/core-calculation-review-20261031/before-damage.py').read_bytes();cls.old=ModuleType('rouge._before_core_calculation_review');cls.old.__package__='rouge';exec(compile_previous(raw,'<own-prior-damage>','exec'),cls.old.__dict__)
  def compare(self,scenario):
   before=deepcopy(scenario);expected=self.old.calculate_damage(deepcopy(scenario));actual=damage.calculate_damage(scenario);self.assertEqual(actual,expected);self.assertEqual(scenario,before)
   COMPARISONS.append({'operator':scenario['operator'],'skill':scenario['skill'],'input':scenario,'complete_result_equal':True,'full_result_sha256':sha256(json.dumps(actual,ensure_ascii=False,sort_keys=True,default=str).encode('utf8')).hexdigest()})

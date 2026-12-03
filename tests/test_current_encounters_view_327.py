@@ -6,10 +6,10 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_encounters as model
-from rouge.current_encounters_view import CurrentEncountersPanel
-from rouge.current_event_battles_view import CurrentEventBattlesPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_encounters as model
+from rouge.ui.current_encounters_view import CurrentEncountersPanel
+from rouge.ui.current_event_battles_view import CurrentEventBattlesPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_encounters_327 import clone,by_original
 class CurrentEncountersView327Tests(unittest.TestCase):
     @classmethod
@@ -42,7 +42,7 @@ class CurrentEncountersView327Tests(unittest.TestCase):
     @source_validation()
     def test_optional_battle_source_failure_keeps_flow_and_actual_core_damage_clears(self):
         p=self.panel('鸭托邦','choice_ro6_bat3_5');p.open_battle();child=p.battle_dialog
-        with patch('rouge.current_event_battles.locate',return_value=None):self.assertTrue(p.refresh_reference());self.assertIsNotNone(p.result);self.assertFalse(p.battle_button.isEnabled());self.assertFalse(child.isVisible());self.assertFalse(p.open_battle())
+        with patch('rouge.data_ref.current_event_battles.locate',return_value=None):self.assertTrue(p.refresh_reference());self.assertIsNotNone(p.result);self.assertFalse(p.battle_button.isEnabled());self.assertFalse(child.isVisible());self.assertFalse(p.open_battle())
         p.refresh_reference();self.assertTrue(p.open_battle());child=p.battle_dialog
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);f=root/model.DATA;raw=f.read_bytes()

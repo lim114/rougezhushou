@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,subprocess,sys,unittest
-from rouge import current_scout as model,node_catalog
+from rouge.data_ref import current_scout as model,node_catalog
 
 def clone(root):
     names={model.MANIFEST,*json.loads((model.ROOT/model.MANIFEST).read_bytes())['files'],model.packet()['data']['icon_reference']['file']}
@@ -70,7 +70,7 @@ class CurrentScout342Tests(unittest.TestCase):
         e=deepcopy(node_catalog._event('community_group_024'));b=model.catalogue_binding(e);self.assertEqual(len(b['exact_scene_links']),4);e['scenes'][0]['description']+='x';self.assertIsNone(model.catalogue_binding(e))
         r=model.reference();r['choices'].clear();r['data']['current_game_const'].clear();self.assertEqual(len(model.reference()['choices']),4)
     def test_old297_explanation_and_scope_are_preserved(self):
-        from rouge import expedition_results as old
+        from rouge.data_ref import expedition_results as old
         d=old.source_data();self.assertIsNotNone(d);self.assertFalse(d['current_server_verified']);self.assertFalse(d['return_explanatory_reference']['is_actual_button']);self.assertIsNone(d['rows'][1]['beak_reference']['applies_to_root_branch'])
 
 if __name__=='__main__':unittest.main()

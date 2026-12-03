@@ -2,8 +2,8 @@ import unittest,time
 from copy import deepcopy
 import numpy as np
 from PySide6.QtCore import QRect
-from rouge.player_game_map import payload
-from rouge.run_config import config_data
+from rouge.ui.player_game_map import payload
+from rouge.data_ref.run_settings import config_data
 
 def fixture():
  target={'hwnd':4,'pid':5};image=np.full((600,1000,3),60,np.uint8);nodes=[{'id':str(i),'center':[.25+i*.25,.5],'visible':True,'observed_type':'未知的诡秘','prediction':{'candidates':['诡意行商']},'distance':2}for i in range(3)]

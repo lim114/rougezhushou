@@ -7,8 +7,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from rouge.player_note_library import NoteLibrary
-from rouge.player_notes import NoteStore, content_key
+from rouge.storage.note_library import NoteLibrary
+from rouge.storage.note_store import NoteStore, content_key
 
 
 class NoteDirectoryContractTests(unittest.TestCase):

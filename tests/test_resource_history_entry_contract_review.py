@@ -1,6 +1,6 @@
 import unittest
-from rouge.run_state import _validate_saved_containers
-from rouge.player_resource_history import resource_rows
+from rouge.storage.run_state import _validate_saved_containers
+from rouge.data_ref.resource_history import resource_rows
 
 
 class ResourceHistoryEntryContractTests(unittest.TestCase):

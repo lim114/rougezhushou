@@ -3,8 +3,9 @@ from copy import deepcopy
 from unittest.mock import patch
 import unittest
 
-from rouge import summons,token_counts,token_module_comparison as comparison
-from rouge.damage import calculate_damage
+from rouge.engine import summons,token_module_comparison as comparison
+from rouge.engine import token_counts
+from rouge.engine.damage import calculate_damage
 
 
 class TokenReferenceReuseReviewTests(unittest.TestCase):

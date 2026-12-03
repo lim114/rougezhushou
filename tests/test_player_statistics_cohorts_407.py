@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
-from rouge.run_config import config_data
-from rouge.player_statistics_cohorts import cohort,cohort_options,select_cohort,COHORT_NOTE,UNREAD,InvalidCohortFilter
+from rouge.data_ref.run_settings import config_data
+from rouge.ui.player_statistics_cohorts import cohort,cohort_options,select_cohort,COHORT_NOTE,UNREAD,InvalidCohortFilter
 
 def record(identity,grade=None,squad=None):
     config={}

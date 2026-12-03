@@ -7,9 +7,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge.damage import calculate_damage
-from rouge import deployment
-from rouge.relics import mechanics
+from rouge.engine.damage import calculate_damage
+from rouge.engine import deployment
+from rouge.data_ref.relic_matching import mechanics
 
 BED = 'rogue_6_relic_cargo_3'
 TIED = 'rogue_6_relic_fight_11'
@@ -48,7 +48,7 @@ class EmptyBedCost057Tests(unittest.TestCase):
 
     def test_source_oracle_places_delta_after_rune_rounding_and_card_floor(self):
         # Exact dyadic original inputs. Fraction arithmetic is independent of
-        # rouge.deployment FP helpers; literals preserve each observed boundary.
+        # rouge.engine.deployment FP helpers; literals preserve each observed boundary.
         rows = [
             ([BED], 1, 0, Fraction(0), Fraction(1), 23, 23, 17),
             ([TIED, BED], 1, 0, Fraction(-1, 2), Fraction(1), 12, 12, 6),
@@ -128,7 +128,7 @@ class EmptyBedCost057Tests(unittest.TestCase):
                 self.assertFalse(deployment._runtime_cost_delta({**rule, **changes}))
         changed = copy.deepcopy(mechanics())
         changed['relics'][BED]['raw_buffs'][0]['key'] = 'char_attribute_add'
-        with patch('rouge.deployment.mechanics', return_value=changed):
+        with patch('rouge.engine.deployment.mechanics', return_value=changed):
             self.assertFalse(deployment._runtime_cost_delta(rule))
 
     def test_unknown_conditional_additive_source_is_not_laundered_into_runtime_delta(self):
@@ -136,7 +136,7 @@ class EmptyBedCost057Tests(unittest.TestCase):
         changed['relics'][BED]['raw_buffs'][0]['key'] = 'unproved_script'
         # Only the cost classifier sees this mismatched evidence. Resolver's
         # valid known effect cannot grant proof to the mismatched source.
-        with patch('rouge.deployment.mechanics', return_value=changed):
+        with patch('rouge.engine.deployment.mechanics', return_value=changed):
             result = calculate_damage(scenario([TIED, BED]))
         self.assertIsNone(result['deployment_cost'])
         self.assertIn(BED, result['deployment_reference']['cost']['excluded_script_discounts'])

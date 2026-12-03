@@ -131,8 +131,9 @@ def main():
                 and all(sha(ROOT / n) == digest for n, digest in EXPECTED_SOURCE_PINS.items()),
                 'final_ritual_authority_data_and_selected_assets_exact_before_window')
         before = bound_files()
-        from rouge import ritual_weakening as model, node_catalog as catalog
-        from rouge.battle_preview import battle_data, enemy_preview
+        from rouge.data_ref import ritual_weakening as model, node_catalog as catalog
+        from rouge.data_ref.battle_data import battle_data
+        from rouge.engine.battle_preview import enemy_preview
         require(model.event_reference(EVENT)['source_valid'] is True,
                 'actual_ritual_fixed_reference_valid_before_Qt')
         fixed_stage = deepcopy(battle_data()['stages']['ro6_b_6'])

@@ -2,9 +2,9 @@ from copy import deepcopy
 from unittest.mock import patch
 import unittest
 
-from rouge import supplemental_skills as skills
-from rouge import supplemental_enemies as enemies
-from rouge import supplemental_run as run
+from rouge.engine import supplemental_skills as skills
+from rouge.engine import supplemental_enemies as enemies
+from rouge.engine import supplemental_run as run
 from tests.test_supplemental_run_141 import environment
 
 

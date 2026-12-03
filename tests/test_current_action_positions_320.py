@@ -1,7 +1,7 @@
 from copy import deepcopy
 from unittest.mock import patch
 import unittest
-from rouge import current_action_positions as model
+from rouge.data_ref import current_action_positions as model
 
 
 class CurrentActionPositions320Tests(unittest.TestCase):

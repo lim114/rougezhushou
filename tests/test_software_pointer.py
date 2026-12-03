@@ -2,8 +2,8 @@ import unittest
 from copy import deepcopy
 import cv2
 import numpy as np
-from rouge.software_pointer import SoftwarePointer
-from rouge.player_game_map import payload
+from rouge.vision.software_pointer import SoftwarePointer
+from rouge.ui.player_game_map import payload
 from tests.test_overlay_display import labelled
 
 

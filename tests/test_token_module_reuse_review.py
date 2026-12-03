@@ -2,9 +2,9 @@ from collections import Counter
 from unittest.mock import patch
 import unittest
 
-from rouge import relics,summons,token_module_comparison as comparison
-from rouge.damage import calculate_damage
-from rouge.catalog import catalog
+from rouge.engine import relics,summons,token_module_comparison as comparison
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
 from copy import deepcopy
 
 

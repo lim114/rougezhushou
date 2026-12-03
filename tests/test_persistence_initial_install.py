@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge.account_cache import AccountCache
-from rouge.run_state import RunState
+from rouge.storage.account_cache import AccountCache
+from rouge.storage.run_state import RunState
 
 
 class InitialInstallTests(unittest.TestCase):
@@ -47,14 +47,14 @@ class InitialInstallTests(unittest.TestCase):
 
     def test_run_first_install_unavailable_does_not_replace_or_retry(self):
         path=self.folder/'run.json';run=RunState(path)
-        with patch('rouge.persistence_install.os.link',side_effect=OSError('public unsupported hard links')):
+        with patch('rouge.platform.persistence_install.os.link',side_effect=OSError('public unsupported hard links')):
             with patch.object(Path,'replace',side_effect=AssertionError('must not fall back')):
                 self.assertFalse(run.save());run.reset();self.assertFalse(run.save())
         self.assertFalse(path.exists());self.assertIsNotNone(run.save_issue)
 
     def test_cache_first_install_unavailable_does_not_replace_or_retry(self):
         path=self.folder/'cache.json';cache=AccountCache(path,{})
-        with patch('rouge.persistence_install.os.link',side_effect=OSError('public unsupported hard links')):
+        with patch('rouge.platform.persistence_install.os.link',side_effect=OSError('public unsupported hard links')):
             with patch.object(Path,'replace',side_effect=AssertionError('must not fall back')):
                 self.assertFalse(cache.save());self.assertFalse(cache.save())
         self.assertFalse(path.exists());self.assertTrue(cache.preserve_original)
@@ -100,12 +100,12 @@ class InitialInstallTests(unittest.TestCase):
         self.assertFalse(path.with_suffix('.tmp').exists())
 
     def test_creation_racing_after_archive_is_preserved_and_archived_bytes_remain(self):
-        from rouge.persistence_install import archive_unreadable_record
+        from rouge.platform.persistence_install import archive_unreadable_record
         path=self.folder/'run.json';original=b'{"public_damaged":'
         path.write_bytes(original);run=RunState(path);other=b'PUBLIC RACING RECORD'
         def raced(source):
             result=archive_unreadable_record(source);source.write_bytes(other);return result
-        with patch('rouge.persistence_install.archive_unreadable_record',side_effect=raced):run.reset()
+        with patch('rouge.platform.persistence_install.archive_unreadable_record',side_effect=raced):run.reset()
         self.assertEqual(path.read_bytes(),other)
         self.assertEqual(run.archived_original.read_bytes(),original)
         self.assertIsNotNone(run.save_issue)
@@ -113,7 +113,7 @@ class InitialInstallTests(unittest.TestCase):
     def test_failed_archive_keeps_original_and_prevents_retry_even_after_reset(self):
         path=self.folder/'run.json';original=b'{"public_damaged":'
         path.write_bytes(original);run=RunState(path)
-        with patch('rouge.persistence_install.archive_unreadable_record',side_effect=OSError('public failed archive')) as move:
+        with patch('rouge.platform.persistence_install.archive_unreadable_record',side_effect=OSError('public failed archive')) as move:
             run.reset();run.reset();self.assertEqual(move.call_count,1)
         self.assertEqual(path.read_bytes(),original);self.assertIsNotNone(run.save_issue)
         occupied=self.folder/'public-directory.json';occupied.mkdir()

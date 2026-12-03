@@ -1,9 +1,9 @@
 """Source-bound low-HP output layer and receiver factors stay distinct."""
 import copy,unittest
-from rouge.damage import calculate_damage
-from rouge.catalog import catalog
-from rouge.reporting import build_report
-from rouge.susuro_healing import reference,FP_ONE,FP_LARGE_EPS_RAW,selected_trait
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
+from rouge.engine.reporting import build_report
+from rouge.data_ref.susuro_healing import reference,FP_ONE,FP_LARGE_EPS_RAW,selected_trait
 
 OP='char_298_susuro'
 def evaluate(skill=1,**extra):

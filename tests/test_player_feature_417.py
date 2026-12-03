@@ -1,10 +1,10 @@
 import unittest,time
 from unittest.mock import patch
 import numpy as np,cv2
-from rouge.player_game_hover import HoverGate
-from rouge.player_hover_match import hover_item,client_image,verify_again
-from rouge import relic_recognition as icons
-from rouge.player_shop_hover import shop_target,ShopNameReader
+from rouge.ui.player_game_hover import HoverGate
+from rouge.vision.player_hover_match import hover_item,client_image,verify_again
+from rouge.vision import relic_recognition as icons
+from rouge.vision.player_shop_hover import shop_target,ShopNameReader
 
 def snapshot():return {'key':(4,5),'physical_client':(100,50,960,540),'cursor':(560,300),'active':True,'cursor_on_game':True}
 def specimen():
@@ -57,8 +57,8 @@ class HoverTests(unittest.TestCase):
   image,_=specimen();self.assertIsNotNone(hover_item(image,(487,257)))
   self.assertIsNone(hover_item(image,(535,257)))
  def test_input_pool_and_same_named_node_pools_remain_readable(self):
-  from rouge.player_item_sources import ItemSourceIndex
-  from rouge.player_source_cards import source_cards
+  from rouge.ui.player_item_sources import ItemSourceIndex
+  from rouge.ui.player_source_cards import source_cards
   from tests.test_player_item_sources_394 import fixture
   data=fixture();data['versions']['base'][0]['name']='收藏品'
   result=source_cards(ItemSourceIndex(data),'base','a');self.assertEqual(result['pools'][0]['title'],'收藏品 · 作战')

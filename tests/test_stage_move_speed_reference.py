@@ -1,9 +1,10 @@
 import copy
 import unittest
 
-from rouge.battle_preview import battle_data, enemy_preview, enemy_text
-from rouge.damage import calculate_damage
-from rouge.spawn_reference import movement_reference
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import enemy_preview, enemy_text
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.spawn_reference import movement_reference
 
 
 SID = 'ro6_e_3_6'

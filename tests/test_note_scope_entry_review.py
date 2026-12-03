@@ -4,7 +4,7 @@ import unittest
 from copy import deepcopy
 from unittest.mock import patch
 
-from rouge import player_note_scopes as scopes
+from rouge.ui import player_note_scopes as scopes
 from tests.test_inline_notebook_review import rows
 
 

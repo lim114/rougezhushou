@@ -1,6 +1,6 @@
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.player_resource_history import ResourceHistoryPage
+from rouge.ui.player_resource_history import ResourceHistoryPage
 from tests.test_player_resource_history_404 import reads
 
 

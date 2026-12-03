@@ -2,7 +2,7 @@ from rouge.data_ref.knowledge_store import source_validation
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from rouge import current_resting
+from rouge.data_ref import current_resting
 
 
 class RestingPacketBoundaryTests(unittest.TestCase):

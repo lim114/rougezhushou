@@ -2,8 +2,8 @@
 import argparse,json,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from rouge.exploration_planning import COMMANDS
-from rouge.information_scope import require_query_scope,HISTORICAL_ROUTE_QUERIES
+from rouge.engine.exploration_planning import COMMANDS
+from rouge.data_ref.information_scope import require_query_scope,HISTORICAL_ROUTE_QUERIES
 
 def main():
     parser=argparse.ArgumentParser(description='黑流树海离线零件与路线节点信息（无生成概率）')

@@ -1,4 +1,5 @@
 """Source-faithful hunt reader checks. No Qt, game, chat or production writes."""
+from rouge.data_ref import battle_data as battle_data_module
 from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from copy import deepcopy
@@ -10,15 +11,16 @@ import json,shutil,sys,tempfile,unittest,subprocess
 ROOT=Path(__file__).resolve().parents[1]
 REPO=next(parent for parent in(ROOT,*ROOT.parents)if(parent/'rouge/__init__.py').is_file())
 sys.path.insert(0,str(REPO))
-from rouge import battle_preview,enemy_skills
-spec=spec_from_file_location('rouge.boss_hunt_reference',ROOT/'rouge/boss_hunt_reference.py')
+from rouge.engine import battle_preview
+from rouge.data_ref import enemy_skills
+spec=spec_from_file_location('rouge.data_ref.boss_hunt_reference',ROOT/'rouge/data_ref/boss_hunt_reference.py')
 model=module_from_spec(spec);spec.loader.exec_module(model)
 TARGETS=(('ro6_b_4','enemy_2145_cadejo',0),('ro6_b_4','enemy_2146_cadesd',0),('ro6_b_4','enemy_2137_shsdgo',0))
 
 class BossHunt311Tests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  cls.battle=deepcopy(battle_preview.battle_data());cls.skills=deepcopy(enemy_skills.skill_data())
+  cls.battle=deepcopy(battle_data_module.battle_data());cls.skills=deepcopy(enemy_skills.skill_data())
   cls.selected=json.loads((ROOT/model.SELECTED).read_bytes())
  def result(self,index=0):return model.hunt_reference(*TARGETS[index])
  def requireCompletePrimaryInputs(self):
@@ -174,9 +176,9 @@ class BossHunt311Tests(unittest.TestCase):
  def test18_complete_selected_two_stages_reject_any_warm_mutation_not_unrelated_stage(self):
   for sid in('ro6_b_4','ro6_b_4_b'):
    battle=deepcopy(self.battle);battle['stages'][sid]['map'][0][0]='污染'
-   with patch.object(battle_preview,'battle_data',return_value=battle):self.assertFalse(self.result()['source_valid'],sid)
+   with patch.object(battle_data_module,'battle_data',return_value=battle):self.assertFalse(self.result()['source_valid'],sid)
   battle=deepcopy(self.battle);battle['stages']['ro6_t_1']['name']='无关修改'
-  with patch.object(battle_preview,'battle_data',return_value=battle):self.assertTrue(self.result()['source_valid'])
+  with patch.object(battle_data_module,'battle_data',return_value=battle):self.assertTrue(self.result()['source_valid'])
  def test19_all_five_definition_and_eight_binding_objects_are_checked_including_empty_custom(self):
   for eid in model.RELATED_ENEMIES:
    skills=deepcopy(self.skills);skills['definitions'][eid]['unexpected']=True
@@ -187,17 +189,17 @@ class BossHunt311Tests(unittest.TestCase):
     with patch.object(enemy_skills,'skill_data',return_value=skills):self.assertFalse(self.result()['source_valid'],(sid,key))
  def test20_type_strict_source_identity_and_unknown_flags_cannot_be_injected(self):
   battle=deepcopy(self.battle);battle['source']['unexpected']=True
-  with patch.object(battle_preview,'battle_data',return_value=battle):self.assertFalse(self.result()['source_valid'])
+  with patch.object(battle_data_module,'battle_data',return_value=battle):self.assertFalse(self.result()['source_valid'])
   skills=deepcopy(self.skills);skills['source']['unexpected']=True
   with patch.object(enemy_skills,'skill_data',return_value=skills):self.assertFalse(self.result()['source_valid'])
   battle=deepcopy(self.battle);battle['stages']['ro6_b_4']['enemies'][0]['level']=False
-  with patch.object(battle_preview,'battle_data',return_value=battle):self.assertFalse(self.result()['source_valid'])
+  with patch.object(battle_data_module,'battle_data',return_value=battle):self.assertFalse(self.result()['source_valid'])
   result=self.result();result['actual_damage']=0;self.assertIn('暂时无法核对',model.reference_text(result))
  def test21_query_does_not_call_numerical_prediction_or_mutate_legacy_sources(self):
-  before=(deepcopy(battle_preview.battle_data()),deepcopy(enemy_skills.skill_data()))
+  before=(deepcopy(battle_data_module.battle_data()),deepcopy(enemy_skills.skill_data()))
   with patch.object(battle_preview,'enemy_preview',side_effect=AssertionError('no prediction')):
    for i in range(3):self.assertUnknown(self.result(i))
-  self.assertEqual(before,(battle_preview.battle_data(),enemy_skills.skill_data()))
+  self.assertEqual(before,(battle_data_module.battle_data(),enemy_skills.skill_data()))
  def test22_path_guards_and_runtime_scope_exclude_whole_database_and_level_files(self):
   for name in('../secret.json','C:/secret.json','/secret.json','research\\file.json',False):
    with self.assertRaises(ValueError):model._file(name)

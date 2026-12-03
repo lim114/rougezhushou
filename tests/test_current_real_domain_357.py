@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,subprocess,sys,unittest
-from rouge import current_real_domain as model
+from rouge.data_ref import current_real_domain as model
 
 
 def clone(root):
@@ -80,7 +80,7 @@ class CurrentRealDomain357Tests(unittest.TestCase):
         beautiful=model.player_text(model.reference('rogue_6_weather_10_b'));self.assertIn('具体触发',beautiful);self.assertIn('不等于不可选中、隐匿或无敌',beautiful)
 
     def test_precise_existing_event_entries_and_no_fabricated_phase(self):
-        from rouge import current_vine_events as vine,current_resting as resting
+        from rouge.data_ref import current_vine_events as vine,current_resting as resting
         for key,provider,category,identity,type_id in[
             ('red_controller',vine,'choices','choice_ro6_normal3_1',model.HOPE),
             ('red_seed',vine,'choices','choice_ro6_normal3_2',model.HOPE),
@@ -101,7 +101,7 @@ class CurrentRealDomain357Tests(unittest.TestCase):
                 for name in(model.MANIFEST,*json.loads((root/model.MANIFEST).read_bytes())['files']):
                     path=root/name;raw=path.read_bytes();self.assertIsNotNone(model.packet());path.write_bytes(raw+b'x')
                     self.assertIsNone(model.packet(),name);path.write_bytes(raw);self.assertIsNotNone(model.packet())
-        from rouge import current_vine_events as vine,current_resting as resting
+        from rouge.data_ref import current_vine_events as vine,current_resting as resting
         for provider in(vine,resting):
             with patch.object(provider,'packet',return_value=None):self.assertIsNone(model.packet())
 

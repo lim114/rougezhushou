@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QApplication, QLabel
 from PySide6.QtCore import Qt
 import rouge.app as app_module
 from rouge.app import MainWindow
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 import cv2
 import numpy as np
 root=Path(__file__).resolve().parents[1]

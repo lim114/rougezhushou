@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import cv2
 import numpy as np
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -102,7 +102,7 @@ class RecognitionTests(unittest.TestCase):
 
     def test_shared_module_name_does_not_assign_an_owner(self):
         from unittest.mock import patch
-        from rouge import operator_recognition as model
+        from rouge.vision import operator_recognition as model
         profiles = {key: {'modules': [{'name': '同名模组'}]} for key in ('first', 'second')}
         texts = [{'text': label, 'confidence': .95} for label in ('基础数值', 'ORIGINAL', '同名模组')]
         with patch.object(model, 'operator_profiles', return_value=profiles), \
@@ -112,7 +112,7 @@ class RecognitionTests(unittest.TestCase):
 
     def test_selected_module_stops_at_first_qualified_arrow(self):
         from unittest.mock import patch
-        from rouge import operator_recognition as model
+        from rouge.vision import operator_recognition as model
         image = np.zeros((600, 1000, 3), dtype=np.uint8)
         anchor = {'text': '模组', 'box': [[.2,.4],[.3,.4],[.3,.44],[.2,.44]]}
         with patch.object(cv2, 'matchTemplate', side_effect=[
@@ -169,7 +169,7 @@ class RecognitionTests(unittest.TestCase):
 
     def test_skill_crop_fallback_reuses_the_current_operator_and_markers(self):
         from unittest.mock import patch
-        from rouge import operator_recognition as model
+        from rouge.vision import operator_recognition as model
         folder = ROOT/'samples/native-client'
         image = cv2.imdecode(np.fromfile(folder/'operator-kaltsit.png', dtype=np.uint8), 1)
         texts = json.loads((folder/'operator-kaltsit-ocr.json').read_text('utf8'))['texts']

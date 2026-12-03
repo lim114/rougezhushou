@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge.player_team import crew_rows, crew_text, qualified_fields
-from rouge.catalog import operator_profiles
+from rouge.ui.player_team import crew_rows, crew_text, qualified_fields
+from rouge.data_ref.catalog import operator_profiles
 
 class TeamTests(unittest.TestCase):
     def test_only_present_run_members_and_no_state_mutation(self):

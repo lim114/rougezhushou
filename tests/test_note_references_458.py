@@ -5,9 +5,10 @@ import importlib,json,unittest
 from PySide6.QtWidgets import QApplication,QWidget
 from PySide6.QtCore import Qt
 from tests import test_note_library_457 as library_tests
-from rouge.player_reference_notes import note_for,open_reference
-from rouge.player_reference_window import ReferenceWindow,ToolPage
-from rouge import documented_readers as flows
+from rouge.data_ref.note_targets import note_for
+from rouge.ui.player_reference_notes import open_reference
+from rouge.ui.player_reference_window import ReferenceWindow,ToolPage
+from rouge.ui import documented_readers as flows
 
 
 class NoteReferenceTests(unittest.TestCase):
@@ -34,7 +35,7 @@ class NoteReferenceTests(unittest.TestCase):
         self.assertEqual(p.scene_id,self.scene['event_id']);self.assertIs(page.source_parent,self.c.note_library_page);self.assertTrue(p.player.toPlainText());self.assertIs(page.window(),self.host)
     def test_scene_without_full_reader_still_shows_its_own_original(self):
         self.library(self.scene)
-        with patch('rouge.documented_readers.reader_plan',return_value=None):self.assertTrue(open_reference(self.window,self.scene))
+        with patch('rouge.ui.documented_readers.reader_plan',return_value=None):self.assertTrue(open_reference(self.window,self.scene))
         page=self.host.pages.currentWidget();self.assertEqual(page.panel.identity,self.scene['event_id']);self.assertTrue(page.panel.text.toPlainText());self.assertEqual(page.preferred_size.height(),300)
         self.host.navigate(self.host.cursor-1);self.assertTrue(open_reference(self.window,self.scene));full=self.host.pages.currentWidget();self.assertIsNot(full,page);self.assertEqual(full.panel.scene_id,self.scene['event_id'])
     def test_changed_library_selection_removes_the_old_dependent_chain(self):
@@ -43,7 +44,7 @@ class NoteReferenceTests(unittest.TestCase):
         self.assertFalse(self.host.present(child));self.assertNotIn(child,self.host.history);self.assertIs(self.host.pages.currentWidget(),self.c.note_library_page)
     def test_lost_source_removes_child_but_keeps_saved_note(self):
         self.library(self.scene);self.assertTrue(open_reference(self.window,self.scene));child=self.host.pages.currentWidget();files={p.name:p.read_bytes()for p in self.notes.store.folder.iterdir()}
-        with patch('rouge.player_reference_notes.model.packet',return_value=None):self.assertFalse(self.host.present(child))
+        with patch('rouge.data_ref.expansion_reference.packet',return_value=None):self.assertFalse(self.host.present(child))
         self.assertNotIn(child,self.host.history);self.assertIs(self.host.pages.currentWidget(),self.c.note_library_page);self.assertEqual(files,{p.name:p.read_bytes()for p in self.notes.store.folder.iterdir()})
     def test_preview_reference_follows_reading_instead_of_cached_editor(self):
         self.assertTrue(self.c.open_saved_note(self.normal));p=self.c.recent_notes_popup.panel;p.request_edit();self.assertIs(p.stack.currentWidget(),p.preview)
@@ -66,7 +67,7 @@ class DocumentedReaderTests(unittest.TestCase):
         self.owner=owner=QWidget();owner.reference_window=ReferenceWindow(owner);self.addCleanup(owner.reference_window.close);self.addCleanup(owner.close)
         for case in data['cases']:
             with self.subTest(reader=case['class']):
-                plan=(case['view'],case['class'],tuple(case['args']));original=getattr(importlib.import_module('rouge.'+case['view']),case['class'])(*case['args'])
+                plan=(case['view'],case['class'],tuple(case['args']));original=getattr(importlib.import_module('rouge.ui.'+case['view']),case['class'])(*case['args'])
                 page=flows.make_flow_reader(plan,page_owner=owner);self.assertIsNotNone(page);self.assertEqual(page.panel.result,original.panel.result);self.assertEqual((page.panel.scene_id,page.panel.choice_id),(original.panel.scene_id,original.panel.choice_id));self.assertFalse(page.isWindow());page.close();page.deleteLater();original.close();original.deleteLater();self.qt.processEvents()
     def test_existing_locator_order_and_fallbacks_resolve_original_inputs(self):
         data=json.loads((Path(__file__).resolve().parents[1]/'research/note-references-458/reader-fixtures.json').read_bytes())
@@ -74,8 +75,8 @@ class DocumentedReaderTests(unittest.TestCase):
             with self.subTest(reader=case['class']):
                 plan=flows.reader_plan(case['category'],case['identity']);self.assertIsNotNone(plan);self.assertEqual(plan[:2],(case['view'],case['class']));self.assertEqual(list(plan[2]),case['args'])
     def test_workspace_entry_still_opens_each_existing_reader(self):
-        from rouge.expansion_view import ExpansionUpdatePanel
-        from rouge import expansion_reference as model
+        from rouge.ui.expansion_view import ExpansionUpdatePanel
+        from rouge.data_ref import expansion_reference as model
         from PySide6.QtWidgets import QPushButton
         self.proxy=proxy=QWidget();proxy.flow_dialog=None;proxy.flow_button=QPushButton();proxy._close_flow=lambda:ExpansionUpdatePanel._close_flow(proxy);proxy._unavailable=Mock()
         data=json.loads((Path(__file__).resolve().parents[1]/'research/note-references-458/reader-fixtures.json').read_bytes())

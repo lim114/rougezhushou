@@ -3,7 +3,7 @@ from pathlib import Path
 from hashlib import sha256
 import argparse,json,sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from rouge import current_named_reward_origins as model
+from rouge.data_ref import current_named_reward_origins as model
 def enc(v):return(json.dumps(v,ensure_ascii=False,indent=2)+'\n').encode('utf8')
 def build():
     mods=model.providers();packets={k:v.packet()for k,v in mods.items()}

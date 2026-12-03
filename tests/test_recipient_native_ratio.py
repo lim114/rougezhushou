@@ -7,7 +7,7 @@ import random
 import unittest
 from unittest.mock import patch
 
-from rouge.recipient_native_ratio import (ONE, MAX_RAW, MAX_INTEGER_HP, OPERATORS,
+from rouge.data_ref.recipient_native_ratio import (ONE, MAX_RAW, MAX_INTEGER_HP, OPERATORS,
     native_positive_ratio_division, recipient_native_ratio_diagnostic,
     public_recipient_ratio_payload, format_recipient_ratio_diagnostic)
 
@@ -159,7 +159,7 @@ class RecipientNativeRatioTests(unittest.TestCase):
                 native_positive_ratio_division(hp, maximum)
 
     def test_raw_source_missing_or_changed_bytes_are_unavailable(self):
-        from rouge import recipient_native_ratio as model
+        from rouge.data_ref import recipient_native_ratio as model
         load = model._source.__wrapped__
         with patch.object(Path, 'read_bytes', side_effect=FileNotFoundError):
             self.assertIsNone(load())
@@ -167,7 +167,7 @@ class RecipientNativeRatioTests(unittest.TestCase):
             self.assertIsNone(load())
 
     def test_valid_module_id_missing_from_fixed_profile_reports_catalog_error(self):
-        from rouge import recipient_native_ratio as model
+        from rouge.data_ref import recipient_native_ratio as model
         profiles = model.operator_profiles()
         for operator in OPERATORS:
             query = public_recipient_ratio_payload(operator)
@@ -177,7 +177,7 @@ class RecipientNativeRatioTests(unittest.TestCase):
                     recipient_native_ratio_diagnostic(query)
 
     def test_changed_trait_resource_or_parameters_cannot_enable_healing_factor(self):
-        from rouge import recipient_native_ratio as model
+        from rouge.data_ref import recipient_native_ratio as model
         profiles = model.operator_profiles()
         for operator in OPERATORS:
             query = public_recipient_ratio_payload(operator)
@@ -200,7 +200,7 @@ class RecipientNativeRatioTests(unittest.TestCase):
                                         for row in result['rows']))
 
     def test_source_unavailable_returns_unknown_quotient_and_post_gate_without_defaulting(self):
-        with patch('rouge.recipient_native_ratio._source', return_value=None):
+        with patch('rouge.data_ref.recipient_native_ratio._source', return_value=None):
             result = recipient_native_ratio_diagnostic(public_recipient_ratio_payload())
         self.assertFalse(result['source_available'])
         self.assertIsNone(result['comparison_boundary_raw'])
@@ -249,7 +249,7 @@ class RecipientRatioOriginalSourceTests(unittest.TestCase):
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtWidgets import QApplication
-from rouge.recipient_native_ratio_view import RecipientNativeRatioPanel
+from rouge.ui.recipient_native_ratio_view import RecipientNativeRatioPanel
 
 
 class RecipientNativeRatioViewTests(unittest.TestCase):

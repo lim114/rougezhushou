@@ -4,8 +4,8 @@ from hashlib import sha256
 import json,re,sys,tomllib,unittest
 from PySide6.QtWidgets import QApplication,QWidget,QComboBox,QPlainTextEdit,QVBoxLayout
 from PySide6.QtGui import QIcon,QPalette
-from rouge.player_theme import DATA,assets,apply_theme
-from rouge.player_compact import ToolPopover
+from rouge.ui.chrome.player_theme import DATA,assets,apply_theme
+from rouge.ui.chrome.popover import ToolPopover
 
 class PlayerThemeReview(unittest.TestCase):
  @classmethod

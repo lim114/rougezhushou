@@ -2,8 +2,9 @@ import json
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from rouge.capture import list_game_windows, GameCapture
-from rouge.recognition import ScreenReader
+from rouge.platform.win32_windows import list_game_windows
+from rouge.vision.capture import GameCapture
+from rouge.vision.recognition import ScreenReader
 
 windows = list_game_windows()
 if not windows:

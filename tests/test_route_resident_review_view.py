@@ -6,7 +6,7 @@ import unittest
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QApplication
 
-from rouge.route_resident_review_view import ResidentRouteReviewPanel, public_resident_review_presets
+from rouge.ui.route_resident_review_view import ResidentRouteReviewPanel, public_resident_review_presets
 
 
 class ResidentRouteReviewViewTests(unittest.TestCase):

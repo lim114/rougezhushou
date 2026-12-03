@@ -2,7 +2,7 @@ from rouge.data_ref.knowledge_store import source_validation
 import copy
 import unittest
 from unittest.mock import patch
-from rouge import current_hanko as model
+from rouge.data_ref import current_hanko as model
 
 
 class CurrentHanko365Tests(unittest.TestCase):

@@ -33,7 +33,7 @@ def run(section,receipt):
     from PySide6.QtCore import Qt
     import win32gui,win32process
     from rouge import app as a
-    from rouge.player_workspace import GROUPS
+    from rouge.ui.player_workspace import GROUPS
     receipt=Path(receipt).resolve();assert not receipt.exists();receipt.parent.mkdir(parents=True,exist_ok=True)
     before=source_hashes();checks=[];calls={k:0 for k in('game_connect','capture','next_frame','desktop_start','desktop_request','provider_chat','credential_read')}
     def require(value,label):
@@ -53,10 +53,10 @@ def run(section,receipt):
             for name,key in [('connect','game_connect'),('capture','capture'),('next_frame','next_frame')]:stack.enter_context(patch.object(a.GameCapture,name,side_effect=forbidden(key)))
             for name,key in [('start','desktop_start'),('request','desktop_request')]:stack.enter_context(patch.object(backend,name,side_effect=forbidden(key)))
             stack.enter_context(patch.object(a,'stream_chat',side_effect=forbidden('provider_chat')));stack.enter_context(patch.object(a,'read_key',side_effect=forbidden('credential_read')))
-            from rouge import public_node_statistics
+            from rouge.data_ref import public_node_statistics
             calls['public_statistics_read']=0
             stack.enter_context(patch.object(public_node_statistics,'fetch',side_effect=forbidden('public_statistics_read')))
-            from rouge import public_archive
+            from rouge.data_ref import public_archive
             calls['public_reference_read']=0
             stack.enter_context(patch.object(public_archive,'fetch',side_effect=forbidden('public_reference_read')))
             window=a.MainWindow()
@@ -74,7 +74,7 @@ def run(section,receipt):
             require(panel.search.text()==query,'reference_query_survives_page_switch')
             require(window.run.state==state,'navigation_does_not_modify_run')
             # Later sections install one focused acceptance extension alongside the feature.
-            from rouge import player_acceptance
+            from tests.acceptance import player_acceptance
             player_acceptance.check(section,window,gui,require)
             require(all(x==0 for x in calls.values()),'all_seven_external_operations_zero')
             require(window.run.state==state,'feature_does_not_reset_run')

@@ -10,8 +10,9 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge.battle_preview import DATA, battle_data
-from rouge.map_projection import grid_digest, projection_for
+from rouge.data_ref.battle_data import DATA, battle_data
+from rouge.data_ref.map_geometry import grid_digest
+from rouge.engine.map_projection import projection_for
 from scripts.build_map_projections_051 import build, fit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +37,7 @@ class FixedGroundCandidateTests(unittest.TestCase):
 
     def load(self, stage, sha=None, size=None):
         image = stage['image']
-        with patch('rouge.map_projection.projection_data', return_value=self.candidate):
+        with patch('rouge.engine.map_projection.projection_data', return_value=self.candidate):
             return projection_for(stage, image['sha256'] if sha is None else sha,
                 (image['width'], image['height']) if size is None else size)
 
@@ -168,7 +169,7 @@ class FixedGroundCandidateTests(unittest.TestCase):
             self.assertGreater(max(c['error_px'] for c in probe['checks']), 4)
             projection = self.load(battle_data()['stages'][probe['input']['id']])
             if projection is not None:
-                from rouge.fixed_landmark_mapping import FixedLandmarkReference
+                from rouge.engine.fixed_landmark_mapping import FixedLandmarkReference
                 self.assertIsInstance(projection, FixedLandmarkReference)
                 self.assertEqual(projection.mapping_mode, 'direct_verified_centers')
                 self.assertFalse(projection.supports_segment_reference)

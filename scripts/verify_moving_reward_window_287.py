@@ -40,7 +40,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from rouge import app as app_module
-        from rouge.battle_reward_planning import MOVING
+        from rouge.data_ref.battle_reward_planning import MOVING
 
         files = ['rouge/app.py', 'rouge/battle_reward_planning.py',
                  'rouge/player_node_information.py', 'rouge/moving_reward_reference.py',

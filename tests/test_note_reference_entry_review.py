@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge import player_note_reference as subject
+from rouge.ui import player_note_reference as subject
 
 
 class NoteReferenceEntryReviewTests(unittest.TestCase):
@@ -16,7 +16,7 @@ class NoteReferenceEntryReviewTests(unittest.TestCase):
         cls.qt = QApplication.instance() or QApplication([])
 
     def test_normal_start_without_library_has_explicit_empty_page_state(self):
-        from rouge.player_compact import CompactAssistant
+        from rouge.ui.player_compact import CompactAssistant
         owner = QWidget()
         owner.run = SimpleNamespace(state={})
         owner.closing = True

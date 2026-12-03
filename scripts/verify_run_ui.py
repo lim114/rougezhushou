@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import Qt
 import rouge.app as app_module
 from rouge.app import MainWindow
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 
 root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as folder:

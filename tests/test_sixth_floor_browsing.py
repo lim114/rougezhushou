@@ -4,14 +4,14 @@ import copy,json,unittest
 from pathlib import Path
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.base_settlement_planning import _data
-from rouge.catalog import catalog
-from rouge.battle_preview import battle_data
-from rouge.stage_floor_reference import sixth_floor_reference,floor_reference_text
-from rouge.view_catalog import stage_groups,view_catalog
-from rouge.node_catalog import battle_candidates
-from rouge.battle_view import BattlePreviewPanel
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref.settlement_data import _data
+from rouge.data_ref.catalog import catalog
+from rouge.data_ref.battle_data import battle_data
+from rouge.data_ref.stage_floor_reference import sixth_floor_reference,floor_reference_text
+from rouge.ui.view_catalog import stage_groups,view_catalog
+from rouge.data_ref.node_catalog import battle_candidates
+from rouge.ui.battle_view import BattlePreviewPanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 
 IDS={'ro6_n_6_1','ro6_n_6_2','ro6_e_6_1','ro6_e_6_2','ro6_b_6'}
 
@@ -30,7 +30,7 @@ class SixthFloorBrowsingTests(unittest.TestCase):
             self.assertIsNone(r['actual_server_eligibility']);self.assertIsNone(r['actual_occurrence'])
 
     def test_one_source_check_per_directory_query_and_new_check_on_next_query(self):
-        with patch('rouge.stage_floor_reference._data', wraps=_data) as source:
+        with patch('rouge.data_ref.stage_floor_reference._data', wraps=_data) as source:
             stage_groups(battle_data()['stages'])
             self.assertEqual(source.call_count, 1)
             battle_candidates()
@@ -45,7 +45,7 @@ class SixthFloorBrowsingTests(unittest.TestCase):
             elif change=='zone':r['floor_zero_binding']['original_zone_id']='zone_5'
             elif change=='heading':r['floor_zero_binding']['document_heading']='0 某区域 (V)'
             else:r['original']['name']='同编号不同内容'
-            with patch('rouge.stage_floor_reference._data',return_value=data):
+            with patch('rouge.data_ref.stage_floor_reference._data',return_value=data):
                 self.assertIsNone(sixth_floor_reference('ro6_n_6_1'))
         stage=copy.deepcopy(battle_data()['stages']['ro6_n_6_1']);stage['difficulty']='FOUR_STAR'
         self.assertIsNone(sixth_floor_reference('ro6_n_6_1',stage))
@@ -59,7 +59,7 @@ class SixthFloorBrowsingTests(unittest.TestCase):
             for field in fields:
                 data = copy.deepcopy(_data())
                 data['stages'][sid][section][field] = 'changed'
-                with self.subTest(section=section, field=field), patch('rouge.stage_floor_reference._data', return_value=data):
+                with self.subTest(section=section, field=field), patch('rouge.data_ref.stage_floor_reference._data', return_value=data):
                     self.assertIsNone(sixth_floor_reference(sid))
 
     def test_group_has_exact_five_and_every_variant_once_without_source_mutation(self):

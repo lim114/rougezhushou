@@ -16,7 +16,7 @@ def write(p,value):
 
 
 def worker(mode,destination):
-    from rouge import relic_recognition as current
+    from rouge.vision import relic_recognition as current
     before=ROOT/'.cache/batch-061-before/rouge/relic_recognition.py'
     manifest=read(ROOT/'.cache/batch-061-before/manifest.json')['source_hashes']
     assert sha(before)==manifest['rouge/relic_recognition.py']

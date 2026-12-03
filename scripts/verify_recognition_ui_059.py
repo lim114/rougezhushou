@@ -15,9 +15,9 @@ import cv2,numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_relic_ui_025 import OfflineWindow,module,QApplication
-from rouge.recognition import ScreenReader
-from rouge.visual_recognition import VisualReader
-from rouge.run_state import RunState
+from rouge.vision.recognition import ScreenReader
+from rouge.vision.visual_recognition import VisualReader
+from rouge.storage.run_state import RunState
 from verify_final_059 import popup_recovery_evidence
 
 RECOVERY=ROOT/'POPUP_RECOVERY_0.59_VERIFICATION.json'

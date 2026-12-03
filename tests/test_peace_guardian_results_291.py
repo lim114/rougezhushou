@@ -2,7 +2,7 @@
 from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import importlib.util
-from rouge import peace_guardian_results as model
+from rouge.data_ref import peace_guardian_results as model
 import json
 from pathlib import Path
 import tempfile
@@ -35,8 +35,8 @@ class PeaceGuardianCandidateTests(unittest.TestCase):
 
     def test_source_and_helper_root_are_canonical_public_project(self):
         self.assertEqual(model.ROOT,ROOT)
-        self.assertEqual(model.__name__,'rouge.peace_guardian_results')
-        self.assertNotIn('rouge.node_catalog',model.__dict__)
+        self.assertEqual(model.__name__,'rouge.data_ref.peace_guardian_results')
+        self.assertNotIn('rouge.data_ref.node_catalog',model.__dict__)
         self.assertEqual(model.__file__,str(ROOT/'rouge/peace_guardian_results.py'))
 
     def test_literal_move_result_is_exact_and_only_one_way(self):

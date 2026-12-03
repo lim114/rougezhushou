@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from rouge import battle_event_references as model
+from rouge.data_ref import battle_event_references as model
 
 GOLD={
  'ro6_t_1':('community_group_012','思乡心切',[1,2],[(1,0)],[]),

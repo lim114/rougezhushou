@@ -8,8 +8,8 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import spawn_candidates as model
-from rouge.spawn_candidates_view import SpawnCandidatesPanel
+from rouge.engine import spawn_candidates as model
+from rouge.ui.spawn_candidates_view import SpawnCandidatesPanel
 
 ROOT=Path(__file__).resolve().parents[1]
 

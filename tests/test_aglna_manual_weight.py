@@ -2,9 +2,9 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from rouge.catalog import stage_previews
-from rouge.damage import calculate_damage
-from rouge.enemy_panel import enemy_panel_reference
+from rouge.data_ref.catalog import stage_previews
+from rouge.engine.damage import calculate_damage
+from rouge.engine.enemy_panel import enemy_panel_reference
 
 OP = 'char_1015_aglna2'
 TARGET = {'stage_id': 'ro6_n_1_1', 'enemy_id': 'enemy_2133_shdopl', 'level': 0}
@@ -54,7 +54,7 @@ class AglnaManualWeightTests(unittest.TestCase):
         # Inject a missing field at that source, rather than an obsolete preview copy.
         panel = deepcopy(enemy_panel_reference(TARGET['stage_id'], TARGET['enemy_id'], TARGET['level']))
         panel['attributes']['massLevel'] = None
-        with patch('rouge.enemy_panel.enemy_panel_reference', return_value=panel):
+        with patch('rouge.engine.enemy_panel.enemy_panel_reference', return_value=panel):
             with self.assertRaisesRegex(ValueError, '固定敌人重量档案缺失'):
                 evaluate(target_enemy=TARGET, enemy_weight=4)
 

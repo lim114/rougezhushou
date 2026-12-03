@@ -10,7 +10,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rouge.run_state import RunState
+from rouge.storage.run_state import RunState
 
 
 RELICS = ('rogue_6_relic_cargo_1', 'rogue_6_relic_fight_26')
@@ -581,9 +581,9 @@ class RunStateNestedCacheBoundaryTests(TemporaryRunTests):
         self.visible(run)
 
     def test_valid_selected_map_and_real_report_consumers_survive_saved_restart(self):
-        from rouge.map_recognition import map_data
-        from rouge.map_reporting import format_map, format_node
-        from rouge.run_config import config_data
+        from rouge.data_ref.map_prediction import map_data
+        from rouge.engine.map_reporting import format_map, format_node
+        from rouge.data_ref.run_settings import config_data
         data = map_data()
         template = next(t for t in data['templates'] if t['id'] == '2a')
         graph = {'status': 'matched', 'zone_id': template['zone_id'],

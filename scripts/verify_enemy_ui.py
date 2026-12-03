@@ -7,7 +7,7 @@ import cv2,numpy as np
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root))
 from PySide6.QtWidgets import QApplication
 import rouge.app as module
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 with tempfile.TemporaryDirectory() as folder:
     module.RUN_STATE=Path(folder)/'run.json';module.OPERATOR_STATE=Path(folder)/'operators.json'
     app=QApplication([]);window=module.MainWindow();reader=ScreenReader()

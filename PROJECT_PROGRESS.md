@@ -1,6 +1,6 @@
 # 黑流树海助手 · 未完成事项
 
-架构 v2 下一步为 Phase 2，迁移验收脚本、解除循环依赖并核对分包。面板最终值、技力回复属性仍缺当前版本的等价依据。[维护回执](verification/maintenance/architecture-v2-20261202/phase1.json)。
+架构 v2 下一步为 Phase 3，分离界面与视觉采样进程后启用界面全链路视觉库禁令。面板最终值、技力回复属性仍缺当前版本的等价依据。[维护回执](verification/maintenance/architecture-v2-20261202/phase2.json)。
 
 首次进入密集藏品页和动画地图的正确内容仍需在500毫秒内显示。长行模型提速须同时核对文字、关键数字和置信度跨线，整页完成与正确卡片首显分别验收。[卷积与双流实测](verification/maintenance/long-row-convolution-20261202/summary.json)。
 

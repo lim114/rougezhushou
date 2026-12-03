@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch, Mock
 import numpy as np
-from rouge.capture import GameCapture
+from rouge.vision.capture import GameCapture
 
 
 class FakeWGC:
@@ -24,18 +24,18 @@ class CaptureQueueTests(unittest.TestCase):
     def setUp(self):
         FakeWGC.instances.clear()
         self.target={'hwnd':12,'pid':123,'title':'Arknights'}
-        for p in (patch('rouge.capture.list_game_windows',return_value=[self.target]),
+        for p in (patch('rouge.platform.win32_windows.list_game_windows',return_value=[self.target]),
                   patch('windows_capture.WindowsCapture',FakeWGC),
-                  patch('rouge.capture._frame_geometry',return_value=([0,0,80,60],(-100,40))),
-                  patch('rouge.capture.win32gui.GetCursorInfo',return_value=(1,0,(-80,50))),
-                  patch('rouge.capture.win32gui.IsWindow',return_value=True),
-                  patch('rouge.capture.win32gui.IsIconic',return_value=False)):
+                  patch('rouge.vision.capture._frame_geometry',return_value=([0,0,80,60],(-100,40))),
+                  patch('rouge.vision.capture.win32gui.GetCursorInfo',return_value=(1,0,(-80,50))),
+                  patch('rouge.vision.capture.win32gui.IsWindow',return_value=True),
+                  patch('rouge.vision.capture.win32gui.IsIconic',return_value=False)):
             p.start();self.addCleanup(p.stop)
         self.capture=GameCapture();self.capture.connect(self.target)
         self.addCleanup(self.capture.close)
 
     def test_pointer_position_uses_screen_origin_of_this_frame(self):
-        with patch('rouge.software_pointer.SoftwarePointer.locate',return_value=(18,8,23,14)) as locate:
+        with patch('rouge.vision.software_pointer.SoftwarePointer.locate',return_value=(18,8,23,14)) as locate:
             FakeWGC.instances[-1].push(100)
         self.assertEqual(locate.call_args.args[1],(20,10))
         self.assertFalse(locate.call_args.kwargs['may_learn'])
@@ -95,7 +95,7 @@ class CaptureQueueTests(unittest.TestCase):
 
     def test_minimized_window_does_not_discard_previously_captured_page(self):
         FakeWGC.instances[-1].push(100)
-        with patch('rouge.capture.win32gui.IsIconic',return_value=True):
+        with patch('rouge.vision.capture.win32gui.IsIconic',return_value=True):
             self.assertEqual(self.capture.next_frame(force=True)['image'][0,0,0],100)
             with self.assertRaisesRegex(RuntimeError,'最小化'):
                 self.capture.next_frame()

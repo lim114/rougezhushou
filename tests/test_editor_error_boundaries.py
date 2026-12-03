@@ -4,12 +4,12 @@ import sys
 from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication
-from rouge.route_constraints_view import RouteConstraintsPanel, _Worker
-from rouge.route_resident_review_view import ResidentRouteReviewPanel
-from rouge.route_continuation_view import RouteContinuationPanel
-from rouge.route_resource_ledger_view import RouteResourceLedgerPanel
-from rouge.route_scenarios_view import RouteScenarioMatrixPanel
-from rouge.offline_tools_view import OfflineToolsPanel
+from rouge.ui.route_constraints_view import RouteConstraintsPanel, _Worker
+from rouge.ui.route_resident_review_view import ResidentRouteReviewPanel
+from rouge.ui.route_continuation_view import RouteContinuationPanel
+from rouge.ui.route_resource_ledger_view import RouteResourceLedgerPanel
+from rouge.ui.route_scenarios_view import RouteScenarioMatrixPanel
+from rouge.ui.offline_tools_view import OfflineToolsPanel
 
 
 class EditorErrorBoundaryTests(unittest.TestCase):
@@ -54,7 +54,7 @@ class EditorErrorBoundaryTests(unittest.TestCase):
         worker = _Worker(7, {})
         received = []
         worker.signals.finished.connect(lambda *args: received.append(args))
-        with patch('rouge.route_constraints_view.constrained_routes', side_effect=RuntimeError('计算失败')):
+        with patch('rouge.ui.route_constraints_view.constrained_routes', side_effect=RuntimeError('计算失败')):
             worker.run()
         self.assertEqual(received, [(7, None, '计算失败')])
 
@@ -75,7 +75,7 @@ class EditorErrorBoundaryTests(unittest.TestCase):
         self.addCleanup(panel.close)
         panel.select_query('exploration', 'targets')
         with patch.object(panel, '_payload', wraps=panel._payload) as read:
-            with patch('rouge.offline_tools_view.QThreadPool.globalInstance') as pool:
+            with patch('rouge.ui.offline_tools_view.QThreadPool.globalInstance') as pool:
                 panel._run()
             read.assert_called_once()
             pool.return_value.start.assert_called_once()

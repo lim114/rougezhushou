@@ -1,11 +1,12 @@
 """Only source-bound combinations close the qualified damage reference."""
 import copy,unittest
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics,prepare
-from rouge.relic_damage_factors import source_factor,verified_rule,parameter_factor
-from rouge.catalog import catalog
-from rouge.supplemental_skills import defaults,skill_reference
-from rouge.supplemental_run import run_skill_reference,format_run_reference
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
+from rouge.engine.relics import prepare
+from rouge.data_ref.relic_damage_factors import source_factor,verified_rule,parameter_factor
+from rouge.data_ref.catalog import catalog
+from rouge.engine.supplemental_skills import defaults,skill_reference
+from rouge.engine.supplemental_run import run_skill_reference,format_run_reference
 from tests.test_supplemental_run_141 import environment
 
 PHY=['rogue_6_relic_legacy_5','rogue_6_relic_legacy_6','rogue_6_relic_legacy_7']

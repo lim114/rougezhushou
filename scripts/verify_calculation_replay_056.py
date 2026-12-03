@@ -91,9 +91,9 @@ def worker(package, inputs, output, receipt):
         public_path(path)
     before = sources(package)
     sys.path.insert(0, str(package.resolve()))
-    from rouge.damage import calculate_damage
-    import rouge.damage
-    if not Path(rouge.damage.__file__).resolve().is_relative_to(package.resolve()):
+    from rouge.engine.damage import calculate_damage
+    import rouge.engine.damage
+    if not Path(rouge.engine.damage.__file__).resolve().is_relative_to(package.resolve()):
         raise AssertionError('Wrong calculator package imported')
     start = time.perf_counter()
     rows, errors = [], []
@@ -108,7 +108,7 @@ def worker(package, inputs, output, receipt):
     write(output, rows)
     after = sources(package)
     record = {'passed': not errors and before == after, 'cases': len(rows), 'errors': errors,
-              'package': public_path(package), 'imported_damage': public_path(rouge.damage.__file__),
+              'package': public_path(package), 'imported_damage': public_path(rouge.engine.damage.__file__),
               'input_sha256': sha(inputs), 'output_sha256': sha(output),
               'source_sha256': before, 'source_stable_during_calculation': before == after,
               'elapsed_seconds': time.perf_counter()-start,
@@ -136,10 +136,10 @@ def oracle_worker(inputs, output, receipt):
         raise ValueError('Independent oracle case scope changed')
     all_inputs = read(inputs)
     sys.path.insert(0, str(OLD_PACKAGE.resolve()))
-    import rouge.catalog as old_catalog
-    import rouge.damage as old_damage
-    import rouge.relics as old_relics
-    import rouge.summons as old_summons
+    import rouge.data_ref.catalog as old_catalog
+    import rouge.engine.damage as old_damage
+    import rouge.engine.relics as old_relics
+    import rouge.engine.summons as old_summons
     if not Path(old_damage.__file__).resolve().is_relative_to(OLD_PACKAGE.resolve()):
         raise AssertionError('Oracle must use frozen 0.55 package')
     original_attributes = old_catalog.operator_attributes

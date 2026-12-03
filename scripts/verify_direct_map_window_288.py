@@ -85,8 +85,8 @@ def main():
         import win32gui
         import win32process
         from rouge import app as app_module
-        from rouge.battle_preview import battle_data, DATA
-        from rouge.fixed_landmark_mapping import landmark_data
+        from rouge.data_ref.battle_data import battle_data, DATA
+        from rouge.engine.fixed_landmark_mapping import landmark_data
 
         files = {
             'rouge/app.py', 'rouge/battle_preview.py', 'rouge/battle_view.py',

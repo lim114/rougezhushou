@@ -3,9 +3,9 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import resting_corner_results as results
-from rouge.resting_corner_view import RestingCornerPanel
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import resting_corner_results as results
+from rouge.ui.resting_corner_view import RestingCornerPanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 
 EVENT='community_group_023'
 KEYS=[f'{EVENT}:scene:{scene}:choice:{choice}' for scene,choice in [(1,0),(6,0),(9,1),(11,0)]]

@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from copy import deepcopy
 import json,shutil,unittest
-from rouge import current_vine_events as model,current_node_readers as bridge,node_catalog
+from rouge.data_ref import current_vine_events as model,current_node_readers as bridge,node_catalog
 from scripts import build_current_vine_events_333 as builder
 ROOT=Path(__file__).resolve().parents[1]
 def clone(root):

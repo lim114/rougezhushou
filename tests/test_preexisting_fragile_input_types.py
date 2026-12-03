@@ -1,8 +1,8 @@
 """Keep the legacy S3 condition explicit without interpreting text as a tick."""
 from copy import deepcopy
 import unittest
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
 
 
 class PreexistingFragileInputTypes(unittest.TestCase):

@@ -1,6 +1,6 @@
 import unittest
-from rouge.damage import calculate_damage
-from rouge.timing import AttackTimeline
+from rouge.engine.damage import calculate_damage
+from rouge.engine.timing import AttackTimeline
 
 
 class FixedImpactDelayTests(unittest.TestCase):

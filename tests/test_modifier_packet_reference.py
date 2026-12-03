@@ -11,8 +11,8 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge import modifier_packet_reference as module
-from rouge.mechanist_explosion_math import public_example as explosion_example
+from rouge.data_ref import modifier_packet_reference as module
+from rouge.data_ref.mechanist_explosion_math import public_example as explosion_example
 
 ROOT = Path(__file__).resolve().parents[1]
 Q = 4294967296

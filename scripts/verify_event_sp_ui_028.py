@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QApplication
 from scripts.verify_relic_ui_025 import OfflineWindow, module
 from tests.test_event_sp_028 import HORN, WAVE, BOOK
 from tests.test_received_sp_026 import TANK
-from rouge.relics import matches, mechanics
+from rouge.data_ref.relic_matching import matches, mechanics
 
 
 def main():

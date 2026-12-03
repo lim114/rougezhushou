@@ -5,8 +5,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
-from rouge import current_bank_reference as model
-from rouge.current_bank_view import CurrentBankPanel, CurrentBankDialog
+from rouge.data_ref import current_bank_reference as model
+from rouge.ui.current_bank_view import CurrentBankPanel, CurrentBankDialog
 
 
 class CurrentBankView356Tests(unittest.TestCase):

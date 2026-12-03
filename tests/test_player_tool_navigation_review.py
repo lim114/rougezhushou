@@ -48,7 +48,7 @@ class PlayerToolNavigationReviewTests(unittest.TestCase):
 class DiagnosticToolCompatibilityTests(unittest.TestCase):
     def test_original_flat_workspace_accepts_explicit_tool_target_without_new_navigation(self):
         from PySide6.QtWidgets import QWidget
-        from rouge.diagnostic_workspace import DiagnosticWorkspace
+        from rouge.ui.diagnostic_workspace import DiagnosticWorkspace
         qt=QApplication.instance()or QApplication([]);workspace=DiagnosticWorkspace();self.addCleanup(workspace.close)
         page=QWidget();workspace.addTab(page,'局外工具')
         self.assertTrue(workspace.setCurrentWidget(page,explicit_tool=True));self.assertIs(workspace.currentWidget(),page)

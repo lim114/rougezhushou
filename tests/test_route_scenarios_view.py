@@ -6,7 +6,7 @@ import unittest
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QApplication
 
-from rouge.route_scenarios_view import RouteScenarioMatrixPanel, public_scenario_presets
+from rouge.ui.route_scenarios_view import RouteScenarioMatrixPanel, public_scenario_presets
 
 
 class RouteScenarioMatrixViewTests(unittest.TestCase):

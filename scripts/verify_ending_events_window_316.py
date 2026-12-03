@@ -37,7 +37,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,ending_event_reference as model
+        from rouge import app as app_module; from rouge.data_ref import ending_event_reference as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge316-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

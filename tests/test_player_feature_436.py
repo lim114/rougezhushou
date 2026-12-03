@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from rouge.player_source_map import targets
+from rouge.ui.player_source_map import targets
 
 class SourceMap(unittest.TestCase):
  def test_requires_enum_and_exact_name_not_event_label(self):

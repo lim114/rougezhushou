@@ -1,9 +1,9 @@
 import os
 import unittest
 from copy import deepcopy
-from rouge.supplemental_skills import defaults
-from rouge.supplemental_run import run_skill_reference
-from rouge.supplemental_comparison import compare_ranks,format_comparison
+from rouge.engine.supplemental_skills import defaults
+from rouge.engine.supplemental_run import run_skill_reference
+from rouge.engine.supplemental_comparison import compare_ranks,format_comparison
 from tests.test_supplemental_run_141 import environment
 
 
@@ -48,12 +48,12 @@ class RankComparison147Tests(unittest.TestCase):
     def test_visible_entry_freezes_conditions_and_keeps_operator(self):
         try:
             from PySide6.QtWidgets import QApplication
-            from rouge.supplemental_run_view import SupplementalRunDialog
+            from rouge.ui.supplemental_run_view import SupplementalRunDialog
         except ImportError:self.skipTest('Qt unavailable')
         app=QApplication.instance() or QApplication([])
         e=environment();p=defaults('char_210_stward');d=SupplementalRunDialog(p,lambda:e)
         from unittest.mock import patch
-        from rouge import supplemental_comparison as comparison
+        from rouge.engine import supplemental_comparison as comparison
         with patch.object(comparison, '_run_inputs', wraps=comparison._run_inputs) as inputs, patch.object(
                 comparison, '_calculate_run_skill', wraps=comparison._calculate_run_skill) as calculate:
             d.show_ranks()

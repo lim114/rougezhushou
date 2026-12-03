@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge.player_map_find import NodeFinder
-from rouge.player_map_acceptance import fixtures
+from rouge.ui.player_map_find import NodeFinder
+from tests.acceptance.player_map_acceptance import fixtures
 class Coverage(unittest.TestCase):
  def test_disjoint_coverage_never_counts_candidates_as_confirmed(self):
   gs,*_=fixtures();g={r['zone_id']:r for r in gs};before=deepcopy(g);c=NodeFinder(g).counts;self.assertEqual(sum(c.values()),sum(len(r['nodes'])for r in gs));self.assertEqual(c['read'],2);self.assertGreater(c['unknown'],0);self.assertEqual(g,before)

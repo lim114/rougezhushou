@@ -3,8 +3,8 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import documented_choice_items as results
-from rouge.documented_choice_item_view import DocumentedChoiceItemPanel
+from rouge.data_ref import documented_choice_items as results
+from rouge.ui.documented_choice_item_view import DocumentedChoiceItemPanel
 
 
 class DocumentedChoiceItemViewTests(unittest.TestCase):

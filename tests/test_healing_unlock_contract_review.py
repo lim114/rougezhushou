@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge.catalog import catalog
-from rouge import susuro_healing,guardian_healing
+from rouge.data_ref.catalog import catalog
+from rouge.data_ref import susuro_healing,guardian_healing
 
 CASES=((susuro_healing,'char_298_susuro','uniequip_002_susuro'),
        (guardian_healing,'char_196_sunbr','uniequip_002_sunbr'),

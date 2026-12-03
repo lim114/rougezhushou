@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rouge.run_state import RunState
+from rouge.storage.run_state import RunState
 
 OWNER = 'mechanist'
 OTHER = 'char_151_myrtle'

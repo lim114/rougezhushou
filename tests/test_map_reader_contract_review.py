@@ -1,7 +1,7 @@
 from unittest import TestCase
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.player_map_reader import make_reader
+from rouge.ui.player_map_reader import make_reader
 
 
 class MapReaderContractTests(TestCase):
@@ -21,7 +21,7 @@ class MapReaderContractTests(TestCase):
 
     def test_event_record_is_validated_by_binding_entry(self):
         record = {'id': 'community_group_001'}
-        with patch('rouge.current_node_readers.binding_for', return_value=None) as binding:
+        with patch('rouge.data_ref.current_node_readers.binding_for', return_value=None) as binding:
             self.assertIsNone(make_reader('event', record, None))
             binding.assert_called_once_with(record)
 

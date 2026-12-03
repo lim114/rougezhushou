@@ -1,9 +1,10 @@
 """New fixed-map coverage with old references kept and uncertain pixels denied."""
 import copy,hashlib,json,math,unittest
 from unittest.mock import patch
-from rouge.battle_preview import battle_data,spawn_rows,DATA
-from rouge.fixed_landmark_mapping import landmark_data
-from rouge.map_projection import projection_for,projection_data
+from rouge.data_ref.battle_data import battle_data,DATA
+from rouge.engine.battle_preview import spawn_rows
+from rouge.engine.fixed_landmark_mapping import landmark_data
+from rouge.engine.map_projection import projection_for,projection_data
 from scripts.extend_direct_landmark_references import build,BASE,OUTPUT
 NEW=('ro6_n_3_3','ro6_e_3_3','ro6_n_6_1')
 def projection(stage):
@@ -69,7 +70,7 @@ class DirectLandmarkExtensionWidgetTests(unittest.TestCase):
   from PySide6.QtWidgets import QApplication
   cls.app=QApplication.instance() or QApplication([])
  def test_new_points_scale_without_unknown_markers_at_three_aspect_ratios(self):
-  from rouge.battle_view import MapOriginal
+  from rouge.ui.battle_view import MapOriginal
   for sid in NEW:
    stage=battle_data()['stages'][sid];v=MapOriginal();v.set_file(DATA/stage['image']['file']);v.set_reference(stage,spawn_rows(sid));self.assertFalse(v.pixmap.isNull())
    for size in ((1024,572),(640,720),(1600,500)):
@@ -81,7 +82,7 @@ class DirectLandmarkExtensionWidgetTests(unittest.TestCase):
  def test_real_grid_selection_maps_source_or_tile_cell_and_refresh_preserves_it(self):
   from PySide6.QtCore import Qt
   from PySide6.QtTest import QTest
-  from rouge.battle_view import BattlePreviewPanel
+  from rouge.ui.battle_view import BattlePreviewPanel
   for sid in NEW:
    p=BattlePreviewPanel();p.resize(1450,1000);p._load_stage(sid);p.show();self.app.processEvents()
    cells=[{'row':r,'col':c} for r,c,*_ in p.original.projection.points]
@@ -100,12 +101,12 @@ class DirectLandmarkExtensionWidgetTests(unittest.TestCase):
    p._cell_selected(unknown);self.assertIsNone(p.original.reference_cell);self.assertIn('位置尚未核对',p.spawn_detail.toPlainText());p.close()
  def test_new_center_reference_cannot_connect_even_directly_observed_ends(self):
   from PySide6.QtGui import QPainter
-  from rouge.battle_view import MapOriginal
+  from rouge.ui.battle_view import MapOriginal
   calls=[]
   class Recorder(QPainter):
    def drawLine(self,*args):calls.append(args);return super().drawLine(*args)
   for sid in NEW:
    stage=battle_data()['stages'][sid];v=MapOriginal();v.set_file(DATA/stage['image']['file']);v.set_reference(stage,[]);points=[{'row':r,'col':c} for r,c,*_ in v.projection.points[:2]];v.selected={'route':{'start':None,'points':points,'continuous_reference':True}};calls.clear()
-   with patch('rouge.battle_view.QPainter',Recorder):v.grab()
+   with patch('rouge.ui.battle_view.QPainter',Recorder):v.grab()
    self.assertEqual(calls,[]);v.close()
 if __name__=='__main__':unittest.main()

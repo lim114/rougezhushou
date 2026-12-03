@@ -6,9 +6,9 @@ from PySide6.QtWidgets import QApplication,QWidget,QPushButton,QAbstractScrollAr
 from PySide6.QtTest import QTest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
-from rouge.current_battle_view import CurrentBattleDialog
-from rouge.player_map_reader import make_reader
-from rouge import current_battle_reference as model
+from rouge.ui.current_battle_view import CurrentBattleDialog
+from rouge.ui.player_map_reader import make_reader
+from rouge.data_ref import current_battle_reference as model
 
 class CompactBattleWindowReview(unittest.TestCase):
  @classmethod

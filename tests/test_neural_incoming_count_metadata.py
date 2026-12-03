@@ -3,7 +3,7 @@ import copy
 import re
 import unittest
 
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 
 OP = 'char_1042_phatm2'

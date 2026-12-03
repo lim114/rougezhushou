@@ -23,9 +23,9 @@ def main():
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from rouge import app as app_module
-    from rouge.offline_tools_view import public_payload, run_offline_query, PRODUCT_QUERIES, QUERIES
-    from rouge.sp_initialization_reference import SOURCE, source_data, natural_clock_link
-    from rouge.sp_recovery_clock import public_example as clock_example
+    from rouge.ui.offline_tools_view import public_payload, run_offline_query, PRODUCT_QUERIES, QUERIES
+    from rouge.data_ref.sp_initialization_reference import SOURCE, source_data, natural_clock_link
+    from rouge.data_ref.sp_recovery_clock import public_example as clock_example
 
     files = {'rouge/app.py', 'rouge/calibration.py', 'rouge/offline_tools_view.py', 'rouge/information_scope.py',
              'rouge/sp_initialization_reference.py', SOURCE,

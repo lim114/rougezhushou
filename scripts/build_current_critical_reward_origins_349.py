@@ -3,7 +3,7 @@ from pathlib import Path
 from hashlib import sha256
 import argparse, json, sys
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
-from rouge import current_critical_reward_origins as model
+from rouge.data_ref import current_critical_reward_origins as model
 
 def enc(value): return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf8')
 

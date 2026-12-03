@@ -1,7 +1,7 @@
 import json
 import os
 import unittest
-from rouge.supplemental_skills import defaults
+from rouge.engine.supplemental_skills import defaults
 from tests.test_supplemental_run_141 import environment
 
 
@@ -10,7 +10,7 @@ class SupplementalRunView141Tests(unittest.TestCase):
         os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
         try:
             from PySide6.QtWidgets import QApplication
-            from rouge.supplemental_run_view import SupplementalRunDialog
+            from rouge.ui.supplemental_run_view import SupplementalRunDialog
         except ModuleNotFoundError:
             self.skipTest('Qt dependency unavailable; native entry has a separate receipt')
         app=QApplication.instance() or QApplication([])

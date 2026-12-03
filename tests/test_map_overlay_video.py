@@ -6,9 +6,9 @@ import ast,subprocess,time,unittest
 from pathlib import Path
 from PySide6.QtCore import Qt,QPoint
 from PySide6.QtTest import QTest
-from rouge.player_game_map import registered_rows,frequency_text,battle_targets
-from rouge.public_node_statistics import FrequencyIndex,load
-from rouge.map_recognition import map_data
+from rouge.ui.player_game_map import registered_rows,frequency_text,battle_targets
+from rouge.data_ref.public_node_statistics import FrequencyIndex,load
+from rouge.data_ref.map_prediction import map_data
 from tests.test_player_feature_424 import fixture
 from tests.test_sampling_flow import SamplingFlowTests
 
@@ -53,7 +53,7 @@ class FrequencyBindingTests(unittest.TestCase):
 
     def test_accepted_gates_change_only_by_explicit_pointer_exclusions(self):
         old=subprocess.check_output(['git','show','a6a9ddbbc:rouge/player_game_map.py']).decode('utf8')
-        new=Path('rouge/player_game_map.py').read_text('utf8')
+        new=Path('rouge/ui/player_game_map.py').read_text('utf8')
         fn=lambda text:next(n for n in ast.parse(text).body if isinstance(n,ast.FunctionDef)and n.name=='payload')
         original=fn(old);updated=fn(new)
         start=next(i for i,n in enumerate(updated.body)if isinstance(n,ast.Assign)and isinstance(n.targets[0],ast.Name)and n.targets[0].id=='pointer_boxes')
@@ -70,7 +70,7 @@ class ControllerTests(unittest.TestCase):
         self.reference,self.current,self.snapshot=map_fixture();self.reference['run_id']=self.window.run.state['id'];self.window.map_overlay_reference=self.reference
         self.c.game_binding.api=SimpleNamespace(read=lambda _:self.snapshot)
         p=patch.object(self.window.capture.buffer,'latest',return_value=self.current);p.start();self.addCleanup(p.stop)
-        self.clock=patch('rouge.player_game_map.time.time',return_value=100);self.clock.start();self.addCleanup(self.clock.stop)
+        self.clock=patch('rouge.ui.player_game_map.time.time',return_value=100);self.clock.start();self.addCleanup(self.clock.stop)
         self.overlay.set_enabled(True)
 
     def test_default_entry_visible_without_script_selecting_type_and_toggle(self):
@@ -109,7 +109,7 @@ class ControllerTests(unittest.TestCase):
     def test_pointer_return_activates_only_bound_game_from_interaction(self):
         self.snapshot.update(cursor_on_game=True,foreground_hwnd=int(self.overlay.interaction.winId()))
         with patch('ctypes.windll.user32.SetForegroundWindow',return_value=1) as activate, \
-                patch('rouge.player_game_map.QApplication.platformName',return_value='windows'):
+                patch('rouge.ui.player_game_map.QApplication.platformName',return_value='windows'):
             self.overlay.return_game_focus()
             self.assertEqual(activate.call_args.args[0].value,self.snapshot['key'][0])
             activate.reset_mock()
@@ -193,11 +193,11 @@ class ControllerTests(unittest.TestCase):
         self.overlay.outside_click((self.overlay.card.binding,-1797,103));self.assertFalse(self.overlay.card.isVisible())
 
     def test_native_mouse_listener_exists_only_during_card_and_all_closures_release_it(self):
-        from rouge.player_game_map import GameMapOverlay
+        from rouge.ui.player_game_map import GameMapOverlay
         from unittest.mock import Mock
         from PySide6.QtWidgets import QWidget
         for reason in('outside','escape','withdraw','disable','close'):
-            with self.subTest(reason=reason),patch('pynput.mouse.Listener',side_effect=lambda **kw:Mock())as factory,patch('rouge.player_game_map.QApplication.platformName',return_value='windows'):
+            with self.subTest(reason=reason),patch('pynput.mouse.Listener',side_effect=lambda **kw:Mock())as factory,patch('rouge.ui.player_game_map.QApplication.platformName',return_value='windows'):
                 self.snapshot['foreground_on_game']=True;overlay=GameMapOverlay(self.c,self.window);overlay.timer.stop();overlay.set_enabled(True)
                 factory.assert_not_called();self.assertIsNone(overlay.mouse_listener)
                 a,b=overlay.current['points'][:2];overlay.open_node(a[0]);listener=overlay.mouse_listener
@@ -218,7 +218,7 @@ class ControllerTests(unittest.TestCase):
         self.assertNotIn(node['id'],{p[0]for p in self.overlay.current['points']})
 
     def test_white_map_selection_and_game_selection_share_one_state(self):
-        from rouge.player_map import MapPanel
+        from rouge.ui.player_map import MapPanel
         panel=MapPanel(self.window,page_owner=self.c)
         self.addCleanup(panel.close)
         self.overlay.set_kind('诡意行商');self.assertEqual(panel.view.filter_kind,'诡意行商')
@@ -232,14 +232,14 @@ class ControllerTests(unittest.TestCase):
     def test_shared_web_page_is_reused_and_survives_overlay_rejection_and_minimize(self):
         from PySide6.QtWidgets import QWidget,QHBoxLayout,QVBoxLayout,QLineEdit,QLabel
         from PySide6.QtCore import QRect
-        from rouge.player_reference_links import open_overlay_web
+        from rouge.ui.player_reference_links import open_overlay_web
         target={'url':'https://prts.wiki/w/ISW-NO_test','name':'测试关卡','provider':'PRTS'}
         class Browser(QWidget):
             def __init__(self,target):
                 super().__init__();self.navigation=QWidget();self.navigation_bar=QHBoxLayout(self.navigation);self.address=QLineEdit(target['url']);self.title=QLabel();self.environment=QLabel()
                 self.navigation_bar.addWidget(self.title);self.navigation_bar.addWidget(self.environment)
                 layout=QVBoxLayout(self);layout.addWidget(self.navigation);layout.addWidget(self.address)
-        with patch('rouge.tomimi_view.TomimiPanel',Browser):
+        with patch('rouge.ui.tomimi_view.TomimiPanel',Browser):
             a=open_overlay_web(self.c,target,QRect(0,0,1400,900));b=open_overlay_web(self.c,target,QRect(0,0,1400,900))
         self.assertIs(a,b);self.assertTrue(self.c.reference_window.isVisible())
         self.snapshot['foreground_on_game']=False;self.overlay.tick();self.assertTrue(self.c.reference_window.isVisible())

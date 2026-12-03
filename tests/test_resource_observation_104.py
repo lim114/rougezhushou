@@ -9,11 +9,11 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import format_report
-from rouge.relic_counter_semantics import counter_resources
-from rouge.run_state import RunState
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import format_report
+from rouge.data_ref.relic_counter_semantics import counter_resources
+from rouge.storage.run_state import RunState
 from tests.test_cache_consumers_101 import native
 from tests import test_counter_semantics_054 as counter_fixtures
 

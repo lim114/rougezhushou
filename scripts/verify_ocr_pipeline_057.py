@@ -76,8 +76,8 @@ def inventory(live):
 def worker(source,case,output,package):
     package=Path(package) if source=='before' else ROOT
     sys.path.insert(0,str(package))
-    from rouge.recognition import ScreenReader
-    cls_path=Path(sys.modules['rouge.recognition'].__file__).resolve()
+    from rouge.vision.recognition import ScreenReader
+    cls_path=Path(sys.modules['rouge.vision.recognition'].__file__).resolve()
     assert cls_path==(package/'rouge/recognition.py').resolve()
     reader=ScreenReader();results=[]
     for frame in case['frames']:

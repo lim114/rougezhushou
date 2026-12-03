@@ -1,9 +1,9 @@
 import copy
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import _prepare_damage, calculate_damage
-from rouge.operator_engine import Combat, selected_talents
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import _prepare_damage, calculate_damage
+from rouge.engine.operator_engine import Combat, selected_talents
 
 OP = 'char_1015_aglna2'
 TALENT = '飘浮大地之上'

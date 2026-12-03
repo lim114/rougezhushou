@@ -4,8 +4,8 @@ from unittest.mock import patch
 from pathlib import Path
 import cv2
 import numpy as np
-from rouge.recognition import ScreenReader
-from rouge.run_recognition import near_number
+from rouge.vision.recognition import ScreenReader
+from rouge.vision.run_recognition import near_number
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -1,7 +1,7 @@
 import unittest
 import sys
-from rouge.player_personal_statistics import complete_inventory, nonnegative_integer
-from rouge.player_history_store import canonical_state
+from rouge.engine.inventory_summary import complete_inventory, nonnegative_integer
+from rouge.ui.player_history_store import canonical_state
 
 
 class StatisticsInventoryContractTests(unittest.TestCase):

@@ -4,8 +4,8 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge import current_stage_objects as model
-from rouge.current_stage_objects_view import CurrentStageObjectsPanel,CurrentStageObjectsDialog
+from rouge.data_ref import current_stage_objects as model
+from rouge.ui.current_stage_objects_view import CurrentStageObjectsPanel,CurrentStageObjectsDialog
 class CurrentStageObjectsView373Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance()or QApplication([])

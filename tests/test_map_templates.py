@@ -6,8 +6,8 @@ import tempfile
 import copy
 import cv2
 import numpy as np
-from rouge.recognition import ScreenReader
-from rouge.run_state import RunState
+from rouge.vision.recognition import ScreenReader
+from rouge.storage.run_state import RunState
 
 ROOT = Path(__file__).resolve().parents[1]
 

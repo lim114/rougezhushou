@@ -6,16 +6,17 @@ from unittest.mock import patch
 import argparse,json,sys,os
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--receipt',type=Path,required=True);args=parser.parse_args();original=player_acceptance.check;images=[]
     def check(section,window,gui,require):
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
-        from rouge.player_notes import content_key
-        from rouge.player_note_library import NoteLibrary
-        from rouge import player_note_selector as selector,current_event_directory as events,current_event_resources as resources,current_event_item_uses as uses
+        from rouge.storage.note_store import content_key
+        from rouge.storage.note_library import NoteLibrary
+        from rouge.ui import player_note_selector as selector
+        from rouge.data_ref import current_event_directory as events,current_event_resources as resources,current_event_item_uses as uses
         import win32gui,win32process
         original(section,window,gui,require);before=deepcopy(window.run.state);notes=window.player_notes;bar=window.compact_window
         def save(widget,name):

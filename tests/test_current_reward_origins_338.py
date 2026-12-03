@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import hashlib, json, subprocess, sys, unittest
-from rouge import current_reward_origins as model
+from rouge.data_ref import current_reward_origins as model
 
 ITEMS = (('relics', 'rogue_6_relic_artifact_5', 3), ('relics', 'rogue_6_relic_cargo_10', 1), ('scrap', 'rogue_6_scrap_G_12', 2))
 

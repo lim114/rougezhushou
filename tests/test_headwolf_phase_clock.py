@@ -1,7 +1,7 @@
 import unittest
 
-from rouge.damage import _prepare_damage
-from rouge.operator_engine import Combat
+from rouge.engine.damage import _prepare_damage
+from rouge.engine.operator_engine import Combat
 
 
 def plan(elapsed=0, offset=0, **extra):

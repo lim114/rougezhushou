@@ -1,9 +1,9 @@
 """Susuro's selected recipient condition requires an actual nontext declaration."""
 from copy import deepcopy
 import unittest
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.reporting import format_report
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.reporting import format_report
 
 OP='char_298_susuro'
 FIELD='low_cost_healing_target'

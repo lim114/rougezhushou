@@ -5,10 +5,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge.current_sand_view import CurrentSandDialog
-from rouge.current_lake_view import CurrentLakeDialog
-from rouge.current_ritual_view import CurrentRitualDialog
-from rouge.player_window_frame import PlayerDialog
+from rouge.ui.current_sand_view import CurrentSandDialog
+from rouge.ui.current_lake_view import CurrentLakeDialog
+from rouge.ui.current_ritual_view import CurrentRitualDialog
+from rouge.ui.chrome.player_window_frame import PlayerDialog
 
 
 class RemainingEventWindowReview(unittest.TestCase):

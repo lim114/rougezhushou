@@ -9,8 +9,10 @@ from unittest.mock import patch
 
 import cv2
 import numpy as np
-from rouge.battle_preview import battle_data, spawn_rows, DATA
-from rouge.map_projection import grid_digest, projection_for, projection_data
+from rouge.data_ref.battle_data import battle_data, DATA
+from rouge.engine.battle_preview import spawn_rows
+from rouge.data_ref.map_geometry import grid_digest
+from rouge.engine.map_projection import projection_for, projection_data
 from scripts.extend_fixed_map_projections import build, fit, BASE
 from scripts.map_fit_replay import verify_fit_replay
 
@@ -173,7 +175,7 @@ class OriginalMapWidgetTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_all_new_fixed_previews_show_reference_spawns_and_inverse_click_cells(self):
-        from rouge.battle_view import MapOriginal
+        from rouge.ui.battle_view import MapOriginal
         for sid in NEW:
             stage = battle_data()['stages'][sid]
             rows = spawn_rows(sid)
@@ -204,7 +206,7 @@ class OriginalMapWidgetTests(unittest.TestCase):
         return projection_data()['stages'][sid]['calibration']
 
     def test_rejected_maps_keep_original_image_but_do_not_draw_unverified_overlay(self):
-        from rouge.battle_view import MapOriginal
+        from rouge.ui.battle_view import MapOriginal
         for sid in REJECTED:
             stage = battle_data()['stages'][sid]
             view = MapOriginal()

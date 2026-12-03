@@ -64,8 +64,8 @@ def main():
   if sys.platform!='win32':raise RuntimeError('Actual native Windows required.')
   if Path(__file__).resolve()!=(ROOT/CANONICAL).resolve():raise RuntimeError('Unpromoted cache draft cannot be acceptance.')
   require(sha(ROOT/MANIFEST)==MANIFEST_SHA and sha(ROOT/DATA)==DATA_SHA,'fixed_new_requirement_source_and_data_before_window')
-  from rouge import event_node_requirements as model
-  from rouge import node_catalog as catalog
+  from rouge.data_ref import event_node_requirements as model
+  from rouge.data_ref import node_catalog as catalog
   require(model.source_data()is not None,'actual_new_requirement_packet_valid_before_Qt')
   for identity,floors in RULES.items():
    ref=model.event_requirements(identity,floor=1,entry_mode='natural')

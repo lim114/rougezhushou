@@ -4,8 +4,8 @@ from unittest.mock import patch
 import json,unittest
 from PySide6.QtWidgets import QApplication
 from rouge import app as application
-from rouge.run_state import RunState
-from rouge.player_team import crew_rows
+from rouge.storage.run_state import RunState
+from rouge.ui.player_team import crew_rows
 from tests import test_state_calculation_updates as update_fixture
 from tests.test_recipient_lifecycle_063 import full_bar,member,popup,SNACK,SNACK_BUFF,COOKIE,COOKIE_BUFF
 

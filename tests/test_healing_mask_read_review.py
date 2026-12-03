@@ -2,9 +2,9 @@ from collections import Counter
 from copy import deepcopy
 import unittest
 
-from rouge import guardian_healing, susuro_healing
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
+from rouge.data_ref import guardian_healing, susuro_healing
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
 
 
 class HealingMaskReadReviewTests(unittest.TestCase):

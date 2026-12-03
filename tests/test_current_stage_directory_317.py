@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from collections import Counter
 import json,shutil,unittest
-from rouge import current_stage_directory as model
+from rouge.data_ref import current_stage_directory as model
 from scripts.build_current_stage_directory_317 import build,parse
 ROOT=Path(__file__).resolve().parents[1]
 

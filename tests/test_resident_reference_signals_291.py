@@ -9,8 +9,8 @@ import types
 import unittest
 from PySide6.QtWidgets import QApplication
 from rouge.app import MainWindow
-from rouge.map_view import MapView
-from rouge.resident_location_references import resident_location_references
+from rouge.ui.map_view import MapView
+from rouge.data_ref.resident_location_references import resident_location_references
 from tests.test_readable_map_047 import graph as original_graph
 
 
@@ -108,7 +108,7 @@ class ResidentReferenceSignal291Tests(unittest.TestCase):
         from unittest.mock import patch
         from PySide6.QtWidgets import QCheckBox, QComboBox, QLabel, QPlainTextEdit
         from rouge import app as app_module
-        from rouge.node_catalog_view import NodeCatalogPanel
+        from rouge.ui.node_catalog_view import NodeCatalogPanel
 
         def forbidden(*_args, **_kwargs):
             raise AssertionError('No whole-window, game, chat, credential or private-state construction is needed')

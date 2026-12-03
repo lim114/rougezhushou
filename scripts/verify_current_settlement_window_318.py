@@ -20,7 +20,7 @@ def bound_files():
     names.update(['scripts/build_current_reward_reference_315.py','scripts/verify_current_rewards_window_315.py','scripts/verify_full_available.py','tests/test_expansion_reference_313.py','tests/test_expansion_view_313.py','tests/test_expansion_integration_313.py','rouge/data/battle-previews.json'])
     images=json.loads((ROOT/'research/p3-expansion-313/map-images.json').read_bytes())['images'];names.update(v['file']for v in images.values())
     names.update(['tests/test_current_settlement_reference_318.py','tests/test_current_settlement_view_318.py','tests/test_current_settlement_integration_318.py','scripts/build_current_settlement_318.py','scripts/verify_current_settlement_window_318.py','research/p3-current-settlement-318/runtime-manifest.json']);names.update(json.loads((ROOT/'research/p3-current-settlement-318/runtime-manifest.json').read_bytes())['files'])
-    from rouge import current_settlement_modes_reference as modes
+    from rouge.data_ref import current_settlement_modes_reference as modes
     names.add(modes.MANIFEST);names.update(json.loads((ROOT/modes.MANIFEST).read_bytes())['files'])
     names.update(('scripts/build_current_settlement_modes_362.py','tests/test_current_settlement_modes_362.py','tests/test_current_settlement_modes_view_362.py'))
     return{n:sha256((ROOT/n).read_bytes()).hexdigest()for n in sorted(names)}
@@ -44,7 +44,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_settlement_reference as model
+        from rouge import app as app_module; from rouge.data_ref import current_settlement_reference as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge318-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

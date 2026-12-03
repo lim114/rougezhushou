@@ -4,8 +4,8 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_enemy_stage_index as model
-from rouge.current_enemy_stage_index_view import CurrentEnemyStageIndexPanel, CurrentEnemyStageIndexDialog
+from rouge.data_ref import current_enemy_stage_index as model
+from rouge.ui.current_enemy_stage_index_view import CurrentEnemyStageIndexPanel, CurrentEnemyStageIndexDialog
 
 
 class CurrentEnemyStageIndexView370Tests(unittest.TestCase):

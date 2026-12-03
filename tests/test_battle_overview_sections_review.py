@@ -4,9 +4,9 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge import current_battle_reference as model
-from rouge.collapsible_section import QCollapsible
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.data_ref import current_battle_reference as model
+from rouge.ui.collapsible_section import QCollapsible
 
 class BattleOverviewSectionsReview(unittest.TestCase):
  @classmethod
@@ -43,7 +43,7 @@ class BattleOverviewSectionsReview(unittest.TestCase):
   p=self.panel();key=p.enemy_grid.item(1).data(Qt.ItemDataRole.UserRole);p.enemy_choices.select_value(key);self.qt.processEvents();p.set_context({'difficulty':{'value':15},'zone':{'id':'zone_2'}});self.qt.processEvents();self.assertEqual(p.enemy_combo.currentData(),key);self.assertEqual(p.quick_enemies.currentIndex().data(Qt.ItemDataRole.UserRole),key);self.assertTrue(p.quick_notice.text().startswith('敌人资料 '))
  def test_shared_battle_pages_render_the_same_video_neutral_background(self):
   from PySide6.QtWidgets import QWidget
-  from rouge.player_map_reader import make_reader
+  from rouge.ui.player_map_reader import make_reader
   owner=QWidget();self.addCleanup(owner.close);d=make_reader('battle',{'id':'ro6_n_2_6','title':'公开测试'},owner);d.show();self.addCleanup(d.close);self.qt.processEvents();p=d.panel
   for i in range(p.tabs.count()):
    p.tabs.setCurrentIndex(i);self.qt.processEvents();image=p.tabs.currentWidget().grab().toImage();self.assertEqual(image.pixelColor(image.width()-3,image.height()-3).name(),'#262528')

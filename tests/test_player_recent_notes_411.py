@@ -4,8 +4,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.player_notes import NoteStore,NotesDialog,content_key
-from rouge.player_recent_notes import RecentNotesPanel,scene_context
+from rouge.storage.note_store import NoteStore,content_key
+from rouge.ui.player_notes import NotesDialog
+from rouge.ui.player_recent_notes import RecentNotesPanel,scene_context
 
 class RecentNotesTests(unittest.TestCase):
     @classmethod

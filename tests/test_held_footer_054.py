@@ -9,11 +9,11 @@ import cv2
 import numpy as np
 from rapidocr_onnxruntime import RapidOCR
 
-from rouge.held_cards import read_held_cards
-from rouge.held_footer import (MINIMUM_CONFIDENCE, reconfirm_held_footer)
-from rouge.recognition import prepare_frame
-from rouge.resource_recognition import read_resources
-from rouge.run_recognition import expanded_held_page
+from rouge.data_ref.held_cards import read_held_cards
+from rouge.vision.held_footer import (MINIMUM_CONFIDENCE, reconfirm_held_footer)
+from rouge.vision.recognition import prepare_frame
+from rouge.vision.resource_recognition import read_resources
+from rouge.vision.run_recognition import expanded_held_page
 
 
 ROOT = Path(__file__).resolve().parents[1]

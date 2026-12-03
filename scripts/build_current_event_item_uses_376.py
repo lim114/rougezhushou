@@ -9,8 +9,8 @@ def enc(value): return (json.dumps(value, ensure_ascii=False, indent=2, allow_na
 
 
 def build(root):
-    sys.path.insert(0, str(root)); from rouge import current_event_directory as directory, expansion_reference as version
-    spec = importlib.util.spec_from_file_location('rouge.current_event_item_uses', BASE / 'rouge/current_event_item_uses.py')
+    sys.path.insert(0, str(root)); from rouge.data_ref import current_event_directory as directory, expansion_reference as version
+    spec = importlib.util.spec_from_file_location('rouge.data_ref.current_event_item_uses', BASE / 'rouge/current_event_item_uses.py')
     model = importlib.util.module_from_spec(spec); spec.loader.exec_module(model)
     reference = directory.packet(); current = version.packet()
     if reference is None or current is None: raise ValueError('Verified catalogue and current item records required')

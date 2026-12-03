@@ -7,7 +7,7 @@ import unittest
 import cv2
 import numpy as np
 
-from rouge.recipient_recognition import read_recipient_buffs,_canonical
+from rouge.vision.recipient_recognition import read_recipient_buffs,_canonical
 
 ROOT=Path(__file__).resolve().parents[1]
 RESEARCH=ROOT/'.cache/research/p1-recipient-training-054'

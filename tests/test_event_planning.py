@@ -1,7 +1,7 @@
 from copy import deepcopy
 import json,unittest
-from rouge import event_planning as p
-from rouge import node_catalog as c
+from rouge.data_ref import event_planning as p
+from rouge.data_ref import node_catalog as c
 
 def event(title):return next(e for e in c.all_events(include_indirect=True)['rows'] if e['title']==title)
 def context(title):
@@ -53,7 +53,7 @@ class EventPlanningTests(unittest.TestCase):
         self.assertEqual(r['hope_gain_reference'],7);self.assertIsNone(r['actual_hope_gain'])
         self.assertEqual({row['id'] for row in r['original_choice_records']},
             {'choice_ro6_final1_1','choice_ro6_final1_3','choice_ro6_final1_5'})
-        from rouge.exploration_planning import region_transition
+        from rouge.engine.exploration_planning import region_transition
         r=region_transition('main_region_advance',remaining_ap=7,exit_node_type='BATTLE_BOSS')
         self.assertIsNone(r['resources']['hope_conversion_ratio']);self.assertIsNone(r['resources']['hope_gain'])
         with self.assertRaises(ValueError):p.final_ap_conversion(True)

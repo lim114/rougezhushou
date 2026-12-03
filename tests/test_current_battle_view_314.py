@@ -6,8 +6,8 @@ import json,shutil,unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_battle_reference as model
-from rouge.current_battle_view import CurrentBattlePanel
+from rouge.data_ref import current_battle_reference as model
+from rouge.ui.current_battle_view import CurrentBattlePanel
 ROOT=Path(__file__).resolve().parents[1]
 
 class CurrentBattleView314Tests(unittest.TestCase):
@@ -39,6 +39,8 @@ class CurrentBattleView314Tests(unittest.TestCase):
         p=self.panel();p.resize(900,440);self.app.processEvents();p.enemy_choices.select_value(p.result['enemies'][0]['key'])
         p.queue_kind.setCurrentIndex(p.queue_kind.findData('branch'));p.actions.setCurrentRow(0);self.app.processEvents()
         for widget in(p.summary,p.enemy_player,p.action_player,p.technical):
+            # Exercise real scrolling even when the host font fits the whole text.
+            widget.setFixedHeight(64)
             p.source_toggle.setChecked(widget is p.technical)
             if widget is not p.technical:p.tabs.setCurrentIndex(0 if widget is p.summary else 1 if widget is p.enemy_player else 2)
             if widget is p.summary:p.map_details.expand(animate=False);p.overview_scroll.ensureWidgetVisible(widget)
@@ -65,7 +67,7 @@ class CurrentBattleView314Tests(unittest.TestCase):
                 source.write_bytes(raw);self.assertTrue(p.refresh_reference());self.assertIsNone(p.enemy_combo.currentData());self.assertIsNone(p.actions.currentItem());self.assertIsNone(p.enemy_key);self.assertIsNone(p.action_key)
     def test_bad_or_missing_images_clear_previous_map_and_portrait(self):
         p=self.panel();p.enemy_choices.select_value(p.result['enemies'][0]['key'])
-        with patch('rouge.expansion_reference.image_bytes',return_value=None),patch.object(model,'picture_bytes',return_value=None):
+        with patch('rouge.data_ref.expansion_reference.image_bytes',return_value=None),patch.object(model,'picture_bytes',return_value=None):
             self.assertTrue(p.refresh_reference());pix=p.map_image.pixmap();self.assertTrue(pix is None or pix.isNull());pix=p.enemy_portrait.pixmap();self.assertTrue(pix is None or pix.isNull())
 
 if __name__=='__main__':unittest.main()

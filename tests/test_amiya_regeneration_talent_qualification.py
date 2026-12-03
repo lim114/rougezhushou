@@ -3,10 +3,10 @@ import copy
 import json
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.operator_engine import selected_talents
-from rouge.reporting import format_report
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.operator_engine import selected_talents
+from rouge.engine.reporting import format_report
 
 OP = 'char_1037_amiya3'
 NAME = '诚挚期许本体生命回复'

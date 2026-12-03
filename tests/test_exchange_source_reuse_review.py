@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_exchange_reference as offers
-from rouge.current_exchange_view import CurrentExchangePanel
-from rouge.current_reconstruction_view import CurrentReconstructionPanel
+from rouge.data_ref import current_exchange_reference as offers
+from rouge.ui.current_exchange_view import CurrentExchangePanel
+from rouge.ui.current_reconstruction_view import CurrentReconstructionPanel
 
 
 class ExchangeSourceReuseTests(unittest.TestCase):

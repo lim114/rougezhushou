@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
 
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -18,11 +18,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.catalog import catalog, tactical_tools
-from rouge.recognition import ScreenReader
-from rouge.relic_recognition import artwork_families, reference_entries
-from rouge.relics import mechanics
-from rouge.run_config import config_data
+from rouge.data_ref.catalog import catalog, tactical_tools
+from rouge.vision.recognition import ScreenReader
+from rouge.vision.relic_recognition import artwork_families, reference_entries
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.run_settings import config_data
 
 
 def sha(path):

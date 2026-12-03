@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge.player_game_hover import GameHover
+from rouge.ui.player_game_hover import GameHover
 
 
 class HoverDefenseTests(unittest.TestCase):

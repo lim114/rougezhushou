@@ -1,8 +1,8 @@
 from copy import deepcopy
 from unittest.mock import patch
 import unittest
-from rouge.run_metadata_view import format_run_buff_status
-from rouge import recipient_state
+from rouge.ui.run_metadata_view import format_run_buff_status
+from rouge.storage import recipient_state
 
 class MetadataEntryTests(unittest.TestCase):
     def test_buff_label_qualifies_mask_and_presence_once(self):
@@ -48,8 +48,8 @@ class MetadataEntryTests(unittest.TestCase):
         from types import SimpleNamespace
         from PySide6.QtWidgets import QApplication
         from PySide6.QtCore import Qt
-        from rouge.player_team import TeamPanel
-        from rouge.catalog import operator_profiles
+        from rouge.ui.player_team import TeamPanel
+        from rouge.data_ref.catalog import operator_profiles
         qt=QApplication.instance()or QApplication([])
         run=SimpleNamespace(state={'operators':{'mechanist':{}}})
         panel=TeamPanel(run);self.addCleanup(panel.close)

@@ -5,9 +5,9 @@ from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication
 
-from rouge import gold_boss_reference as model
-from rouge.battle_view import BattlePreviewPanel
-from rouge.gold_boss_view import PICTURES
+from rouge.data_ref import gold_boss_reference as model
+from rouge.ui.battle_view import BattlePreviewPanel
+from rouge.ui.gold_boss_view import PICTURES
 
 KEYS = (('ro6_b_2', 'enemy_2140_shsgzd', 0), ('ro6_b_2', 'enemy_2142_shsggd', 0),
         ('ro6_b_2_b', 'enemy_2141_shsgz2', 0))

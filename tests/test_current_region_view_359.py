@@ -5,8 +5,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
-from rouge import current_region_reference as model
-from rouge.current_region_view import CurrentRegionPanel, CurrentRegionDialog
+from rouge.data_ref import current_region_reference as model
+from rouge.ui.current_region_view import CurrentRegionPanel, CurrentRegionDialog
 
 
 class CurrentRegionView359Tests(unittest.TestCase):

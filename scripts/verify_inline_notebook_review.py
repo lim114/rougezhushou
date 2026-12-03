@@ -5,7 +5,7 @@ from hashlib import sha256
 import argparse,json,os,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -15,9 +15,9 @@ if __name__=='__main__':
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
         from PySide6.QtWidgets import QAbstractButton
-        from rouge.player_note_scopes import scope
-        from rouge.player_notes import content_key
-        from rouge.player_reference_notes import open_note
+        from rouge.ui.player_note_scopes import scope
+        from rouge.storage.note_store import content_key
+        from rouge.ui.player_reference_notes import open_note
         import win32gui,win32process
         original(section,window,gui,require)
         state=deepcopy(window.run.state);bar=window.compact_window;notes=window.player_notes
@@ -65,7 +65,7 @@ if __name__=='__main__':
             require(open_note(window,target),'fixed_reference_note_entry_opens_shared_notebook')
             gui.processEvents();require(notes.key==content_key(target)and notes.window()is popup and panel.selector.scene.currentData()==target,'exact_reference_entry_has_no_second_editor_window')
             notes.pages.setCurrentIndex(1);save(popup,'exact-reference-note')
-            from rouge.player_note_library import NoteLibrary
+            from rouge.storage.note_library import NoteLibrary
             archived={'kind':'note-scope','title':'黑流树海 · 第1层','variant_id':json.dumps(['archived-isolated-version','floor1',None])};key=content_key(archived)
             old_parent_widgets=list(panel.parent_views)
             notes.store.save(key,'# 旧资料下的笔记\n\n保留原文件身份，不改挂到新版本。',notes.store.read(key)[1]);NoteLibrary(notes.store.folder).record(archived)

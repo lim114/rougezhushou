@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 import numpy as np
-from rouge import recruitment_recognition as model
+from rouge.vision import recruitment_recognition as model
 
 
 class RecruitmentMarkerContractTests(unittest.TestCase):

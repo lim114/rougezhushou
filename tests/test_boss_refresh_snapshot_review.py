@@ -3,8 +3,8 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_boss_documents as model
-from rouge.current_boss_documents_view import CurrentBossDocumentsPanel
+from rouge.data_ref import current_boss_documents as model
+from rouge.ui.current_boss_documents_view import CurrentBossDocumentsPanel
 
 
 class BossRefreshSnapshotReview(unittest.TestCase):
@@ -28,7 +28,7 @@ class BossRefreshSnapshotReview(unittest.TestCase):
             self.assertEqual(panel.player.toPlainText(), model.UNAVAILABLE)
 
     def test_document_family_dispatch_is_exact_and_unknown_is_error(self):
-        from rouge import boss_phase_reference, boss_cycle_reference, boss_hunt_reference, gold_boss_reference
+        from rouge.data_ref import boss_phase_reference, boss_cycle_reference, boss_hunt_reference, gold_boss_reference
         for family, reader, renderer in (
             ('phase', boss_phase_reference.phase_reference, boss_phase_reference.reference_text),
             ('cycle', boss_cycle_reference.cycle_reference, boss_cycle_reference.reference_text),

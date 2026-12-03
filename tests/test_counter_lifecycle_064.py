@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rouge.damage import calculate_damage
-from rouge.run_state import RunState
-from rouge.relic_counter_semantics import COUNTER_BINDINGS,counter_resources
+from rouge.engine.damage import calculate_damage
+from rouge.storage.run_state import RunState
+from rouge.data_ref.relic_counter_semantics import COUNTER_BINDINGS,counter_resources
 from tests import test_counter_semantics_054 as counter_fixtures
 from tests.test_recipient_lifecycle_063 import full_bar
 

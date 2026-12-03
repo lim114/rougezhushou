@@ -20,8 +20,8 @@ def main():
     from PySide6.QtCore import QTimer,QRect,QPoint,Qt
     from PySide6.QtWidgets import QComboBox,QSystemTrayIcon
     from PySide6.QtTest import QSignalSpy
-    from rouge import player_acceptance,player_toolbar_acceptance
-    from rouge.branch_choice import BranchChoice
+    from tests.acceptance import player_acceptance,player_toolbar_acceptance
+    from rouge.ui.branch_choice import BranchChoice
     import player_ui_verification as ui
 
     def check(section,window,gui,require):
@@ -62,7 +62,7 @@ def main():
         for _ in range(10):branches.set_groups(branches.groups,emit=False)
         require(combo.view().isVisible()and combo.currentData()=='b'and resets.count()==0,'native_open_selector_survives_ten_identical_refreshes')
         combo.hidePopup();combo.close();branches.close();combo.deleteLater();branches.deleteLater()
-        from rouge.current_battle_view import CurrentBattlePanel
+        from rouge.ui.current_battle_view import CurrentBattlePanel
         reader=CurrentBattlePanel('ro6_n_1_1')
         reader.set_context({'difficulty':{'value':15,'captured_at':1},'zone':{'id':'zone_1','captured_at':1}})
         previous=reader.enemy_forecasts

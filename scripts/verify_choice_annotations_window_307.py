@@ -56,15 +56,15 @@ def main():
         if sys.platform!='win32':raise RuntimeError('Native Windows required; offscreen/Wine is not acceptance.')
         if Path(__file__).resolve()!=(ROOT/CANONICAL).resolve():raise RuntimeError('Promote the canonical source before actual execution.')
         before=bound_files()
-        from rouge import app as app_module,choice_annotations as model,event_planning
+        from rouge import app as app_module; from rouge.data_ref import choice_annotations as model,event_planning
     except ImportError as error:
         # Preserve import errors as actual failures; no substitute/mocked module.
         failure={'type':type(error).__name__,'message':str(error),'traceback':traceback.format_exc()}
     except BaseException as error:failure={'type':type(error).__name__,'message':str(error),'traceback':traceback.format_exc()}
     if failure is None:
         try:
-            from rouge import node_catalog as catalog
-            from rouge.node_catalog_view import NodeCatalogPanel
+            from rouge.data_ref import node_catalog as catalog
+            from rouge.ui.node_catalog_view import NodeCatalogPanel
             from PySide6.QtCore import Qt,QTimer
             from PySide6.QtGui import QTextCursor
             from PySide6.QtWidgets import QApplication

@@ -1,11 +1,11 @@
 import tempfile
 import unittest
 from pathlib import Path
-from rouge.run_state import _validate_saved_containers
-from rouge.player_team import crew_rows
-from rouge.player_history_store import RunHistoryStore
-from rouge.relic_quantities import kettle_copies, KETTLE
-from rouge.player_shop_memory import recorded_shops
+from rouge.storage.run_state import _validate_saved_containers
+from rouge.ui.player_team import crew_rows
+from rouge.ui.player_history_store import RunHistoryStore
+from rouge.data_ref.relic_quantities import kettle_copies, KETTLE
+from rouge.storage.shop_memory import recorded_shops
 
 
 class RunAndArchiveBoundariesTests(unittest.TestCase):

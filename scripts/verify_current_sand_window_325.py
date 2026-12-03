@@ -34,7 +34,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_sand_reference as model
+        from rouge import app as app_module; from rouge.data_ref import current_sand_reference as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge325-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -103,7 +103,7 @@ def main():
                         require(main_panel.refresh_reference(),'same_source_parent_refresh_succeeds');gui.processEvents();require(reading(reader)==prior and panel.tabs.currentIndex()==tab and panel.result['context']==declared_context and child.isVisible(),'parent_refresh_keeps_both_readers_context_and_related_window');refreshes.append({'reader':'player'if reader is panel.player else'technical','before':prior,'after':reading(reader),'context':declared_context})
                     choose(child.panel.scene,'scene_ro6_end2_2');select(child.panel.choices,'normal_battle');require(child.panel.open_battle(),'related_box_has_its_own_documented_battle');battle=child.panel.battle_dialog;require(battle.isVisible()and battle.panel.stage_id=='ro6_b_5','box_related_map_exact_current_configuration');saved=panel;panel=battle.panel;shot('related-box-map');panel=saved
                     values(panel,{'gold':51});require(not child.isVisible()and not battle.isVisible(),'condition_change_closes_entire_related_tree');require(panel.open_related(),'related_reader_reopens');child=panel.related_dialog
-                    with patch('rouge.box_event_reference.locate',return_value=None):require(not panel.open_related()and not child.isVisible()and panel.result is not None,'optional_related_source_failure_does_not_clear_core')
+                    with patch('rouge.data_ref.box_event_reference.locate',return_value=None):require(not panel.open_related()and not child.isVisible()and panel.result is not None,'optional_related_source_failure_does_not_clear_core')
                     require(panel.refresh_reference()and panel.open_related(),'optional_source_can_recover_manually');child=panel.related_dialog
                     from tests.test_current_sand_reference_325 import clone
                     damaged=temporary/'public';clone(damaged);file=damaged/model.DATA;raw=file.read_bytes()

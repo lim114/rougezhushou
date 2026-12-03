@@ -1,6 +1,6 @@
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import current_action_positions as model
+from rouge.data_ref import current_action_positions as model
 
 
 class ActionPositionPacketReuseTests(TestCase):

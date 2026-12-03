@@ -1,14 +1,15 @@
 """Accepted same-frame snapshots precede only the map rows of that observation."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from copy import deepcopy
 from types import ModuleType
 import json,unittest
 from PySide6.QtWidgets import QApplication
-from rouge.run_state import RunState
-from rouge.map_recognition import map_data
-from rouge.player_replay_nodes import node_steps,NodeReplayPage
-from rouge.player_history_store import RunHistoryStore
+from rouge.storage.run_state import RunState
+from rouge.data_ref.map_prediction import map_data
+from rouge.ui.player_replay_nodes import node_steps,NodeReplayPage
+from rouge.ui.player_history_store import RunHistoryStore
 
 ROOT=Path(__file__).resolve().parents[1];COMPARISON={}
 
@@ -27,7 +28,7 @@ class MapResourceReviewTests(unittest.TestCase):
  def observe(self,quantity,*,template=None,position=0,at=None):
   incoming={'map':graph(template,position),'resources':{'gold':{'value':quantity}}};before=deepcopy(incoming);self.assertTrue(self.run.apply(incoming,self.at if at is None else at));self.at+=1;self.assertEqual(incoming,before);return node_steps(self.run.state)
  def test_own_prior_reproduces_missing_same_frame_resources_and_new_code_links_both_rows(self):
-  raw=(ROOT/'research/map-resource-review-20261031/before-run-state.py').read_bytes();old=ModuleType('rouge._before_map_resource_review');old.__package__='rouge';exec(compile(raw,'<own-prior-run-state>','exec'),old.__dict__)
+  raw=(ROOT/'research/map-resource-review-20261031/before-run-state.py').read_bytes();old=ModuleType('rouge._before_map_resource_review');old.__package__='rouge';exec(compile_previous(raw,'<own-prior-run-state>','exec'),old.__dict__)
   prior=old.RunState(self.folder/'before.json');observation={'map':graph(),'resources':{'gold':{'value':7}}};self.assertTrue(prior.apply(observation,prior.state['started_at']+1));prior_rows=node_steps(prior.state);self.assertTrue(prior_rows);self.assertTrue(all(r['resource_snapshot']is None for r in prior_rows))
   rows=self.observe(7);self.assertEqual(len(rows),len(prior_rows));self.assertTrue(all(r['resource_snapshot']['values']=={'gold':7}for r in rows));COMPARISON.update({'prior_map_rows':len(prior_rows),'prior_snapshot_values':[r['resource_snapshot']for r in prior_rows],'current_map_rows':len(rows),'current_snapshot_values':[r['resource_snapshot']['values']for r in rows]})
  def test_later_resource_and_node_read_cannot_fill_or_replace_earlier_history(self):
@@ -44,7 +45,7 @@ class MapResourceReviewTests(unittest.TestCase):
   self.observe(7);snapshots_before=[r for r in self.run.state['history']if r['kind']=='floor_resources_read'];self.assertTrue(self.run.apply({'map':graph(position=1)},self.at))
   self.assertEqual([r for r in self.run.state['history']if r['kind']=='floor_resources_read'],snapshots_before);self.assertEqual(node_steps(self.run.state)[-1]['resource_snapshot']['values'],{'gold':7})
  def test_legacy_history_is_not_rewritten_when_loading_or_processing_an_unrelated_page(self):
-  raw=(ROOT/'research/map-resource-review-20261031/before-run-state.py').read_bytes();old=ModuleType('rouge._legacy_map_resource_review');old.__package__='rouge';exec(compile(raw,'<own-prior-run-state>','exec'),old.__dict__);prior=old.RunState(self.folder/'legacy.json');at=prior.state['started_at']+1;prior.apply({'map':graph(),'resources':{'gold':{'value':7}}},at)
+  raw=(ROOT/'research/map-resource-review-20261031/before-run-state.py').read_bytes();old=ModuleType('rouge._legacy_map_resource_review');old.__package__='rouge';exec(compile_previous(raw,'<own-prior-run-state>','exec'),old.__dict__);prior=old.RunState(self.folder/'legacy.json');at=prior.state['started_at']+1;prior.apply({'map':graph(),'resources':{'gold':{'value':7}}},at)
   saved_history=deepcopy(prior.state['history']);restored=RunState(prior.file);self.assertEqual(restored.state['history'],saved_history);self.assertTrue(all(r['resource_snapshot']is None for r in node_steps(restored.state)));restored.apply({'resources':{'gold':{'value':100}}},at+1);self.assertEqual(restored.state['history'][:len(saved_history)],saved_history);self.assertTrue(all(r['resource_snapshot']is None for r in node_steps(restored.state)))
  def test_save_reload_and_archive_keep_exact_new_snapshot_ownership(self):
   rows=self.observe(7);history=deepcopy(self.run.state['history']);restored=RunState(self.run.file);self.assertEqual(restored.state['history'],history);self.assertEqual(node_steps(restored.state),rows)

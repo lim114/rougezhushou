@@ -7,10 +7,10 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge.recognition import specialized_observation_valid
-from rouge.recipient_recognition import (reconfirm_owned_popup_footer,read_owned_popup_member,
+from rouge.vision.recognition import specialized_observation_valid
+from rouge.vision.recipient_recognition import (reconfirm_owned_popup_footer,read_owned_popup_member,
                                          _retain_stronger_current_lines,_canonical)
-from rouge.viewport import prepare_frame
+from rouge.vision.viewport import prepare_frame
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -184,7 +184,7 @@ class OwnedPopupFooterTests(unittest.TestCase):
         texts=deepcopy(self.texts)
         next(t for t in texts if t['text']=='收藏品')['confidence']=.99
         engine,calls=self.engine()
-        with patch('rouge.recipient_recognition._popup_region',side_effect=AssertionError('unnecessary full-image pass')):
+        with patch('rouge.vision.recipient_recognition._popup_region',side_effect=AssertionError('unnecessary full-image pass')):
             self.assertIs(reconfirm_owned_popup_footer(self.image,texts,engine),texts)
         self.assertFalse(calls)
 

@@ -7,7 +7,7 @@ from unittest.mock import patch
 import argparse,json,os,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -17,7 +17,7 @@ if __name__=='__main__':
         from PySide6.QtTest import QTest
         from shiboken6 import isValid
         import win32gui,win32process
-        from rouge import node_catalog as catalog,battle_event_references as battle,named_reward_items as items,ritual_weakening as ritual
+        from rouge.data_ref import node_catalog as catalog,battle_event_references as battle,named_reward_items as items,ritual_weakening as ritual
         state=deepcopy(window.run.state);node=window.node_catalog;preview=window.battle_preview
         def save(widget,name):
             gui.processEvents();h=int(widget.winId());require(widget.isVisible()and win32gui.IsWindowVisible(h)and win32process.GetWindowThreadProcessId(h)[1]==os.getpid(),name+'_owned_visible')

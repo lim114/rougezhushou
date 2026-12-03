@@ -1,9 +1,9 @@
 """Source-bound guardian module gates, independent of ordinary healing clocks."""
 import copy,unittest
-from rouge.damage import calculate_damage
-from rouge.guardian_healing import FP_ONE,FP_LARGE_EPS_RAW,FIELD
-from rouge.healing_budget import healing_budget
-from rouge.reporting import build_report
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.guardian_healing import FP_ONE,FP_LARGE_EPS_RAW,FIELD
+from rouge.engine.healing_budget import healing_budget
+from rouge.engine.reporting import build_report
 FORMS=[('char_196_sunbr','uniequip_002_sunbr',2,40),('char_2025_shu','uniequip_002_shu',3,60)]
 def evaluate(op='char_196_sunbr',skill=1,**extra):
     module=next(m for actor,m,_,_ in FORMS if actor==op)

@@ -5,7 +5,7 @@ from unittest.mock import patch
 import argparse,json,os,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -15,8 +15,9 @@ if __name__=='__main__':
   from PySide6.QtGui import QPixmap
   from PySide6.QtTest import QTest
   import win32gui,win32process
-  from rouge.player_map_reader import make_reader
-  from rouge import current_map_position_view as view,current_enemy_spawns as spawns
+  from rouge.ui.player_map_reader import make_reader
+  from rouge.ui import current_map_position_view as view
+  from rouge.data_ref import current_enemy_spawns as spawns
   def save(widget,name):
    gui.processEvents();h=int(widget.winId());require(widget.isVisible()and win32gui.IsWindowVisible(h)and win32process.GetWindowThreadProcessId(h)[1]==os.getpid(),name+'_owned_visible')
    path=args.receipt.with_name(name+'.png');require(widget.grab().save(str(path)),name+'_saved');images.append({'file':path.as_posix(),'sha256':sha256(path.read_bytes()).hexdigest()})

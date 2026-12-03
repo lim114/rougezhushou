@@ -6,10 +6,10 @@ import math
 import unittest
 from pathlib import Path
 
-from rouge.catalog import stage_previews
-from rouge.damage import calculate_damage
-from rouge.reporting import format_report
-from rouge.relics import mechanics
+from rouge.data_ref.catalog import stage_previews
+from rouge.engine.damage import calculate_damage
+from rouge.engine.reporting import format_report
+from rouge.data_ref.relic_matching import mechanics
 
 FIRE = 'rogue_6_relic_cargo_11'
 BIND = 'rogue_6_relic_fight_11'

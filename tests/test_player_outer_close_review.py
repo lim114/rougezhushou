@@ -4,8 +4,8 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt,QPoint,QEvent
 from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout,QLabel
 from PySide6.QtTest import QTest
-from rouge.player_compact import ToolPopover
-from rouge.player_theme import apply_theme
+from rouge.ui.chrome.popover import ToolPopover
+from rouge.ui.chrome.player_theme import apply_theme
 
 class PlayerOuterCloseReview(unittest.TestCase):
  @classmethod

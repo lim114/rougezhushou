@@ -2,8 +2,8 @@ from copy import deepcopy
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication,QTreeWidgetItem
-from rouge import player_map,player_map_reference
-from rouge.player_map_acceptance import fixtures
+from rouge.ui import player_map,player_map_reference
+from tests.acceptance.player_map_acceptance import fixtures
 
 
 class MapReadingStateReview(unittest.TestCase):
@@ -18,7 +18,7 @@ class MapReadingStateReview(unittest.TestCase):
         self.p.view.select_node(self.node);self.p.detail.setFixedSize(400,60);self.qt.processEvents()
 
     def test_node_lookup_reports_invalid_inputs_and_exposes_internal_errors(self):
-        from rouge.node_catalog import NodeQueryError
+        from rouge.data_ref.node_catalog import NodeQueryError
         p = self.p
         for error in (NodeQueryError('invalid node'), FileNotFoundError('catalog missing')):
             with patch.object(player_map_reference, 'node_dossier', side_effect=error):

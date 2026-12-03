@@ -3,8 +3,8 @@ from copy import deepcopy
 import unittest
 import numpy as np
 
-from rouge.page_ocr import PageOCR
-from rouge.dynamic_ocr import DynamicOCR
+from rouge.vision.page_ocr import PageOCR
+from rouge.vision.dynamic_ocr import DynamicOCR
 from tests.test_page_ocr_058 import _Provider
 
 
@@ -18,7 +18,7 @@ class TextRowReuseTests(unittest.TestCase):
     def test_map_preparation_overlaps_only_identically_grouped_orientation_batches(self):
         import threading
         from unittest.mock import Mock
-        from rouge.ocr_cpu_inference import FixedShapeGPU
+        from rouge.vision.ocr_cpu_inference import FixedShapeGPU
         from rapidocr_onnxruntime.ch_ppocr_cls.text_cls import TextClassifier
 
         serial, baseline = self.reader()
@@ -50,7 +50,7 @@ class TextRowReuseTests(unittest.TestCase):
     def test_inventory_prefetch_uses_wide_cpu_batch_and_preserves_cache_order(self):
         import threading
         from unittest.mock import Mock
-        from rouge.ocr_cpu_inference import FixedShapeGPU
+        from rouge.vision.ocr_cpu_inference import FixedShapeGPU
 
         frame = np.zeros((50, 120, 3), np.uint8)
         for limit in (2, 64):
@@ -99,7 +99,7 @@ class TextRowReuseTests(unittest.TestCase):
 
     def test_gpu_cache_keeps_native_slot_and_invalidates_changed_preprocessing(self):
         from unittest.mock import patch
-        from rouge.ocr_cpu_inference import FixedShapeGPU
+        from rouge.vision.ocr_cpu_inference import FixedShapeGPU
 
         reader, provider = self.reader()
         rec = provider.text_rec
@@ -126,7 +126,7 @@ class TextRowReuseTests(unittest.TestCase):
 
     def test_gpu_reuses_two_pages_within_the_crop_byte_budget(self):
         from unittest.mock import patch
-        from rouge.ocr_cpu_inference import FixedShapeGPU
+        from rouge.vision.ocr_cpu_inference import FixedShapeGPU
 
         reader, provider = self.reader()
         reader.max_bytes = 2 * sum(crop.nbytes for crop in provider.crops)

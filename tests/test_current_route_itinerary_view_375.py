@@ -4,8 +4,8 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge import current_route_itinerary as model
-from rouge.current_route_itinerary_view import CurrentRouteItineraryPanel,CurrentRouteItineraryDialog
+from rouge.data_ref import current_route_itinerary as model
+from rouge.ui.current_route_itinerary_view import CurrentRouteItineraryPanel,CurrentRouteItineraryDialog
 class CurrentRouteItineraryView375Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance()or QApplication([])

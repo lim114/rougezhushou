@@ -4,10 +4,11 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.run_state import RunState
-from rouge.map_view import MapView
-from rouge.player_map import MapPanel,zone_info
-from rouge.player_map_acceptance import fixtures
+from rouge.storage.run_state import RunState
+from rouge.ui.map_view import MapView
+from rouge.ui.player_map import MapPanel
+from rouge.ui.widgets.map_visuals import zone_info
+from tests.acceptance.player_map_acceptance import fixtures
 
 
 class MapLayoutReview(unittest.TestCase):

@@ -48,10 +48,10 @@ from pathlib import Path
 from importlib.metadata import version
 import numpy as np
 import rouge
-from rouge.page_features import PageFeatureRouter
-from rouge.visual_recognition import VisualReader
-from rouge.page_ocr import PageOCR
-from rouge.recipient_state import lifecycle_rules
+from rouge.vision.page_features import PageFeatureRouter
+from rouge.vision.visual_recognition import VisualReader
+from rouge.vision.page_ocr import PageOCR
+from rouge.storage.recipient_state import lifecycle_rules
 assert len(lifecycle_rules())==7
 assert Path(rouge.__file__).resolve().is_relative_to(Path.cwd())
 assert version('rouge-blackflow-helper')=='0.63.0'

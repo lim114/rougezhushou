@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication,QWidget
 from PySide6.QtCore import QRect
-from rouge.player_game_binding import logical_rect,BindingApi,GameWindowBinding
+from rouge.ui.player_game_binding import logical_rect,BindingApi,GameWindowBinding
 class BindingTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.gui=QApplication.instance()or QApplication([])

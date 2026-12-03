@@ -2,13 +2,15 @@
 import copy,json,math,unittest
 from pathlib import Path
 from unittest.mock import patch
-from rouge.enemy_panel import enemy_panel_reference,panel_data
-from rouge.enemy_skills import enemy_skill_reference
-from rouge.enemy_reference_construction import source_path,compiled_identity,construction_data
-from rouge.battle_preview import battle_data,enemy_preview,enemy_text
-from rouge.damage import calculate_damage
-from rouge.enemy_configuration import compiled_configuration
-from rouge.enemy_sp_reference import compiled_sp_reference
+from rouge.engine.enemy_panel import enemy_panel_reference
+from rouge.data_ref.enemy_data import panel_data
+from rouge.data_ref.enemy_skills import enemy_skill_reference
+from rouge.data_ref.enemy_reference_construction import source_path,compiled_identity,construction_data
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import enemy_preview,enemy_text
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.enemy_configuration import compiled_configuration
+from rouge.data_ref.enemy_sp_reference import compiled_sp_reference
 
 SID='ro6_n_2_3';EID='enemy_2133_shdopl_lancer'
 def fixed_target(sid=SID,eid=EID,level=0):return {'stage_id':sid,'enemy_id':eid,'level':level}
@@ -31,13 +33,13 @@ class EnemyDefaultAliasTests(unittest.TestCase):
                 self.assertIsNone(p['complete_effective_panel']);self.assertFalse(p['actual_gameplay_verified'])
         self.assertEqual(counts,{'database':1028,'stage_constructor':59});self.assertEqual(len(missing),58)
     def test_true_missing_grade_remains_denied_despite_lower_db_and_explicit_overrides(self):
-        with patch('rouge.enemy_panel.panel_data',return_value=fixture(True,True,False)):
+        with patch('rouge.engine.enemy_panel.panel_data',return_value=fixture(True,True,False)):
             p=enemy_panel_reference('stage','enemy',1)
         self.assertFalse(p['compiled_result_available']);self.assertEqual(p['source_state'],'unavailable_exact_database_level')
         self.assertTrue(all(v is None for v in p['attributes'].values()))
         self.assertEqual(p['source_projection']['attributes']['def'],888)
     def test_false_present_uses_no_db_even_when_exact_grade_exists(self):
-        with patch('rouge.enemy_panel.panel_data',return_value=fixture(False,True,True)):
+        with patch('rouge.engine.enemy_panel.panel_data',return_value=fixture(False,True,True)):
             p=enemy_panel_reference('stage','enemy',0)
         self.assertTrue(p['exact_level_present']);self.assertTrue(p['compiled_result_available'])
         self.assertEqual(p['attributes']['atk'],100);self.assertIsNone(p['attributes']['def'])
@@ -46,7 +48,7 @@ class EnemyDefaultAliasTests(unittest.TestCase):
         self.assertFalse(p['construction_reference']['database_records_used'])
     def test_false_missing_overwrite_denied_and_unstated_mode_not_guessed(self):
         for mode,present in [(False,False),(None,True),('false',True),(0,True)]:
-            with patch('rouge.enemy_panel.panel_data',return_value=fixture(mode,present,True)):
+            with patch('rouge.engine.enemy_panel.panel_data',return_value=fixture(mode,present,True)):
                 p=enemy_panel_reference('stage','enemy',0)
             self.assertFalse(p['compiled_result_available']);self.assertTrue(all(v is None for v in p['attributes'].values()))
     def test_compiled_key_and_alias_are_independent_of_name_and_description(self):
@@ -87,7 +89,7 @@ class EnemyDefaultAliasTests(unittest.TestCase):
         p=enemy_panel_reference('ro6_n_3_2','enemy_1303_mhshep_2b',0)
         self.assertIsNone(p['attributes']['def']);self.assertEqual(p['attributes']['magicResistance'],0)
         self.assertEqual(p['field_provenance']['attributes.magicResistance']['state'],'constructor_explicit_default')
-        with patch('rouge.enemy_panel.panel_data',return_value=fixture(False,True,True)):
+        with patch('rouge.engine.enemy_panel.panel_data',return_value=fixture(False,True,True)):
             unwritten=enemy_panel_reference('stage','enemy',0)
         self.assertIsNone(unwritten['attributes']['stunImmune'])
         self.assertNotIn('attributes.def',construction_data()['defaults'])
@@ -126,8 +128,8 @@ class EnemyDefaultAliasTests(unittest.TestCase):
         self.assertEqual(panel_data(),before);again=enemy_panel_reference(SID,EID,0)
         self.assertEqual(again['attributes']['maxHp'],6000);self.assertEqual(again['compiled_identity']['prefab_key'],'enemy_2133_shdopl')
     def test_partial_preview_option_is_explicit_boolean_and_not_a_damage_scenario_escape(self):
-        from rouge.run_modifiers import prepare_run
-        from rouge.enemy_environment import resolve_enemy
+        from rouge.engine.run_modifiers import prepare_run
+        from rouge.engine.enemy_environment import resolve_enemy
         for value in (None,0,1,'false',[]):
             with self.assertRaisesRegex(ValueError,'布尔值'):prepare_run({},enemy_panel_only=value)
             with self.assertRaisesRegex(ValueError,'布尔值'):resolve_enemy({}, {},panel_only=value)
@@ -135,10 +137,10 @@ class EnemyDefaultAliasTests(unittest.TestCase):
             calculate_damage({'operator':'mechanist','skill':1,'enemy_panel_only':True,
                 'target_enemy':fixed_target('ro6_n_3_2','enemy_1303_mhshep_2b')})
     def test_partial_preview_does_not_admit_invalid_known_attributes(self):
-        from rouge.run_modifiers import prepare_run
+        from rouge.engine.run_modifiers import prepare_run
         for value in (-1,True,float('nan'),float('inf'),'200'):
             p=enemy_panel_reference(SID,EID,0);p['attributes']['def']=value
-            with patch('rouge.enemy_panel.enemy_panel_reference',return_value=p):
+            with patch('rouge.engine.enemy_panel.enemy_panel_reference',return_value=p):
                 with self.assertRaisesRegex(ValueError,'不能填零'):
                     prepare_run({'operator':'mechanist','target_enemy':fixed_target()},enemy_panel_only=True)
 if __name__=='__main__':unittest.main()

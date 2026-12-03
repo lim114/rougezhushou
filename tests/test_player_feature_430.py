@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from rouge.player_recorded_scene import recorded_context
+from rouge.ui.player_recorded_scene import recorded_context
 
 def scene_state():
  content={'kind':'event','title':'桑尼的邀请','captured_at':100.0,'location':None}

@@ -2,7 +2,7 @@
 import ast
 from copy import deepcopy
 import hashlib
-from rouge import resident_location_references as model
+from rouge.data_ref import resident_location_references as model
 import json
 from pathlib import Path
 import unittest
@@ -282,7 +282,7 @@ class ResidentLocationCandidateTests(unittest.TestCase):
         with patch('builtins.open', side_effect=AssertionError('No I/O in pure functions')):
             self.assertEqual(self.call(graph)['status'], 'available')
             self.assertTrue(self.matches(graph, binding))
-        self.assertEqual(Path(model.__file__).resolve(), (ROOT / 'rouge/resident_location_references.py').resolve())
+        self.assertEqual(Path(model.__file__).resolve(), (ROOT / 'rouge/data_ref/resident_location_references.py').resolve())
         for name in ('catalog', 'run_state', 'capture', 'app', 'desktop_backend', 'route_reference'):
             self.assertNotIn(name, model.__dict__)
 

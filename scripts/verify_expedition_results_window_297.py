@@ -77,7 +77,7 @@ def main():
         if Path(__file__).resolve()!=(ROOT/CANONICAL).resolve():raise RuntimeError('Cache draft is not executable acceptance.')
         require(sha(ROOT/MANIFEST)==MANIFEST_SHA and sha(ROOT/DATA)==DATA_SHA,
             'fixed_accepted_expedition_source_and_data_bytes_before_window')
-        from rouge import expedition_results as results
+        from rouge.data_ref import expedition_results as results
         packet=results.event_reference(EVENT)
         require(packet is not None and packet['status']=='documented_reference'
             and packet['source_valid']is True,'actual_source_packet_valid_before_Qt_or_window')
@@ -88,7 +88,7 @@ def main():
         from PySide6.QtTest import QTest
         import win32gui,win32process
         from rouge import app as app_module
-        from rouge import node_catalog as catalog
+        from rouge.data_ref import node_catalog as catalog
         gui=QApplication([]);qpa=gui.platformName();require(qpa=='windows','native_windows_QPA')
         class PublicWindow(app_module.MainWindow):
             def refresh_windows(self):self.windows.clear()

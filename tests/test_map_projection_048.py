@@ -7,9 +7,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rouge.battle_preview import battle_data, DATA
-from rouge.map_projection import grid_digest, projection_data, projection_for
-from rouge.fixed_landmark_mapping import FixedLandmarkReference
+from rouge.data_ref.battle_data import battle_data, DATA
+from rouge.data_ref.map_geometry import grid_digest
+from rouge.engine.map_projection import projection_data, projection_for
+from rouge.engine.fixed_landmark_mapping import FixedLandmarkReference
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / '.cache/research/map-projection-048'
@@ -105,7 +106,7 @@ class GroundLandmarkTests(unittest.TestCase):
             # Rejected plane fits remain unbound. A later independently read
             # sparse center reference is a distinct mapping with no extrapolation.
             self.assertNotIn(sid, projection_data()['stages'])
-            with patch('rouge.fixed_landmark_mapping.direct_reference_for', return_value=None):
+            with patch('rouge.engine.fixed_landmark_mapping.direct_reference_for', return_value=None):
                 self.assertIsNone(load(stage))
             actual = load(stage)
             if sid in ('ro6_n_2_4', 'ro6_t_1', 'ro6_n_2_3'):

@@ -4,8 +4,8 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_hanko as model
-from rouge.current_hanko_view import CurrentHankoPanel
+from rouge.data_ref import current_hanko as model
+from rouge.ui.current_hanko_view import CurrentHankoPanel
 
 
 class CurrentHankoView365Tests(unittest.TestCase):

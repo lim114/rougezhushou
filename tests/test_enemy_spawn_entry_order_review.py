@@ -1,6 +1,6 @@
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import current_enemy_spawns as model
+from rouge.data_ref import current_enemy_spawns as model
 
 
 class EnemySpawnEntryOrderTests(TestCase):

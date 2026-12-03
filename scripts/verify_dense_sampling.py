@@ -26,7 +26,7 @@ from PySide6.QtWidgets import QApplication
 
 import rouge.app as app_module
 from rouge.app import MainWindow
-from rouge.core.frame_buffer import FrameBuffer
+from rouge.vision.frame_buffer import FrameBuffer
 
 
 FILES = [

@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge import current_spawn_candidates as model
-from rouge import current_battle_reference as battle
+from rouge.data_ref import current_spawn_candidates as model
+from rouge.data_ref import current_battle_reference as battle
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -184,7 +184,7 @@ class CurrentSpawnCandidates355Tests(unittest.TestCase):
             self.assertIsNone(model.resolve_member(changed, relation['key'], member['action_key']))
 
     def test_position_reference_uses_exact_member_and_rejects_forged_binding(self):
-        from rouge import current_action_positions
+        from rouge.data_ref import current_action_positions
         result = model.stage_reference('ro6_n_1_1')
         relation = result['groups'][0]; member = relation['members'][0]
         expected = current_action_positions.reference(result['stage_id'], member['action_key'])

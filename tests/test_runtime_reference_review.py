@@ -6,7 +6,7 @@ from contextlib import ExitStack
 from hashlib import sha256
 from unittest.mock import patch
 import ast,json,unittest
-from rouge import battle_event_references as battle,named_reward_items as items,ritual_weakening as ritual
+from rouge.data_ref import battle_event_references as battle,named_reward_items as items,ritual_weakening as ritual
 
 ROOT=Path(__file__).resolve().parents[1]
 RECIPES=[(battle,'battle-events','research/p3-battle-entry-compatibility-299/source-manifest.json'),
@@ -83,7 +83,7 @@ class RuntimeReferenceReviewTests(unittest.TestCase):
                 data=root/model.DATA;raw=data.read_bytes();data.write_bytes(raw+b' ');self.assertIsNone(packet(model));data.write_bytes(raw);self.assertIsNotNone(packet(model))
 
     def test_live_api_pollution_still_rejects_when_public_file_bytes_match(self):
-        from rouge import node_catalog
+        from rouge.data_ref import node_catalog
         for model,_,_ in RECIPES:
             self.assertIsNotNone(packet(model))
             with patch.object(node_catalog,'_event',return_value={}):

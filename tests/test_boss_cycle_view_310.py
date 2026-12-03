@@ -5,8 +5,8 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import boss_cycle_reference as model
-from rouge.boss_cycle_view import BossCycleReferencePanel,target_identity
+from rouge.data_ref import boss_cycle_reference as model
+from rouge.ui.boss_cycle_view import BossCycleReferencePanel,target_identity
 
 KEYS=(('ro6_b_5','enemy_2147_shophm',0),('ro6_b_5','enemy_2148_shorbb',0))
 

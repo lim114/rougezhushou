@@ -4,10 +4,10 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication,QWidget,QPushButton
 from PySide6.QtGui import QTextCursor
-from rouge.player_reference_window import ReferenceWindow,ToolPage
-from rouge.current_ritual_view import CurrentRitualPanel
-from rouge.current_exchange_view import CurrentExchangePanel
-from rouge import current_ritual_reference as model,current_exchange_reference as exchange
+from rouge.ui.player_reference_window import ReferenceWindow,ToolPage
+from rouge.ui.current_ritual_view import CurrentRitualPanel
+from rouge.ui.current_exchange_view import CurrentExchangePanel
+from rouge.data_ref import current_ritual_reference as model,current_exchange_reference as exchange
 
 class MaterialSourceTests(unittest.TestCase):
  @classmethod
@@ -34,10 +34,10 @@ class MaterialSourceTests(unittest.TestCase):
   self.assertIs(self.host.pages.currentWidget(),root);self.assertNotIn(page,self.host.history);self.assertIsNone(p.choice_id)
  def test_missing_exchange_destination_discards_old_material_reader(self):
   root,p=self.ritual('scene_ro6_end3_3','choice_ro6_end3_6');p.open_material();page=self.host.pages.currentWidget();self.host.navigate(0)
-  with patch('rouge.current_exchange_reference.packet',return_value=None):self.host.navigate(1)
+  with patch('rouge.data_ref.current_exchange_reference.packet',return_value=None):self.host.navigate(1)
   self.assertIs(self.host.pages.currentWidget(),root);self.assertNotIn(page,self.host.history);self.assertIsNotNone(p.result);self.assertFalse(p.material_button.isEnabled())
  def test_same_battle_ancestor_is_reused_for_material_source(self):
-  from rouge.player_map_reader import make_reader
+  from rouge.ui.player_map_reader import make_reader
   stage=make_reader('battle',{'id':'ro6_t_12','title':'材料来源作战'},self.owner,historical=True,page_owner=self.owner);self.assertTrue(self.host.present(stage))
   p=CurrentRitualPanel('ritual','scene_ro6_end3_4','choice_ro6_end3_9')
   def create(owner):

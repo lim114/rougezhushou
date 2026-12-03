@@ -19,7 +19,7 @@ def digest(value):
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_route_itinerary as model,expansion_reference as version,current_battle_reference as battle,current_stage_directory as directory,current_enemy_stage_index as index,current_map_position as positions
+    from rouge.data_ref import current_route_itinerary as model,expansion_reference as version,current_battle_reference as battle,current_stage_directory as directory,current_enemy_stage_index as index,current_map_position as positions
     for provider in(model,version,battle,directory,index,positions):
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
     names.update(p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge/data/battle-maps').glob('*.png'))
@@ -57,8 +57,8 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module, current_route_itinerary as model
-        from rouge import current_battle_reference as battle_model
+        from rouge import app as app_module; from rouge.data_ref import current_route_itinerary as model
+        from rouge.data_ref import current_battle_reference as battle_model
         gui = QApplication([]); require(gui.platformName() == 'windows', 'actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge375-public-') as folder, ExitStack() as stack:
             temporary = Path(folder)

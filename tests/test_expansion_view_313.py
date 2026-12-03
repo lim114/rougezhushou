@@ -7,8 +7,8 @@ import json,shutil,unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import expansion_reference as model
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import expansion_reference as model
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 ROOT=Path(__file__).resolve().parents[1]
 
 class ExpansionView313Tests(unittest.TestCase):

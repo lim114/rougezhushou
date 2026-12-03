@@ -5,17 +5,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from rouge.run_state import RunState
-from rouge.account_cache import AccountCache
-from rouge.catalog import catalog,operator_profiles
-from rouge.observation_timeline import ObservationTimeline,memory_model
-from rouge.core.frame_buffer import FrameBuffer
+from rouge.storage.run_state import RunState
+from rouge.storage.account_cache import AccountCache
+from rouge.data_ref.catalog import catalog,operator_profiles
+from rouge.data_ref.observation_timeline import ObservationTimeline,memory_model
+from rouge.vision.frame_buffer import FrameBuffer
 import numpy as np
 
 
 class ObservationTimelineTests(unittest.TestCase):
     def test_map_progress_and_full_completions_in_all_orders_equal_full_only_reduction(self):
-        from rouge.player_map_acceptance import fixtures
+        from tests.acceptance.player_map_acceptance import fixtures
         graph=deepcopy(fixtures()[0][0]);graph['status']='matched'
         complete=[{'captured_at':self.at+i,'run':{'map':graph,'config':{'difficulty':{'value':5}},
                     'resources':{'gold':{'value':2+i}}}} for i in range(2)]
@@ -140,7 +140,7 @@ class ObservationTimelineTests(unittest.TestCase):
         self.assertEqual(first.run.state,second.run.state);self.assertEqual(first.account.records,second.account.records)
 
     def test_passed_map_node_and_departure_recruitment_history_survive_latest_first(self):
-        from rouge.player_map_acceptance import fixtures
+        from tests.acceptance.player_map_acceptance import fixtures
         graph=deepcopy(fixtures()[0][0]);graph['status']='matched'
         node=next(n for n in graph['nodes']if not n.get('template_type'));node['observed_type']='诡意行商';node['visible']=True
         passed=deepcopy(graph);next(n for n in passed['nodes']if n['id']==node['id'])['observed_type']='林间空地'

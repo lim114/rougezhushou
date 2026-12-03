@@ -5,8 +5,8 @@ from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import Qt,QPoint
 from PySide6.QtTest import QTest
-from rouge import current_event_item_uses as model
-from rouge.current_event_item_uses_view import CurrentEventItemUsesPanel, CurrentEventItemUsesDialog
+from rouge.data_ref import current_event_item_uses as model
+from rouge.ui.current_event_item_uses_view import CurrentEventItemUsesPanel, CurrentEventItemUsesDialog
 from tests.test_current_event_item_uses_376 import clone
 _APP = QApplication.instance() or QApplication([])
 
@@ -82,7 +82,7 @@ class CurrentEventItemUsesViewTests(TestCase):
         self.assertFalse(p.open_event()); self.assertIsNone(p.result)
 
     def test_actual_ordinary_event_page_button_opens_exported_dialog_class(self):
-        from rouge.expansion_view import ExpansionUpdatePanel
+        from rouge.ui.expansion_view import ExpansionUpdatePanel
         p = ExpansionUpdatePanel(categories=('scenes', 'choices', 'regions', 'endings'), full_catalog=True)
         p.show(); _APP.processEvents();self.assertTrue(p.query_menu.button.isVisible());self.assertFalse(p.event_item_uses_button.isVisible());self.assertTrue(p.event_item_uses_button.isEnabled())
         click_item_use_entry(p)
@@ -91,7 +91,7 @@ class CurrentEventItemUsesViewTests(TestCase):
         p.close_children(); self.assertIsNone(child.panel.result)
 
     def test_actual_item_page_entry_uses_parent_current_item_filter(self):
-        from rouge.expansion_view import ExpansionUpdatePanel
+        from rouge.ui.expansion_view import ExpansionUpdatePanel
         p = ExpansionUpdatePanel(categories=('relics', 'scrap'), full_catalog=True); p.show(); _APP.processEvents()
         select(p.entries, 'rogue_6_relic_cargo_13'); self.assertEqual(p.result['row']['id'], 'rogue_6_relic_cargo_13')
         click_item_use_entry(p); child = p.event_item_uses_dialog
@@ -101,7 +101,7 @@ class CurrentEventItemUsesViewTests(TestCase):
 
     @source_validation()
     def test_actual_ordinary_parent_recheck_restores_failed_entry(self):
-        from rouge.expansion_view import ExpansionUpdatePanel
+        from rouge.ui.expansion_view import ExpansionUpdatePanel
         p = ExpansionUpdatePanel(categories=('scenes', 'choices', 'regions', 'endings'), full_catalog=True); p.show(); _APP.processEvents()
         click_item_use_entry(p); child = p.event_item_uses_dialog
         with TemporaryDirectory() as folder:

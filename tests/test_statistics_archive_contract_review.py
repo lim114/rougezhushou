@@ -1,6 +1,6 @@
 import unittest
-from rouge.player_history_store import canonical_state
-from rouge.player_personal_statistics import unique_archives
+from rouge.ui.player_history_store import canonical_state
+from rouge.engine.inventory_summary import unique_archives
 
 
 class StatisticsArchiveContractTests(unittest.TestCase):

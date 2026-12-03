@@ -3,7 +3,7 @@ from copy import deepcopy
 from hashlib import sha256
 import argparse,json,sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from rouge import current_startup as m
+from rouge.data_ref import current_startup as m
 def enc(v):return(json.dumps(v,ensure_ascii=False,indent=2)+'\n').encode('utf8')
 def build():
     cur=json.loads((ROOT/'research/p3-expansion-313/current-topic.json').read_bytes())['details'];old=json.loads((ROOT/'rouge/data/original-entry-reference.json').read_bytes())['startup'];choices={};originals={k:{}for k in('choices','scenes','items','relics')}

@@ -4,7 +4,7 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge.core.frame_buffer import FrameBuffer
+from rouge.vision.frame_buffer import FrameBuffer
 
 
 def page(value=30, shape=(240, 400, 3), label='PAGE'):
@@ -71,7 +71,7 @@ class FrameBufferTests(unittest.TestCase):
 
     def test_spare_reader_waits_for_latest_candidate_and_preserves_short_pages(self):
         buffer = FrameBuffer(settle_seconds=.12, prioritize_scene_changes=True)
-        with patch('rouge.core.frame_buffer.time.monotonic', return_value=10.) as now:
+        with patch('rouge.vision.frame_buffer.time.monotonic', return_value=10.) as now:
             buffer.offer(page(40), 1)
             first = buffer.take(force=True)
             buffer.offer(page(45), 2)
@@ -216,17 +216,17 @@ class FrameBufferTests(unittest.TestCase):
 
     def test_single_short_frame_is_not_discarded_or_kept_waiting_forever(self):
         buffer = FrameBuffer(settle_seconds=.12)
-        with patch('rouge.core.frame_buffer.time.monotonic', return_value=1):
+        with patch('rouge.vision.frame_buffer.time.monotonic', return_value=1):
             buffer.offer(page(), 10)
             self.assertAlmostEqual(buffer.stats()['settle_remaining_ms'], 120)
             self.assertEqual(buffer.latest(settling_only=True)['captured_at'], 10)
             self.assertIsNone(buffer.take())
-        with patch('rouge.core.frame_buffer.time.monotonic', return_value=1.13):
+        with patch('rouge.vision.frame_buffer.time.monotonic', return_value=1.13):
             self.assertEqual(buffer.stats()['settle_remaining_ms'], 0)
             self.assertIsNone(buffer.latest(settling_only=True))
             self.assertEqual(buffer.take()['captured_at'], 10)
         # A following distinct page makes the preceding candidate ready now.
-        with patch('rouge.core.frame_buffer.time.monotonic', return_value=2):
+        with patch('rouge.vision.frame_buffer.time.monotonic', return_value=2):
             buffer.offer(page(90), 11)
             buffer.offer(page(160), 11.1)
             self.assertIsNone(buffer.latest(settling_only=True))

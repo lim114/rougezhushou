@@ -4,8 +4,8 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
 
 FILES=('rouge/damage.py','rouge/app.py','pyproject.toml','PROJECT_PROGRESS.md',
        'WORK_IN_PROGRESS.md','README.md')

@@ -6,9 +6,9 @@ from unittest.mock import patch
 import json,tempfile,time,unittest
 import numpy as np
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.player_game_map import payload,GameMapOverlay
-from rouge.player_overlay_settings import OverlayPreferences
-from rouge.viewport import map_evidence
+from rouge.ui.player_game_map import payload,GameMapOverlay
+from rouge.ui.player_overlay_settings import OverlayPreferences
+from rouge.vision.viewport import map_evidence
 from tests.test_player_feature_424 import fixture
 from tests import test_sampling_flow as flow
 
@@ -20,7 +20,7 @@ class OverlayPreferenceTests(unittest.TestCase):
             with self.subTest(directory_failure=directory_failure),tempfile.TemporaryDirectory()as d:
                 path=Path(d)/'overlay.json';path.write_text('{"enabled":false}','utf8');before=path.read_bytes();settings=OverlayPreferences(path)
                 file=Mock();file.open.return_value=False;file.errorString.return_value='denied'
-                with patch('rouge.player_overlay_settings.QSaveFile',return_value=file),patch.object(Path,'mkdir',side_effect=OSError('denied')if directory_failure else None):
+                with patch('rouge.ui.player_overlay_settings.QSaveFile',return_value=file),patch.object(Path,'mkdir',side_effect=OSError('denied')if directory_failure else None):
                     warning=settings.save(True)
                 self.assertEqual(warning,'地图叠加设置未保存，请检查文件或文件夹权限。');self.assertEqual(path.read_bytes(),before);file.write.assert_not_called()
 
@@ -30,7 +30,7 @@ class OverlayPreferenceTests(unittest.TestCase):
             with self.subTest(write_failure=write_failure),tempfile.TemporaryDirectory()as d:
                 path=Path(d)/'overlay.json';path.write_text('{"enabled":false}','utf8');before=path.read_bytes();settings=OverlayPreferences(path)
                 file=Mock();file.open.return_value=True;file.write.side_effect=lambda raw:len(raw)-1 if write_failure else len(raw);file.commit.return_value=False
-                with patch('rouge.player_overlay_settings.QSaveFile',return_value=file):self.assertTrue(settings.save(True))
+                with patch('rouge.ui.player_overlay_settings.QSaveFile',return_value=file):self.assertTrue(settings.save(True))
                 file.cancelWriting.assert_called_once();self.assertEqual(path.read_bytes(),before)
     def test_missing_preference_defaults_on_without_creating_file(self):
         with tempfile.TemporaryDirectory()as d:
@@ -114,9 +114,9 @@ class OverlayAnchorTests(unittest.TestCase):
         owner=SimpleNamespace(session_recorder=None,map_overlay_reference=reference,closing=False,run=SimpleNamespace(state={'id':'one','maps':{},'config':{}}),capture=SimpleNamespace(buffer=SimpleNamespace(latest=lambda:current)))
         overlay=GameMapOverlay(companion,owner);overlay.timer.stop()
         try:
-            with patch('rouge.player_game_map.time.time',return_value=100):overlay.set_enabled(True)
+            with patch('rouge.ui.player_game_map.time.time',return_value=100):overlay.set_enabled(True)
             app.processEvents();self.assertTrue(overlay.surface.isVisible());self.assertIsNone(overlay.kind)
-            with patch('rouge.player_game_map.time.time',return_value=103):overlay.tick()
+            with patch('rouge.ui.player_game_map.time.time',return_value=103):overlay.tick()
             self.assertFalse(overlay.surface.isVisible())
         finally:overlay.close();companion.close()
 

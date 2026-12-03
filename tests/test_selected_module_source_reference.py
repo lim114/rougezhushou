@@ -4,12 +4,12 @@ import json
 import unittest
 from unittest.mock import patch
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.module_source_reference import (
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.module_source_reference import (
     REFERENCE_KEY, SECTION_ID, TECHNICAL_HEADING, _reference_data,
 )
-from rouge.reporting import format_report
+from rouge.engine.reporting import format_report
 
 
 def selected(operator, module=None, stage=3, **extra):
@@ -51,7 +51,7 @@ class SelectedModuleSourceReferenceTests(unittest.TestCase):
                         args = selected(operator, module['id'], stage)
                         caller = deepcopy(args)
                         result = calculate_damage(args)
-                        with patch('rouge.module_source_reference.selected_module_reference', return_value=None):
+                        with patch('rouge.data_ref.module_source_reference.selected_module_reference', return_value=None):
                             original = calculate_damage(args)
                         self.assertEqual(args, caller)
                         self.assertEqual(without_new_reference(result), original)
@@ -75,7 +75,7 @@ class SelectedModuleSourceReferenceTests(unittest.TestCase):
                           {'module_id': '', 'module_level': 4}):
                 with self.subTest(operator=operator, extra=extra):
                     args = {'operator': operator, 'skill': 1, **extra}
-                    with patch('rouge.module_source_reference._reference_data',
+                    with patch('rouge.data_ref.module_source_reference._reference_data',
                                side_effect=AssertionError('absent module must not load supplement')):
                         result = calculate_damage(args)
                     self.assertNotIn(REFERENCE_KEY, result['report'])
@@ -214,7 +214,7 @@ class SelectedModuleSourceReferenceTests(unittest.TestCase):
                     index = int(link['path'].split('/')[-1])
                     self.assertEqual(result['report']['sections'][index]['id'], link['section_id'])
                 self.assertTrue(all(isinstance(path, str) for path in ref['existing_coverage']['native_paths']))
-                with patch('rouge.module_source_reference.selected_module_reference', return_value=None):
+                with patch('rouge.data_ref.module_source_reference.selected_module_reference', return_value=None):
                     old = calculate_damage(selected(operator, module))
                 self.assertEqual(without_new_reference(result), old)
 
@@ -280,7 +280,7 @@ class SelectedModuleSourceReferenceTests(unittest.TestCase):
                 caller = deepcopy(args)
                 with self.assertRaises(Exception) as current:
                     calculate_damage(args)
-                with patch('rouge.module_source_reference.selected_module_reference', return_value=None):
+                with patch('rouge.data_ref.module_source_reference.selected_module_reference', return_value=None):
                     with self.assertRaises(Exception) as old:
                         calculate_damage(args)
                 self.assertIs(type(current.exception), type(old.exception))
@@ -297,7 +297,7 @@ class SelectedModuleSourceReferenceTests(unittest.TestCase):
         for args in scenarios:
             with self.subTest(args=args):
                 current = calculate_damage(args)
-                with patch('rouge.module_source_reference.selected_module_reference', return_value=None):
+                with patch('rouge.data_ref.module_source_reference.selected_module_reference', return_value=None):
                     old = calculate_damage(args)
                 self.assertEqual(without_new_reference(current), old)
                 self.assertEqual(len([s for s in current['report']['sections'] if s['id'] == SECTION_ID]), 1)
@@ -306,8 +306,8 @@ class SelectedModuleSourceReferenceTests(unittest.TestCase):
         # The current three pinned wines have verified deployment clocks.
         # This explicit test-only fixture exercises the retained unknown-clock
         # envelope branch; it asserts no new game clock or live mechanism.
-        from rouge.relics import mechanics
-        from rouge.module_source_reference import selected_module_reference
+        from rouge.data_ref.relic_matching import mechanics
+        from rouge.data_ref.module_source_reference import selected_module_reference
         data = deepcopy(mechanics())
         wine = data['relics']['rogue_6_relic_legacy_97']
         effect = next(e for e in wine['effects'] if e['kind'] == 'periodic_sp')
@@ -319,10 +319,10 @@ class SelectedModuleSourceReferenceTests(unittest.TestCase):
             refs.append(ref)
             return ref
         args = selected('mechanist', relic_ids=['rogue_6_relic_legacy_97'])
-        with patch('rouge.relics.mechanics', return_value=data):
-            with patch('rouge.module_source_reference.selected_module_reference', side_effect=observe):
+        with patch('rouge.engine.relics.mechanics', return_value=data):
+            with patch('rouge.data_ref.module_source_reference.selected_module_reference', side_effect=observe):
                 current = calculate_damage(args)
-            with patch('rouge.module_source_reference.selected_module_reference', return_value=None):
+            with patch('rouge.data_ref.module_source_reference.selected_module_reference', return_value=None):
                 old = calculate_damage(args)
         self.assertEqual(without_new_reference(current), old)
         self.assertEqual(current['relic_resolution']['phase_estimate']['mode'], 'frame_envelope')

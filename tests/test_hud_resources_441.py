@@ -4,11 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.run_state import RunState
-from rouge.player_resource_facts import resource_rows
-from rouge.player_resource_history import resource_rows as history_rows
-from rouge.player_floor_resources import snapshots, snapshot_text
-from rouge.player_resource_strip import ResourceStrip
+from rouge.storage.run_state import RunState
+from rouge.ui.player_resource_facts import resource_rows
+from rouge.data_ref.resource_history import resource_rows as history_rows
+from rouge.storage.floor_resources import snapshots, snapshot_text
+from rouge.ui.player_resource_strip import ResourceStrip
 
 
 class HUDResourceFlow441Tests(unittest.TestCase):
@@ -70,7 +70,7 @@ class HUDResourceFlow441Tests(unittest.TestCase):
         self.assertEqual(next(r for r in history if r['resource']=='command')['name'], '指挥等级')
 
     def test_same_frame_floor_snapshot_contains_only_that_frames_observations(self):
-        from rouge.run_config import config_data
+        from rouge.data_ref.run_settings import config_data
         zid = next(iter(config_data()['zones']))
         self.observe(self.resources, config={'zone': {'id': zid,
             'name': config_data()['zones'][zid]['name'], 'source': 'public-contract441'}})

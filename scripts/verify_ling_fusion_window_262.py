@@ -16,7 +16,7 @@ def main():
     args = parser.parse_args()
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
-    from rouge.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
+    from rouge.ui.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
     app = QApplication([])
     dialog = SupplementalTokenModuleDialog('char_2023_ling', {'elite': 2, 'level': 90})
     dialog.setWindowTitle('第262节 · 令三技能形态测试（公共声明条件）')

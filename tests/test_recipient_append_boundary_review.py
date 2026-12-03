@@ -6,9 +6,9 @@ import unittest
 
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from PySide6.QtWidgets import QApplication
-from rouge import recipient_native_ratio_view as view
-from rouge import recipient_native_ratio as native
-from rouge.recipient_native_ratio import recipient_native_ratio_diagnostic
+from rouge.ui import recipient_native_ratio_view as view
+from rouge.data_ref import recipient_native_ratio as native
+from rouge.data_ref.recipient_native_ratio import recipient_native_ratio_diagnostic
 
 
 class RecipientAppendBoundaryReviewTests(unittest.TestCase):

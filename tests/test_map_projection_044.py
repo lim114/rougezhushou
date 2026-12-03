@@ -1,7 +1,7 @@
 """Offline bitmap mapping boundaries and independently observed landmarks."""
 import copy,dataclasses,hashlib,math,unittest
-from rouge.battle_preview import battle_data,DATA
-from rouge.map_projection import projection_data,projection_for,FixedMapProjection
+from rouge.data_ref.battle_data import battle_data,DATA
+from rouge.engine.map_projection import projection_data,projection_for,FixedMapProjection
 
 
 class FixedMapTests(unittest.TestCase):

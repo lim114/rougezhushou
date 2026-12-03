@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QWidget, QLineEdit, QPlainTextEdit, QVBoxLayout
 from PySide6.QtTest import QTest
-from rouge.player_reference_window import ReferenceWindow, ToolPage, NotesPage
+from rouge.ui.player_reference_window import ReferenceWindow, ToolPage, NotesPage
 
 
 class ReferenceWindowTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from rouge.player_overview import overview_facts
+from rouge.ui.player_overview import overview_facts
 class OverviewTests(unittest.TestCase):
  def test_unknown_is_not_zero(self):
   r=overview_facts({});self.assertEqual(r['保密等级'],'尚未确认');self.assertIn('未核对',r['收藏品完整性'])

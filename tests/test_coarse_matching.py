@@ -6,7 +6,7 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge import relic_recognition as icons
+from rouge.vision import relic_recognition as icons
 from tests.test_projection_screen_029 import prepared
 
 
@@ -90,7 +90,7 @@ class CoarseMatchingTests(unittest.TestCase):
             return original(bound,*args)
         caller=threading.get_ident();yields=[]
         with patch.object(icons.ProjectionScreen,'possible',possible), \
-             patch('rouge.recognition_priority.yield_to_current',side_effect=lambda:yields.append(threading.get_ident())):
+             patch('rouge.vision.recognition_priority.yield_to_current',side_effect=lambda:yields.append(threading.get_ident())):
             rows=list(icons._coarse_matches(self.image,self.refs))
         self.assertEqual(len(rows),40)
         self.assertEqual(len(bound_to_thread),2)

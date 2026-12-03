@@ -2,11 +2,11 @@
 from copy import deepcopy
 import unittest
 
-from rouge.catalog import catalog,operator_profiles
-from rouge.damage import calculate_damage
-from rouge.run_common_skill_reference import source,use_qualification,shared_common_reference,format_reference
-from rouge.skill_cultivation import select_rank,rank_label,explanation,format_explanation
-from rouge.training_view import select_training_view
+from rouge.data_ref.catalog import catalog,operator_profiles
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.run_common_skill_reference import source,use_qualification,shared_common_reference,format_reference
+from rouge.data_ref.skill_cultivation import select_rank,rank_label,explanation,format_explanation
+from rouge.ui.training_view import select_training_view
 
 OP='char_298_susuro'
 

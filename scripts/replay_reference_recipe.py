@@ -23,15 +23,17 @@ def replay(recipe):
         for name in sorted(names):
             relative=Path(name)
             if relative.is_absolute()or '..'in relative.parts or relative.parts[0]not in ('rouge','research','scripts','verification'):raise ValueError('Public recipe path required.')
-            raw=(ROOT/name).read_bytes();expected=manifest['files'].get(name)
-            digest = sha256(raw).hexdigest() if expected else None
-            if expected and digest!=expected['sha256']:
-                if name == 'rouge/event_named_reward_links.py':
-                    archived = ROOT/'research/remaining-runtime-guards-20261031/baseline/event_named_reward_links.py'
-                else:
-                    archived = ROOT/'research/runtime-reference-loaders-20261031/baseline/historical-299'/name
-                if not name.endswith('.py')or not archived.is_file():raise ValueError('Historical input unavailable: '+name)
-                raw=archived.read_bytes();digest=sha256(raw).hexdigest();historical.append(name)
+            expected=manifest['files'].get(name)
+            source=ROOT/name
+            if name == 'rouge/node_rewards.py':
+                source=ROOT/'research/knowledge-source-originals/node_rewards.py.txt'
+            elif name in ('rouge/event_named_reward_links.py', 'rouge/node_catalog.py'):
+                historical.append(name)
+                source=(ROOT/'research/remaining-runtime-guards-20261031/baseline/event_named_reward_links.py'
+                        if name == 'rouge/event_named_reward_links.py' else
+                        ROOT/'research/runtime-reference-loaders-20261031/baseline/historical-299'/name)
+            raw=source.read_bytes()
+            digest=sha256(raw).hexdigest() if expected else None
             if expected:assert len(raw)==expected['bytes']and digest==expected['sha256'],name
             target=target_root/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
         context['ROOT']=target_root

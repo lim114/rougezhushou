@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = Path('research/p3-stage-entry-configuration-296')
-MODULE = Path('rouge/stage_entry_reference.py')
+MODULE = Path('rouge/data_ref/stage_entry_reference.py')
 
 
 def load_module(root):
@@ -26,7 +26,7 @@ class StageEntryConfigurationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='rouge-296-public-')
         self.root = Path(self.temp.name)
-        from rouge import stage_entry_reference as current_module
+        from rouge.data_ref import stage_entry_reference as current_module
         manifest_file = Path(current_module.MANIFEST)
         manifest = json.loads((ROOT / manifest_file).read_bytes())
         files = [MODULE, Path('rouge/data/stage-entry-configuration-reference.json'), manifest_file]

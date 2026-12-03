@@ -1,7 +1,7 @@
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import supplemental_run as run
-from rouge.supplemental_skills import defaults,skill_reference,MissingHpExceedsMaximum
+from rouge.engine import supplemental_run as run
+from rouge.engine.supplemental_skills import defaults,skill_reference,MissingHpExceedsMaximum
 from tests.test_supplemental_run_141 import environment
 
 

@@ -2,8 +2,8 @@
 from copy import deepcopy
 from tests import test_batch185_mainwindow as setup_module
 import unittest
-from rouge.expansion_view import ExpansionUpdatePanel
-from rouge import expansion_reference as model
+from rouge.ui.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import expansion_reference as model
 
 class ExpansionIntegration313Tests(unittest.TestCase):
     setUpClass=classmethod(setup_module.Batch185WindowTests.setUpClass.__func__)
@@ -24,7 +24,7 @@ class ExpansionIntegration313Tests(unittest.TestCase):
             self.assertIsNotNone(p.result);self.assertFalse(p.result['mutations_applied'])
         self.assertEqual(self.window.run.state,before);self.assertEqual(self.window.battle_preview.context,context);self.assertFalse(self.window.auto.isChecked())
     def test_existing_preview_and_update_catalog_remain_explicitly_different_versions(self):
-        self.assertEqual(len(__import__('rouge.battle_preview',fromlist=['battle_data']).battle_data()['stages']),105)
+        self.assertEqual(len(__import__('rouge.engine.battle_preview',fromlist=['battle_data']).battle_data()['stages']),105)
         self.assertEqual(len(model.rows('stages',changes_only=False)),184)
         self.window.show_catalog_battle('ro6_n_1_2');self.qt.processEvents()
         self.assertEqual(self.window.battle_preview.current_stage,'ro6_n_1_2');self.assertIn('战斗预览',self.window.battle_preview.version_notice.toolTip());self.assertIn('更新前',self.window.battle_preview.version_notice.text())

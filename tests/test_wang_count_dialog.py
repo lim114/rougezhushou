@@ -1,6 +1,6 @@
 import unittest
 from PySide6.QtWidgets import QApplication,QLabel
-from rouge.token_budget_view import TokenBudgetDialog
+from rouge.ui.token_budget_view import TokenBudgetDialog
 
 OP='char_2027_wang';TOKEN='token_10064_wang_stone1'
 TRAINING={'elite':2,'level':80,'potential':3,'module_id':'uniequip_002_wang','module_level':3}

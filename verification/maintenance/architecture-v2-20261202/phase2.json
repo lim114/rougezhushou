@@ -1,0 +1,80 @@
+{
+  "phase": 2,
+  "base": "ab8d84440",
+  "branch": "refactor/structure",
+  "binding": "enclosing_commit",
+  "scope": [
+    "LibCST 分包并迁移测试、脚本和动态资料入口。50 个验收模块仅在 tests/acceptance。七个职责包加原 data 资产目录，app 保留启动职责。",
+    "数值、时间、展示原语与窗口枚举下沉，笔记、商店、楼层、个人统计和配置分离。跨页导航由界面入口注册，首次跨页时才加载目标。帧缓冲归 vision。",
+    "本局容器按 msgspec.Struct 严格校验，保留原记录及旧格式语义。资料标识继续使用未改变的叶模块名。中文分词后每段独立引用，多个词同时匹配。"
+  ],
+  "checks": {
+    "import_graph": "scripts/check_import_graph.py: 574 modules, 2283 edges, 0 cyclic components including local imports and dispatch",
+    "lint_imports": "4/4",
+    "state_differential": "1205 synthetic variants vs Phase 1, zero acceptance differences",
+    "knowledge": "269 bundles, 12267520 bytes, 9ec724ca6d09612c41d59296176ce346c0e25c7d215a7ac3118012dfec71e1a5",
+    "wheel_sha256": "e54eb4ea5d24aaa4e40d7e7d7df0af8697109d7d13f312536e2548f07ae27fc1",
+    "wheel": "86 validators, pictures, public statistics, 3 bridge resources, 中介 / 酒神 / 望 / 酒神 损伤",
+    "patch_targets": "391 literal calls, 199 distinct targets resolved, 50 acceptance imports",
+    "cloud": {
+      "selected": 2805,
+      "ordinary_passed": 2794,
+      "elevated_passed": 9,
+      "unverified": [
+        "run-map-empty.png private fixture absent",
+        "0.30 retired assertion"
+      ]
+    },
+    "ui_state": 181,
+    "knowledge_and_history": 292,
+    "legacy": "328 passed initially, remaining ritual replay passed in 57-test follow-up including named items and projection",
+    "extra_by_file": {
+      "test_acceptance_cleanup_scope.py": "4 passed in 2.39s",
+      "test_battle_tool_readers_464.py": "13 passed in 110.72s (0:01:50)",
+      "test_choice_recruitment_integration_290.py": "7 passed in 3.61s",
+      "test_code_constraints_boundaries.py": "5 passed in 0.98s",
+      "test_core_calculation_review.py": "4 passed in 2.80s",
+      "test_current_enemy_component_448.py": "6 passed in 5.25s",
+      "test_deferred_reference_review.py": "8 passed in 6.96s",
+      "test_enemy_navigation_454.py": "6 passed in 357.34s (0:05:57)",
+      "test_enemy_overview_review.py": "7 passed in 42.43s",
+      "test_enemy_readers_review.py": "8 passed in 116.70s (0:01:56)",
+      "test_event_battle_reader_review.py": "6 passed in 43.16s",
+      "test_event_named_reward_integration_289.py": "8 passed in 2.11s",
+      "test_existing_defense_decisions.py": "4 passed in 1.50s",
+      "test_guest_readers_review.py": "5 passed in 80.65s (0:01:20)",
+      "test_history_snapshot_entry_review.py": "5 passed in 1.28s",
+      "test_interpret_lookup_review.py": "3 passed in 1.21s",
+      "test_map_finder_entry_review.py": "1 passed in 1.02s",
+      "test_map_jump_review.py": "6 passed in 4.21s",
+      "test_map_refresh_geometry_review.py": "5 passed in 5.08s",
+      "test_map_resource_review.py": "8 passed in 1.96s",
+      "test_mechanism_reading_449.py": "4 passed in 12.16s",
+      "test_mechanism_reading_density_review.py": "3 passed in 14.78s",
+      "test_movement_source_view.py": "8 passed in 1.34s",
+      "test_note_references_458.py": "11 passed in 22.68s",
+      "test_note_save_review.py": "5 passed in 1.20s",
+      "test_note_store_boundary_review.py": "2 passed in 0.66s",
+      "test_peace_guardian_integration_291.py": "19 passed in 7.62s",
+      "test_player_map_interaction_392.py": "18 passed in 1.20s",
+      "test_position_window_review.py": "8 passed in 19.31s",
+      "test_relic_display_images_review.py": "8 passed in 6.08s",
+      "test_relic_report_scope_review.py": "7 passed in 4.69s",
+      "test_reward_overview_review.py": "14 passed in 9.34s",
+      "test_scene_reader_review.py": "9 passed in 19.21s",
+      "test_source_nodes_445.py": "9 passed in 26.56s"
+    },
+    "desktop": "Windows isolated test toolbar visible and responsive"
+  },
+  "iterations": [
+    "早期迁移暴露异常类型、补丁落点、历史原件和公开夹具路径差异，保留原断言目的后重跑。",
+    "同名 open_reader 错连商店，七个入口已恢复为敌人资料调用。导航六项通过。",
+    "四项旧界面断言在 Phase 1 同样失败，按完整详情、简明提示和屏幕可用尺寸对照。组合 Qt 进程出现异常，补测按文件隔离。",
+    "34 个文件独立补测，首轮七个文件未过。修正模拟读取位置、空地图样本、历史图集路径、资料构建校验上下文及正文与折叠说明对照，逐文件复测通过。",
+    "生产与测试 F821/F811/F822 通过。额外检查历史脚本有五条基线提示，涉及两处 match 软关键字和三处同名局部变量，Python 可编译。"
+  ],
+  "limits": [
+    "各组有重叠，不能合计为唯一用例数。未运行全量慢速扫描、实局或联网聊天。历史发布脚本中的旧提交路径仍指向历史原件。",
+    "面板最终值、技力回复属性继续停用。Phase 3 双进程接通后再启用 UI 全链路视觉库禁令。AOCI 统一维护留 Phase 7。"
+  ]
+}

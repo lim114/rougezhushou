@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from rouge.player_spawn_filters import action_rows,group_key,group_label
+from rouge.ui.player_spawn_filters import action_rows,group_key,group_label
 
 def actions():
  return [

@@ -3,8 +3,8 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
-from rouge.relics import mechanics
-from rouge.supplemental_sp import sp_reference
+from rouge.data_ref.relic_matching import mechanics
+from rouge.engine.supplemental_sp import sp_reference
 
 
 class BoundSPSourceReviewTests(unittest.TestCase):
@@ -30,7 +30,7 @@ class BoundSPSourceReviewTests(unittest.TestCase):
             self.assertEqual(read.call_count,1)
         skill={'spData':{'spCost':10,'initSp':0,'spType':'INCREASE_WITH_TIME','increment':1}}
         record={'id':'parent','name':'关联藏品','pending':[],'missing_conditions':['recipient']}
-        with patch('rouge.supplemental_sp.mechanics',return_value=data) as source:
+        with patch('rouge.engine.supplemental_sp.mechanics',return_value=data) as source:
             result=sp_reference(skill,[],[record,dict(record)])
         self.assertEqual(source.call_count,1)
         self.assertIsNone(result['natural_recovery_rate_parameter'])

@@ -13,8 +13,8 @@ import win32process
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.offline_scope import partition, scope_counts
-from rouge.relics import mechanics
+from rouge.data_ref.offline_scope import partition, scope_counts
+from rouge.data_ref.relic_matching import mechanics
 
 
 def read(name):

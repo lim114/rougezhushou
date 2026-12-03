@@ -2,9 +2,9 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.current_agency_view import CurrentAgencyPanel
-from rouge.current_startup_view import CurrentStartupPanel
-from rouge.documented_event_flow_view import DocumentedEventFlowPanel
+from rouge.ui.current_agency_view import CurrentAgencyPanel
+from rouge.ui.current_startup_view import CurrentStartupPanel
+from rouge.ui.documented_event_flow_view import DocumentedEventFlowPanel
 
 
 class EventInitializationTests(unittest.TestCase):

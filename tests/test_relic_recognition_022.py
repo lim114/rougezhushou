@@ -6,9 +6,9 @@ import unittest
 import cv2
 import numpy as np
 
-from rouge.recognition import ScreenReader
-from rouge.relic_recognition import match_held_icons
-from rouge.recognition_cache import ExactImageCache
+from rouge.vision.recognition import ScreenReader
+from rouge.vision.relic_recognition import match_held_icons
+from rouge.vision.recognition_cache import ExactImageCache
 
 ROOT = Path(__file__).resolve().parents[1]
 

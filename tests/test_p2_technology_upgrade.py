@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
 
-from rouge.p2_technology_upgrade import (automatic_gate_qualification, capture_account_reference,
+from rouge.data_ref.p2_technology_upgrade import (automatic_gate_qualification, capture_account_reference,
     format_technology_upgrade, source_data, technology_upgrade_plan)
 
 

@@ -6,10 +6,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge import current_battle_reference as model
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge.mechanism_reading import MechanismTextBrowser
-from rouge.player_spawn_filters import record_text
+from rouge.data_ref import current_battle_reference as model
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.ui.mechanism_reading import MechanismTextBrowser
+from rouge.ui.player_spawn_filters import record_text
 
 
 class SpawnReadingTests(unittest.TestCase):
@@ -72,7 +72,7 @@ class SpawnReadingTests(unittest.TestCase):
         for i in range(p.actions.count()):self.assertIn('随机候选',p.actions.item(i).text())
 
     def test_predefined_record_names_use_exact_pinned_object_declaration(self):
-        from rouge import current_stage_objects as objects
+        from rouge.data_ref import current_stage_objects as objects
         p=self.panel();reference=objects.stage_reference(p.stage_id)
         names={r['source_selector']:r['name']for r in reference['entries']}
         self.assertEqual(reference['battle_source_identity'],p.result['source_identity'])
@@ -83,21 +83,21 @@ class SpawnReadingTests(unittest.TestCase):
         self.assertEqual(record_text(duplicate,names).splitlines()[0],model.action_label(duplicate))
 
     def test_filter_uses_existing_object_names_without_reloading_source(self):
-        from rouge import current_stage_objects as objects
+        from rouge.data_ref import current_stage_objects as objects
         p=self.panel()
         with patch.object(objects,'from_battle',side_effect=AssertionError('Filter must reuse names')):
             p.action_focus.setCurrentIndex(p.action_focus.findData('predefined'))
             self.assertGreater(p.actions.count(),0)
 
     def test_object_source_mismatch_removes_old_name_mapping(self):
-        from rouge import current_stage_objects as objects
+        from rouge.data_ref import current_stage_objects as objects
         p=self.panel();fresh=deepcopy(objects.stage_reference(p.stage_id));fresh['battle_source_identity']='synthetic-other-source'
         with patch.object(objects,'from_battle',return_value=fresh):self.assertTrue(p.refresh_reference())
         self.assertEqual(p._action_object_names,{})
         for i,a in enumerate(p.result['actions']):self.assertEqual(p.actions.item(i).text().splitlines()[0],model.action_label(a))
 
     def test_verified_battle_interface_avoids_duplicate_primary_read(self):
-        from rouge import current_stage_objects as objects
+        from rouge.data_ref import current_stage_objects as objects
         current=model.stage_reference('ro6_n_2_3');expected=objects.stage_reference(current['id'])
         with patch.object(model,'stage_reference',side_effect=AssertionError('Battle entry already validated')):
             self.assertEqual(objects.from_battle(current),expected)

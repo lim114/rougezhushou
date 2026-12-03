@@ -4,8 +4,8 @@ from unittest import TestCase
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import Qt
-from rouge import current_event_resources as model
-from rouge.current_event_resources_view import CurrentEventResourcesPanel, CurrentEventResourcesDialog
+from rouge.data_ref import current_event_resources as model
+from rouge.ui.current_event_resources_view import CurrentEventResourcesPanel, CurrentEventResourcesDialog
 from tests.test_current_event_resources_374 import clone, find
 _APP = QApplication.instance() or QApplication([])
 
@@ -18,7 +18,7 @@ def select(widget, key):
 
 class CurrentEventResourcesViewTests(TestCase):
     def test_ordinary_events_entry_constructs_actual_resources_reader(self):
-        from rouge.expansion_view import ExpansionUpdatePanel
+        from rouge.ui.expansion_view import ExpansionUpdatePanel
         p = ExpansionUpdatePanel(categories=('scenes',), full_catalog=True)
         self.assertTrue(p.open_event_resources())
         self.assertIsInstance(p.event_resources_dialog, CurrentEventResourcesDialog)

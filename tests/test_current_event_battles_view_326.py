@@ -1,15 +1,16 @@
 from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+from rouge.ui.chrome.navigation import navigation
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_event_battles as model
-from rouge.current_event_battles_view import CurrentEventBattlesPanel
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_event_battles as model
+from rouge.ui.current_event_battles_view import CurrentEventBattlesPanel
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_event_battles_326 import clone
 class CurrentEventBattlesView326Tests(unittest.TestCase):
     @classmethod
@@ -35,7 +36,8 @@ class CurrentEventBattlesView326Tests(unittest.TestCase):
     def test_failed_preview_build_or_recheck_leaves_no_open_child(self):
         panel = self.panel('黑诞', 'choice_ro6_normal2_2')
         panel.stages.setCurrentIndex(1)
-        with patch('rouge.player_map_reader.make_reader', return_value=None) as build:
+        build = Mock(return_value=None)
+        with patch.dict(navigation.destinations(), make_reader=build):
             self.assertFalse(panel.open_battle())
             build.assert_called_once_with('battle', {'id':panel.stages.currentData()}, panel)
         self.assertIsNone(panel.battle_dialog)

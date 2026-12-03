@@ -126,7 +126,7 @@ def restored_oracle(case,before,after,baseline_frame,folder,source):
             valid('/relic_icon/'+str(i)+'/identity_from_native',icon.get('id') in native['relics']['ids'])
     # The same low-resolution frame supplies the count, two names and boxes.
     rawtexts=baseline_frame['actual_raw_ocr'];height,width=after['viewport']['analysis_size'][1],after['viewport']['analysis_size'][0]
-    from rouge.viewport import prepare_frame,map_evidence
+    from rouge.vision.viewport import prepare_frame,map_evidence
     def mapped(box):
         value={'box':[[float(x)/width,float(y)/height] for x,y in box]}
         map_evidence(value,after['viewport']);return value['box']
@@ -157,7 +157,7 @@ def restored_oracle(case,before,after,baseline_frame,folder,source):
     with file.open('xb') as stream:stream.write(encoded.tobytes())
     assert np.array_equal(cv2.imdecode(np.fromfile(file,np.uint8),1),crop)
     from rapidocr_onnxruntime import RapidOCR
-    from rouge.recognition_cache import CachedOCR
+    from rouge.vision.recognition_cache import CachedOCR
     engine=CachedOCR(RapidOCR(intra_op_num_threads=2,inter_op_num_threads=2));kwargs={'use_det':False,'use_cls':False}
     started=time.perf_counter();result,elapsed=engine(crop,**kwargs);wall=(time.perf_counter()-started)*1000
     result=json.loads(json.dumps(result));valid('/footer/independent_rec/single',bool(result and len(result)==1 and len(result[0])==2))

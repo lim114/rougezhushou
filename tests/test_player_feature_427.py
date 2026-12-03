@@ -3,8 +3,8 @@ from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.player_recent_scene import event_candidates,event_excerpt,RecentScenePanel
-from rouge import current_event_directory as events
+from rouge.ui.player_recent_scene import event_candidates,event_excerpt,RecentScenePanel
+from rouge.data_ref import current_event_directory as events
 
 class RecentEventCandidates(unittest.TestCase):
  def test_exact_title_is_required_not_substring_or_reward_text(self):
@@ -39,7 +39,7 @@ class RecentEventWindow(unittest.TestCase):
    self.assertIsNone(p.event_choices.currentData());p.event_choices.setCurrentIndex(1);p.event_entries.setCurrentIndex(1)
    before=p.event_entries.currentData();text=p.event_text.toPlainText();run.state['last_node_content']['captured_at']=2;p.refresh()
    self.assertEqual(p.event_entries.currentData(),before);self.assertEqual(p.event_text.toPlainText(),text)
-   with patch('rouge.player_recent_scene.events.reference',return_value=None):
+   with patch('rouge.ui.player_recent_scene.events.reference',return_value=None):
     self.assertFalse(p.open_event());self.assertIsNone(p.event_result);self.assertFalse(p.event_open.isEnabled())
    p.refresh();self.assertIsNone(p.event_choices.currentData())
   finally:p.close()

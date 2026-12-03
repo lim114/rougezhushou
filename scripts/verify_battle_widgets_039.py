@@ -4,7 +4,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 import numpy as np
-from rouge.battle_preview import battle_data
+from rouge.data_ref.battle_data import battle_data
 
 ROOT=Path(__file__).resolve().parents[1]
 

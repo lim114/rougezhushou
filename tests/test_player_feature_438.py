@@ -1,6 +1,6 @@
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.player_map_acceptance import fixtures
+from tests.acceptance.player_map_acceptance import fixtures
 class LatestPosition(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.qt=QApplication.instance()or QApplication([])

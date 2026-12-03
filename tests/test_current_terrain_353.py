@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
-from rouge.current_terrain import KNOWN_TILE_KEYS, terrain_info
+from rouge.data_ref.current_terrain import KNOWN_TILE_KEYS, terrain_info
 
 
 ROOT = Path(__file__).resolve().parents[1]

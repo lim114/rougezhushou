@@ -5,9 +5,9 @@ from fractions import Fraction
 from pathlib import Path
 import unittest
 
-from rouge.token_level_reference import (interpolate_field, token_modules_by_host_level,
+from rouge.data_ref.token_level_reference import (interpolate_field, token_modules_by_host_level,
     native_source, format_token_level_reference)
-from rouge.p2_supplemental_token_modules import source_data
+from rouge.data_ref.p2_supplemental_token_modules import source_data
 
 L = 'char_2023_ling'; M = 'char_248_mgllan'
 
@@ -113,7 +113,7 @@ class TokenLevelViewTests(unittest.TestCase):
         cls.app=QApplication.instance() or QApplication([])
 
     def test_host_mode_uses_captured_training_hides_endpoint_controls_and_keeps_forms(self):
-        from rouge.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
+        from rouge.ui.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
         w=SupplementalTokenModuleDialog(L,{'elite':2,'level':60})
         try:
             w.show();self.app.processEvents()
@@ -130,7 +130,7 @@ class TokenLevelViewTests(unittest.TestCase):
         finally:w.close();w.deleteLater();self.app.processEvents()
 
     def test_magallan_has_no_ling_controls_and_no_missing_level_default(self):
-        from rouge.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
+        from rouge.ui.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
         w=SupplementalTokenModuleDialog(M,{'elite':2,'level':None})
         try:
             self.assertFalse(hasattr(w,'ling_rank'))

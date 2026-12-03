@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from rouge import current_event_battles as model
+from rouge.data_ref import current_event_battles as model
 
 
 class EventBattleQueryContractTests(unittest.TestCase):

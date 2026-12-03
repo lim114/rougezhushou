@@ -6,9 +6,9 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_offline_scope_030 import NAMES
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
-from rouge.offline_scope import scope_counts
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import scope_counts
 
 
 def digest(name):return hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
@@ -32,7 +32,7 @@ def main():
             assert s['operator']=='mechanist' and s['skill']==3 and s['timing_mode']=='frames',s
             # Isolate the new documented delay; removing only its reference
             # reproduces the entire previous output, including formatted UI.
-            with patch('rouge.timing.impact_delays',return_value={}):
+            with patch('rouge.engine.timing.impact_delays',return_value={}):
                 assert calculate_damage(s)==before,s
             a=after['timing']['streams'][0];b=before['timing']['streams'][0]
             assert a['fixed_impact_delay_frames']==24 and not a['exact_binding']

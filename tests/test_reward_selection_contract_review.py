@@ -3,7 +3,7 @@ os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.current_reward_origins_view import CurrentRewardOriginsPanel
+from rouge.ui.current_reward_origins_view import CurrentRewardOriginsPanel
 
 
 class ObservedPanel(CurrentRewardOriginsPanel):
@@ -27,7 +27,7 @@ class RewardSelectionContractTests(unittest.TestCase):
         self.assertEqual(p.selection_states,[True,True])
         p.entries.setCurrentRow(0);count=len(p.selection_states)
         p.refresh_reference();self.assertEqual(len(p.selection_states),count)
-        with patch('rouge.current_reward_origins_view.model.reference',return_value=None):
+        with patch('rouge.ui.current_reward_origins_view.model.reference',return_value=None):
             self.assertFalse(p.refresh_reference())
         self.assertIsNone(p.result);self.assertEqual(len(p.selection_states),count)
         self.assertTrue(p.refresh_reference());self.assertEqual(len(p.selection_states),count)

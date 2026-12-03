@@ -2,8 +2,8 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.player_shop_hover import ShopNameReader
-from rouge.player_source_cards import SourceCards
+from rouge.vision.player_shop_hover import ShopNameReader
+from rouge.ui.player_source_cards import SourceCards
 from tests.test_player_feature_417 import shop_fixture
 class HoverReuseTests(unittest.TestCase):
  @classmethod

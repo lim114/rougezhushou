@@ -1,11 +1,11 @@
 """Opt-in Chen motion inspection must not create native combat clocks."""
 import copy
 import unittest
-from rouge.animation_reference import choices, descriptor, references
-from rouge.chen_motion_reference import chen_motion_reference
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import format_report
+from rouge.data_ref.animation_reference import choices, descriptor, references
+from rouge.data_ref.chen_motion_reference import chen_motion_reference
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import format_report
 
 OP = 'char_1050_chen3'
 

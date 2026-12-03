@@ -5,9 +5,9 @@ from unittest.mock import patch
 import cv2,numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
-from rouge import relic_recognition as current,run_recognition
-from rouge.recognition import ScreenReader
-from rouge.damage import calculate_damage
+from rouge.vision import relic_recognition as current,run_recognition
+from rouge.vision.recognition import ScreenReader
+from rouge.engine.damage import calculate_damage
 from verify_projection_recognition_029 import variants
 
 

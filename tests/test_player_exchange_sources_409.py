@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
-from rouge import public_archive
-from rouge.player_exchange_sources import exchange_links,exchange_text
+from rouge.data_ref import public_archive
+from rouge.ui.player_exchange_sources import exchange_links,exchange_text
 
 class ExchangeSourceTests(unittest.TestCase):
     def fixture(self):

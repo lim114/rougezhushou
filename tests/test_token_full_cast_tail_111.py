@@ -7,7 +7,7 @@ This does not prove the game's actual token animation or projectile/lifetime.
 """
 import copy
 import unittest
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 OP = 'char_110_deepcl'
 TOKEN = 'token_10001_deepcl_tentac'

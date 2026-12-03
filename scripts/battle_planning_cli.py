@@ -2,8 +2,8 @@
 import argparse,json,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from rouge.battle_planning import *
-from rouge.enemy_panel import enemy_panel_reference
+from rouge.engine.battle_planning import *
+from rouge.engine.enemy_panel import enemy_panel_reference
 
 def main():
     parser=argparse.ArgumentParser(description='固定关卡局外规划：查询完整动作、条件与地图资料。')

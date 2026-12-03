@@ -4,10 +4,10 @@ import json
 import re
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.operator_engine import selected_talents
-from rouge.reporting import format_report
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.operator_engine import selected_talents
+from rouge.engine.reporting import format_report
 
 
 NOTE = '当前培养尚未解锁扶摇花火；浮泡破碎声明保留，但不产生该天赋治疗或二技能中依赖该治疗的派生伤害。'

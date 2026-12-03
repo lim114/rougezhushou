@@ -7,11 +7,11 @@ import unittest,time
 from PySide6.QtCore import Qt,Signal,QRect
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QWidget,QLabel
-from rouge.node_statistics_source import NodeStatisticsSource
-from rouge.public_node_statistics_view import StatisticsPanel
-from rouge.public_archive_view import ArchivePanel
-from rouge.player_reference_window import ReferenceWindow,ToolPage
-from rouge.player_compact import CompactAssistant
+from rouge.ui.node_statistics_source import NodeStatisticsSource
+from rouge.ui.public_node_statistics_view import StatisticsPanel
+from rouge.ui.public_archive_view import ArchivePanel
+from rouge.ui.player_reference_window import ReferenceWindow,ToolPage
+from rouge.ui.player_compact import CompactAssistant
 from tests import test_node_card_source_review as samples
 
 
@@ -56,7 +56,7 @@ class StatisticsReaderTests(unittest.TestCase):
             self.p.accept_data({'data':deepcopy(self.source.data)});rebuilt.assert_not_called()
         self.assertFalse(self.p.busy);self.assertTrue(self.p.refresh_button.isEnabled());self.assertNotIn('正在',self.p.status.text());self.assertEqual(self.p.table.currentRow(),1)
     def test_unavailable_source_has_no_stale_table_and_does_not_fetch(self):
-        with patch('rouge.public_node_statistics.load',side_effect=ValueError('isolated unavailable source')):
+        with patch('rouge.data_ref.public_node_statistics.load',side_effect=ValueError('isolated unavailable source')):
             empty=NodeStatisticsSource(Path(self.temp.name)/'empty.json')
         p=StatisticsPanel(empty.cache,source=empty);self.addCleanup(p.close);self.assertEqual(p.table.rowCount(),0);self.assertIn('暂无公开统计',p.status.text());self.assertFalse(p.busy)
 
@@ -68,7 +68,7 @@ class ArchiveResizeTests(unittest.TestCase):
         with TemporaryDirectory()as folder:
             p=ArchivePanel(Path(folder)/'absent-public-cache.json');self.addCleanup(p.close);p.resize(1100,600);p.show();p.pools.setCurrentRow(0)
             rows=[{'id':'public-layout-example','name':'效果说明示例','rate':None,'count':None,'total':None,'effect':'这段说明用于验证改变窗口宽度后仍可逐行阅读。'*5,'icon':None}]
-            with patch('rouge.public_archive_view.model.members',return_value=rows):p.render_members()
+            with patch('rouge.ui.public_archive_view.model.members',return_value=rows):p.render_members()
             self.qt.processEvents();QTest.qWait(60);wide=p.members.rowHeight(0);p.resize(550,600);self.qt.processEvents();QTest.qWait(60);narrow=p.members.rowHeight(0)
             self.assertGreater(narrow,wide);self.assertEqual(p.members.item(0,3).text(),rows[0]['effect']);p.resize(1100,600);self.qt.processEvents();QTest.qWait(60);self.assertEqual(p.members.rowHeight(0),wide)
 
@@ -77,7 +77,7 @@ class HoverSourceRouteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.qt=QApplication.instance()or QApplication([])
     def test_accepted_owned_card_opens_exact_archive_pool_through_current_route(self):
-        from rouge.player_game_hover import GameHover
+        from rouge.ui.player_game_hover import GameHover
         class Card(QWidget):
             poolRequested=Signal(str,str)
             def __init__(self,parent):super().__init__(parent);self.notice=QLabel(self)
@@ -90,6 +90,6 @@ class HoverSourceRouteTests(unittest.TestCase):
         owner=SimpleNamespace(closing=False,run=SimpleNamespace(recognition_context=lambda:{'run_id':'isolated'}),inventory_panel=inventory)
         hover=GameHover(c,owner);hover.timer.stop();self.addCleanup(hover.close)
         request={'serial':hover.serial,'run_id':'isolated','captured_at':time.time(),'key':(101,102),'target':{},'physical_client':snapshot['physical_client'],'cursor':snapshot['cursor']}
-        with patch('rouge.expansion_reference.packet',return_value={'current':{'details':{'items':{'example':{'name':'藏品示例','iconId':None}}}}}),patch('rouge.player_item_hover.ItemHoverCard',Card):
+        with patch('rouge.data_ref.expansion_reference.packet',return_value={'current':{'details':{'items':{'example':{'name':'藏品示例','iconId':None}}}}}),patch('rouge.ui.player_item_hover.ItemHoverCard',Card):
             hover.accept({'request':request,'item':{'id':'example','confirmed':True}})
         self.assertTrue(hover.last_report['accepted']);hover.card.poolRequested.emit('dlc1','pool-a');c.open_archive_pool.assert_called_once_with('dlc1','pool-a')

@@ -2,8 +2,8 @@
 import json,sys,time
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root))
-from rouge.catalog import catalog,stage_previews
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import catalog,stage_previews
+from rouge.engine.damage import calculate_damage
 count=0
 for op,p in catalog()['operators'].items():
     for number in range(1,len(p['skills'])+1):

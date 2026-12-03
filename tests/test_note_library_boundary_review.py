@@ -3,7 +3,7 @@ import unittest
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.player_note_library import NoteLibraryPanel
+from rouge.ui.player_note_library import NoteLibraryPanel
 
 
 class NoteLibraryBoundaryTests(unittest.TestCase):

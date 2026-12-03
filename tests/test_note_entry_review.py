@@ -6,9 +6,9 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge.player_inline_notes import InlineNotesPanel
-from rouge.player_notes import NotesDialog
-from rouge.run_state import RunState
+from rouge.ui.player_inline_notes import InlineNotesPanel
+from rouge.ui.player_notes import NotesDialog
+from rouge.storage.run_state import RunState
 from tests.test_inline_notebook_review import rows
 
 
@@ -27,7 +27,7 @@ class NoteEntryTests(unittest.TestCase):
             original(panel)
             states.append(panel.inline_ready)
 
-        with TemporaryDirectory() as folder, patch('rouge.player_note_selector.catalogue_snapshot', return_value={'rows': rows(), 'unavailable': []}):
+        with TemporaryDirectory() as folder, patch('rouge.ui.player_note_selector.catalogue_snapshot', return_value={'rows': rows(), 'unavailable': []}):
             editor = NotesDialog(Path(folder) / 'notes')
             self.addCleanup(editor.deleteLater)
             with patch.object(InlineNotesPanel, 'compact_controls', construct):
@@ -42,7 +42,7 @@ class NoteEntryTests(unittest.TestCase):
             panel.close()
 
     def test_timer_refreshes_only_visible_notebook(self):
-        with TemporaryDirectory() as folder, patch('rouge.player_note_selector.catalogue_snapshot', return_value={'rows': rows(), 'unavailable': []}):
+        with TemporaryDirectory() as folder, patch('rouge.ui.player_note_selector.catalogue_snapshot', return_value={'rows': rows(), 'unavailable': []}):
             editor = NotesDialog(Path(folder) / 'notes')
             panel = InlineNotesPanel(RunState(Path(folder) / 'run.json'), editor)
             self.addCleanup(panel.deleteLater)

@@ -1,8 +1,9 @@
 """Offline worksheets reuse the same inputs and predictions they expose."""
+from rouge.engine import panel_calculation
 from copy import deepcopy
 from unittest.mock import patch
 import unittest
-from rouge import calibration as c
+from rouge.engine import calibration as c
 
 
 class CalibrationConsumerReviewTests(unittest.TestCase):
@@ -10,7 +11,7 @@ class CalibrationConsumerReviewTests(unittest.TestCase):
         source = {'operator': 'mechanist', 'skill': 3, 'enemy_defense': 100,
                   'relic_ids': ['rogue_6_relic_legacy_16']}
         before = deepcopy(source)
-        from rouge import damage
+        from rouge.engine import damage
         with patch.object(damage, '_prepare_damage', wraps=damage._prepare_damage) as prepare, \
                 patch.object(c, '_prepare_damage', prepare):
             result = c.packet_worksheet(source)
@@ -23,7 +24,7 @@ class CalibrationConsumerReviewTests(unittest.TestCase):
                 'panel': '培养与模组', 'values': {'attack': 573},
                 'source': 'fixed public calculation', 'evidence_kind': 'formula_reference'}
         before = deepcopy(case)
-        with patch.object(c, 'panel_layers', wraps=c.panel_layers) as predict:
+        with patch.object(panel_calculation, 'panel_layers', wraps=panel_calculation.panel_layers) as predict:
             result = c.calibration_worksheets([case])
         self.assertEqual(predict.call_count, 1)
         self.assertEqual(case, before)

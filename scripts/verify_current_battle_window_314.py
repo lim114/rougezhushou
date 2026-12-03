@@ -38,7 +38,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_battle_reference as model
+        from rouge import app as app_module; from rouge.data_ref import current_battle_reference as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge314-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)
@@ -131,7 +131,7 @@ def main():
                                 refreshes.append({'reader_index':index,'before':prior,'after':reading(widget),'keys':keys,'owned_dialog_size':[dialog.width(),dialog.height()]})
                         dialog.close();panel=main_panel;gui.processEvents()
                     # Corrupt an actual temporary public source copy, never the project source or private state.
-                    from rouge.current_battle_view import CurrentBattlePanel
+                    from rouge.ui.current_battle_view import CurrentBattlePanel
                     panel=CurrentBattlePanel('ro6_b_7');panel.resize(950,600);panel.show();gui.processEvents()
                     clone=temporary/'public-clone';manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
                     for name in(model.MANIFEST,*manifest['files']):

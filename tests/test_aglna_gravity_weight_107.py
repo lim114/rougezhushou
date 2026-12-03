@@ -7,12 +7,12 @@ from copy import deepcopy
 import math
 import unittest
 
-from rouge.battle_preview import enemy_preview
-from rouge.catalog import catalog, stage_previews
-from rouge.damage import _prepare_damage, calculate_damage
-from rouge.estimate import format_estimate
-from rouge.operator_engine import Combat
-from rouge.reporting import format_report
+from rouge.engine.battle_preview import enemy_preview
+from rouge.data_ref.catalog import catalog, stage_previews
+from rouge.engine.damage import _prepare_damage, calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.operator_engine import Combat
+from rouge.engine.reporting import format_report
 
 OP = 'char_1015_aglna2'
 GRAVITY = 'rogue_6_relic_legacy_56'

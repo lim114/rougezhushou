@@ -1,6 +1,6 @@
 """Independent worked values through the public calculation seam."""
 import unittest
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 class RunModifierTests(unittest.TestCase):
     def test_squad_buff_applies_to_independent_token_stats_and_output(self):

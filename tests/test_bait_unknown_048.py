@@ -1,6 +1,6 @@
 import unittest
-from rouge.damage import calculate_damage
-from rouge.reporting import format_report
+from rouge.engine.damage import calculate_damage
+from rouge.engine.reporting import format_report
 
 OP='char_1042_phatm2'
 

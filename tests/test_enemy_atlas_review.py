@@ -4,9 +4,9 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
-from rouge import current_battle_reference as model
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge.player_catalog_grid import CatalogGrid
+from rouge.data_ref import current_battle_reference as model
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.ui.player_catalog_grid import CatalogGrid
 
 
 class EnemyAtlasReviewTests(unittest.TestCase):
@@ -33,7 +33,7 @@ class EnemyAtlasReviewTests(unittest.TestCase):
             if p.enemy_grid.count():
                 p.enemy_grid.setCurrentRow(0);key=self.keys(p)[0]
                 self.assertEqual(p.enemy_combo.currentData(),key)
-                from rouge.reference_copy import mechanism_copy
+                from rouge.ui.reference_copy import mechanism_copy
                 full=model.enemy_text(next(e for e in p.result['enemies']if e['key']==key))
                 self.assertEqual(p.enemy_player.toPlainText(),mechanism_copy(full,model.NOTICE,extra_detail_headings=('【适用提醒】',))[0])
                 p.details_toggle.setChecked(True);self.assertEqual(p.enemy_player.toPlainText(),full);p.details_toggle.setChecked(False)

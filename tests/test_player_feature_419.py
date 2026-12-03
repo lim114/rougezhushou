@@ -3,10 +3,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.player_note_selector import catalogue_snapshot,SceneNoteSelector
-from rouge.player_reference_notes import reference_target
-from rouge.player_notes import NoteStore,content_key
-from rouge.player_recent_notes import RecentNotesPanel
+from rouge.ui.player_note_selector import catalogue_snapshot,SceneNoteSelector
+from rouge.data_ref.note_targets import reference_target
+from rouge.storage.note_store import NoteStore,content_key
+from rouge.ui.player_recent_notes import RecentNotesPanel
 class SelectorTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.gui=QApplication.instance()or QApplication([]);cls.rows=catalogue_snapshot()['rows']
@@ -17,7 +17,7 @@ class SelectorTests(unittest.TestCase):
  def test_filter_is_intersection_and_unknown_not_every_floor(self):
   rows=[{'floors':['floor1'],'nodes':['作战']},{'floors':['unknown'],'nodes':['作战']},{'floors':['floor1'],'nodes':['不期而遇']}]
   for i,row in enumerate(rows):row.update(label=str(i),context={'kind':'reference-stage','title':str(i),'variant_id':'["test-source","'+str(i)+'"]'})
-  with patch('rouge.player_note_selector.catalogue_snapshot',return_value={'rows':rows,'unavailable':[]}):widget=SceneNoteSelector()
+  with patch('rouge.ui.player_note_selector.catalogue_snapshot',return_value={'rows':rows,'unavailable':[]}):widget=SceneNoteSelector()
   self.addCleanup(widget.close)
   widget.floor.setCurrentIndex(widget.floor.findData('floor1'));widget.node.setCurrentIndex(widget.node.findData('作战'))
   self.assertEqual([widget.scene.itemData(i)for i in range(1,widget.scene.count())],[rows[0]['context']])
@@ -31,7 +31,7 @@ class SelectorTests(unittest.TestCase):
     panel.refresh();self.assertEqual(panel.context,target)
    finally:panel.close()
  def test_selection_preserved_and_source_loss_clears_picker(self):
-  with patch('rouge.player_note_selector.catalogue_snapshot',return_value={'rows':self.rows[:3],'unavailable':[]}):
+  with patch('rouge.ui.player_note_selector.catalogue_snapshot',return_value={'rows':self.rows[:3],'unavailable':[]}):
    widget=SceneNoteSelector();widget.scene.setCurrentIndex(1);old=widget.scene.currentData();widget.reload();self.assertEqual(widget.scene.currentData(),old)
-  with patch('rouge.player_note_selector.catalogue_snapshot',return_value={'rows':[],'unavailable':['固定资料']}):widget.reload();self.assertEqual(widget.scene.count(),0);self.assertIsNone(widget.scene.currentData())
+  with patch('rouge.ui.player_note_selector.catalogue_snapshot',return_value={'rows':[],'unavailable':['固定资料']}):widget.reload();self.assertEqual(widget.scene.count(),0);self.assertIsNone(widget.scene.currentData())
   widget.close()

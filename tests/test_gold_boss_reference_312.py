@@ -1,4 +1,5 @@
 """Exact identity, complete source, version and unknown-state contracts."""
+from rouge.data_ref import battle_data as battle_data_module
 from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
@@ -10,7 +11,8 @@ import json
 import shutil
 import unittest
 
-from rouge import gold_boss_reference as model, battle_preview, enemy_skills
+from rouge.data_ref import gold_boss_reference as model, enemy_skills
+from rouge.engine import battle_preview
 from scripts import build_gold_boss_reference_312 as builder
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -156,7 +158,7 @@ class GoldBossReference312Tests(unittest.TestCase):
             self.assertEqual(model.reference_text(original), model.UNAVAILABLE)
 
     def test_whole_current_stage_source_definition_and_binding_drift_rejects(self):
-        original_battle = deepcopy(battle_preview.battle_data())
+        original_battle = deepcopy(battle_data_module.battle_data())
         original_skills = deepcopy(enemy_skills.skill_data())
         for kind in ('stage', 'binding', 'definition', 'source'):
             battle, skills = deepcopy(original_battle), deepcopy(original_skills)
@@ -168,7 +170,7 @@ class GoldBossReference312Tests(unittest.TestCase):
                 skills['definitions'][KEYS[2][1]]['0']['talentBlackboard'].clear()
             else:
                 battle['source']['unexpected'] = True
-            with patch.object(battle_preview, 'battle_data', return_value=battle), patch.object(enemy_skills, 'skill_data', return_value=skills):
+            with patch.object(battle_data_module, 'battle_data', return_value=battle), patch.object(enemy_skills, 'skill_data', return_value=skills):
                 self.assertFalse(self.result()['source_valid'], kind)
 
     @source_validation()

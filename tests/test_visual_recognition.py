@@ -1,7 +1,7 @@
 """Image-only experimental path, including honest unsupported fields."""
 import unittest
 import numpy as np
-from rouge.visual_recognition import VisualReader
+from rouge.vision.visual_recognition import VisualReader
 from tests.test_adaptive_recognition import sample,relocated
 
 class VisualRecognitionTests(unittest.TestCase):

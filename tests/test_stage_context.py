@@ -8,11 +8,11 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication,QComboBox
-from rouge import node_catalog
-from rouge.battle_preview import battle_data
-from rouge.node_catalog_view import NodeCatalogPanel
-from rouge.stage_context import context_data,stage_context,stage_context_text
-from rouge.view_catalog import stage_groups,add_groups,view_catalog
+from rouge.data_ref import node_catalog
+from rouge.data_ref.battle_data import battle_data
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref.stage_context import context_data,stage_context,stage_context_text
+from rouge.ui.view_catalog import stage_groups,add_groups,view_catalog
 from scripts.build_stage_context_reference import build
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -108,7 +108,7 @@ class StageEntryContextViewTests(unittest.TestCase):
 
     def test_uncovered_classification_is_preserved_in_original_unknown_group(self):
         data=copy.deepcopy(context_data());data['stages'].pop('ro6_t_8_c')
-        with patch('rouge.view_catalog.context_data',return_value=data):groups=stage_groups(battle_data()['stages'])
+        with patch('rouge.ui.view_catalog.context_data',return_value=data):groups=stage_groups(battle_data()['stages'])
         identities=[sid for _,items in groups for _,sid,_ in items]
         self.assertEqual(len(identities),105);self.assertEqual(set(identities),set(battle_data()['stages']))
         fallback=next(items for heading,items in groups if heading=='事件/特殊（层数未确认）')

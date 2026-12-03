@@ -2,7 +2,7 @@ from rouge.data_ref.knowledge_store import source_validation
 import copy
 import unittest
 from unittest.mock import patch
-from rouge import current_sun_boss as model
+from rouge.data_ref import current_sun_boss as model
 
 
 class CurrentSunBoss368Tests(unittest.TestCase):
@@ -86,7 +86,7 @@ class CurrentSunBoss368Tests(unittest.TestCase):
         self.assertEqual(model.cards(result, '999'), [])
 
     def test_fixed_map_link_rechecks_complete_geometry_without_second_phase_projection(self):
-        from rouge import current_map_position as maps
+        from rouge.data_ref import current_map_position as maps
         result = self.refs['ro6_b_7']; geometry = result['data']['originals']['levels'][result['level_key']]
         fixed = {'stage_id': 'ro6_b_7', 'current_level_key': result['level_key'], 'source_identity': 'test_map',
                  'complete_current_geometry': {'mapData': copy.deepcopy(geometry['mapData'])}}

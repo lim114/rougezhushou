@@ -1,7 +1,8 @@
 import unittest
 from unittest.mock import patch
-from rouge import technology, technology_state
-from rouge.technology_state import TechnologyState
+from rouge.data_ref import technology
+from rouge.storage import technology_state
+from rouge.storage.technology_state import TechnologyState
 
 
 class TechnologySnapshotTests(unittest.TestCase):

@@ -6,10 +6,10 @@ import unittest
 from urllib.parse import parse_qs,urlparse
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout,QLineEdit
-from rouge import current_battle_reference as model
-from rouge.tomimi_reference import target,stage_links
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge.player_reference_window import ToolPage,ReferenceWindow
+from rouge.data_ref import current_battle_reference as model
+from rouge.data_ref.tomimi_reference import target,stage_links
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.ui.player_reference_window import ToolPage,ReferenceWindow
 
 
 class PublicLinkTests(unittest.TestCase):
@@ -65,7 +65,7 @@ class BrowserNavigationTests(unittest.TestCase):
     def setUp(self):
         self.owner=QWidget();self.owner.reference_window=self.host=ReferenceWindow(self.owner);self.owner.present=self.host.present
         self.addCleanup(self.owner.close);self.addCleanup(self.host.close)
-        self.fake=patch('rouge.tomimi_view.TomimiPanel',FakeBrowser);self.fake.start();self.addCleanup(self.fake.stop)
+        self.fake=patch('rouge.ui.tomimi_view.TomimiPanel',FakeBrowser);self.fake.start();self.addCleanup(self.fake.stop)
         self.parent=CurrentBattlePanel('ro6_n_1_2');self.root=ToolPage('公开关卡',self.parent,self.owner);self.root.panel=self.parent;self.root.prepare=self.parent.refresh_reference;self.host.present(self.root)
 
     def test_same_host_back_reopen_and_refresh_preserve_web_state(self):
@@ -76,14 +76,14 @@ class BrowserNavigationTests(unittest.TestCase):
 
     def test_missing_parent_source_removes_visible_dependent_page(self):
         self.parent.open_tomimi();page=self.host.pages.currentWidget()
-        with patch('rouge.current_battle_reference.stage_reference',return_value=None):self.assertFalse(self.host.present(page))
+        with patch('rouge.data_ref.current_battle_reference.stage_reference',return_value=None):self.assertFalse(self.host.present(page))
         self.qt.processEvents();self.assertNotIn(page,self.host.history);self.assertIs(self.host.pages.currentWidget(),self.root);self.assertIsNone(self.parent.result)
 
     def test_unsupported_dlc_does_not_open_another_map(self):
         self.host.present(self.root);self.parent.stage_id='ro6_n_3_1_dlc1';self.assertTrue(self.parent.refresh_reference());self.assertFalse(self.parent.tomimi_button.isVisible());self.assertFalse(self.parent.open_tomimi());self.assertIs(self.host.pages.currentWidget(),self.root)
 
     def test_standalone_close_clears_once_and_reopening_uses_new_reader(self):
-        from rouge.tomimi_view import TomimiDialog
+        from rouge.ui.tomimi_view import TomimiDialog
         dialog=TomimiDialog(target(self.parent.result));dialog.show();self.qt.processEvents()
         with patch.object(dialog.panel,'clear_reference',wraps=dialog.panel.clear_reference)as clear:
             dialog.close();self.assertEqual(clear.call_count,1)

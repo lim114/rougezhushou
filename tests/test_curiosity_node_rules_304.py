@@ -22,7 +22,7 @@ def load_subject():
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         return module
-    return importlib.import_module('rouge.curiosity_node_rules')
+    return importlib.import_module('rouge.data_ref.curiosity_node_rules')
 
 
 class CuriosityNodeRulesTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class CuriosityNodeRulesTests(unittest.TestCase):
         if cls.subject is None: cls.subject = load_subject()
 
     def setUp(self):
-        from rouge import node_catalog
+        from rouge.data_ref import node_catalog
         self.catalog = node_catalog
         self.catalog._data.cache_clear()
         self.addCleanup(self.catalog._data.cache_clear)

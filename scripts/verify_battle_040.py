@@ -3,10 +3,11 @@ import hashlib,json,sys,time,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
-from rouge.damage import calculate_damage
-from rouge.battle_preview import battle_data,spawn_rows,enemy_preview
-from rouge.relics import mechanics
-from rouge.offline_scope import scope_counts
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import spawn_rows,enemy_preview
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import scope_counts
 
 def digest(name):return hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
 
@@ -28,7 +29,7 @@ def main():
     main=branch=0;environments=0;pending=0;main_instances=branch_instances=extra_routes=0
     for sid,s in data['stages'].items():
         # Independent read-back checks source sequences, not just aggregate counts.
-        name=__import__('rouge.catalog',fromlist=['catalog']).catalog()['stages'][sid]['levelId'].lower()+'.json'
+        name=__import__('rouge.data_ref.catalog',fromlist=['catalog']).catalog()['stages'][sid]['levelId'].lower()+'.json'
         path=ROOT/'.cache/game-data/levels'/name
         assert hashlib.sha256(path.read_bytes()).hexdigest()==s['level_source']['sha256']
         raw=json.loads(path.read_text(encoding='utf-8'))

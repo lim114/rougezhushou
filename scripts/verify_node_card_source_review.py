@@ -6,7 +6,7 @@ from unittest.mock import patch
 import argparse,json,sys,os
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 def example(trader):
@@ -22,7 +22,7 @@ if __name__=='__main__':
     def check(section,window,gui,require):
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
-        from rouge.player_map_acceptance import fixtures
+        from tests.acceptance.player_map_acceptance import fixtures
         original(section,window,gui,require)
         before=deepcopy(window.run.state);source=window.node_statistics_source();old_data=deepcopy(source.data)
         bar=window.compact_window

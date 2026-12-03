@@ -13,8 +13,8 @@ CANONICAL='scripts/verify_current_sun_boss_window_368.py'
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_sun_boss as model,current_battle_reference as battle,current_map_position as maps,current_terrain as terrain,expansion_reference as version
-    from rouge import current_stage_directory as directory,current_reward_reference as rewards,current_settlement_modes_reference as settlement,boss_map_markers as boss_symbols,current_map_markers as symbols
+    from rouge.data_ref import current_sun_boss as model,current_battle_reference as battle,current_map_position as maps,current_terrain as terrain,expansion_reference as version
+    from rouge.data_ref import current_stage_directory as directory,current_reward_reference as rewards,current_settlement_modes_reference as settlement,boss_map_markers as boss_symbols,current_map_markers as symbols
     for provider in(model,battle,maps,terrain,version,directory,rewards,settlement,settlement.prior,boss_symbols,symbols):
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
     for name in('research/p3-expansion-313/map-images.json','research/p3-current-battle-314/enemy-images.json'):
@@ -48,8 +48,8 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_sun_boss as model,current_battle_reference as battle,current_map_position as maps
-        from rouge.current_sun_boss_view import CurrentSunBossDialog
+        from rouge import app as app_module; from rouge.data_ref import current_sun_boss as model,current_battle_reference as battle,current_map_position as maps
+        from rouge.ui.current_sun_boss_view import CurrentSunBossDialog
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge368-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

@@ -5,7 +5,7 @@ from hashlib import sha256
 import argparse,json,sys,os
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--receipt',type=Path,required=True);args=parser.parse_args()
@@ -13,8 +13,8 @@ if __name__=='__main__':
     def check(section,window,gui,require):
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
-        from rouge.player_map_acceptance import fixtures
-        from rouge.player_map_hover import NodeEntryButton
+        from tests.acceptance.player_map_acceptance import fixtures
+        from rouge.ui.player_map_hover import NodeEntryButton
         import win32gui,win32process
         original(section,window,gui,require)
         before=deepcopy(window.run.state)

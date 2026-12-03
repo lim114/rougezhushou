@@ -1,10 +1,10 @@
 """Observation comparison is never a transaction or a shop-identity inference."""
 from copy import deepcopy
 import unittest
-from rouge.player_shop_memory import recorded_shops,compare_shops,comparison_text
+from rouge.storage.shop_memory import recorded_shops,compare_shops,comparison_text
 
 def observations():
-    from rouge.player_shop_hover import ShopNameReader
+    from rouge.vision.player_shop_hover import ShopNameReader
     from tests.test_player_feature_417 import shop_fixture
     import numpy as np
     reader=ShopNameReader(lambda *a,**k:(shop_fixture(),None))

@@ -4,8 +4,8 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import node_catalog as catalog, ritual_weakening as model
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import node_catalog as catalog, ritual_weakening as model
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 
 EVENT='community_group_032'
 EXPECTED=((2,0,1),(2,1,1),(3,0,3),(3,1,3),(4,0,2),(4,1,2))

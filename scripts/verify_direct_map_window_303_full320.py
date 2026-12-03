@@ -157,8 +157,8 @@ def main():
         from PySide6.QtTest import QTest
         import win32gui,win32process
         from rouge import app as app_module
-        from rouge.battle_preview import battle_data
-        from rouge.branch_choice import OVERVIEW
+        from rouge.data_ref.battle_data import battle_data
+        from rouge.ui.branch_choice import OVERVIEW
         gui=QApplication([]);qpa=gui.platformName()
         require(qpa=='windows','actual_native_windows_QPA')
         class PublicWindow(app_module.MainWindow):

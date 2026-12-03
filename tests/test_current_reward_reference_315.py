@@ -5,7 +5,7 @@ from hashlib import sha256
 from copy import deepcopy
 from unittest.mock import patch
 import json,shutil,unittest
-from rouge import current_reward_reference as model
+from rouge.data_ref import current_reward_reference as model
 from scripts.build_current_reward_reference_315 import build
 ROOT=Path(__file__).resolve().parents[1]
 

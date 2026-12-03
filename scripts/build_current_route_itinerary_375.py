@@ -6,7 +6,7 @@ import json,argparse,sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT));PACK='research/p3-current-route-itinerary-375'
 def encoded(v):return(json.dumps(v,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode('utf8')
 def build(root=ROOT):
-    from rouge import current_battle_reference as battle
+    from rouge.data_ref import current_battle_reference as battle
     current=battle.packet()
     if current is None:raise ValueError('Original current source chain required')
     stages={};counts=Counter();types=Counter()

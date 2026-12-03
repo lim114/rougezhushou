@@ -3,7 +3,7 @@ import hashlib,json,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.battle_preview import battle_data
+from rouge.data_ref.battle_data import battle_data
 FIELDS=('skills','spData','talentBlackboard')
 
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()

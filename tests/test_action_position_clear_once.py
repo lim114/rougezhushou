@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge.current_action_positions_view import CurrentActionPositionsPanel
-from rouge import current_action_positions as model
+from rouge.ui.current_action_positions_view import CurrentActionPositionsPanel
+from rouge.data_ref import current_action_positions as model
 
 
 class ActionPositionClearOnceTests(unittest.TestCase):

@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 import unittest
-from rouge import current_enemy_spawns_view as view
+from rouge.ui import current_enemy_spawns_view as view
 
 
 class EnemyActionBoundaryTests(unittest.TestCase):

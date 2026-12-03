@@ -1,6 +1,6 @@
 import unittest,tempfile
 from pathlib import Path
-from rouge.run_state import RunState
+from rouge.storage.run_state import RunState
 
 class DifficultyRelicTests(unittest.TestCase):
     def test_missing_grade_and_cross_family_artwork_remain_unconfirmed(self):

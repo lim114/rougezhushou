@@ -1,7 +1,7 @@
 import unittest,json
 from copy import deepcopy
 from unittest.mock import patch
-from rouge import public_node_statistics as m
+from rouge.data_ref import public_node_statistics as m
 class Statistics(unittest.TestCase):
  def test_real_aggregate_reconciles(self):
   d=m.load();self.assertEqual(sum(n for k,f in d['counts'].items()if k!='start'for b in f.values()for n in b.values()),d['metadata']['sampleCount'])

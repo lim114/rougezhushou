@@ -19,8 +19,8 @@ def main():
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from rouge import app as app_module
-    from rouge import map_view as map_module
-    from rouge.offline_tools_view import PRODUCT_QUERIES, QUERIES, public_payload, run_offline_query
+    from rouge.ui import map_view as map_module
+    from rouge.ui.offline_tools_view import PRODUCT_QUERIES, QUERIES, public_payload, run_offline_query
     from tests.test_route_information_scope import (
         PublicInformationWindow, public_information_graph, REMOVED_TABS,
         REMOVED_ATTRIBUTES, REMOVED_COMMANDS,

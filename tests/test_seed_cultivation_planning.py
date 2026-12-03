@@ -5,8 +5,8 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import seed_cultivation_planning as seeds, node_catalog
-from rouge.seed_cultivation_view import SeedCultivationPanel
+from rouge.data_ref import seed_cultivation_planning as seeds, node_catalog
+from rouge.ui.seed_cultivation_view import SeedCultivationPanel
 
 
 class SeedTests(unittest.TestCase):
@@ -214,7 +214,7 @@ class SeedEntryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.qt=QApplication.instance() or QApplication([])
     def test_secret_merchant_entry_preserves_cross_exploration_declarations(self):
-        from rouge.node_catalog_view import NodeCatalogPanel
+        from rouge.ui.node_catalog_view import NodeCatalogPanel
         panel=NodeCatalogPanel();panel.show()
         index=next(i for i,e in enumerate(panel.entries) if e['kind']=='function' and e['record']['node_type']=='秘境行商')
         panel.list.setCurrentRow(index);panel.seed_button.click();self.qt.processEvents()

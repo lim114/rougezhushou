@@ -5,8 +5,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge import current_battle_reference as model
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.data_ref import current_battle_reference as model
 
 class MechanismFocusReview(unittest.TestCase):
  @classmethod
@@ -29,7 +29,7 @@ class MechanismFocusReview(unittest.TestCase):
   with patch.object(model,'stage_reference',return_value=None):self.assertFalse(p.refresh_reference());self.assertEqual(p.quick_table.model().rowCount(),0)
   self.assertTrue(p.refresh_reference());self.assertIsNone(p.enemy_key);self.assertTrue(all(p.quick_table.isColumnHidden(i)for i in range(1,5)))
  def test_actual_default_mechanism_column_is_readable_at_narrow_and_wide_sizes(self):
-  from rouge.player_map_reader import make_reader
+  from rouge.ui.player_map_reader import make_reader
   owner=QWidget();self.addCleanup(owner.close);d=make_reader('battle',{'id':'ro6_n_2_6','title':'公开资料'},owner);d.show();self.addCleanup(d.close);p=d.panel
   for w,h in((640,650),(920,720),(1250,720),(640,650)):
    d.resize(w,h);QTest.qWait(80);self.qt.processEvents();p.overview_scroll.ensureWidgetVisible(p.quick_table);self.qt.processEvents();self.assertEqual((d.width(),d.height()),(w,h));self.assertEqual(p.overview_scroll.horizontalScrollBar().maximum(),0);self.assertGreaterEqual(p.quick_table.columnWidth(6),240)

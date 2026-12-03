@@ -78,7 +78,7 @@ def build(source_root=ROOT,artifact_root=ROOT):
         html[name]=text;downloads[name]=download
     documented,section,overview,spans=extract(html['database'],html['main'],snapshot)
     rows=model.source_rows(snapshot,documented)
-    from rouge import current_vine_events as vine,current_resting as resting
+    from rouge.data_ref import current_vine_events as vine,current_resting as resting
     providers={'vine':vine,'resting':resting};links={};details=snapshot['details']
     for key,(provider,category,identity,type_id)in model.LINKS.items():
         module=providers[provider];p=module.packet();target=module.locate(category,identity)

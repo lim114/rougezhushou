@@ -5,10 +5,10 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge.animation_reference import choices, descriptor, references, static_bindings, three_part_profile
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.timing import AttackTimeline
+from rouge.data_ref.animation_reference import choices, descriptor, references, static_bindings, three_part_profile
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.timing import AttackTimeline
 
 
 class ThreePartStaticCurrentTests(unittest.TestCase):
@@ -151,7 +151,7 @@ class ThreePartStaticCurrentTests(unittest.TestCase):
         empty=copy.deepcopy(static_bindings());empty['operators']={}
         for scenario in ({'operator':'kaltsit','skill':1},{'operator':'silverash','skill':3}):
             normal=calculate_damage(scenario)
-            with patch('rouge.animation_reference.static_bindings',return_value=empty):
+            with patch('rouge.data_ref.animation_reference.static_bindings',return_value=empty):
                 self.assertEqual(normal,calculate_damage(scenario))
             self.assertTrue(all('three_part_reference' not in s for s in normal['timing'].get('streams',[])))
 
@@ -161,12 +161,12 @@ class ThreePartStaticCurrentTests(unittest.TestCase):
             changed=copy.deepcopy(references())
             begin=next(r for r in changed['operators']['kaltsit']['records'] if r['animation']=='Attack_Begin' and r['orientation']=='Front')
             (begin['source'] if field=='sha256' else begin['duration'])[field]=value
-            with patch('rouge.animation_reference.references',return_value=changed):
+            with patch('rouge.data_ref.animation_reference.references',return_value=changed):
                 self.assertNotIn(record['id'],[r['id'] for r in choices('kaltsit',1)])
                 with self.assertRaises(ValueError):descriptor('kaltsit',1,{'animation_reference':record['id']})
         changed=copy.deepcopy(static_bindings())
         next(r for r in changed['operators']['kaltsit']['1']['records'] if r['reference_id']==record['id'])['three_part_reference']['begin']['native_loop']=True
-        with patch('rouge.animation_reference.static_bindings',return_value=changed):
+        with patch('rouge.data_ref.animation_reference.static_bindings',return_value=changed):
             self.assertNotIn(record['id'],[r['id'] for r in choices('kaltsit',1)])
 
     def test_wrong_scope_cannot_reuse_a_three_part_proof(self):

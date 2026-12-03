@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
 
-from rouge import supplemental_cost as subject
+from rouge.engine import supplemental_cost as subject
 
 
 class SupplementalCostReuseReviewTests(unittest.TestCase):

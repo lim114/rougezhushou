@@ -1,8 +1,8 @@
 import json,unittest
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.timing import AttackTimeline
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.timing import AttackTimeline
 
 def calc(op,n,mode='continuous',**extra):
     return calculate_damage({'operator':op,'skill':n,'base_attack':1000,'enemy_defense':0,

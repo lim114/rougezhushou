@@ -9,16 +9,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rouge.catalog import catalog, operator_profiles
-from rouge.damage import calculate_damage
-from rouge.record_flags import (record_flag, active_record, metadata_mask,
+from rouge.data_ref.catalog import catalog, operator_profiles
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.record_flags import (record_flag, active_record, metadata_mask,
                                 projected_run_metadata, RECIPIENT_KEYS)
-from rouge.recipient_state import invalidate_recipient_absence
-from rouge.relic_counter_semantics import counter_resources, _verified_bindings
-from rouge.relics import mechanics
-from rouge.run_metadata_view import format_run_buff_status
-from rouge.run_state import RunState
-from rouge.training_view import (select_training_view, run_operator_metadata,
+from rouge.storage.recipient_state import invalidate_recipient_absence
+from rouge.data_ref.relic_counter_semantics import counter_resources, _verified_bindings
+from rouge.data_ref.relic_matching import mechanics
+from rouge.ui.run_metadata_view import format_run_buff_status
+from rouge.storage.run_state import RunState
+from rouge.ui.training_view import (select_training_view, run_operator_metadata,
                                  format_run_training_observation)
 
 

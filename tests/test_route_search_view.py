@@ -2,7 +2,7 @@ import json,time,unittest
 from copy import deepcopy
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QApplication
-from rouge.offline_tools_view import OfflineToolsPanel,public_payload,exploration_presets
+from rouge.ui.offline_tools_view import OfflineToolsPanel,public_payload,exploration_presets
 
 
 class RouteSearchViewTests(unittest.TestCase):

@@ -5,11 +5,11 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge.branch_reference import branch_reference,branch_reference_text,origin_data,_document
-from rouge.branch_reference_view import BranchReferencePanel
-from rouge.battle_preview import battle_data
-from rouge.battle_planning import branch_phase_catalog
-from rouge.battle_view import BattlePreviewPanel
+from rouge.engine.branch_reference import branch_reference,branch_reference_text,origin_data,_document
+from rouge.ui.branch_reference_view import BranchReferencePanel
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_planning import branch_phase_catalog
+from rouge.ui.battle_view import BattlePreviewPanel
 
 
 class BranchReferenceTests(unittest.TestCase):
@@ -60,7 +60,7 @@ class BranchReferenceTests(unittest.TestCase):
     def test_empty_phase_and_missing_source_never_create_actions_or_times(self):
         original=branch_phase_catalog('ro6_b_5','boss_trap');fake=deepcopy(original)
         fake['branches'][0]['phases'][0]['actions']=[]
-        with patch('rouge.branch_reference.branch_phase_catalog',return_value=fake):
+        with patch('rouge.engine.branch_reference.branch_phase_catalog',return_value=fake):
             result=branch_reference('ro6_b_5','boss_trap',1)
         row=result['rows'][0];self.assertEqual(row['origin_status'],'unknown');self.assertFalse(row['phases'][0]['actions'])
         self.assertIn('空配置阶段',branch_reference_text(result));self.assertIsNone(row['actual_global_seconds'])

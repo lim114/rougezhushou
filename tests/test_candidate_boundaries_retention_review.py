@@ -7,8 +7,8 @@ from unittest.mock import patch
 import json
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QPixmap
-from rouge import current_spawn_candidates as model
-from rouge.current_spawn_candidates_view import CurrentSpawnCandidatesPanel
+from rouge.data_ref import current_spawn_candidates as model
+from rouge.ui.current_spawn_candidates_view import CurrentSpawnCandidatesPanel
 
 
 class CandidateBoundaryRetentionTests(TestCase):

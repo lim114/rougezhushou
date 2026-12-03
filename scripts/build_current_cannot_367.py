@@ -15,8 +15,8 @@ def enc(x):
 def build(root, output):
     sys.path.insert(0, str(root))
     from scripts.build_boss_hunt_reference_311 import Document, Node, cls, visible, serial, descendants
-    from rouge import current_reward_reference as reward
-    spec = importlib.util.spec_from_file_location('rouge.current_cannot_reference', BASE / 'rouge/current_cannot_reference.py')
+    from rouge.data_ref import current_reward_reference as reward
+    spec = importlib.util.spec_from_file_location('rouge.data_ref.current_cannot_reference', BASE / 'rouge/current_cannot_reference.py')
     model = importlib.util.module_from_spec(spec); spec.loader.exec_module(model)
     p = reward.packet()
     if p is None:

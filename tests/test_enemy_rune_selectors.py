@@ -2,8 +2,8 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from rouge.catalog import stage_previews
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import stage_previews
+from rouge.engine.damage import calculate_damage
 
 
 def evaluate(stage, enemy, **extra):
@@ -45,7 +45,7 @@ class EnemyRuneSelectorTests(unittest.TestCase):
             rune = data['ro6_e_3_3']['runes'][1]
             selector = next(b for b in rune['blackboard'] if b['key'] == 'enemy')
             selector['valueStr'] = value
-            with patch('rouge.enemy_environment.stage_previews', return_value=data):
+            with patch('rouge.engine.enemy_environment.stage_previews', return_value=data):
                 r = evaluate('ro6_e_3_3', 'enemy_1108_uterer')['run_resolution']['enemy']
             self.assertEqual(r['stats']['atk'], 456)
             self.assertTrue(any('敌人选择器尚未覆盖' in text for text in r['pending']))

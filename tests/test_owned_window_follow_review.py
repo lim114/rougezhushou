@@ -4,8 +4,8 @@ from PySide6.QtCore import Qt,QPoint,QRect,QEvent
 from PySide6.QtWidgets import QApplication,QWidget,QDialog
 from PySide6.QtTest import QTest
 from shiboken6 import isValid
-from rouge.player_game_binding import GameWindowBinding,retained_window
-from rouge.player_compact import CompactAssistant
+from rouge.ui.player_game_binding import GameWindowBinding,retained_window
+from rouge.ui.player_compact import CompactAssistant
 
 class CloseWindow(QDialog):
  def __init__(self,parent):super().__init__(parent);self.keep=False;self.close_calls=0
@@ -73,11 +73,11 @@ class OwnedWindowFollowTests(unittest.TestCase):
  def test_unpinned_dropped_reader_does_not_keep_a_stale_suspend_tag(self):
   owner,c,b=self.make();d=self.child(c);d.setProperty('playerVisibility','hover');d.pinned=True;b.apply(self.snap());b.apply(None);d.pinned=False;b.apply(self.snap());self.assertFalse(d.isVisible());self.assertFalse(d.property('playerSuspended'))
  def test_real_recent_event_reader_survives_temporary_hide_but_not_ordinary_hide(self):
-  from rouge.player_recent_scene import RecentScenePanel
+  from rouge.ui.player_recent_scene import RecentScenePanel
   p=RecentScenePanel(SimpleNamespace(state={'id':'public-hide-case','last_node_content':{'kind':'event','title':'呼吸的红苔'}}));self.addCleanup(p.close);p.show();p.event_choices.setCurrentIndex(1);self.assertTrue(p.open_event());d=p.event_dialog;old=d.panel.result;p.setProperty('playerSuspended',True);p.hide();self.assertIs(d.panel.result,old);self.assertIs(p.event_dialog,d);p.setProperty('playerSuspended',False);p.show();p.hide();self.assertIsNone(d.panel.result);self.assertFalse(d.isVisible())
  def test_map_reference_check_keeps_temporary_hidden_source_but_clears_manual_close(self):
   from unittest.mock import Mock
-  from rouge.player_map import MapPanel
+  from rouge.ui.player_map import MapPanel
   d=QDialog();self.addCleanup(d.close);refresh=Mock(return_value=True);d.panel=SimpleNamespace(refresh_reference=refresh);d.setProperty('playerSuspended',True);owner=SimpleNamespace(reference_popup=d,reference_binding='public-source',reader_binding=lambda:'public-source',selected_reference=('fixed','event','public-event'),close_reference=Mock());MapPanel.check_reference(owner);owner.close_reference.assert_not_called();refresh.assert_called_once();d.setProperty('playerSuspended',False);MapPanel.check_reference(owner);owner.close_reference.assert_called_once()
  def test_game_move_while_unavailable_uses_last_applied_rect_without_old_frame_freshness(self):
   owner,c,b=self.make();d=self.child(c);b.apply(self.snap());d.move(200,200);b.apply(None);self.assertIsNone(b.snapshot);self.assertIsNotNone(b.previous);b.apply(self.snap(117,111));self.assertEqual(d.pos(),QPoint(217,211));self.assertTrue(d.isVisible())

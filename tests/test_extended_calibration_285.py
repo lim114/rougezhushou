@@ -23,7 +23,7 @@ SHU='char_2025_shu'
 
 def load_subjects():
     if DRAFT_ROOT is None:
-        return importlib.import_module('rouge.calibration'),importlib.import_module('rouge.offline_tools_view')
+        return importlib.import_module('rouge.engine.calibration'),importlib.import_module('rouge.ui.offline_tools_view')
     draft=Path(DRAFT_ROOT).resolve()
     if not all((draft/'rouge'/name).is_file() for name in ('calibration.py','offline_tools_view.py')):
         raise ValueError('Explicit draft overlay is incomplete.')

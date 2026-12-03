@@ -2,8 +2,9 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication,QListWidgetItem
 from PySide6.QtCore import Qt
-from rouge.player_resource_facts import inventory_summary
-from rouge.player_resource_history import ResourceHistoryPage,resource_rows
+from rouge.ui.player_resource_facts import inventory_summary
+from rouge.ui.player_resource_history import ResourceHistoryPage
+from rouge.data_ref.resource_history import resource_rows
 
 class ResourceEntryTests(unittest.TestCase):
     @classmethod
@@ -16,7 +17,7 @@ class ResourceEntryTests(unittest.TestCase):
                 return super().__getitem__(key)
         records=[Record(held=x)for x in (True,False,None)]
         for record in records:record.reads=0
-        from rouge.relic_quantities import KETTLE
+        from rouge.data_ref.relic_quantities import KETTLE
         state={'relics':{KETTLE:records[0],'b':records[1]},'tactical_tools':{'c':records[2]},
                'relic_count':1,'inventory_verified':True}
         result=inventory_summary(state)
@@ -24,10 +25,10 @@ class ResourceEntryTests(unittest.TestCase):
         self.assertEqual([r.reads for r in records],[1,1,1])
 
     def test_same_refresh_shares_quantity_and_summary_including_unknown(self):
-        from rouge import player_resource_facts as facts, player_overview as overview
-        from rouge.relic_quantities import KETTLE
+        from rouge.ui import player_resource_facts as facts, player_overview as overview
+        from rouge.data_ref.relic_quantities import KETTLE
         state = {'relics':{KETTLE:{}}, 'inventory_verified':True, 'relic_count':3}
-        with patch('rouge.relic_quantities.kettle_copies', side_effect=AssertionError('second quantity read')):
+        with patch('rouge.data_ref.relic_quantities.kettle_copies', side_effect=AssertionError('second quantity read')):
             unknown = inventory_summary(state, kettle_quantity=None)
             known = inventory_summary(state, kettle_quantity=3)
         self.assertFalse(unknown['complete'])

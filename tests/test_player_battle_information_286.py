@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 import unittest
 
-from rouge.battle_preview import battle_data,enemy_preview,enemy_text,spawn_rows,spawn_text
-from rouge.battle_reward_planning import stage_reward_sources,reward_source_text
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import enemy_preview,enemy_text,spawn_rows,spawn_text
+from rouge.data_ref.battle_reward_planning import stage_reward_sources,reward_source_text
 
 ROOT=Path(__file__).resolve().parents[1]
 SID='ro6_n_1_2'

@@ -1,9 +1,9 @@
 """Observable offline route references, independent of sampling or real state."""
 import copy
 import unittest
-from rouge.exploration_routes import route_reference
-from rouge.map_reporting import format_route
-from rouge.map_recognition import map_data
+from rouge.data_ref.exploration_routes import route_reference
+from rouge.engine.map_reporting import format_route
+from rouge.data_ref.map_prediction import map_data
 
 
 def graph():

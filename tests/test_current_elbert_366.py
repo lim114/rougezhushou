@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import unittest
 from unittest.mock import patch
-from rouge import current_elbert_reference as model
+from rouge.data_ref import current_elbert_reference as model
 
 
 class CurrentElbert366Tests(unittest.TestCase):

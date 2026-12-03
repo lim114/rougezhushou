@@ -7,9 +7,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
-from rouge import box_event_reference as model
-from rouge.box_event_view import BoxEventPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import box_event_reference as model
+from rouge.ui.box_event_view import BoxEventPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_box_event_reference_322 import SCENES,clone
 
 

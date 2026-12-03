@@ -1,7 +1,7 @@
 from rouge.data_ref.knowledge_store import source_validation
 import copy,json,unittest
 from unittest.mock import patch
-from rouge import current_guest_material as model
+from rouge.data_ref import current_guest_material as model
 
 class GuestBoss380Tests(unittest.TestCase):
  @classmethod

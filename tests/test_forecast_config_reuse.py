@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
-from rouge import current_enemy_forecast as model
-from rouge import current_battle_reference as battle
+from rouge.engine import current_enemy_forecast as model
+from rouge.data_ref import current_battle_reference as battle
 
 
 class ForecastConfigReuseTests(unittest.TestCase):

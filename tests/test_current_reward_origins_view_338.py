@@ -6,9 +6,9 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_reward_origins as model
-from rouge.current_reward_origins_view import CurrentRewardOriginsDialog
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_reward_origins as model
+from rouge.ui.current_reward_origins_view import CurrentRewardOriginsDialog
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_reward_origins_338 import ITEMS, clone
 
 class CurrentRewardOriginsView338Tests(unittest.TestCase):

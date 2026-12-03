@@ -4,9 +4,9 @@ import unittest
 from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication
-from rouge import boss_phase_reference as model
-from rouge.battle_preview import battle_data
-from rouge.battle_view import BattlePreviewPanel
+from rouge.data_ref import boss_phase_reference as model
+from rouge.data_ref.battle_data import battle_data
+from rouge.ui.battle_view import BattlePreviewPanel
 
 KEY=('ro6_b_6','enemy_2150_shchmr',0)
 

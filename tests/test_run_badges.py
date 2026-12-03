@@ -9,8 +9,8 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge.recognition import ScreenReader
-from rouge.run_state import RunState
+from rouge.vision.recognition import ScreenReader
+from rouge.storage.run_state import RunState
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,13 +21,13 @@ def sample(name):
 
 class RunBadgeTests(unittest.TestCase):
     def test_only_the_gpu_reader_uses_parallel_badge_search(self):
-        from rouge.recognition_cache import CachedOCR
-        from rouge.run_config import read_config
+        from rouge.vision.recognition_cache import CachedOCR
+        from rouge.vision.run_config import read_config
         for backend in ('openvino', 'onnx', 'openvino-gpu'):
             provider = SimpleNamespace(inference_backend=backend)
             for engine in (provider, CachedOCR(provider)):
                 with self.subTest(backend=backend, engine=type(engine).__name__), patch(
-                    'rouge.run_badges.find_squad_badge', return_value=None
+                    'rouge.vision.run_badges.find_squad_badge', return_value=None
                 ) as find:
                     image = np.zeros((100, 200, 3), np.uint8)
                     anchor = {'text': '收藏品'}

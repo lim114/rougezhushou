@@ -1,10 +1,11 @@
+from rouge.core import json_eq
 from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from copy import deepcopy
 import json,shutil,unittest
-from rouge import current_node_readers as model
+from rouge.data_ref import current_node_readers as model
 from scripts import build_current_node_readers_332 as builder
 ROOT=Path(__file__).resolve().parents[1]
 def clone(root):
@@ -15,7 +16,7 @@ class CurrentNodeReaders332Tests(unittest.TestCase):
     def test_reproducible_all25_groups23_titles8_readers116_exact_links(self):
         d,l,m=builder.build();self.assertEqual(d,(ROOT/model.DATA).read_bytes());self.assertEqual(l,(ROOT/model.PACK/'source-ledger.json').read_bytes());self.assertEqual(m,(ROOT/model.MANIFEST).read_bytes());r=model.packet();self.assertEqual(r['data']['counts'],{'catalogue_groups':25,'current_event_titles':23,'reader_types':8,'exact_scene_links':116,'unsupported_new_event_titles':3})
         for row in r['data']['bindings'].values():
-            b=model.binding_for(row['expected_summary']);self.assertIsNotNone(b,row['title']);self.assertEqual(b['reader'],row['reader']);self.assertTrue(model.same(b,model.recheck(b)));self.assertIsNone(b['actual_same_game_version']);self.assertFalse(b['actual_node_version_confirmed']);self.assertFalse(b['run_updated']);self.assertIsNone(b['actual_scene'])
+            b=model.binding_for(row['expected_summary']);self.assertIsNotNone(b,row['title']);self.assertEqual(b['reader'],row['reader']);self.assertTrue(json_eq.same(b,model.recheck(b)));self.assertIsNone(b['actual_same_game_version']);self.assertFalse(b['actual_node_version_confirmed']);self.assertFalse(b['run_updated']);self.assertIsNone(b['actual_scene'])
         self.assertEqual({v['title']for v in r['data']['unsupported_new_events']},{'大红按钮','制图桌','手术祭坛'})
     def test_each_admitted_link_checks_exact_current_record_text_not_title_only(self):
         data=model.packet()['data'];total=0
@@ -26,10 +27,10 @@ class CurrentNodeReaders332Tests(unittest.TestCase):
     def test_full_warm_catalogue_and_reading_object_drift_rejected_with_strict_types(self):
         row=model.packet()['data']['bindings']['community_group_000'];bad=deepcopy(row['expected_legacy_event']);bad['scenes'][0]['choices'][0]['description']='unverified'
         with patch.object(model.node_catalog,'_event',return_value=bad):self.assertIsNone(model.binding_for(row['expected_summary']))
-        reading=deepcopy(row['expected_summary']);reading['scenes']=bad['scenes'];self.assertIsNone(model.binding_for(reading));self.assertFalse(model.same(True,1));self.assertFalse(model.same([True],[1]))
+        reading=deepcopy(row['expected_summary']);reading['scenes']=bad['scenes'];self.assertIsNone(model.binding_for(reading));self.assertFalse(json_eq.same(True,1));self.assertFalse(json_eq.same([True],[1]))
     def test_current_reader_source_loss_is_optional_does_not_damage_old_catalogue(self):
         row=model.packet()['data']['bindings']['community_group_016'];old=deepcopy(model.node_catalog._event(row['legacy_event_id']))
-        with patch('rouge.current_lake.reference',return_value=None):self.assertIsNone(model.binding_for(row['expected_summary']));self.assertEqual(model.node_catalog._event(row['legacy_event_id']),old)
+        with patch('rouge.data_ref.current_lake.reference',return_value=None):self.assertIsNone(model.binding_for(row['expected_summary']));self.assertEqual(model.node_catalog._event(row['legacy_event_id']),old)
         binding=model.binding_for(row['expected_summary']);binding['reader']='shop';self.assertIsNone(model.recheck(binding))
     @source_validation()
     def test_every_bridge_file_damage_fails_closed_and_recovery(self):

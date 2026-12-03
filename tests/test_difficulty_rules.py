@@ -1,6 +1,6 @@
 """Worked enemy values at public calculation boundary."""
 import unittest
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 class DifficultyRuleTests(unittest.TestCase):
     def test_low_difficulty_is_exclusive_not_cumulative_and_composes_with_emergency_and_relic(self):
@@ -63,7 +63,7 @@ class DifficultyRuleTests(unittest.TestCase):
                 self.assertAlmostEqual(components['诚挚期许本体生命回复']['total'],1327.104)
 
     def test_orb_unknown_context_is_prominent_in_report_before_damage_numbers(self):
-        from rouge.reporting import format_report
+        from rouge.engine.reporting import format_report
         args={'operator':'mechanist','skill':1,
             'target_enemy':{'stage_id':'ro6_b_5','enemy_id':'enemy_2148_shorbb','level':0},
             'run_config':{'difficulty':{'value':11}}}

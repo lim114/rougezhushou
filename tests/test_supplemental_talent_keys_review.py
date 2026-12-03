@@ -2,7 +2,7 @@ from copy import deepcopy
 from unittest.mock import patch
 import unittest
 
-from rouge import supplemental_skills as subject
+from rouge.engine import supplemental_skills as subject
 
 
 class SupplementalTalentKeysReviewTests(unittest.TestCase):

@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge.damage_budget import damage_sources,damage_budget,format_damage_budget
-from rouge.damage import calculate_damage
+from rouge.engine.damage_budget import damage_sources,damage_budget,format_damage_budget
+from rouge.engine.damage import calculate_damage
 
 
 class DamageBudget139Tests(unittest.TestCase):
@@ -15,7 +15,7 @@ class DamageBudget139Tests(unittest.TestCase):
 
     def test_budget_sources_skip_only_invalid_amounts_in_both_formats(self):
         from unittest.mock import patch
-        from rouge import damage_budget as damage, healing_budget as healing
+        from rouge.engine import damage_budget as damage, healing_budget as healing
         for module, sources, field, kind in (
                 (damage, damage.damage_sources, 'per_hit', 'physical'),
                 (healing, healing.healing_sources, 'per_heal', 'healing')):
@@ -31,7 +31,7 @@ class DamageBudget139Tests(unittest.TestCase):
 
     def test_equal_mitigation_shares_calculation_only_within_one_budget(self):
         from unittest.mock import patch
-        from rouge import damage_budget as model
+        from rouge.engine import damage_budget as model
         data = self.proposal()
         first, second = data['targets']
         second.update(defense=first['defense'], resistance=first['resistance'])
@@ -51,7 +51,7 @@ class DamageBudget139Tests(unittest.TestCase):
         import json
         from unittest.mock import patch
         from PySide6.QtWidgets import QApplication, QWidget
-        from rouge import damage_budget as model
+        from rouge.engine import damage_budget as model
         from rouge.app import MainWindow
         qt = QApplication.instance() or QApplication([])
         owner = QWidget()

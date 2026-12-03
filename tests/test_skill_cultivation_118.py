@@ -7,10 +7,10 @@ from copy import deepcopy
 import json
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.reporting import format_report
-from rouge.skill_cultivation import select_rank, rank_label, explanation, format_explanation, _source_data
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.reporting import format_report
+from rouge.data_ref.skill_cultivation import select_rank, rank_label, explanation, format_explanation, _source_data
 
 
 OP = 'char_298_susuro'

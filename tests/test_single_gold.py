@@ -4,9 +4,9 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from rouge.gold_counter import gold_template, read_single_gold
-from rouge.hud_gold_preview import read_gold_preview
-from rouge.resource_recognition import read_resources
+from rouge.vision.gold_counter import gold_template, read_single_gold
+from rouge.vision.hud_gold_preview import read_gold_preview
+from rouge.vision.resource_recognition import read_resources
 
 
 class SingleGoldTests(unittest.TestCase):
@@ -81,7 +81,7 @@ class SingleGoldTests(unittest.TestCase):
         small = cv2.resize(self.image, (533, 213), interpolation=cv2.INTER_AREA)
         enlarged = cv2.resize(small, (800, 320), interpolation=cv2.INTER_CUBIC)
         engine = Mock(return_value=([('0', .99)], None))
-        with patch('rouge.hud_resources.read_hud_resources', return_value={}):
+        with patch('rouge.vision.hud_resources.read_hud_resources', return_value={}):
             self.assertNotIn('gold', read_resources(enlarged, self.labels, engine))
             result = read_resources(enlarged, self.labels, engine, native_content=small)
             self.assertEqual(result['gold']['value'], 0)
@@ -96,7 +96,7 @@ class SingleGoldTests(unittest.TestCase):
                     'texts': [*self.labels, self.label('3', 310, 30, 330, 55),
                               self.label('3', 610, 30, 630, 55)]}
         engine = Mock(return_value=([('0', .99)], None))
-        with patch('rouge.hud_gold_preview.match_digits') as learn:
+        with patch('rouge.vision.hud_gold_preview.match_digits') as learn:
             self.assertEqual(read_gold_preview(self.image, old, previous, view, engine)['value'], 0)
             self.assertIsNone(read_gold_preview(old, old, previous, view, engine))
             learn.assert_not_called()
@@ -106,7 +106,7 @@ class SingleGoldTests(unittest.TestCase):
         conflict = self.label('8', 625, 43, 645, 66)
         self.assertIsNone(read_single_gold(self.image, self.life, engine, texts=[conflict]))
         # No numeric box is present; partial page evidence cannot authorize a new read.
-        with patch('rouge.hud_resources.read_hud_resources', return_value={}):
+        with patch('rouge.vision.hud_resources.read_hud_resources', return_value={}):
             self.assertNotIn('gold', read_resources(self.image, self.labels[:-1], engine))
             self.assertEqual(read_resources(self.image, self.labels, engine)['gold']['value'], 0)
 

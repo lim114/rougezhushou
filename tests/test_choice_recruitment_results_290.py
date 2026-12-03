@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge import choice_recruitment_results as model
+from rouge.data_ref import choice_recruitment_results as model
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -168,7 +168,7 @@ class ChoiceRecruitmentResultTests(unittest.TestCase):
                     self.call()
 
     def test_both_document_readers_expose_internal_structure_errors(self):
-        from rouge import peace_guardian_results
+        from rouge.data_ref import peace_guardian_results
         for reader in (model, peace_guardian_results):
             for error in (ValueError, KeyError, TypeError):
                 with self.subTest(reader=reader.__name__, error=error.__name__), patch.object(

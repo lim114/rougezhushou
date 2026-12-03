@@ -2,8 +2,8 @@ import unittest
 from unittest.mock import patch
 import pywintypes
 import winerror
-from rouge import credentials
-from rouge.player_file_messages import file_issue
+from rouge.platform import credentials
+from rouge.ui.player_file_messages import file_issue
 
 
 class CredentialFailureTests(unittest.TestCase):

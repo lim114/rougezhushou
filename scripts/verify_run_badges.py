@@ -14,8 +14,8 @@ sys.path.insert(0, str(ROOT))
 
 import cv2
 import numpy as np
-from rouge.recognition import ScreenReader
-from rouge.run_badges import find_squad_badge
+from rouge.vision.recognition import ScreenReader
+from rouge.vision.run_badges import find_squad_badge
 
 
 def sha(path):

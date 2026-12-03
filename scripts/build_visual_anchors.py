@@ -3,7 +3,7 @@ import hashlib,json,sys
 from pathlib import Path
 import cv2,numpy as np
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from rouge.operator_recognition import identity_index,normalized_name
+from rouge.vision.operator_recognition import identity_index,normalized_name
 folder=ROOT/'rouge/data/visual-anchors';folder.mkdir(exist_ok=True);entries=[];sources={}
 for file in ['operator-mechanist','operator-silverash','operator-kaltsit']:
     png=ROOT/f'samples/native-client/{file}.png';ocr=png.with_name(file+'-ocr.json')

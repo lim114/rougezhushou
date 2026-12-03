@@ -6,8 +6,8 @@ from pathlib import Path
 import tempfile,unittest
 from unittest.mock import patch
 
-from rouge import choice_annotations as model,event_planning,node_catalog
-from rouge.player_node_information import node_information_text
+from rouge.data_ref import choice_annotations as model,event_planning,node_catalog
+from rouge.ui.player_node_information import node_information_text
 
 KEY=('community_group_008','community_group_008:scene:0','community_group_008:scene:0:choice:1')
 

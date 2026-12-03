@@ -1,9 +1,9 @@
 import unittest
-from rouge.catalog import catalog
-from rouge.operator_engine import selected_talents
-from rouge.mei_module_reference import reference as mei
-from rouge.susuro_healing import selected_trait as susuro
-from rouge.guardian_healing import selected_trait as guardian
+from rouge.data_ref.catalog import catalog
+from rouge.engine.operator_engine import selected_talents
+from rouge.data_ref.mei_module_reference import reference as mei
+from rouge.data_ref.susuro_healing import selected_trait as susuro
+from rouge.data_ref.guardian_healing import selected_trait as guardian
 
 
 class ReferenceLevelDefaultTests(unittest.TestCase):

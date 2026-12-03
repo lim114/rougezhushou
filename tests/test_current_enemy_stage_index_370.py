@@ -6,8 +6,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json, shutil, unittest
 
-from rouge import current_enemy_stage_index as model
-from rouge import current_battle_reference as battle
+from rouge.data_ref import current_enemy_stage_index as model
+from rouge.data_ref import current_battle_reference as battle
 from scripts.build_current_enemy_stage_index_370 import build
 
 ROOT = Path(__file__).resolve().parents[1]

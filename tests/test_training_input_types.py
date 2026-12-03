@@ -3,8 +3,8 @@ import json
 import re
 import unittest
 
-from rouge.catalog import catalog, operator_attributes, operator_profiles
-from rouge.damage import calculate_damage
+from rouge.data_ref.catalog import catalog, operator_attributes, operator_profiles
+from rouge.engine.damage import calculate_damage
 
 
 class TrainingInputTypesTests(unittest.TestCase):

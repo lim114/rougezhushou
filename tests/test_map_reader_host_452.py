@@ -2,9 +2,9 @@ import json
 from pathlib import Path
 import unittest
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge import current_node_readers as model
-from rouge.current_node_readers_view import READERS, make_dialog
-from rouge.player_reference_window import ReferenceWindow, ToolPage
+from rouge.data_ref import current_node_readers as model
+from rouge.ui.current_node_readers_view import READERS, make_dialog
+from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
 
 
 class MapReaderHostTests(unittest.TestCase):

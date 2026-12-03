@@ -2,7 +2,7 @@
 import copy
 import unittest
 
-from rouge.node_rewards import preview_node_rewards
+from rouge.data_ref.node_rewards import preview_node_rewards
 
 
 def event(title, scenes, *options):

@@ -2,7 +2,7 @@ from tests.offline_scope_retirement import historical_combat_test
 """Truthful Mantra damage chains through public calculate_damage."""
 import unittest
 
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 
 class MantraEventTests(unittest.TestCase):

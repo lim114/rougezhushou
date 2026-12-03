@@ -14,8 +14,8 @@ from unittest.mock import patch
 import numpy as np
 from PySide6.QtCore import QRect
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge import player_game_map as overlay
-from rouge.session_recording import SessionRecorder, state_snapshot
+from rouge.ui import player_game_map as overlay
+from rouge.ui.session_recording import SessionRecorder, state_snapshot
 from scripts.gate0_report import summarize
 from scripts.benchmark_gate0_recording import benchmark
 
@@ -72,14 +72,14 @@ class Gate0Tests(unittest.TestCase):
         a,b,c=fixture();b['client_rect']=[0,0,99,100];cases.append((a,b,c))
         a,b,c=fixture();b['image'][10:21,10:31]=90;cases.append((a,b,c))
         a,b,c=fixture();c['foreground_on_game']=False;cases.append((a,b,c))
-        with patch('rouge.run_config.config_data',return_value={'zones':{'z':{'name':'固定层'}}}):
+        with patch('rouge.data_ref.run_settings.config_data',return_value={'zones':{'z':{'name':'固定层'}}}):
             for a,b,c in cases:
                 expected=namespace['payload'](a,b,c,'run-test',now=100)
                 self.assertEqual(overlay.payload(a,b,c,'run-test',now=100),expected)
                 self.assertEqual(overlay.payload(a,b,c,'run-test',now=100,diagnostics={}),expected)
 
     def test_three_target_scenarios_report_current_rules_without_fixing_them(self):
-        with patch('rouge.run_config.config_data',return_value={'zones':{'z':{'name':'固定层'}}}):
+        with patch('rouge.data_ref.run_settings.config_data',return_value={'zones':{'z':{'name':'固定层'}}}):
             a,b,c=fixture();a['captured_at']=40;d={}
             self.assertIsNone(overlay.payload(a,b,c,'run-test',now=100,diagnostics=d))
             self.assertEqual(d['reason'],'reference_expired')

@@ -3,9 +3,9 @@ import json
 import unittest
 from pathlib import Path
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.summons import token_attributes,token_cost_reference,token_concurrent_limit
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.summons import token_attributes,token_cost_reference,token_concurrent_limit
 
 OP='char_2027_wang'
 TOKEN='token_10064_wang_stone1'

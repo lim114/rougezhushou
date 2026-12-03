@@ -2,8 +2,8 @@ import copy
 import unittest
 from unittest.mock import patch
 
-from rouge.token_module_comparison import compare_token_module
-from rouge.catalog import catalog
+from rouge.engine.token_module_comparison import compare_token_module
+from rouge.data_ref.catalog import catalog
 
 D='char_110_deepcl';DM='uniequip_002_deepcl';W='char_2027_wang';WM='uniequip_002_wang'
 
@@ -27,12 +27,12 @@ class TokenModuleComparison126Tests(unittest.TestCase):
         self.assertIsNone(r['tokens'][0]['actual_presence'])
 
     def test_missing_base_concurrent_limit_only_omits_its_difference(self):
-        from rouge.summons import module_rules
+        from rouge.engine.summons import module_rules
         rules = copy.deepcopy(module_rules())
         for rule in rules.values():
             if rule['operator'] == D:
                 rule['concurrent_limit_verified'] = False
-        with patch('rouge.summons.module_rules', return_value=rules):
+        with patch('rouge.engine.summons.module_rules', return_value=rules):
             stages = compare_token_module(D, {'elite': 2, 'level': 70}, DM)['tokens'][0]['stages']
         self.assertIsNone(stages[0]['values']['concurrent_limit'])
         self.assertEqual(stages[1]['values']['concurrent_limit'], 7)

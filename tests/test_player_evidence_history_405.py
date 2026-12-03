@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
-from rouge.catalog import catalog,tactical_tools
-from rouge.player_evidence_history import evidence_rows,evidence_text
+from rouge.data_ref.catalog import catalog,tactical_tools
+from rouge.ui.player_evidence_history import evidence_rows,evidence_text
 
 class EvidenceHistoryTests(unittest.TestCase):
     def test_relic_tool_and_roster_records_are_distinct_not_drop_events(self):

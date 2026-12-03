@@ -27,7 +27,7 @@ class InventoryTabRefreshTests(unittest.TestCase):
             self.assertEqual([call.call_count for call in refreshes], [1, 0, 0, 0])
 
     def test_switch_reads_latest_tools_and_preserves_search(self):
-        from rouge.player_tools import tool_rows
+        from rouge.ui.player_tools import tool_rows
         compact, popup = self.inventory()
         item = tool_rows({}, held_only=False)[0]
         self.window.run.state['tactical_tools'][item['id']] = {'held': True, 'captured_at': 1}
@@ -45,7 +45,7 @@ class InventoryTabRefreshTests(unittest.TestCase):
     def test_switch_revalidates_sources_before_showing_parts(self):
         compact, popup = self.inventory()
         self.assertTrue(popup.parts.rows)
-        with patch('rouge.player_parts.source.packet', return_value=None):
+        with patch('rouge.ui.player_parts.source.packet', return_value=None):
             popup.pages.setCurrentWidget(popup.parts)
         self.assertEqual(popup.parts.rows, {})
         self.assertIn('暂不可用', popup.parts.summary.text())

@@ -1,9 +1,9 @@
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
-from rouge.branch_position_overview import branch_position_overview,overview_text
-from rouge.branch_reference import branch_reference
-from rouge.battle_preview import battle_data
+from rouge.engine.branch_position_overview import branch_position_overview,overview_text
+from rouge.engine.branch_reference import branch_reference
+from rouge.data_ref.battle_data import battle_data
 
 
 class BranchPositionTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class BranchPositionTests(unittest.TestCase):
         # Explicit synthetic overlap fixture; real frozen corpus currently has no overlapping cells.
         raw=branch_reference('ro6_b_5','boss_trap')
         refs=raw['rows'][0]['map_references'];refs[1]['cell']=deepcopy(refs[0]['cell'])
-        with patch('rouge.branch_position_overview.branch_reference',return_value=raw):
+        with patch('rouge.engine.branch_position_overview.branch_reference',return_value=raw):
             r=branch_position_overview('ro6_b_5','boss_trap')
         self.assertEqual((r['reference_count'],r['cell_count']),(9,8))
         overlap=next(g for g in r['rows'] if len(g['references'])==2)
@@ -61,7 +61,7 @@ class BranchPositionWindowTests(unittest.TestCase):
         cls.app=QApplication.instance() or QApplication([])
 
     def panel(self,stage='ro6_n_1_2'):
-        from rouge.battle_view import BattlePreviewPanel
+        from rouge.ui.battle_view import BattlePreviewPanel
         p=BattlePreviewPanel();self.addCleanup(p.close);p.set_stage(stage);p.branch_toggle.setChecked(True)
         return p
 

@@ -5,7 +5,7 @@ Native timer receipt: p1-native-runtime-054/timer-book-sniper-summary.json.
 import copy
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 WINE='rogue_6_relic_legacy_95'
 TARGET={'stage_id':'ro6_n_1_2','enemy_id':'enemy_1093_ccsbr','level':0}

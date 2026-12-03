@@ -2,11 +2,11 @@
 import copy
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.drone_traits import selected_drone_trait
-from rouge.operator_engine import selected_talents
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.data_ref.drone_traits import selected_drone_trait
+from rouge.engine.operator_engine import selected_talents
 
 
 CAMMOU = 'char_328_cammou'

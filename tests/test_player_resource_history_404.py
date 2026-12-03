@@ -1,6 +1,6 @@
 from copy import deepcopy
 import unittest
-from rouge.player_resource_history import resource_rows,resource_text
+from rouge.data_ref.resource_history import resource_rows,resource_text
 
 def reads(values):return {'history':[{'kind':'resource_updated','at':i,'resource':key,'value':value}for i,(key,value)in enumerate(values)]}
 

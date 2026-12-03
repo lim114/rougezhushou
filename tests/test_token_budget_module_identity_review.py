@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 
-from rouge.catalog import catalog, operator_profiles, operator_attributes
-from rouge.token_budget import token_budget
+from rouge.data_ref.catalog import catalog, operator_profiles, operator_attributes
+from rouge.engine.token_budget import token_budget
 
 
 class CountingModules(list):

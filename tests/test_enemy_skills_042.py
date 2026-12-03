@@ -2,8 +2,10 @@
 import copy,hashlib,json,unittest
 from pathlib import Path
 from unittest.mock import patch
-from rouge.enemy_skills import skill_data,enemy_skill_reference,enemy_skill_text,blackboard_text,raw_text
-from rouge.battle_preview import battle_data,enemy_preview,enemy_text
+from rouge.data_ref.enemy_skills import skill_data,enemy_skill_reference,enemy_skill_text
+from rouge.data_ref.enemy_skill_texts import blackboard_text,raw_text
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_preview import enemy_preview,enemy_text
 
 ROOT=Path(__file__).resolve().parents[1]
 FIELDS=('skills','spData','talentBlackboard')
@@ -21,7 +23,7 @@ def fixture():
 
 class EnemySkillReferenceTests(unittest.TestCase):
     def test_reference_is_bound_to_stage_id_enemy_and_level(self):
-        with patch('rouge.enemy_skills.skill_data',return_value=fixture()):
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=fixture()):
             for args in (('other','enemy',1),('stage','other',1),('stage','enemy',0),('stage','enemy',2)):
                 with self.assertRaises(ValueError):enemy_skill_reference(*args)
 
@@ -30,12 +32,12 @@ class EnemySkillReferenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):enemy_skill_reference('stage','enemy',value)
 
     def test_higher_level_definitions_are_never_borrowed(self):
-        with patch('rouge.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
         self.assertEqual([d['level'] for d in r['definitions']],[0,1])
         self.assertNotIn('future',enemy_skill_text(r))
 
     def test_null_skill_lists_are_not_cleared_or_inherited(self):
-        with patch('rouge.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
         self.assertIsNone(r['definitions'][1]['skills'])
         self.assertIsNone(r['definitions'][1]['spData'])
         self.assertEqual(r['definitions'][1]['talentBlackboard'],[])
@@ -43,19 +45,19 @@ class EnemySkillReferenceTests(unittest.TestCase):
         self.assertEqual(r['definitions'][0]['skills'][0]['prefabKey'],'base')
 
     def test_stage_overrides_are_separate_not_merged_into_base_definitions(self):
-        with patch('rouge.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
         self.assertEqual(r['stage_overrides']['skills'][0]['cooldown'],999)
         self.assertEqual(r['definitions'][0]['skills'][0]['cooldown'],10)
         self.assertIn('未推定合并',enemy_skill_text(r))
 
     def test_missing_exact_level_is_explicit_not_a_fake_effective_definition(self):
         data=fixture();data['definitions']['enemy'].pop('1')
-        with patch('rouge.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
         self.assertFalse(r['exact_requested_level_present'])
         self.assertIn('不能当作已确认的有效继承',enemy_skill_text(r))
 
     def test_configured_zero_initial_cooldown_does_not_forecast_immediate_cast(self):
-        with patch('rouge.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
         self.assertIsNone(r['first_activation_seconds']);self.assertIsNone(r['effective_skill_damage'])
         text=enemy_skill_text(r,technical=True)
         self.assertIn('初始冷却参数：0',text)
@@ -63,7 +65,7 @@ class EnemySkillReferenceTests(unittest.TestCase):
         self.assertIn('字段0不证明出生即发动',text)
 
     def test_sp_configuration_preserves_zero_values_and_type(self):
-        with patch('rouge.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=fixture()):r=enemy_skill_reference('stage','enemy',1)
         text=enemy_skill_text(r,technical=True)
         self.assertIn('INCREASE_WHEN_ATTACK',text)
         self.assertIn('初始技力 = 0',text)
@@ -71,25 +73,25 @@ class EnemySkillReferenceTests(unittest.TestCase):
 
     def test_absent_fields_are_unknown_without_default_zero(self):
         data=fixture();data['definitions']['enemy']['0']['skills']=[{'prefabKey':'only_id'}]
-        with patch('rouge.enemy_skills.skill_data',return_value=data):text=enemy_skill_text(enemy_skill_reference('stage','enemy',1),technical=True)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=data):text=enemy_skill_text(enemy_skill_reference('stage','enemy',1),technical=True)
         self.assertIn('冷却参数：未知',text);self.assertIn('初始冷却参数：未知',text)
         self.assertIn('技力需求：未知',text)
 
     def test_declared_empty_skills_are_kept_distinct_from_null(self):
         data=fixture();data['definitions']['enemy']['1']['skills']=[]
-        with patch('rouge.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
         self.assertEqual(r['definitions'][1]['skills'],[])
         self.assertIn('不证明没有默认/隐藏技能',enemy_skill_text(r))
 
     def test_missing_all_data_does_not_claim_no_enemy_mechanisms(self):
         data=fixture();data['definitions']['enemy']={};data['bindings']['stage']['enemy@1']['stage_overrides']={}
-        with patch('rouge.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=data):r=enemy_skill_reference('stage','enemy',1)
         self.assertEqual(r['definitions'],[])
         self.assertIn('不证明没有默认或隐藏技能',enemy_skill_text(r))
 
     def test_request_mutations_do_not_pollute_other_previews_or_shared_source(self):
         data=fixture();before=copy.deepcopy(data)
-        with patch('rouge.enemy_skills.skill_data',return_value=data):
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=data):
             r=enemy_skill_reference('stage','enemy',1);r['source'].clear()
             r['definitions'][0]['skills'][0]['cooldown']=200
             r['stage_overrides']['skills'].clear()
@@ -107,7 +109,7 @@ class EnemySkillReferenceTests(unittest.TestCase):
 
     def test_unparsed_parameter_names_and_probabilities_are_not_reinterpreted(self):
         data=fixture();data['definitions']['enemy']['1']['talentBlackboard']=[{'key':'prob','value':.25,'valueStr':None}]
-        with patch('rouge.enemy_skills.skill_data',return_value=data):text=enemy_skill_text(enemy_skill_reference('stage','enemy',1),technical=True)
+        with patch('rouge.data_ref.enemy_skills.skill_data',return_value=data):text=enemy_skill_text(enemy_skill_reference('stage','enemy',1),technical=True)
         self.assertIn('prob = 0.25',text);self.assertNotIn('25%',text)
         self.assertIn('完整技能伤害：未知',text)
 

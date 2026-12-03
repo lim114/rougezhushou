@@ -1,9 +1,9 @@
 """Whole-skill shield-break declarations do not locate an actual event."""
 import copy
 import unittest
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.shield_break_reference import NAME
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.shield_break_reference import NAME
 
 
 def evaluate(**extra):

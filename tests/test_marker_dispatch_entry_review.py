@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from rouge import current_map_position as positions, current_map_markers as normal, boss_map_markers as bosses
+from rouge.data_ref import current_map_position as positions, current_map_markers as normal, boss_map_markers as bosses
 
 
 class MarkerDispatchEntryTests(unittest.TestCase):

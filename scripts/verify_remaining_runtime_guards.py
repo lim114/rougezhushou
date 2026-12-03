@@ -11,7 +11,7 @@ import sys
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__ == '__main__':
@@ -25,10 +25,10 @@ if __name__ == '__main__':
         from PySide6.QtTest import QTest
         import win32gui
         import win32process
-        from rouge import node_catalog as catalog, choice_recruitment_results as recruit
-        from rouge import peace_guardian_results as peace, stage_entry_reference as entry
-        from rouge import current_reward_reference as rewards
-        from rouge.current_battle_view import CurrentBattlePanel
+        from rouge.data_ref import node_catalog as catalog, choice_recruitment_results as recruit
+        from rouge.data_ref import peace_guardian_results as peace, stage_entry_reference as entry
+        from rouge.data_ref import current_reward_reference as rewards
+        from rouge.ui.current_battle_view import CurrentBattlePanel
 
         initial_state = deepcopy(window.run.state)
         node = window.node_catalog

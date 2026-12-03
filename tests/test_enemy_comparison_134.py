@@ -1,8 +1,8 @@
 import unittest
 from copy import deepcopy
-from rouge.catalog import catalog,stage_previews
-from rouge.damage import calculate_damage
-from rouge.enemy_comparison import compare_enemies,format_enemy_comparison
+from rouge.data_ref.catalog import catalog,stage_previews
+from rouge.engine.damage import calculate_damage
+from rouge.engine.enemy_comparison import compare_enemies,format_enemy_comparison
 
 BASE={'operator':'mechanist','skill':3,'window_seconds':10}
 def selection(sid):

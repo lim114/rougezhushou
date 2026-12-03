@@ -7,8 +7,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import fruit_marker_planning as planning
-from rouge.fruit_marker_view import FruitMarkerPanel
+from rouge.data_ref import fruit_marker_planning as planning
+from rouge.ui.fruit_marker_view import FruitMarkerPanel
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -1,12 +1,12 @@
 import unittest
 from copy import deepcopy
-from rouge.skill_upgrade_comparison import compare_skill_upgrades, format_skill_upgrades
-from rouge.damage import calculate_damage
+from rouge.engine.skill_upgrade_comparison import compare_skill_upgrades, format_skill_upgrades
+from rouge.engine.damage import calculate_damage
 
 class SkillUpgradeTests(unittest.TestCase):
     def test_baseline_and_training_source_are_each_resolved_once(self):
         from unittest.mock import patch
-        from rouge import skill_upgrade_comparison as model
+        from rouge.engine import skill_upgrade_comparison as model
         for scenario in ({'operator':'mechanist','skill':3,'skill_rank':7},
                          {'operator':'mechanist','skill':3}):
             with self.subTest(scenario=scenario), patch.object(
@@ -25,7 +25,7 @@ class SkillUpgradeTests(unittest.TestCase):
         import json
         from unittest.mock import patch
         from PySide6.QtWidgets import QApplication, QWidget
-        from rouge import skill_upgrade_comparison as model
+        from rouge.engine import skill_upgrade_comparison as model
         from rouge.app import MainWindow
         qt = QApplication.instance() or QApplication([])
         owner = QWidget()

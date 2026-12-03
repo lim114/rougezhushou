@@ -5,14 +5,14 @@ from hashlib import sha256
 import argparse,json,os,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 if __name__=='__main__':
  parser=argparse.ArgumentParser();parser.add_argument('--receipt',type=Path,required=True);args=parser.parse_args();images=[]
  def check(section,window,gui,require):
   from PySide6.QtCore import Qt
   from PySide6.QtTest import QTest
-  from rouge.player_replay_archive import reload_history
+  from rouge.ui.player_replay_archive import reload_history
   from tests.test_map_resource_review import graph
   import win32gui,win32process
   before=deepcopy(window.run.state);at=before['started_at']+1

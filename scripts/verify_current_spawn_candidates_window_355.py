@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_spawn_candidates as model,expansion_reference as version,current_battle_reference as battle,current_map_position as positions,current_terrain as terrain
+    from rouge.data_ref import current_spawn_candidates as model,expansion_reference as version,current_battle_reference as battle,current_map_position as positions,current_terrain as terrain
     for provider in (model,version,battle,positions,terrain):
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
     names.update(['scripts/verify_current_spawn_candidates_window_355.py','scripts/verify_full_available.py','tests/test_current_spawn_candidates_355.py','tests/test_current_spawn_candidates_view_355.py','verification/sections/355-preparation/scope.json'])
@@ -34,7 +34,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_spawn_candidates as model
+        from rouge import app as app_module; from rouge.data_ref import current_spawn_candidates as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge355-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

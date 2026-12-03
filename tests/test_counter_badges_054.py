@@ -8,7 +8,7 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge.counter_badges import read_counter_badges
+from rouge.vision.counter_badges import read_counter_badges
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / '.cache/research/p1-counter-training-054'
@@ -77,7 +77,7 @@ class CounterBadgeContractTests(unittest.TestCase):
                 self.assertEqual([r['value'] for r in result], [15])
 
     def test_no_full_frame_template_matching_or_ocr_is_called(self):
-        with patch('rouge.counter_badges.cv2.matchTemplate', side_effect=AssertionError('No template sweep')):
+        with patch('rouge.vision.counter_badges.cv2.matchTemplate', side_effect=AssertionError('No template sweep')):
             self.assertEqual(read_counter_badges(self.image, [text()])[0]['value'], 15)
 
 

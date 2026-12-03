@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 import json
-from rouge import current_stage_objects as objects,current_route_itinerary as itinerary,current_enemy_spawns as enemies
+from rouge.data_ref import current_stage_objects as objects,current_route_itinerary as itinerary,current_enemy_spawns as enemies
 
 
 class BattleReaderBoundaryTests(TestCase):

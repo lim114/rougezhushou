@@ -14,7 +14,7 @@ import unittest
 HERE = Path(__file__).resolve().parent
 ROOT = next(path for path in (HERE, *HERE.parents) if (path / 'rouge/app.py').is_file())
 sys.path.insert(0, str(ROOT))
-MODULE_FILE = ROOT / 'rouge/skill_sp_cost_reference.py'
+MODULE_FILE = ROOT / 'rouge/data_ref/skill_sp_cost_reference.py'
 
 ADMISSION_STAGES = ('owner_read', 'unity_null_read', 'first_min_read', 'free_read',
                     'sp_owner_read', 'sp_read', 'decoded_cost_read', 'second_min_read', 'ge_comparison')

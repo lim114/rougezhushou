@@ -11,7 +11,7 @@ from unittest.mock import patch
 ROOT = next(path for path in Path(__file__).resolve().parents if (path / 'rouge/__init__.py').is_file())
 WORK = Path(__file__).resolve().parent
 if (WORK / 'movement_source_planning.py').is_file():
-    specification = importlib.util.spec_from_file_location('rouge.movement_source_planning', WORK / 'movement_source_planning.py')
+    specification = importlib.util.spec_from_file_location('rouge.data_ref.movement_source_planning', WORK / 'movement_source_planning.py')
     sources = importlib.util.module_from_spec(specification)
     sys.modules[specification.name] = sources
     specification.loader.exec_module(sources)
@@ -19,7 +19,7 @@ if (WORK / 'movement_source_planning.py').is_file():
     BUILDER = WORK / 'build_movement_source_reference.py'
     RESEARCH = WORK
 else:
-    from rouge import movement_source_planning as sources
+    from rouge.data_ref import movement_source_planning as sources
     BUILDER = ROOT / 'scripts/build_movement_source_reference.py'
     RESEARCH = ROOT / 'research/p3-event-continuation/movement-sources'
 

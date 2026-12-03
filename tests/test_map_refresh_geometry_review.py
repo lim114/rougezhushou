@@ -1,9 +1,11 @@
+from rouge.ui.widgets import map_visuals
+from rouge.ui import player_map_find
 from unittest.mock import patch
 from copy import deepcopy
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge import player_map
-from rouge.player_map_acceptance import fixtures
+from rouge.ui import player_map
+from tests.acceptance.player_map_acceptance import fixtures
 
 
 class MapGeometryReview(unittest.TestCase):
@@ -18,11 +20,11 @@ class MapGeometryReview(unittest.TestCase):
         from PySide6.QtGui import QImage
         view = self.view
         view._art_worker.waitForDone()
-        player_map.floor_background.cache_clear()
+        map_visuals.floor_background.cache_clear()
         graph = deepcopy(view.graph)
         with patch.object(view._art_worker, 'tryStart') as submit:
             view.set_map(None)
-            self.assertEqual(view.background, QImage(str(player_map.ART/'blindness.png')))
+            self.assertEqual(view.background, QImage(str(map_visuals.ART/'blindness.png')))
             graph['zone_id'] = 'zone_2'
             view.set_map(graph, historical=True)
             submit.assert_called_once()
@@ -31,15 +33,15 @@ class MapGeometryReview(unittest.TestCase):
             submit.assert_called_once()
             self.assertEqual(view.graph['zone_id'], 'zone_2')
             self.assertTrue(view.historical)
-            hits = player_map.floor_background.cache_info().hits
+            hits = map_visuals.floor_background.cache_info().hits
             graph['zone_id'] = 'zone_3'
             view.set_map(graph)
-            self.assertEqual(player_map.floor_background.cache_info().hits, hits + 1)
-            self.assertEqual(view.background, QImage(str(player_map.ART/'area-4.png')))
+            self.assertEqual(map_visuals.floor_background.cache_info().hits, hits + 1)
+            self.assertEqual(view.background, QImage(str(map_visuals.ART/'area-4.png')))
             graph['zone_id'] = 'zone_6'
             view.set_map(graph)
             self.assertEqual(view.graph['zone_id'], 'zone_6')
-            self.assertEqual(view.background, QImage(str(player_map.ART/'area-1.png')))
+            self.assertEqual(view.background, QImage(str(map_visuals.ART/'area-1.png')))
 
     def test_hit_reuses_current_positions(self):
         _,points=self.view._positions();identity=next(iter(points))
@@ -83,7 +85,7 @@ class MapRefreshReview(unittest.TestCase):
         Batch185WindowTests.setUp(self)
         graphs,*_=fixtures();self.window.run.state['maps']={g['zone_id']:g for g in graphs}
         self.window.show_compact();self.window.compact_window.open_map();page=self.window.compact_window.map_popup.panel
-        with patch('rouge.player_map_find.NodeFinder') as rebuild:
+        with patch('rouge.ui.player_map_find.NodeFinder') as rebuild:
             page.node_query.setText('不存在的记录')
             self.assertEqual(page.node_results.count(),0)
             page.node_query.clear()
@@ -91,7 +93,7 @@ class MapRefreshReview(unittest.TestCase):
             page.read_scope.setCurrentIndex(0)
             self.assertGreater(page.node_results.count(),0)
             rebuild.assert_not_called()
-        with patch.object(player_map,'zone_info',wraps=player_map.zone_info)as zone:
+        with patch.object(player_map, 'zone_info', wraps=map_visuals.zone_info) as zone, patch.object(player_map_find, 'zone_info', zone):
             page.refresh()
             # One per saved zone, plus current artwork and current status label.
             self.assertEqual(zone.call_count,len(graphs)+2)

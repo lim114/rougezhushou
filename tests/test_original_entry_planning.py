@@ -1,10 +1,11 @@
 """Direct special-entry proofs and three-state declarations, using public fixtures."""
+from rouge.data_ref import node_original
 from collections import Counter
 from copy import deepcopy
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge import node_catalog as c,event_planning as p
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import node_catalog as c,event_planning as p
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 
 
 def startup_context():return {'phase':'run_start','exploration_mode':'NORMAL','previous_regions_completed':2}
@@ -57,7 +58,7 @@ class OriginalEntryPlanningTests(unittest.TestCase):
         for variant in data['variants']:
             for scene in variant['original_scenes']:
                 self.assertEqual(scene['description'],data['common_prefix']+variant['explicit_clause'])
-                self.assertEqual(c._original()['scenes'][scene['id']]['description'],scene['description'])
+                self.assertEqual(node_original._original()['scenes'][scene['id']]['description'],scene['description'])
                 counts[variant['fog_color']]+=1
         self.assertEqual(dict(counts),{'red':8,'blue':3,'green':3,'gold':2,'orange':2,'purple':1})
         result=p.original_entry_variants(data['event_id'],{'fog_color':'red'})

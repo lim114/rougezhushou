@@ -7,9 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'scripts'))
 from verify_launch_045 import windows, verify_process, foreground, state
-from rouge.battle_preview import battle_data
-from rouge.offline_scope import scope_counts, partition
-from rouge.relics import mechanics
+from rouge.data_ref.battle_data import battle_data
+from rouge.data_ref.offline_scope import scope_counts, partition
+from rouge.data_ref.relic_matching import mechanics
 
 
 def read(name):

@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 from PySide6.QtCore import QObject, Signal, Qt
 from PySide6.QtWidgets import QApplication, QMenu, QListWidget, QListWidgetItem
-from rouge import player_reference_notes as subject
+from rouge.ui import player_reference_notes as subject
 
 
 class NotesSignal(QObject):
@@ -71,7 +71,7 @@ class ReferenceNoteMenuTests(unittest.TestCase):
                                  raise_=Mock(), activateWindow=Mock())
         content = {'kind': 'reference-stage', 'event_id': 'wanted-stage'}
         with patch.object(subject, 'reference_target', return_value=('stages', 'wanted-stage')), \
-                patch('rouge.player_note_reference.open_shared', return_value=None), \
+                patch('rouge.ui.player_note_reference.open_shared', return_value=None), \
                 patch.object(subject, 'note_for', return_value=content):
             self.assertTrue(subject.open_reference(window, content))
         self.assertEqual(entries.currentRow(), 1)

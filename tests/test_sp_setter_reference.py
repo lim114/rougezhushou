@@ -10,8 +10,8 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge import sp_setter_reference as module
-from rouge import sp_recovery_clock as clock_module
+from rouge.data_ref import sp_setter_reference as module
+from rouge.data_ref import sp_recovery_clock as clock_module
 
 ROOT = Path(__file__).resolve().parents[1]
 Q = 4294967296

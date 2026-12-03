@@ -1,8 +1,8 @@
 import unittest
 from copy import deepcopy
 from PySide6.QtWidgets import QApplication
-from rouge.player_shop_replay import ShopReplayPage
-from rouge.player_replay import event_text
+from rouge.ui.player_shop_replay import ShopReplayPage
+from rouge.storage.replay_history import event_text
 from tests.test_player_feature_426 import observations
 
 class HistoricalShopReading(unittest.TestCase):

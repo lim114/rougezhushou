@@ -13,8 +13,8 @@ def enc(value):
 
 def build(root):
     sys.path.insert(0, str(root))
-    from rouge import current_battle_reference as battle, current_stage_directory as directory
-    spec = importlib.util.spec_from_file_location('rouge.current_enemy_stage_index', BASE / 'rouge/current_enemy_stage_index.py')
+    from rouge.data_ref import current_battle_reference as battle, current_stage_directory as directory
+    spec = importlib.util.spec_from_file_location('rouge.data_ref.current_enemy_stage_index', BASE / 'rouge/current_enemy_stage_index.py')
     model = importlib.util.module_from_spec(spec); spec.loader.exec_module(model)
     current, stages = battle.packet(), directory.packet()
     if current is None or stages is None: raise ValueError('Current complete source chains required')

@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge.run_state import RunState
+from rouge.storage.run_state import RunState
 
 
 RELIC = 'rogue_6_relic_cargo_1'

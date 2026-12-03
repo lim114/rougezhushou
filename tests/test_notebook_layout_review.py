@@ -7,10 +7,11 @@ import unittest
 from PySide6.QtCore import Qt,QPoint
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge.run_state import RunState
-from rouge.player_notes import NotesDialog,content_key
-from rouge.player_inline_notes import InlineNotesPanel
-from rouge.player_note_scopes import scope
+from rouge.storage.run_state import RunState
+from rouge.ui.player_notes import NotesDialog
+from rouge.storage.note_store import content_key
+from rouge.ui.player_inline_notes import InlineNotesPanel
+from rouge.ui.player_note_scopes import scope
 from tests import test_inline_notebook_review as old_tests
 
 
@@ -19,7 +20,7 @@ class NotebookLayoutReviewTests(unittest.TestCase):
     def setUpClass(cls):cls.qt=QApplication.instance()or QApplication([])
     def setUp(self):
         root=Path(self.enterContext(TemporaryDirectory(prefix='rouge-notebook-layout-')))
-        rows=old_tests.rows();self.enterContext(patch('rouge.player_note_selector.catalogue_snapshot',return_value={'rows':rows,'unavailable':[]}))
+        rows=old_tests.rows();self.enterContext(patch('rouge.ui.player_note_selector.catalogue_snapshot',return_value={'rows':rows,'unavailable':[]}))
         self.run=RunState(root/'run.json');self.editor=NotesDialog(root/'notes')
         self.panel=InlineNotesPanel(self.run,self.editor);self.panel.resize(900,360);self.panel.show();self.qt.processEvents()
         self.content=scope(rows,'floor1');self.panel.select_context(self.content)
@@ -36,7 +37,7 @@ class NotebookLayoutReviewTests(unittest.TestCase):
 
     def test_all_notebook_previews_use_the_note_directory(self):
         from PySide6.QtCore import QUrl
-        from rouge.player_note_library import NoteLibraryPanel
+        from rouge.ui.player_note_library import NoteLibraryPanel
         library=NoteLibraryPanel(self.editor.store.folder,defer_population=True)
         self.addCleanup(library.close)
         self.panel.parent_toggle.setChecked(True);self.qt.processEvents()
@@ -87,7 +88,7 @@ class NotebookLayoutReviewTests(unittest.TestCase):
         p=self.panel;p.preview.read_markdown('[外部链接](https://example.invalid/no-request)');self.qt.processEvents()
         position=next(QPoint(x,y)for y in range(3,65,3)for x in range(3,250,3)if p.preview.anchorAt(QPoint(x,y)))
         calls=[];p.preview.linkBlocked.connect(lambda:calls.append(True))
-        with patch('rouge.player_note_preview.QDesktopServices.openUrl',return_value=True)as opened:
+        with patch('rouge.ui.player_note_preview.QDesktopServices.openUrl',return_value=True)as opened:
             QTest.mouseClick(p.preview.viewport(),Qt.MouseButton.LeftButton,pos=position);self.qt.processEvents()
             opened.assert_called_once();self.assertEqual(opened.call_args.args[0].toString(),'https://example.invalid/no-request')
         self.assertEqual(calls,[]);self.assertIs(p.stack.currentWidget(),p.preview)

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 import unittest
-from rouge import current_boss_documents, current_hanko, current_sun_boss
+from rouge.data_ref import current_boss_documents, current_hanko, current_sun_boss
 
 
 class DocumentaryErrorBoundaryTests(unittest.TestCase):

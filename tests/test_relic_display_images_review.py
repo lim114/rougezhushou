@@ -1,4 +1,5 @@
 """Original image provenance, labelled group references, and old rendering parity."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from types import ModuleType,SimpleNamespace
 from tempfile import TemporaryDirectory
@@ -6,7 +7,7 @@ from hashlib import sha1,sha256
 from unittest.mock import patch
 import json,unittest
 from PySide6.QtWidgets import QApplication
-from rouge import view_catalog as pictures,player_inventory as inventory
+from rouge.ui import view_catalog as pictures,player_inventory as inventory
 
 ROOT=Path(__file__).resolve().parents[1]
 COMPARISON={}
@@ -17,7 +18,7 @@ class RelicDisplayImagesReviewTests(unittest.TestCase):
     def setUpClass(cls):
         cls.qt=QApplication.instance()or QApplication([])
         cls.old=ModuleType('rouge._before_relic_display_images');cls.old.__package__='rouge';cls.old.__file__=str(ROOT/'rouge/view_catalog.py')
-        exec(compile((ROOT/'research/relic-display-image-review-20261031/before-view_catalog.py').read_bytes(),'<own-prior-view-catalog>','exec'),cls.old.__dict__)
+        exec(compile_previous((ROOT/'research/relic-display-image-review-20261031/before-view_catalog.py').read_bytes(),'<own-prior-view-catalog>','exec'),cls.old.__dict__)
         cls.manifest=json.loads((pictures.DATA/'relic-display-icons.json').read_bytes())
 
     def test_all_named_original_assets_keep_pinned_git_blobs_and_decode_in_qt(self):
@@ -61,7 +62,7 @@ class RelicDisplayImagesReviewTests(unittest.TestCase):
             self.assertFalse(p.hover_card.picture.pixmap().isNull())
 
     def test_view_fallback_no_longer_calls_the_recognition_model(self):
-        from rouge import relic_recognition
+        from rouge.vision import relic_recognition
         with patch.object(relic_recognition,'artwork_families',side_effect=AssertionError('recognition module called')):
             pictures.relic_display_records.cache_clear()
             self.assertFalse(pictures.relic_icon('rogue_6_relic_legacy_22_a').pixmap(46,46).isNull())
@@ -81,8 +82,9 @@ class RelicDisplayImagesReviewTests(unittest.TestCase):
         pictures.relic_display_records.cache_clear()
 
     def test_shop_uses_the_same_original_image_and_keeps_observation_scope(self):
-        from rouge.player_shop_memory import ShopMemoryPanel,recorded_shops
-        from rouge.expansion_reference import packet
+        from rouge.ui.player_shop_memory import ShopMemoryPanel
+        from rouge.storage.shop_memory import recorded_shops
+        from rouge.data_ref.expansion_reference import packet
         from copy import deepcopy
         identity='rogue_6_relic_cargo_15';item=packet()['current']['details']['items'][identity]
         state={'id':'isolated-image-review','history':[{'kind':'shop_items_read','at':1,
@@ -97,8 +99,8 @@ class RelicDisplayImagesReviewTests(unittest.TestCase):
         self.assertEqual(recorded_shops(state),rows);self.assertEqual(state,original)
 
     def test_public_pool_rendering_preserves_every_count_and_probability_cell(self):
-        from rouge.public_archive_view import ArchivePanel
-        from rouge import public_archive as model
+        from rouge.ui.public_archive_view import ArchivePanel
+        from rouge.data_ref import public_archive as model
         with TemporaryDirectory()as folder:
             p=ArchivePanel(Path(folder)/'no-personal-cache.json');self.addCleanup(p.close)
             p.pools.setCurrentRow(0)
@@ -114,7 +116,7 @@ class RelicDisplayImagesReviewTests(unittest.TestCase):
             self.assertIn('独立图样尚未核验',p.members.item(1,0).toolTip())
 
     def test_history_current_reference_name_and_image_clear_on_source_loss_without_state_mutation(self):
-        from rouge.player_evidence_history import EvidenceHistoryPage,evidence_rows,evidence_icon
+        from rouge.ui.player_evidence_history import EvidenceHistoryPage,evidence_rows,evidence_icon
         from copy import deepcopy
         state={'id':'isolated-history-image-review','history':[
             {'kind':'relic_confirmed','id':'rogue_6_relic_cargo_15','at':1},
@@ -125,7 +127,7 @@ class RelicDisplayImagesReviewTests(unittest.TestCase):
         self.assertFalse(entries.item(0).icon().pixmap(46,46).isNull())
         self.assertIn('不表示当时版本或领取来源已核验',p.detail.toPlainText())
         entries.setCurrentRow(1);self.assertIn('分组',p.detail.toPlainText())
-        with patch('rouge.expansion_reference.packet',return_value=None):
+        with patch('rouge.data_ref.expansion_reference.packet',return_value=None):
             p.refresh(state);self.assertEqual(entries.currentRow(),1)
             self.assertTrue(entries.item(0).icon().pixmap(46,46).isNull())
             self.assertIn('固定资料名称未核对',entries.item(0).text())

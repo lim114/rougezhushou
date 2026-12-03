@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
 
-from rouge.p2_supplemental_token_modules import (compare_supplemental_token_modules,
+from rouge.data_ref.p2_supplemental_token_modules import (compare_supplemental_token_modules,
     format_supplemental_token_modules, source_data)
 
 

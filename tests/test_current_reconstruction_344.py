@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,subprocess,sys,unittest
-from rouge import current_reconstruction as model,node_catalog
+from rouge.data_ref import current_reconstruction as model,node_catalog
 
 def clone(root):
     names={model.MANIFEST,*json.loads((model.ROOT/model.MANIFEST).read_bytes())['files'],model.packet()['data']['icon_reference']['file']}
@@ -90,7 +90,7 @@ class CurrentReconstruction344Tests(unittest.TestCase):
         r['scenes'].clear();r['data']['originals']['choices'].clear();self.assertEqual(len(model.reference()['scenes']),14)
     def test_catalogue_42_exact_links_and_old305_323_boundaries_preserved(self):
         e=deepcopy(node_catalog._event('community_group_025'));self.assertEqual(len(model.catalogue_binding(e)['exact_scene_links']),42);e['scenes'][0]['description']+='x';self.assertIsNone(model.catalogue_binding(e))
-        from rouge import relic_exchange_flow as old,current_exchange_reference as current
+        from rouge.data_ref import relic_exchange_flow as old,current_exchange_reference as current
         d=old.source_data();self.assertFalse(d['original_entry_restored']);self.assertFalse(d['current_server_verified']);self.assertEqual(len(current.packet()['data']['catalogue']),284)
 
 if __name__=='__main__':unittest.main()

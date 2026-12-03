@@ -6,15 +6,17 @@ from unittest.mock import patch
 import unittest
 import numpy as np
 from PySide6.QtWidgets import QApplication
-from rouge import current_battle_reference as current
-from rouge.battle_preview import enemy_preview
-from rouge.current_enemy_forecast import forecasts
-from rouge.run_config import NORMAL_GRADES,config_data,confirmed_config,read_config
-from rouge.run_badges import read_badge_grade
-from rouge.run_state import RunState
-from rouge.node_catalog_view import map_conditions
-from rouge import node_catalog
-from rouge.player_statistics_cohorts import select_cohort
+from rouge.data_ref import current_battle_reference as current
+from rouge.engine.battle_preview import enemy_preview
+from rouge.engine.current_enemy_forecast import forecasts
+from rouge.core.constants import NORMAL_GRADES
+from rouge.data_ref.run_settings import config_data,confirmed_config
+from rouge.vision.run_config import read_config
+from rouge.vision.run_badges import read_badge_grade
+from rouge.storage.run_state import RunState
+from rouge.data_ref.map_conditions import map_conditions
+from rouge.data_ref import node_catalog
+from rouge.ui.player_statistics_cohorts import select_cohort
 from tests import test_state_calculation_updates as fixture
 
 
@@ -74,7 +76,7 @@ class Grade16ReviewTests(unittest.TestCase):
         self.assertEqual(known['difficulty']['value'],16)
         self.assertNotIn('badge',known['difficulty'])
         self.assertEqual(known['difficulty']['reused_from_run'],'public-grade16')
-        with patch('rouge.run_badges.find_squad_badge',side_effect=AssertionError('repeated search')):
+        with patch('rouge.vision.run_badges.find_squad_badge',side_effect=AssertionError('repeated search')):
             self.assertEqual(read_config(np.zeros((60,100,3),np.uint8),[],[],known_config=known),{})
         self.assertEqual(context,before)
 
@@ -82,7 +84,7 @@ class Grade16ReviewTests(unittest.TestCase):
         image=np.zeros((100,100,3),np.uint8)
         label={'text':'保密等级','confidence':.99,'box':[[.1,.1],[.2,.1],[.2,.2],[.1,.2]]}
         digit={'text':'16','confidence':.99,'box':[[.23,.1],[.25,.1],[.25,.2],[.23,.2]]}
-        with patch('rouge.run_config.units',return_value=(1,1)),patch('rouge.run_badges.find_squad_badge',return_value=None):
+        with patch('rouge.vision.run_config.units',return_value=(1,1)),patch('rouge.vision.run_badges.find_squad_badge',return_value=None):
             self.assertEqual(read_config(image,[label,digit],[])['difficulty']['value'],16)
             self.assertNotIn('difficulty',read_config(image,[label,{**digit,'text':'00'}],[]))
 

@@ -1,9 +1,9 @@
 """Four-Sui periodic credits cannot establish a uniform or bound SP clock."""
 from copy import deepcopy
 import unittest
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 SHU = 'char_2025_shu'
 GENERAL = ['rogue_6_relic_legacy_' + str(n) for n in (2, 3, 4)]

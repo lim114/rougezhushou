@@ -6,8 +6,8 @@ import json,shutil,unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_stage_directory as model
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_stage_directory as model
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 ROOT=Path(__file__).resolve().parents[1]
 
 class CurrentStageDirectoryView317Tests(unittest.TestCase):

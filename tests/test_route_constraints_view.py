@@ -6,7 +6,7 @@ import unittest
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QApplication
 
-from rouge.route_constraints_view import RouteConstraintsPanel, public_constraint_presets
+from rouge.ui.route_constraints_view import RouteConstraintsPanel, public_constraint_presets
 
 
 class RouteConstraintsViewTests(unittest.TestCase):

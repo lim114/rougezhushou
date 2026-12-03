@@ -5,11 +5,11 @@ import sys,json,time,tempfile
 from pathlib import Path
 import cv2,numpy as np
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root))
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.run_config import config_data
-from rouge.run_state import RunState
-from rouge.recognition import ScreenReader
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.run_settings import config_data
+from rouge.storage.run_state import RunState
+from rouge.vision.recognition import ScreenReader
 from PySide6.QtWidgets import QApplication
 import rouge.app as module
 

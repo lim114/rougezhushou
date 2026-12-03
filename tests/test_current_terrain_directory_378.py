@@ -5,9 +5,9 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from rouge import current_terrain_directory as model
-from rouge import current_battle_reference as battle
-from rouge.current_terrain_directory_view import CurrentTerrainDirectoryPanel,CurrentTerrainDirectoryDialog
+from rouge.data_ref import current_terrain_directory as model
+from rouge.data_ref import current_battle_reference as battle
+from rouge.ui.current_terrain_directory_view import CurrentTerrainDirectoryPanel,CurrentTerrainDirectoryDialog
 
 class TerrainDirectory378Tests(unittest.TestCase):
     @classmethod

@@ -3,11 +3,11 @@ import copy
 import unittest
 from unittest.mock import patch
 
-from rouge.catalog import stage_previews
-from rouge.catalog import operator_attributes
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.relics import mechanics
+from rouge.data_ref.catalog import stage_previews
+from rouge.data_ref.catalog import operator_attributes
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.data_ref.relic_matching import mechanics
 
 COFFEE='rogue_6_relic_fight_25'
 PICTURE='rogue_6_relic_legacy_84'
@@ -34,7 +34,7 @@ def allied_stat_reference(values):
     # ->4720; ATK573*1.3->745. Feed that basis to the unchanged skill path.
     attributes = operator_attributes('mechanist')
     attributes.update(hp=4720, attack=745)
-    with patch('rouge.catalog.operator_attributes', return_value=attributes):
+    with patch('rouge.data_ref.catalog.operator_attributes', return_value=attributes):
         return calculate_damage(values)
 
 

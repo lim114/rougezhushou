@@ -1,6 +1,6 @@
 from copy import deepcopy
 import unittest
-from rouge import current_battle_reference as battle, current_enemy_traits as model
+from rouge.data_ref import current_battle_reference as battle, current_enemy_traits as model
 
 
 def wrapped(value, defined=True):

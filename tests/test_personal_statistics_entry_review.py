@@ -2,9 +2,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge import player_cohort_ui as ui
-from rouge.player_personal_statistics import PersonalStatisticsPage,complete_inventory,statistics
-from rouge.catalog import catalog
+from rouge.ui import player_cohort_ui as ui
+from rouge.ui.player_personal_statistics import PersonalStatisticsPage
+from rouge.engine.inventory_summary import complete_inventory
+from rouge.engine.personal_statistics import statistics
+from rouge.data_ref.catalog import catalog
 
 class PersonalStatisticsEntryTests(unittest.TestCase):
     @classmethod

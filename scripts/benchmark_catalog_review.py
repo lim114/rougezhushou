@@ -50,7 +50,7 @@ def data_projection(reference, inventory, pictures, public):
         version=version, packet=packet, **filters_)
         for state in states for query in ('', '希望', '独活') for held in (False, True)
         for version in ('base', 'dlc1', 'dlc2') for filters_ in filters]
-    from rouge.catalog import catalog, operator_profiles
+    from rouge.data_ref.catalog import catalog, operator_profiles
     result['operator_groups'] = [(name, [(title, key) for title, key, _ in rows])
         for name, rows in pictures.operator_groups(operator_profiles(), catalog()['operators'])]
     raw = json.dumps(result, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode()
@@ -63,8 +63,9 @@ def run(mode, previous, output):
     if mode == 'before':
         frozen_modules(previous)
     from PySide6.QtWidgets import QApplication
-    from rouge import app as a, public_archive, public_node_statistics
-    from rouge import expansion_reference as reference, player_inventory as inventory, view_catalog as pictures
+    from rouge import app as a; from rouge.data_ref import public_archive, public_node_statistics
+    from rouge.data_ref import expansion_reference as reference
+    from rouge.ui import player_inventory as inventory, view_catalog as pictures
     app = QApplication.instance() or QApplication([])
     attempts = []
 

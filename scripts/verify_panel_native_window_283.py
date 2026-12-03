@@ -57,10 +57,10 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from rouge import app as app_module
-        from rouge.damage import calculate_damage
-        from rouge.offline_tools_view import public_payload, run_offline_query, PRODUCT_QUERIES, QUERIES
-        from rouge.panel_native_finalization import source_data
-        from rouge.reporting import format_report
+        from rouge.engine.damage import calculate_damage
+        from rouge.ui.offline_tools_view import public_payload, run_offline_query, PRODUCT_QUERIES, QUERIES
+        from rouge.data_ref.panel_native_finalization import source_data
+        from rouge.engine.reporting import format_report
 
         source = source_data()
         if source is None:

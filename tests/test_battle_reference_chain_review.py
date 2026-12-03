@@ -5,12 +5,12 @@ import shiboken6
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QPushButton
-from rouge.player_window_frame import PlayerDialog
-from rouge.current_enemy_spawns_view import CurrentEnemySpawnsDialog
-from rouge.current_action_positions_view import CurrentActionPositionsDialog
-from rouge.current_event_battles_view import CurrentEventBattlesDialog
-from rouge.current_stage_objects_view import CurrentStageObjectsDialog
-from rouge.current_battle_view import CurrentBattlePanel
+from rouge.ui.chrome.player_window_frame import PlayerDialog
+from rouge.ui.current_enemy_spawns_view import CurrentEnemySpawnsDialog
+from rouge.ui.current_action_positions_view import CurrentActionPositionsDialog
+from rouge.ui.current_event_battles_view import CurrentEventBattlesDialog
+from rouge.ui.current_stage_objects_view import CurrentStageObjectsDialog
+from rouge.ui.current_battle_view import CurrentBattlePanel
 
 
 class BattleReferenceChainReview(unittest.TestCase):

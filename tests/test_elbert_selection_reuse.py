@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_elbert_view as view
+from rouge.ui import current_elbert_view as view
 
 
 class ElbertSelectionReuseTests(unittest.TestCase):

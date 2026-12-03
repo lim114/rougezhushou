@@ -4,8 +4,8 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_sun_boss as model
-from rouge.current_sun_boss_view import CurrentSunBossPanel, CurrentSunBossDialog
+from rouge.data_ref import current_sun_boss as model
+from rouge.ui.current_sun_boss_view import CurrentSunBossPanel, CurrentSunBossDialog
 
 
 class CurrentSunBossView368Tests(unittest.TestCase):

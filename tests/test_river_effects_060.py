@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
-from rouge.river_effects import RiverInstance, reference
+from rouge.data_ref.river_effects import RiverInstance, reference
 
 
 ROOT = Path(__file__).resolve().parents[1]

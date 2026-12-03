@@ -13,9 +13,9 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
-from rouge.damage import calculate_damage
-from rouge.run_state import RunState
-from rouge.reporting import format_report
+from rouge.engine.damage import calculate_damage
+from rouge.storage.run_state import RunState
+from rouge.engine.reporting import format_report
 import rouge.app as app_module
 
 HYDRA='rogue_6_start_4'

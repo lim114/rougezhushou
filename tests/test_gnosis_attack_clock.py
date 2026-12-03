@@ -1,7 +1,7 @@
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.timing import phase_totals
+from rouge.engine.damage import calculate_damage
+from rouge.engine.timing import phase_totals
 
 
 def evaluate(**extra):

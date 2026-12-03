@@ -1,9 +1,9 @@
 import copy
 import unittest
-from rouge.barrier_ammo import BarrierAmmoProjection, declared_barrier_ammo
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.shield_timeline import compare_shield_windows, format_shield_windows
+from rouge.engine.barrier_ammo import BarrierAmmoProjection, declared_barrier_ammo
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.shield_timeline import compare_shield_windows, format_shield_windows
 
 
 class SharedBarrierAmmoTests(unittest.TestCase):

@@ -31,8 +31,8 @@ class SamplingFlowTests(unittest.TestCase):
             p=patch.object(module,name,Path(self.tmp.name)/file);p.start();self.addCleanup(p.stop)
         for p in (patch.object(module,'list_game_windows',return_value=[]),
                   patch.object(module,'DesktopBackend',return_value=Mock()),
-                  patch('rouge.capture.win32gui.IsWindow',return_value=True),
-                  patch('rouge.capture.win32gui.IsIconic',return_value=False)):
+                  patch('rouge.vision.capture.win32gui.IsWindow',return_value=True),
+                  patch('rouge.vision.capture.win32gui.IsIconic',return_value=False)):
             p.start();self.addCleanup(p.stop)
         self.window=MainWindow()
         self.window.capture.target={'hwnd':1,'pid':1}
@@ -170,7 +170,7 @@ class SamplingFlowTests(unittest.TestCase):
 
     def test_current_page_commits_before_old_read_finishes_and_history_is_retained(self):
         from copy import deepcopy
-        from rouge.observation_timeline import memory_model
+        from rouge.data_ref.observation_timeline import memory_model
         window = self.window
         at = time.time()
         rows = {
@@ -211,8 +211,8 @@ class SamplingFlowTests(unittest.TestCase):
 
     def test_map_updates_while_inventory_is_still_reading_then_replaces_same_frame(self):
         from copy import deepcopy
-        from rouge.player_map_acceptance import fixtures
-        from rouge.observation_timeline import memory_model
+        from tests.acceptance.player_map_acceptance import fixtures
+        from rouge.data_ref.observation_timeline import memory_model
         graph = deepcopy(fixtures()[0][0]);graph['status'] = 'matched'
         at = time.time();window = self.window
         expected = memory_model(window.run, ('state',))
@@ -265,7 +265,7 @@ class SamplingFlowTests(unittest.TestCase):
 
     def test_failed_inventory_does_not_invent_resources_or_remove_confirmed_map(self):
         from copy import deepcopy
-        from rouge.player_map_acceptance import fixtures
+        from tests.acceptance.player_map_acceptance import fixtures
         graph=deepcopy(fixtures()[0][0]);graph['status']='matched'
         def read(image, **options):
             options['on_map']({'page':'exploration','nodes':[],'map':deepcopy(graph),'run':None,'operator':None})
@@ -287,8 +287,8 @@ class SamplingFlowTests(unittest.TestCase):
 
     def test_late_parallel_map_cannot_replace_the_completed_frame(self):
         from copy import deepcopy
-        from rouge.map_text_preview import CurrentMapPreview
-        from rouge.player_map_acceptance import fixtures
+        from rouge.ui.map_text_preview import CurrentMapPreview
+        from tests.acceptance.player_map_acceptance import fixtures
         window = self.window
         window.map_preview_pool = CurrentMapPreview(window)
         window.reader._engine = object()
@@ -304,7 +304,7 @@ class SamplingFlowTests(unittest.TestCase):
             release_preview.wait(5)
             publish({'page': 'exploration', 'nodes': [], 'map': graph}, 0.)
             sent.set()
-        with patch('rouge.map_text_preview.read_alongside_full_frame', delayed_preview):
+        with patch('rouge.ui.map_text_preview.read_alongside_full_frame', delayed_preview):
             self.offer(20)
             window.auto.setChecked(True)
             try:
@@ -321,7 +321,7 @@ class SamplingFlowTests(unittest.TestCase):
         self.assertFalse(window.run.state['maps'])
 
     def test_map_hint_starts_an_ordinary_job_on_the_same_unsettled_frame(self):
-        from rouge.map_text_preview import CurrentMapPreview
+        from rouge.ui.map_text_preview import CurrentMapPreview
         window = self.window
         window.show_compact()
         window.compact_window.open_map()
@@ -336,8 +336,8 @@ class SamplingFlowTests(unittest.TestCase):
             previewed.append(frame['seq'])
         pixels = np.full((240, 400, 3), 35, dtype=np.uint8)
         seq = window.capture.buffer.offer(pixels, time.time())
-        with patch('rouge.map_text_preview.pointer_height', return_value=10), \
-                patch('rouge.map_text_preview.read_alongside_full_frame', preview):
+        with patch('rouge.ui.map_text_preview.pointer_height', return_value=10), \
+                patch('rouge.ui.map_text_preview.read_alongside_full_frame', preview):
             window.auto.setChecked(True)
             self.assertFalse(window.busy)
             window.probe_pending_map()
@@ -370,7 +370,7 @@ class SamplingFlowTests(unittest.TestCase):
 
     def test_map_progress_arriving_after_reset_is_discarded_with_the_full_read(self):
         from copy import deepcopy
-        from rouge.player_map_acceptance import fixtures
+        from tests.acceptance.player_map_acceptance import fixtures
         graph=deepcopy(fixtures()[0][0]);graph['status']='matched'
         def read(image, **options):
             self.entered.set();self.release.wait(8)
@@ -580,7 +580,7 @@ class SamplingFlowTests(unittest.TestCase):
             show.assert_not_called()
 
     def test_busy_gold_preserves_other_partial_fields_through_refresh_and_older_commit(self):
-        from rouge.busy_gold import GoldReference
+        from rouge.ui.busy_gold import GoldReference
         window = self.window
         window.show_compact()
         bar = window.compact_window
@@ -656,7 +656,7 @@ class SamplingFlowTests(unittest.TestCase):
 
     def test_manual_failure_keeps_automatic_capture_paused(self):
         self.window.capture.set_collecting(False)
-        with patch('rouge.capture.win32gui.IsIconic',return_value=True):
+        with patch('rouge.vision.capture.win32gui.IsIconic',return_value=True):
             self.window.sample_now()
         self.assertFalse(self.window.auto.isChecked())
         self.assertFalse(self.window.capture.stats()['collecting'])

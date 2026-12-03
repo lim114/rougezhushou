@@ -1,11 +1,11 @@
 import unittest
 from itertools import permutations
 from copy import deepcopy
-from rouge.supplemental_run import run_skill_reference,format_run_reference
-from rouge.supplemental_skills import defaults,skill_reference
-from rouge.relic_healing_factors import healing_factor,regeneration_factor,COMPOSITION_EVIDENCE
-from rouge.relics import mechanics
-from rouge.damage import calculate_damage
+from rouge.engine.supplemental_run import run_skill_reference,format_run_reference
+from rouge.engine.supplemental_skills import defaults,skill_reference
+from rouge.engine.relic_healing_factors import healing_factor,regeneration_factor,COMPOSITION_EVIDENCE
+from rouge.data_ref.relic_matching import mechanics
+from rouge.engine.damage import calculate_damage
 from tests.test_supplemental_run_141 import environment
 
 FLOWERS=['rogue_6_relic_legacy_81','rogue_6_relic_legacy_82','rogue_6_relic_legacy_83']

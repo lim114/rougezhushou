@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_relic_ui_025 import OfflineWindow,module,QApplication,Qt
-from rouge.offline_scope import partition
+from rouge.data_ref.offline_scope import partition
 
 
 def main():

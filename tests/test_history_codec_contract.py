@@ -1,7 +1,7 @@
 import struct
 import unittest
 from unittest.mock import patch
-from rouge import player_history_codec as codec
+from rouge.ui import player_history_codec as codec
 
 
 class HistoryCodecContractTests(unittest.TestCase):

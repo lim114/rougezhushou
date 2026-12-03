@@ -7,9 +7,9 @@ import unittest
 
 import numpy as np
 from PySide6.QtWidgets import QApplication
-from rouge import app as module, public_archive, public_node_statistics
-from rouge.run_state import RunState
-from rouge.ui_state import calculation_batch
+from rouge import app as module; from rouge.data_ref import public_archive, public_node_statistics
+from rouge.storage.run_state import RunState
+from rouge.ui.ui_state import calculation_batch
 
 
 def observation():

@@ -1,6 +1,6 @@
 import unittest
-from rouge.supplemental_skills import defaults,skill_reference
-from rouge.catalog import operator_attributes
+from rouge.engine.supplemental_skills import defaults,skill_reference
+from rouge.data_ref.catalog import operator_attributes
 
 
 class Supplemental138Tests(unittest.TestCase):

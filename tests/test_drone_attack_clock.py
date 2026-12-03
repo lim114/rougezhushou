@@ -1,6 +1,6 @@
 import unittest
 
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 
 def evaluate(op='char_328_cammou', **extra):

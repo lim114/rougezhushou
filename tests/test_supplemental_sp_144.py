@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from rouge.supplemental_run import run_skill_reference,format_run_reference
-from rouge.supplemental_skills import defaults,supplemental_profiles
+from rouge.engine.supplemental_run import run_skill_reference,format_run_reference
+from rouge.engine.supplemental_skills import defaults,supplemental_profiles
 from tests.test_supplemental_run_141 import environment
 
 

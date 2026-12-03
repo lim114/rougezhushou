@@ -3,7 +3,7 @@ import copy
 import io
 import unittest
 from unittest.mock import patch
-from rouge import current_legacy as model
+from rouge.data_ref import current_legacy as model
 
 
 class CurrentLegacy361Tests(unittest.TestCase):
@@ -114,7 +114,7 @@ class CurrentLegacy361Tests(unittest.TestCase):
             self.assertIsNone(model.resolve_link(changed, link, legacy_id=model.HIDDEN))
 
     def test_seed_and_startup_provider_failures_do_not_fake_links_or_clear_hidden_reference(self):
-        from rouge import seed_cultivation_planning, current_startup
+        from rouge.data_ref import seed_cultivation_planning, current_startup
         key = 'rogue_6_legacy_04'
         links = model.links(self.result, key)
         with patch.object(model, 'packet', return_value=self.base):

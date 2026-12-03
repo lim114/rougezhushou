@@ -6,9 +6,9 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import QApplication
-from rouge.player_inventory import InventoryPanel
-from rouge.expansion_view import ExpansionUpdatePanel
-from rouge.view_catalog import relic_icon
+from rouge.ui.player_inventory import InventoryPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
+from rouge.ui.view_catalog import relic_icon
 
 IDS=('rogue_6_relic_legacy_1','rogue_6_relic_legacy_3')
 def choose(panel,identity):
@@ -39,7 +39,7 @@ class ItemReading444Tests(unittest.TestCase):
         choose(panel,IDS[1]);panel.source_button.click();self.assertEqual(card.identity,IDS[1]);self.assertTrue(card.pinned)
     def test_source_loss_clears_card_and_disables_both_actions_without_reset(self):
         panel=self.inventory();choose(panel,IDS[0]);panel.source_button.click();before=deepcopy(panel.run.state)
-        with patch('rouge.player_inventory.reference.packet',return_value=None):panel.source_button.click()
+        with patch('rouge.ui.player_inventory.reference.packet',return_value=None):panel.source_button.click()
         self.assertFalse(panel.hover_card.isVisible());self.assertIsNone(panel.hover_card.identity)
         self.assertFalse(panel.source_button.isEnabled());self.assertFalse(panel.reference_button.isEnabled());self.assertEqual(panel.run.state,before)
     def test_explicit_full_reference_action_keeps_the_original_exact_id_signal(self):
@@ -57,11 +57,11 @@ class ItemReading444Tests(unittest.TestCase):
         panel.category.setCurrentIndex(panel.category.findData('relics'));choose(panel,IDS[0]);self.assertTrue(panel.map_image.isHidden())
         panel.category.setCurrentIndex(panel.category.findData('stages'));choose(panel,'ro6_n_7_1')
         self.assertTrue(panel.map_image.isVisible());self.assertEqual(panel.image_raw,raw)
-        with patch('rouge.expansion_view.model.packet',return_value=None):panel.refresh_reference()
+        with patch('rouge.ui.expansion_view.model.packet',return_value=None):panel.refresh_reference()
         self.assertTrue(panel.map_image.isHidden());self.assertIsNone(panel.result)
     def test_declared_but_unavailable_map_keeps_its_failure_explanation(self):
         panel=self.reader(('stages',));choose(panel,'ro6_n_7_1')
-        with patch('rouge.expansion_view.model.image_bytes',return_value=None):panel.refresh_reference()
+        with patch('rouge.ui.expansion_view.model.image_bytes',return_value=None):panel.refresh_reference()
         self.assertTrue(panel.map_image.isVisible());self.assertIsNone(panel.image_raw)
 
     def test_group_reference_picture_is_disclosed_in_full_reader(self):

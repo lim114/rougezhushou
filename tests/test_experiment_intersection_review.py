@@ -3,8 +3,8 @@ from fractions import Fraction
 import unittest
 from unittest.mock import patch
 
-from rouge import calibration_experiment as experiment
-from rouge.bounded_calibration import _interval
+from rouge.engine import calibration_experiment as experiment
+from rouge.engine.bounded_calibration import _interval
 
 
 class ExperimentIntersectionReviewTests(unittest.TestCase):

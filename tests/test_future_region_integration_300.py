@@ -8,8 +8,8 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import future_region_effects as model, node_catalog as catalog, event_planning
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import future_region_effects as model, node_catalog as catalog, event_planning
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 
 ROOT = Path(__file__).resolve().parents[1]
 

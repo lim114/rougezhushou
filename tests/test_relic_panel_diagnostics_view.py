@@ -1,6 +1,6 @@
 import time,unittest,json
 from PySide6.QtWidgets import QApplication
-from rouge.offline_tools_view import OfflineToolsPanel,public_payload
+from rouge.ui.offline_tools_view import OfflineToolsPanel,public_payload
 
 class RelicPanelDiagnosticViewTests(unittest.TestCase):
     @classmethod

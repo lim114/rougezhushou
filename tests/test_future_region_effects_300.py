@@ -22,7 +22,7 @@ def load_subject():
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         return module
-    return importlib.import_module('rouge.future_region_effects')
+    return importlib.import_module('rouge.data_ref.future_region_effects')
 
 
 class FutureRegionEffectsTests(unittest.TestCase):
@@ -170,7 +170,7 @@ class FutureRegionEffectsTests(unittest.TestCase):
         self.assertEqual(fresh['source']['game']['commit'],'a550f5e048bb94e7cdefc6eb97a4091f0c4c7add')
 
     def test_complete_live_cached_catalog_object_is_independently_checked(self):
-        from rouge import node_catalog
+        from rouge.data_ref import node_catalog
         original=node_catalog._event('community_group_009')
         poisoned=deepcopy(original)
         poisoned['scenes'][3]['attributes']['data-name']='wrong-last-scene'
@@ -179,7 +179,7 @@ class FutureRegionEffectsTests(unittest.TestCase):
         self.assertTrue(self.query()['source_valid'])
 
     def test_typed_catalog_match_rejects_false_to_integer_zero(self):
-        from rouge import node_catalog
+        from rouge.data_ref import node_catalog
         poisoned=deepcopy(node_catalog._event('community_group_009'))
         self.assertIs(poisoned['scenes'][0]['choices'][0]['server_option_availability_verified'],False)
         poisoned['scenes'][0]['choices'][0]['server_option_availability_verified']=0
@@ -202,7 +202,7 @@ class FutureRegionEffectsTests(unittest.TestCase):
 
     @source_validation()
     def test_internal_expected_event_plus_legacy_co_tamper_is_rejected(self):
-        from rouge import node_catalog
+        from rouge.data_ref import node_catalog
         self.assertTrue(self.query()['source_valid'])
         packet=self.subject._parsed_packet[2]
         packet['expected_event']['description']='coordinated wrong value'

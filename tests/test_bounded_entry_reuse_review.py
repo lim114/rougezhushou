@@ -1,6 +1,6 @@
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import bounded_calibration as bounded, paired_calibration as paired
+from rouge.engine import bounded_calibration as bounded, paired_calibration as paired
 
 
 class BoundedEntryReuseTests(TestCase):

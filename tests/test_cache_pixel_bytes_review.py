@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from rouge.recognition_cache import ExactImageCache
+from rouge.vision.recognition_cache import ExactImageCache
 
 
 class CachePixelBytesReview(unittest.TestCase):

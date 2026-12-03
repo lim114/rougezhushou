@@ -6,10 +6,10 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_scout as model
-from rouge.current_scout_view import CurrentScoutDialog
-from rouge.expansion_view import ExpansionUpdatePanel
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import current_scout as model
+from rouge.ui.current_scout_view import CurrentScoutDialog
+from rouge.ui.expansion_view import ExpansionUpdatePanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 from tests.test_current_scout_342 import clone
 
 class CurrentScoutView342Tests(unittest.TestCase):

@@ -3,8 +3,10 @@ import hashlib,json,math,sys,time,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.battle_preview import battle_data,DATA,spawn_rows
-from rouge.map_projection import projection_data,projection_for,grid_digest
+from rouge.data_ref.battle_data import battle_data,DATA
+from rouge.engine.battle_preview import spawn_rows
+from rouge.engine.map_projection import projection_data,projection_for
+from rouge.data_ref.map_geometry import grid_digest
 
 
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()

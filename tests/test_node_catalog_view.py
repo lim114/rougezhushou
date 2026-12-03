@@ -3,8 +3,9 @@ from copy import deepcopy
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge.node_catalog_view import NodeCatalogPanel,event_text,map_conditions
-from rouge import node_catalog
+from rouge.ui.node_catalog_view import NodeCatalogPanel,event_text
+from rouge.data_ref.map_conditions import map_conditions
+from rouge.data_ref import node_catalog
 
 
 class NodeCatalogViewTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 from unittest import TestCase
 from unittest.mock import patch
-from rouge import cultivation_comparison as model
+from rouge.engine import cultivation_comparison as model
 from tests.test_cultivation_comparison_140 import proposal
 
 
@@ -32,7 +32,7 @@ class CultivationResultBoundaryTests(TestCase):
                 self.assertIn(message, row['error'])
 
     def test_preparation_parses_text_target_lifetime_once(self):
-        from rouge import damage, timing
+        from rouge.engine import damage, timing
         options = {'target_disappears_seconds':'0.00'}
         with patch.object(timing, 'finite', wraps=timing.finite) as parse:
             scenario = damage._prepare_damage({'operator':'mechanist','skill':1,'timing':options})[0]

@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json,subprocess,sys,unittest
-from rouge import current_non_event_origins as model
+from rouge.data_ref import current_non_event_origins as model
 
 
 def clone(root):
@@ -55,7 +55,7 @@ class CurrentNonEventOrigins363Tests(unittest.TestCase):
         self.assertIn('当前主题文献的补充说明',model.player_text(model.reference(row['id'])))
 
     def test_old_theme_voucher_timing_not_promoted_and_exact_existing354_ticket_parameters(self):
-        from rouge import current_recruit_tickets as recruits
+        from rouge.data_ref import current_recruit_tickets as recruits
         for row in model.reference(kind='relic')['rows']:
             self.assertEqual(row['time'],'unspecified');self.assertEqual(row['reference_quantity'],1)
             self.assertEqual(row['item'],recruits.reference(row['item_id'])['selected']['original_item'])
@@ -91,7 +91,7 @@ class CurrentNonEventOrigins363Tests(unittest.TestCase):
 
     @source_validation()
     def test_source_loss_real_file_bytes_and_underlying_reader_loss_fail_closed_then_recover(self):
-        from rouge import current_recruit_tickets as recruits
+        from rouge.data_ref import current_recruit_tickets as recruits
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root)
             with patch.object(model,'ROOT',root):

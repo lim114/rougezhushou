@@ -3,10 +3,10 @@ from pathlib import Path
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout,QPlainTextEdit
 from PySide6.QtGui import QPalette,QIcon,QTextCursor
-from rouge.player_reference_window import ReferenceWindow,ToolPage
-from rouge.player_map_reader import make_reader
-from rouge import current_cannot_reference as model
-from rouge.player_theme import DATA,assets
+from rouge.ui.player_reference_window import ReferenceWindow,ToolPage
+from rouge.ui.player_map_reader import make_reader
+from rouge.data_ref import current_cannot_reference as model
+from rouge.ui.chrome.player_theme import DATA,assets
 
 class CannotSharedTests(unittest.TestCase):
  @classmethod
@@ -25,7 +25,7 @@ class CannotSharedTests(unittest.TestCase):
   root,p=self.battle();page=self.source(p);r=page.panel;r.topic.setCurrentIndex(r.topic.findData('free'));r.tabs.setCurrentIndex(1);r.related.setCurrentRow(2);selected=r.related.currentItem().data(256);cursor=r.technical.textCursor();cursor.setPosition(5);cursor.setPosition(20,QTextCursor.MoveMode.KeepAnchor);r.technical.setTextCursor(cursor);text=cursor.selectedText();self.back(root);self.assertIs(self.source(p),page);self.assertEqual(r.topic.currentData(),'free');self.assertEqual(r.tabs.currentIndex(),1);self.assertEqual(r.related.currentItem().data(256),selected);self.assertEqual(r.technical.textCursor().selectedText(),text)
  def test_other_stage_retains_source_chain_and_floor_change_invalidates_it(self):
   root,p=self.battle();page=self.source(p);r=page.panel;r.navigate({'kind':'shop','stage_id':None,'key':None});r.floor.setCurrentIndex(r.floor.findData(4));target={'kind':'battle','stage_id':'ro6_t_7','enemy_key':None,'reward_id':None};self.assertTrue(r.open_link(target));stage=self.host.pages.currentWidget();self.assertIs(stage.source_parent,page);self.assertEqual(stage.panel.stage_id,'ro6_t_7');self.back(page)
-  with patch('rouge.player_cannot_links.make_reader',side_effect=AssertionError('reader should be retained')):self.assertTrue(r.open_link(target))
+  with patch('rouge.ui.player_cannot_links.make_reader',side_effect=AssertionError('reader should be retained')):self.assertTrue(r.open_link(target))
   self.assertIs(self.host.pages.currentWidget(),stage);self.back(page);r.floor.setCurrentIndex(r.floor.findData(3));self.host.navigate(self.host.cursor+1);self.assertNotIn(stage,self.host.history);self.assertIs(self.host.pages.currentWidget(),page)
  def test_parent_enemy_change_removes_reference_and_other_stage_descendants(self):
   root,p=self.battle();page=self.source(p);r=page.panel;r.navigate({'kind':'shop','stage_id':None,'key':None});r.floor.setCurrentIndex(r.floor.findData(4));r.open_link({'kind':'battle','stage_id':'ro6_t_7','enemy_key':None,'reward_id':None});stage=self.host.pages.currentWidget();self.back(root);key=next(e['key']for e in p.result['enemies']if e['key']!='0');p.enemy_choices.select_value(key,emit=True);self.host.navigate(self.host.cursor+1);self.assertNotIn(page,self.host.history);self.assertNotIn(stage,self.host.history);self.assertIs(self.host.pages.currentWidget(),root)
@@ -58,7 +58,7 @@ class ReferenceThemeTests(unittest.TestCase):
   for path in paths:self.assertTrue(Path(path).is_file());self.assertFalse(QIcon(path).pixmap(18,18).isNull())
   baseline=json.loads((Path(__file__).parents[1]/'verification/sections/465-reference-theme/baseline-light-palette.json').read_bytes());self.assertEqual(json.loads((DATA/'palettes.json').read_bytes())['light'],baseline)
  def test_fixed_map_margins_follow_owned_page_palette_without_changing_markers(self):
-  from rouge.current_map_position_view import CurrentTileGrid,CurrentOriginalCenters
+  from rouge.ui.current_map_position_view import CurrentTileGrid,CurrentOriginalCenters
   owner=QWidget();owner.reference_window=host=ReferenceWindow(owner);self.addCleanup(owner.close);self.addCleanup(host.close);content=QWidget();layout=QVBoxLayout(content);grid=CurrentTileGrid();original=CurrentOriginalCenters();layout.addWidget(grid);layout.addWidget(original);page=ToolPage('位置',content,owner,object_name='mapReferenceWindow');self.assertTrue(host.present(page));self.qt.processEvents()
   for widget in [grid,original]:self.assertEqual(widget.grab().toImage().pixelColor(1,1).name(),'#262528')
   self.assertIsNone(grid.selected);self.assertIsNone(original.point_center())

@@ -4,8 +4,8 @@ import unittest
 from PySide6.QtTest import QTest
 from PySide6.QtCore import Qt
 from tests import test_notebook_layout_review as notebook
-from rouge.player_notes import content_key
-from rouge.flow_layout import FlowLayout
+from rouge.storage.note_store import content_key
+from rouge.ui.flow_layout import FlowLayout
 
 class NotebookControlsReview(unittest.TestCase):
  @classmethod
@@ -40,6 +40,6 @@ class NotebookControlsReview(unittest.TestCase):
   for width in (480,900,640):
    p.resize(width,420);QTest.qWait(40);f.qt.processEvents();self.assertEqual(p.parent_views,[]);self.assertLess(p.parent_area.height(),100);self.assertGreaterEqual(p.parent_area.height(),p.parent_layout.totalHeightForWidth(p.parent_area.viewport().width()));self.assertGreaterEqual(e.editor.viewport().height(),4*e.editor.fontMetrics().lineSpacing())
  def test_real_parent_notes_keep_reading_and_scroll_in_bounded_area(self):
-  from rouge.player_note_scopes import scope
+  from rouge.ui.player_note_scopes import scope
   f,p,e=self.make();rows=p.selector.rows;parent=scope(rows);e.store.save(content_key(parent),'# 通用提醒\n\n'+'很多行机制提醒\n'*60,e.store.read(content_key(parent))[1]);p.parent_toggle.setChecked(True);QTest.qWait(40);f.qt.processEvents();self.assertTrue(p.parent_views);self.assertLessEqual(p.parent_area.height(),200);self.assertGreater(p.parent_area.verticalScrollBar().maximum(),0);self.assertIn('很多行机制提醒',p.parent_views[0].toPlainText())
 if __name__=='__main__':unittest.main()

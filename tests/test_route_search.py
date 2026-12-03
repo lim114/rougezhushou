@@ -1,6 +1,6 @@
 from copy import deepcopy
 import unittest
-from rouge.route_search import search_routes
+from rouge.engine.route_search import search_routes
 
 
 def graph():

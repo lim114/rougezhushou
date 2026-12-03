@@ -5,10 +5,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge.damage import calculate_damage
-from rouge.run_state import RunState
-from rouge.technology import format_technology
-from rouge.technology_state import TechnologyState
+from rouge.engine.damage import calculate_damage
+from rouge.storage.run_state import RunState
+from rouge.data_ref.technology import format_technology
+from rouge.storage.technology_state import TechnologyState
 
 FIRST = 'rogue_6_outbuff_1'
 SECOND = 'rogue_6_outbuff_2'
@@ -149,7 +149,7 @@ class TechnologyStateTests(unittest.TestCase):
         self.state.set_status(FIRST, 'locked')
         before = self.path.read_bytes()
         unrelated = self.path.parent / 'technology-unrelated.tmp'; unrelated.write_text('keep')
-        with patch('rouge.technology_state.os.replace', side_effect=OSError('injected replacement failure')) as replace:
+        with patch('rouge.storage.technology_state.os.replace', side_effect=OSError('injected replacement failure')) as replace:
             self.assertFalse(self.state.set_status(FIRST, 'unlocked'))
             self.assertEqual(replace.call_count, 1)
             self.assertFalse(self.state.set_status(SECOND, 'locked'))

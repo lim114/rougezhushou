@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from rapidocr_onnxruntime import RapidOCR
 
-from rouge.ocr_engine import create_engine
+from rouge.vision.ocr_engine import create_engine
 
 
 class DetectorInputTests(unittest.TestCase):

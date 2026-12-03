@@ -5,7 +5,7 @@ from unittest.mock import patch
 import json
 import unittest
 
-from rouge import current_bank_reference as model
+from rouge.data_ref import current_bank_reference as model
 
 
 def clone(root):

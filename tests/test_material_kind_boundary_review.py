@@ -2,8 +2,9 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_ritual_reference as model,player_reference_links as links
-from rouge.current_ritual_view import CurrentRitualPanel
+from rouge.data_ref import current_ritual_reference as model
+from rouge.ui import player_reference_links as links
+from rouge.ui.current_ritual_view import CurrentRitualPanel
 
 
 class MaterialKindBoundaryTests(TestCase):

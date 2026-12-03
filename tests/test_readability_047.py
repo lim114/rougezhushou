@@ -5,11 +5,11 @@ import copy,hashlib,json,unittest
 from pathlib import Path
 from PIL import Image
 from PySide6.QtWidgets import QApplication
-from rouge.catalog import catalog,operator_profiles
-from rouge.damage import calculate_damage
-from rouge.reporting import format_report
-from rouge.view_catalog import DATA,PROFESSIONS,profession_catalog,profession_icon,stage_groups
-from rouge.battle_preview import battle_data
+from rouge.data_ref.catalog import catalog,operator_profiles
+from rouge.engine.damage import calculate_damage
+from rouge.engine.reporting import format_report
+from rouge.ui.view_catalog import DATA,PROFESSIONS,profession_catalog,profession_icon,stage_groups
+from rouge.data_ref.battle_data import battle_data
 from tests import test_branch_choices_046 as prior
 
 APP=QApplication.instance() or QApplication([])

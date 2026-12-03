@@ -4,8 +4,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from rouge.recognition import ScreenReader
-from rouge.visual_recognition import VisualReader
+from rouge.vision.recognition import ScreenReader
+from rouge.vision.visual_recognition import VisualReader
 
 def load(name):
     return cv2.imdecode(np.fromfile(ROOT/f'samples/native-client/{name}.png',np.uint8),1)

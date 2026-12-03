@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_reward_origins as m,expansion_reference as v
+    from rouge.data_ref import current_reward_origins as m,expansion_reference as v
     for provider in(m,v,*m.PROVIDERS.values()):
         names.add(provider.MANIFEST)
         manifest=json.loads((ROOT/provider.MANIFEST).read_bytes())
@@ -36,7 +36,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_reward_origins as model
+        from rouge import app as app_module; from rouge.data_ref import current_reward_origins as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge338-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

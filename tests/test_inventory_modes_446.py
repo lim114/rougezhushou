@@ -6,10 +6,10 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
-from rouge.relic_quantities import KETTLE,confirmed_bar_counts,kettle_copies
-from rouge.run_state import RunState
-from rouge.player_resource_facts import inventory_summary
-from rouge.player_inventory import InventoryPanel
+from rouge.data_ref.relic_quantities import KETTLE,confirmed_bar_counts,kettle_copies
+from rouge.storage.run_state import RunState
+from rouge.ui.player_resource_facts import inventory_summary
+from rouge.ui.player_inventory import InventoryPanel
 
 OTHER='rogue_6_relic_cargo_1';TOOL='rogue_6_active_tool_5'
 def observe(run,ids,at=1):
@@ -54,7 +54,7 @@ class InventoryModes446(unittest.TestCase):
  def panel(self):
   folder=TemporaryDirectory();self.addCleanup(folder.cleanup);r=RunState(Path(folder.name)/'run.json');observe(r,[KETTLE]*3+[OTHER]);p=InventoryPanel(r);self.addCleanup(p.close);p.resize(1100,540);p.show();self.gui.processEvents();return p,r
  def test_redraw_reads_one_icon_per_identity_and_preserves_selected_copy(self):
-  from rouge import view_catalog, player_exchange_view
+  from rouge.ui import view_catalog, player_exchange_view
   panel, run = self.panel()
   panel.entries.setCurrentRow(2)
   selected = panel.entries.currentItem()

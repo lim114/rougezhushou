@@ -5,7 +5,7 @@ from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.catalog import stage_previews
+from rouge.data_ref.catalog import stage_previews
 
 def main():
     research=ROOT/'.cache/research/battle-039'

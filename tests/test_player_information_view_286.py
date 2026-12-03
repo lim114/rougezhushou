@@ -6,8 +6,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from rouge.node_catalog_view import NodeCatalogPanel
-from rouge.battle_view import BattlePreviewPanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
+from rouge.ui.battle_view import BattlePreviewPanel
 from tests.test_node_map_navigation import graph
 
 

@@ -11,8 +11,8 @@ from PySide6.QtGui import QFontDatabase,QFont,QColor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 import rouge.app as module
-from rouge.recognition import ScreenReader
-from rouge.map_view import MapView
+from rouge.vision.recognition import ScreenReader
+from rouge.ui.map_view import MapView
 from verify_relic_ui_025 import OfflineWindow
 
 

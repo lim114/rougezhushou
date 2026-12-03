@@ -9,7 +9,7 @@ from pathlib import Path
 import sys,json,time,threading,copy
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import cv2,numpy as np
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 from scripts.profile_run_059 import differences
 import argparse
 parser=argparse.ArgumentParser(description='Measure serial versus overlapping full-page reads; local images stay local. Excludes capture/UI and engine warmup.')

@@ -5,8 +5,8 @@ from copy import deepcopy
 import unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge import current_enemy_spawns as model
-from rouge.current_enemy_spawns_view import CurrentEnemySpawnsPanel,CurrentEnemySpawnsDialog
+from rouge.data_ref import current_enemy_spawns as model
+from rouge.ui.current_enemy_spawns_view import CurrentEnemySpawnsPanel,CurrentEnemySpawnsDialog
 
 class CurrentEnemySpawnsView371Tests(unittest.TestCase):
     @classmethod

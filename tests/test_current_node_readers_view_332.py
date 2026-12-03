@@ -7,8 +7,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_node_readers as model
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import current_node_readers as model
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 from tests.test_current_node_readers_332 import clone
 class CurrentNodeReadersView332Tests(unittest.TestCase):
     @classmethod
@@ -37,7 +37,7 @@ class CurrentNodeReadersView332Tests(unittest.TestCase):
     @source_validation()
     def test_real_bridge_damage_and_optional_current_reader_loss_keep_catalogue_text(self):
         p=self.select(self.panel(),'community_group_016');p.open_current_event_reference();old=p.current_reference_window;prior=p.player_detail.toPlainText()
-        with patch('rouge.current_lake.reference',return_value=None):p.show_selected();self.assertFalse(p.current_reference_button.isVisible());self.assertFalse(old.isVisible());self.assertEqual(p.player_detail.toPlainText(),prior)
+        with patch('rouge.data_ref.current_lake.reference',return_value=None):p.show_selected();self.assertFalse(p.current_reference_button.isVisible());self.assertFalse(old.isVisible());self.assertEqual(p.player_detail.toPlainText(),prior)
         p.show_selected();self.assertTrue(p.open_current_event_reference());old=p.current_reference_window
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);f=root/model.DATA;raw=f.read_bytes()

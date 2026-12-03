@@ -5,7 +5,7 @@ import json,sys,argparse
 R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R))
 def main():
     p=argparse.ArgumentParser();p.add_argument('--check',action='store_true',required=True);p.parse_args()
-    from rouge import current_terrain_directory as model,current_battle_reference as battle
+    from rouge.data_ref import current_terrain_directory as model,current_battle_reference as battle
     notes=json.loads((R/'research/p3-current-terrain-directory-378/source-notes.json').read_bytes())
     for name,pin in notes['sources'].items():
         path=R/name;assert path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(R.resolve());raw=path.read_bytes()

@@ -3,13 +3,13 @@ import json
 import unittest
 from pathlib import Path
 
-from rouge.calibration import packet_worksheet
-from rouge.charge_timeline import compare_charge_windows
-from rouge.damage import calculate_damage
-from rouge.damage_budget import damage_sources
-from rouge.mechanist_module_reference import FLAG, BLOCKER, qualification, rule
-from rouge.reporting import format_report
-from rouge.shield_timeline import compare_shield_windows
+from rouge.engine.calibration import packet_worksheet
+from rouge.engine.charge_timeline import compare_charge_windows
+from rouge.engine.damage import calculate_damage
+from rouge.engine.damage_budget import damage_sources
+from rouge.engine.mechanist_module_reference import FLAG, BLOCKER, qualification, rule
+from rouge.engine.reporting import format_report
+from rouge.engine.shield_timeline import compare_shield_windows
 
 
 def scenario(skill=3, stage=2, **extra):

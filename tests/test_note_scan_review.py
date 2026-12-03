@@ -3,8 +3,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import unittest
-from rouge.player_note_library import NoteLibrary
-from rouge.player_notes import NoteStore, content_key
+from rouge.storage.note_library import NoteLibrary
+from rouge.storage.note_store import NoteStore, content_key
 
 
 class NoteScanReviewTests(unittest.TestCase):

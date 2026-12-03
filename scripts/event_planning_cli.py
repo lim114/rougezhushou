@@ -2,7 +2,7 @@
 import argparse,json,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from rouge.event_planning import COMMANDS
+from rouge.data_ref.event_planning import COMMANDS
 
 def main():
     p=argparse.ArgumentParser(description='事件资格三态与准确固定作战入口资料')

@@ -3,8 +3,8 @@ import unittest
 from copy import deepcopy
 from unittest.mock import patch
 import numpy as np
-from rouge.dynamic_ocr import DynamicOCR,normalize_regions
-from rouge.recognition import ScreenReader,specialized_observation_valid
+from rouge.vision.dynamic_ocr import DynamicOCR,normalize_regions
+from rouge.vision.recognition import ScreenReader,specialized_observation_valid
 
 
 class PageOCRTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class PageOCRTests(unittest.TestCase):
         return read,calls
 
     def test_dirty_read_computes_previous_line_bounds_once(self):
-        from rouge import dynamic_ocr
+        from rouge.vision import dynamic_ocr
         engine, _ = self.engine()
         reader = DynamicOCR(engine)
         frame = np.zeros((480,800,3), np.uint8)
@@ -185,7 +185,7 @@ class SemanticRoutingTests(unittest.TestCase):
         for complete in (True, False):
             with self.subTest(complete=complete):
                 reader, image, calls = self.reader(self.observation(complete=complete), warm=True)
-                with patch('rouge.recognition.specialized_observation_valid',
+                with patch('rouge.vision.recognition.specialized_observation_valid',
                            wraps=specialized_observation_valid) as validate:
                     result = reader._read(image)
                 expected_calls = ['crop'] if complete else ['crop', 'full']
@@ -220,7 +220,7 @@ class SemanticRoutingTests(unittest.TestCase):
 
     def test_missing_visual_assets_do_not_block_whole_frame_reading(self):
         reader,image,calls=self.reader(self.observation());reader._page_router=None
-        with patch('rouge.page_features.PageFeatureRouter',side_effect=OSError('missing public asset')):
+        with patch('rouge.vision.page_features.PageFeatureRouter',side_effect=OSError('missing public asset')):
             result=reader._read(image)
         self.assertEqual(calls,['full'])
         self.assertEqual(result['performance']['routing']['fallback_reason'],'visual_unavailable:OSError')
@@ -233,7 +233,7 @@ class SemanticRoutingTests(unittest.TestCase):
             result['performance']['stages_ms']=timings
             return result
         reader._interpret=interpret
-        with patch('rouge.recognition.time.perf_counter',side_effect=range(20)):
+        with patch('rouge.vision.recognition.time.perf_counter',side_effect=range(20)):
             result=reader._read(image)
         self.assertEqual(result['performance']['stages_ms']['semantic'],2000.)
 

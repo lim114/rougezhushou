@@ -2,7 +2,7 @@ import unittest
 from copy import deepcopy
 
 from PySide6.QtWidgets import QApplication
-from rouge.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
+from rouge.ui.p2_supplemental_token_module_view import SupplementalTokenModuleDialog
 
 
 class SupplementalTokenModuleViewTests(unittest.TestCase):

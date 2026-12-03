@@ -1,7 +1,7 @@
 from unittest.mock import patch
 import unittest
 
-from rouge import cultivation_comparison as comparison
+from rouge.engine import cultivation_comparison as comparison
 from tests.test_cultivation_comparison_140 import proposal
 
 
@@ -33,7 +33,7 @@ class CultivationStageBoundaryReviewTests(unittest.TestCase):
         qt.processEvents()
 
     def test_supplemental_skill_uses_the_computed_proposal_attributes(self):
-        from rouge import supplemental_skills as skills
+        from rouge.engine import supplemental_skills as skills
         profiles = comparison.operator_profiles()
         for identity in skills.supplemental_profiles()['operators']:
             with self.subTest(identity=identity):
@@ -48,7 +48,7 @@ class CultivationStageBoundaryReviewTests(unittest.TestCase):
                     self.assertEqual(row['skill_reference'], skills.skill_reference(standalone))
 
     def test_supplemental_skill_still_requires_an_explicit_integer_level(self):
-        from rouge import supplemental_skills as skills
+        from rouge.engine import supplemental_skills as skills
         scenario = skills.defaults()
         choices = {'proposals': [proposal('默认满级', level=None)]}
         row = comparison.compare_cultivation(scenario, choices)['rows'][0]

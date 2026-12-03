@@ -5,8 +5,8 @@ os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_elbert_reference as model
-from rouge.current_elbert_view import CurrentElbertPanel,CurrentElbertDialog
+from rouge.data_ref import current_elbert_reference as model
+from rouge.ui.current_elbert_view import CurrentElbertPanel,CurrentElbertDialog
 
 
 class CurrentElbertView366Tests(unittest.TestCase):

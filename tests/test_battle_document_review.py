@@ -4,8 +4,8 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge import current_battle_reference as model
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.data_ref import current_battle_reference as model
 
 class BattleDocumentReview(unittest.TestCase):
  @classmethod
@@ -32,7 +32,7 @@ class BattleDocumentReview(unittest.TestCase):
   with patch.object(model,'stage_reference',return_value=None):self.assertFalse(p.refresh_reference());self.assertEqual(v.model().rowCount(),0);self.assertFalse(v.currentIndex().isValid())
   self.assertTrue(p.refresh_reference());self.qt.processEvents();self.assertIsNone(p.enemy_key);self.assertFalse(v.currentIndex().isValid());self.assertTrue(v.isExpanded(v.model().index(0,0)))
  def test_wide_narrow_and_return_keep_window_dimensions_and_full_mechanism_text(self):
-  from rouge.player_map_reader import make_reader
+  from rouge.ui.player_map_reader import make_reader
   owner=QWidget();self.addCleanup(owner.close);d=make_reader('battle',{'id':'ro6_n_2_6','title':'公开固定资料'},owner);self.addCleanup(d.close);d.show();p=d.panel
   for w,h in((920,720),(640,650),(1250,720),(640,650)):
    d.resize(w,h);QTest.qWait(80);self.qt.processEvents();self.assertEqual((d.width(),d.height()),(w,h));self.assertEqual(p.overview_scroll.horizontalScrollBar().maximum(),0);p.overview_scroll.ensureWidgetVisible(p.quick_table);self.qt.processEvents();self.assertTrue(p.quick_table.isVisible());index=self.index(p);self.assertEqual(index.siblingAtColumn(6).data(),p.enemy_overview.tree.topLevelItem(0).child(0).text(6))

@@ -5,8 +5,8 @@ from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from rouge import future_region_effects as results
-from rouge.future_region_effects_view import FutureRegionEffectsPanel
+from rouge.data_ref import future_region_effects as results
+from rouge.ui.future_region_effects_view import FutureRegionEffectsPanel
 
 
 EVENT = 'community_group_009'

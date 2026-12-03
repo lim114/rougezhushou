@@ -8,7 +8,7 @@ import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
-from rouge import documented_choice_items as model
+from rouge.data_ref import documented_choice_items as model
 
 
 class DocumentedChoiceItemsTests(unittest.TestCase):

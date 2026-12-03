@@ -3,8 +3,8 @@ from copy import deepcopy
 from unittest.mock import patch
 import unittest
 
-from rouge import token_module_comparison as comparison
-from rouge.catalog import catalog
+from rouge.engine import token_module_comparison as comparison
+from rouge.data_ref.catalog import catalog
 
 
 class TokenComparisonPreparationReviewTests(unittest.TestCase):

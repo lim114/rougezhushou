@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from rouge.page_ocr import PageOCR
+from rouge.vision.page_ocr import PageOCR
 
 
 class _Recognizer:
@@ -179,7 +179,7 @@ class PageDetectedBatchTests(unittest.TestCase):
         frame = np.zeros((50, 120, 3), np.uint8)
         class Collision:
             def digest(self): return b'collision'
-        with patch('rouge.page_ocr.hashlib.sha256', return_value=Collision()):
+        with patch('rouge.vision.page_ocr.hashlib.sha256', return_value=Collision()):
             reader(frame)
             p.crops[0][:] = 55
             result, _ = reader(frame)

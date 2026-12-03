@@ -1,11 +1,12 @@
 import copy,unittest
 from unittest.mock import patch
-from rouge.enemy_sp_reference import compiled_sp_reference
-from rouge.enemy_skills import enemy_skill_reference,enemy_skill_text,skill_data
-from rouge.enemy_panel import enemy_panel_reference
-from rouge.battle_preview import enemy_preview,enemy_text,battle_data
-from rouge.battle_planning import mechanism_provenance
-from rouge.enemy_reference_construction import source_path
+from rouge.data_ref.enemy_sp_reference import compiled_sp_reference
+from rouge.data_ref.enemy_skills import enemy_skill_reference,enemy_skill_text,skill_data
+from rouge.engine.enemy_panel import enemy_panel_reference
+from rouge.engine.battle_preview import enemy_preview,enemy_text
+from rouge.data_ref.battle_data import battle_data
+from rouge.engine.battle_planning import mechanism_provenance
+from rouge.data_ref.enemy_reference_construction import source_path
 
 BASE={'spType':'INCREASE_WHEN_ATTACK','maxSp':3,'initSp':0,'increment':1.}
 def reference(**extra):

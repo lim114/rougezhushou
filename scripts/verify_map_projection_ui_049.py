@@ -10,9 +10,9 @@ from verify_battle_widgets_049 import verify_battle
 from PySide6.QtGui import QFontDatabase,QFont,QImage,QColor
 from PySide6.QtCore import QPointF
 from PySide6.QtTest import QTest
-from rouge.battle_preview import battle_data,DATA
-from rouge.map_projection import projection_data
-from rouge.battle_view import MapOriginal
+from rouge.data_ref.battle_data import battle_data,DATA
+from rouge.engine.map_projection import projection_data
+from rouge.ui.battle_view import MapOriginal
 
 
 def verify_projection(window,app,folder):

@@ -9,10 +9,10 @@ from PIL import Image
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication,QComboBox
-from rouge.branch_choice import BranchChoice,OVERVIEW
-from rouge.view_catalog import skill_catalog,portrait_record,skill_icon,PROFESSIONS,ENEMY_TIERS,DATA
-from rouge.catalog import operator_profiles
-from rouge.battle_preview import battle_data
+from rouge.ui.branch_choice import BranchChoice,OVERVIEW
+from rouge.ui.view_catalog import skill_catalog,portrait_record,skill_icon,PROFESSIONS,ENEMY_TIERS,DATA
+from rouge.data_ref.catalog import operator_profiles
+from rouge.data_ref.battle_data import battle_data
 import rouge.app as module
 import tests.test_ui_refresh_045 as prior
 

@@ -1,8 +1,8 @@
 from hashlib import sha1,sha256
 import unittest
 from unittest.mock import patch
-from rouge.player_enemy_search import matches
-from rouge import current_battle_reference as battle,enemy_portrait_supplement as supplement
+from rouge.ui.player_enemy_search import matches
+from rouge.data_ref import current_battle_reference as battle,enemy_portrait_supplement as supplement
 
 class EnemyTextLookup(unittest.TestCase):
  def test_search_only_explicit_name_description_and_handbook_text(self):

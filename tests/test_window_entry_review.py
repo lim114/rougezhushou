@@ -4,9 +4,9 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from types import SimpleNamespace
 import unittest
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout
-from rouge.player_reference_window import ReferenceWindow, ToolPage
-from rouge.player_window_frame import PlayerDialog
-from rouge.player_theme import apply_theme
+from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
+from rouge.ui.chrome.player_window_frame import PlayerDialog
+from rouge.ui.chrome.player_theme import apply_theme
 
 
 class BindingOwner(QWidget):

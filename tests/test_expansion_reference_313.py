@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from copy import deepcopy
 import json,shutil,unittest
-from rouge import expansion_reference as model
+from rouge.data_ref import expansion_reference as model
 from scripts.build_expansion_reference_313 import build
 ROOT=Path(__file__).resolve().parents[1]
 

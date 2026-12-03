@@ -7,8 +7,8 @@ from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication, QPlainTextEdit
 
-from rouge import gold_boss_reference as model
-from rouge.gold_boss_view import GoldBossReferencePanel, PICTURES, target_identity, _technical_json
+from rouge.data_ref import gold_boss_reference as model
+from rouge.ui.gold_boss_view import GoldBossReferencePanel, PICTURES, target_identity, _technical_json
 
 KEYS = (('ro6_b_2', 'enemy_2140_shsgzd', 0), ('ro6_b_2', 'enemy_2142_shsggd', 0),
         ('ro6_b_2_b', 'enemy_2141_shsgz2', 0))

@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from copy import deepcopy
 import json,shutil,unittest
-from rouge import box_event_reference as model
+from rouge.data_ref import box_event_reference as model
 from scripts import build_box_event_reference_322 as builder
 ROOT=Path(__file__).resolve().parents[1]
 SCENES={'scene_ro6_end2_enter':['protect','leave','covenant','print'],'scene_ro6_end2_2':['normal_battle'],'scene_ro6_end2_1':[],'scene_ro6_end2_3':[]}

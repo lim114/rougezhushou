@@ -2,9 +2,9 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge import current_event_battles as model
-from rouge.player_map_reader import make_reader
-from rouge.player_reference_window import ReferenceWindow, ToolPage
+from rouge.data_ref import current_event_battles as model
+from rouge.ui.player_map_reader import make_reader
+from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
 
 
 class ReverseEventTests(unittest.TestCase):
@@ -113,7 +113,7 @@ class ReverseEventTests(unittest.TestCase):
     def test_changed_choice_and_missing_flow_source_remove_only_dependents(self):
         root, origins = self.origins()
         origins.panel.open_full_flow(); flow = self.host.pages.currentWidget()
-        with patch('rouge.current_encounters.reference',return_value=None):
+        with patch('rouge.data_ref.current_encounters.reference',return_value=None):
             self.assertFalse(self.host.present(flow))
         self.assertIs(self.host.pages.currentWidget(),origins)
         self.assertNotIn(flow,self.host.history)

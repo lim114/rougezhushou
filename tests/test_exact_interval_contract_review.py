@@ -1,6 +1,6 @@
 from fractions import Fraction
 from unittest import TestCase
-from rouge.bounded_calibration import _bounds, _interval, _subtract
+from rouge.engine.bounded_calibration import _bounds, _interval, _subtract
 
 
 class ExactIntervalContractTests(TestCase):

@@ -2,8 +2,8 @@
 import copy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 RED='rogue_6_relic_cargo_2'
 HYDRA='rogue_6_start_4'

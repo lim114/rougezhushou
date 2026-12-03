@@ -3,6 +3,7 @@
 Public fixtures only. No application window, game process, private run/config or
 chat is accessed. The old33 regression and parent38 suite are not repeated.
 """
+from rouge.engine import panel_calculation
 from copy import deepcopy
 import hashlib
 import json
@@ -17,8 +18,10 @@ ROOT = next(p for p in (HERE, *HERE.parents) if (p / 'rouge/app.py').is_file())
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from rouge import calibration, damage, panel_native_bridge as bridge, panel_native_finalization as native
-from rouge import relic_attributes
+from rouge.engine import calibration, damage
+from rouge.data_ref import panel_native_finalization as native
+from rouge.engine import panel_native_bridge as bridge
+from rouge.engine import relic_attributes
 
 Q = 4294967296
 PHASES = ('cultivation', 'rune', 'normal', 'skill')
@@ -76,7 +79,7 @@ class MainCaller283(unittest.TestCase):
         before = deepcopy(main)
         with patch.object(calibration, '_calculate_prepared', return_value=main) as calculate, \
              patch.object(native, 'panel_native_finalization', side_effect=AssertionError('calibration cannot recompute native')):
-            panel = calibration.panel_layers(scenario)
+            panel = panel_calculation.panel_layers(scenario)
         self.assertEqual(calculate.call_count, 1)
         self.assertEqual(main, before)
         self.assertEqual(panel['native_panel_reference'], main['panel_native_finalization'])
@@ -196,7 +199,7 @@ class MainCaller283(unittest.TestCase):
         self.assertEqual(result['panel_native_finalization'], baseline)
         for name in ('_panel_native_prepared', '_panel_native_terms', '_attribute_runes', '_relic_rules'):
             with self.subTest(name=name), self.assertRaises(ValueError):
-                calibration.panel_layers({**scenario, name: injected[name]})
+                panel_calculation.panel_layers({**scenario, name: injected[name]})
 
     def test_special_skill_native_basis_stays_unknown_with_independent_speed_reference(self):
         # 284 captures generic fields; Yato's extra talent ATK remains unclosed.
@@ -239,7 +242,7 @@ class MainCaller283(unittest.TestCase):
                     self.assertIsNone(bridge.conditional_value(reference))
                 section = next(s for s in invalid['report']['sections'] if s['id'] == 'panel_native_finalization')
                 self.assertTrue(all(metric['value'] is None for metric in section['metrics']))
-                panel = calibration.panel_layers(scenario)
+                panel = panel_calculation.panel_layers(scenario)
                 self.assertFalse(panel['native_panel_reference']['source_valid'])
                 self.assertIsInstance(panel['panels']['已覆盖常态天赋与效果']['attack'], (int, float))
         self.assertEqual(hashlib.sha256(source_path.read_bytes()).hexdigest(), before_hash)

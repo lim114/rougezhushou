@@ -2,8 +2,8 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from rouge import calibration
-from rouge.relic_panel_diagnostics import relic_panel_diagnostics
+from rouge.engine import calibration
+from rouge.engine.relic_panel_diagnostics import relic_panel_diagnostics
 
 
 class RelicDiagnosticReuseTests(unittest.TestCase):

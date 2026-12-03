@@ -3,9 +3,9 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from rouge.catalog import catalog
-from rouge.condition_cultivation import explanations, format_explanation, TARGET_FIELDS, TARGET_OPERATORS
-from rouge.operator_options import OPTIONS
+from rouge.data_ref.catalog import catalog
+from rouge.engine.condition_cultivation import explanations, format_explanation, TARGET_FIELDS, TARGET_OPERATORS
+from rouge.data_ref.operator_options import OPTIONS
 
 
 class ConditionCultivationTests(unittest.TestCase):
@@ -34,7 +34,7 @@ class ConditionCultivationTests(unittest.TestCase):
         self.assertEqual(len(TARGET_OPERATORS),6)
 
     def test_placeholders_and_unrelated_owner_never_call_selector(self):
-        with patch('rouge.operator_engine.selected_talents',side_effect=AssertionError('unexpected selector')):
+        with patch('rouge.engine.operator_engine.selected_talents',side_effect=AssertionError('unexpected selector')):
             self.assertEqual(explanations(None,{'operator':None,'skill':None}),[])
             self.assertEqual(explanations(None,{'operator':'unimplemented','skill':1}),[])
             self.assertEqual(explanations(catalog()['operators']['char_2025_shu'],{'operator':'char_2025_shu','skill':None}),[])
@@ -202,7 +202,7 @@ class ConditionCultivationTests(unittest.TestCase):
 
     def test_unavailable_presentation_source_does_not_rewrite_original_error(self):
         scenario=self.scenario('char_298_susuro');before=deepcopy(scenario)
-        with patch('rouge.operator_engine.selected_talents',side_effect=IndexError('original selector boundary')):
+        with patch('rouge.engine.operator_engine.selected_talents',side_effect=IndexError('original selector boundary')):
             row=self.field(scenario,'low_cost_healing_target')
         self.assertEqual(row['eligibility_status'],'unavailable')
         self.assertEqual(row['source_status'],'missing')

@@ -2,7 +2,7 @@
 import argparse,copy,hashlib,json,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from rouge.battle_preview import battle_data,DATA
+from rouge.data_ref.battle_data import battle_data,DATA
 BASE=ROOT/'research/p3-auxiliary-mechanisms';OUTPUT=DATA/'auxiliary-enemy-mechanisms.json'
 def read(p):return json.loads(p.read_text(encoding='utf-8'))
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()

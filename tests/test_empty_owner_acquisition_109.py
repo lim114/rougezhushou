@@ -7,10 +7,10 @@ sources are tested separately; owner absence is not global event absence.
 from copy import deepcopy
 import unittest
 
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import format_report
-from rouge.timing import AttackTimeline, charge_seconds
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import format_report
+from rouge.engine.timing import AttackTimeline, charge_seconds
 
 
 MODES = ('frames', 'continuous')

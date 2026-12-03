@@ -5,9 +5,9 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_offline_scope_030 import NAMES,output
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
-from rouge.offline_scope import scope_counts
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import scope_counts
 
 FILES=('AGENTS.md','rouge/operator_engine.py','rouge/elemental_relics.py','rouge/reporting.py',
     'rouge/app.py','pyproject.toml','tests/test_neural_sources_035.py','scripts/verify_neural_sources_035.py')

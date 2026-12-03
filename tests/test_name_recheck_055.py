@@ -2,7 +2,7 @@ import copy
 import unittest
 from unittest.mock import patch
 import numpy as np
-from rouge.operator_name_recheck import recheck_run_names
+from rouge.vision.operator_name_recheck import recheck_run_names
 
 
 def record(text,score=.99,x=.2,y=.2):
@@ -16,7 +16,7 @@ class NameRecheck055Tests(unittest.TestCase):
         self.names={'司霆惊蛰':{'char'},'凯尔希思衡托':{'other'}}
 
     def recheck(self,raw):
-        with patch('rouge.operator_name_recheck.identity_index',return_value=self.names):
+        with patch('rouge.vision.operator_name_recheck.identity_index',return_value=self.names):
             return recheck_run_names(self.image,self.texts,lambda image,**kwargs:(raw,0))
 
     def test_near_spelling_only_locates_work_without_supplying_identity(self):
@@ -47,7 +47,7 @@ class NameRecheck055Tests(unittest.TestCase):
             point[1]=.2
         before=copy.deepcopy(self.texts)
         calls=[]
-        with patch('rouge.operator_name_recheck.identity_index',return_value=self.names):
+        with patch('rouge.vision.operator_name_recheck.identity_index',return_value=self.names):
             result=recheck_run_names(self.image,self.texts,lambda *a,**kw:calls.append(kw))
         self.assertEqual(result,before)
         self.assertEqual(calls,[])
@@ -55,7 +55,7 @@ class NameRecheck055Tests(unittest.TestCase):
     def test_high_confidence_exact_name_does_not_spend_another_ocr_call(self):
         self.texts[-1]=record('司霆惊蛰',.99)
         called=[]
-        with patch('rouge.operator_name_recheck.identity_index',return_value=self.names):
+        with patch('rouge.vision.operator_name_recheck.identity_index',return_value=self.names):
             out=recheck_run_names(self.image,self.texts,lambda *a,**k:called.append(1))
         self.assertFalse(called);self.assertEqual(out,self.texts)
 

@@ -1,6 +1,6 @@
 from copy import deepcopy
 import unittest
-from rouge.route_continuation import continue_route_plan
+from rouge.engine.route_continuation import continue_route_plan
 
 
 def payload():

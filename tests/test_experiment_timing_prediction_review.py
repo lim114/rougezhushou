@@ -2,8 +2,8 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from rouge import calibration
-from rouge.calibration_experiment import calibration_experiment, public_experiment_payload
+from rouge.engine import calibration
+from rouge.engine.calibration_experiment import calibration_experiment, public_experiment_payload
 
 
 class ExperimentTimingPredictionReviewTests(unittest.TestCase):

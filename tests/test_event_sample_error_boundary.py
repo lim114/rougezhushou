@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from rouge import public_event_samples as model
+from rouge.data_ref import public_event_samples as model
 
 
 class EventSampleBoundaryTests(unittest.TestCase):

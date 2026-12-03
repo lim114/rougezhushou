@@ -2,10 +2,10 @@ from copy import deepcopy
 from unittest.mock import Mock, patch
 import unittest
 
-from rouge import token_budget as budget
-from rouge import token_module_comparison as comparison
-from rouge import catalog as catalog_module
-from rouge.catalog import catalog
+from rouge.engine import token_budget as budget
+from rouge.engine import token_module_comparison as comparison
+from rouge.data_ref import catalog as catalog_module
+from rouge.data_ref.catalog import catalog
 
 
 class TokenBudgetValidationReviewTests(unittest.TestCase):

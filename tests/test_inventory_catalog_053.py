@@ -9,13 +9,12 @@ from unittest.mock import patch
 
 import numpy as np
 
-from rouge.catalog import catalog, tactical_tools
-from rouge.relic_recognition import (
-    _match_bar, artwork_families, difficulty_families, reference_entries,
-    resolve_difficulty_icons, resolve_owned_icons,
-)
-from rouge.run_recognition import read_owned_cards
-from rouge.relics import mechanics
+from rouge.data_ref.catalog import catalog, tactical_tools
+from rouge.vision.relic_recognition import (
+    _match_bar, artwork_families, reference_entries); from rouge.data_ref.owned_icons import (
+    difficulty_families, resolve_difficulty_icons, resolve_owned_icons)
+from rouge.vision.run_recognition import read_owned_cards
+from rouge.data_ref.relic_matching import mechanics
 
 
 BASE = 'rogue_6_relic_legacy_22'
@@ -35,11 +34,11 @@ def competing_artwork(best=BASE, other=OTHER, *, gap=.01):
         result=np.full((8,8),1.,np.float32)
         result[2,2]=.01 if int(template[0,0,0])==20 else .01+gap
         return result
-    with patch('rouge.relic_recognition.prepared_templates',return_value=refs), \
-         patch('rouge.relic_recognition.EnergyScreen.possible',return_value=True), \
-         patch('rouge.relic_recognition.ProjectionScreen.possible',return_value=True), \
-         patch('rouge.relic_recognition._can_match',return_value=True), \
-         patch('rouge.relic_recognition.cv2.matchTemplate',side_effect=scores):
+    with patch('rouge.vision.relic_recognition.prepared_templates',return_value=refs), \
+         patch('rouge.vision.relic_recognition.EnergyScreen.possible',return_value=True), \
+         patch('rouge.vision.relic_recognition.ProjectionScreen.possible',return_value=True), \
+         patch('rouge.vision.relic_recognition._can_match',return_value=True), \
+         patch('rouge.vision.relic_recognition.cv2.matchTemplate',side_effect=scores):
         return _match_bar(np.full((30,70,3),80,np.uint8),900,1600,0,0)
 
 

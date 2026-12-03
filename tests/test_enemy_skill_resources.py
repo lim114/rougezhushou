@@ -3,13 +3,13 @@ from copy import deepcopy
 import importlib.util,json,time,unittest
 from pathlib import Path
 from PySide6.QtWidgets import QApplication
-from rouge.deployment import _Q32,_fp
-from rouge.enemy_skill_resources import initial_skill_resource_reference,skill_resource_text,SCOPE
-from rouge.enemy_skills import enemy_skill_reference,enemy_skill_text,skill_data
-from rouge.battle_preview import enemy_preview,enemy_text
-from rouge.battle_planning import mechanism_provenance
-from rouge.offline_tools_view import OfflineToolsPanel,run_offline_query,render_offline_result
-from rouge.battle_view import BattlePreviewPanel
+from rouge.core.numeric import _Q32,_fp
+from rouge.data_ref.enemy_skill_resources import initial_skill_resource_reference,skill_resource_text,SCOPE
+from rouge.data_ref.enemy_skills import enemy_skill_reference,enemy_skill_text,skill_data
+from rouge.engine.battle_preview import enemy_preview,enemy_text
+from rouge.engine.battle_planning import mechanism_provenance
+from rouge.ui.offline_tools_view import OfflineToolsPanel,run_offline_query,render_offline_result
+from rouge.ui.battle_view import BattlePreviewPanel
 
 def fixture(init=4,maximum=4,skills=None):
     return {'compiled_configuration':{'state':'compiled_configuration_available',

@@ -1,8 +1,8 @@
 """Public source boundaries for alternate Amiya opening and phase references."""
 import copy
 import unittest
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 TACTICAL='char_1001_amiya2'
 MEDICAL='char_1037_amiya3'

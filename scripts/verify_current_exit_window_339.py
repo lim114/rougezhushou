@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 
 def bound_files():
     names={p.relative_to(ROOT).as_posix()for p in(ROOT/'rouge').glob('*.py')}
-    from rouge import current_exit as m,expansion_reference as v,current_node_readers as n
+    from rouge.data_ref import current_exit as m,expansion_reference as v,current_node_readers as n
     for provider in(m,v,n):
         names.add(provider.MANIFEST);names.update(json.loads((ROOT/provider.MANIFEST).read_bytes())['files'])
     names.update(['scripts/build_current_exit_339.py','scripts/verify_current_exit_window_339.py','scripts/verify_full_available.py','tests/test_current_exit_339.py','tests/test_current_exit_view_339.py','tests/test_current_node_readers_332.py','tests/test_current_node_readers_view_332.py','tests/test_current_reward_origins_view_338.py'])
@@ -34,7 +34,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_exit as model
+        from rouge import app as app_module; from rouge.data_ref import current_exit as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge339-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

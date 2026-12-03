@@ -1,4 +1,5 @@
 """One source-bound player reader for map, recent battle and recent event flows."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from hashlib import sha256
 from copy import deepcopy
@@ -8,10 +9,11 @@ import unittest
 from PySide6.QtCore import QCoreApplication,QEvent,Qt
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge import current_battle_reference as model
-from rouge.player_map_reader import make_reader,REFERENCE_STYLE
-from rouge.player_scene_battle import SceneBattlePanel
-from rouge.player_recent_scene import RecentScenePanel
+from rouge.data_ref import current_battle_reference as model
+from rouge.ui.player_map_reader import make_reader
+from rouge.ui.chrome.reference_style import REFERENCE_STYLE
+from rouge.ui.player_scene_battle import SceneBattlePanel
+from rouge.ui.player_recent_scene import RecentScenePanel
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -28,20 +30,27 @@ class SceneReaderReviewTests(unittest.TestCase):
         run, panel = self.scene()
         before = deepcopy(panel.result)
         run.state['last_node_content']['title'] = '更新后的已读标题'
-        with patch.object(model.version, 'packet', wraps=model.version.packet) as version, \
+        from rouge.data_ref.knowledge_store import store
+        from unittest.mock import ANY, call
+        with patch.object(store(), 'packet', wraps=store().packet) as reads, \
+             patch.object(model.version, 'packet', wraps=model.version.packet) as version, \
              patch.object(model, 'packet', wraps=model.packet) as battle:
             panel.refresh()
             self.assertEqual((version.call_count, battle.call_count), (1, 1))
             self.assertEqual(panel.result, before)
+            reads.reset_mock()
             panel.stages.setCurrentIndex(0)
             panel.stages.setCurrentIndex(1)
-            self.assertEqual((version.call_count, battle.call_count), (2, 2))
+            # The compiled battle packet includes the version. Changing selection
+            # must consult the store again without reparsing the source version.
+            self.assertEqual((version.call_count, battle.call_count), (1, 2))
+            self.assertIn(call('current_battle_reference', ANY), reads.call_args_list)
             self.assertEqual(panel.result, before)
 
     def test_shared_factory_verifies_the_stage_once_instead_of_twice_without_changing_packets(self):
         raw=(ROOT/'research/scene-reader-review-20261031/before-player-map-reader.py').read_bytes()
         self.assertEqual(sha256(raw).hexdigest(),'8d09e8720836faf59f314907d8482cb530446a577509f18a04c9148cd33c4e61')
-        previous=ModuleType('rouge._before_scene_reader_review');previous.__package__='rouge';exec(compile(raw,'<verified-own-prior-factory>','exec'),previous.__dict__)
+        previous=ModuleType('rouge._before_scene_reader_review');previous.__package__='rouge';exec(compile_previous(raw,'<verified-own-prior-factory>','exec'),previous.__dict__)
         parent=QWidget();self.addCleanup(parent.close)
         for sid in ['ro6_n_1_2','ro6_n_2_6','ro6_b_7']:
             results=[];calls=[]
@@ -92,7 +101,7 @@ class SceneReaderReviewTests(unittest.TestCase):
         p.open_stage();self.assertIsNotNone(p.dialog);self.assertIsNone(p.dialog.panel.rewards.combo.currentData())
 
     def test_invalid_factory_identity_returns_none_without_a_visible_or_retained_panel(self):
-        from rouge.current_battle_view import CurrentBattlePanel
+        from rouge.ui.current_battle_view import CurrentBattlePanel
         parent=QWidget();self.addCleanup(parent.close)
         with patch.object(model,'stage_reference',return_value=None):self.assertIsNone(make_reader('battle',{'id':'missing','title':'遗忘时间'},parent))
         QCoreApplication.sendPostedEvents(None,QEvent.Type.DeferredDelete)

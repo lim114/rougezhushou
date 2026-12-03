@@ -8,8 +8,8 @@ import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import event_node_requirements as model,node_catalog as catalog
-from rouge.node_catalog_view import NodeCatalogPanel,QUALIFICATIONS
+from rouge.data_ref import event_node_requirements as model,node_catalog as catalog
+from rouge.ui.node_catalog_view import NodeCatalogPanel,QUALIFICATIONS
 
 ROOT=Path(__file__).resolve().parents[1]
 RULES={'community_group_024':[1,5,6],'community_group_025':[1,6],

@@ -3,7 +3,7 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtGui import QTextCursor,QFont
 from PySide6.QtWidgets import QLabel,QTextBrowser
-from rouge.reporting import format_report
+from rouge.engine.reporting import format_report
 from tests import test_state_calculation_updates as fixture
 
 class CalculatorLayoutTests(unittest.TestCase):

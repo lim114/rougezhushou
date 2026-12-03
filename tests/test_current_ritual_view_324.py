@@ -6,9 +6,9 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_ritual_reference as model
-from rouge.current_ritual_view import CurrentRitualPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_ritual_reference as model
+from rouge.ui.current_ritual_view import CurrentRitualPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_ritual_reference_324 import clone
 
 class CurrentRitualView324Tests(unittest.TestCase):
@@ -34,9 +34,9 @@ class CurrentRitualView324Tests(unittest.TestCase):
         self.select(p,'choice_ro6_end3_9');self.assertTrue(p.open_material());self.assertEqual(p.material_dialog.panel.stage_id,'ro6_t_12');self.assertTrue(p.open_related());self.assertEqual(p.battle_dialog.panel.stage_id,'ro6_b_6');a=p.material_dialog;b=p.battle_dialog;p.close();self.assertFalse(a.isVisible());self.assertFalse(b.isVisible())
     def test_optional_exchange_source_failure_isolated_core_keeps_related(self):
         p=self.panel(sid='scene_ro6_end3_3',cid='choice_ro6_end3_6');p.open_material();old=p.material_dialog
-        with patch('rouge.current_exchange_reference.target_entry',return_value=None):
+        with patch('rouge.data_ref.current_exchange_reference.target_entry',return_value=None):
             self.assertFalse(p.open_material());self.assertFalse(old.isVisible());self.assertFalse(p.material_button.isVisible());self.assertIsNotNone(p.result);self.assertTrue(p.open_related());self.assertTrue(p.related_button.isVisible())
-        from rouge.current_exchange_reference import target_entry
+        from rouge.data_ref.current_exchange_reference import target_entry
         self.assertTrue(p.refresh_reference());self.assertTrue(p.material_button.isVisible());self.assertTrue(p.open_material());child=p.material_dialog;self.assertTrue(p.refresh_reference());self.assertTrue(child.isVisible());self.assertEqual(child.panel.group_id,target_entry('choices','choice_ro6_sacrifice2_21')['group_id'])
     def test_refresh_preserves_both_nonzero_readers_and_material_child(self):
         p=self.panel(sid='scene_ro6_end3_1',cid='choice_ro6_end3_3');p.resize(850,420);p.open_material();child=p.material_dialog

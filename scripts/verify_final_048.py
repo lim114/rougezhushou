@@ -5,9 +5,9 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
 from verify_launch_048 import windows,verify_process,foreground,state
 from build_animation_selection_048 import build
-from rouge.map_projection import projection_data
-from rouge.relics import mechanics
-from rouge.offline_scope import scope_counts,partition
+from rouge.engine.map_projection import projection_data
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import scope_counts,partition
 
 
 def read(name):return json.loads((ROOT/name).read_text(encoding='utf-8-sig'))

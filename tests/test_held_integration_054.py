@@ -10,10 +10,10 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rouge.held_cards import read_held_cards
-from rouge.run_recognition import expanded_held_page,read_held_counters,read_run
-from rouge.run_state import RunState
-from rouge.viewport import map_evidence
+from rouge.data_ref.held_cards import read_held_cards
+from rouge.vision.run_recognition import expanded_held_page,read_held_counters,read_run
+from rouge.storage.run_state import RunState
+from rouge.vision.viewport import map_evidence
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'.cache/research/p1-held-cards-054/fixtures.json'
@@ -36,11 +36,11 @@ class HeldIntegrationTests(unittest.TestCase):
     def read(self,texts,resources=None,image=None):
         # Keep image/held parser/counter/resource code real. Old icon matching
         # and config are covered elsewhere; isolate them from these new seams.
-        with patch('rouge.run_recognition.match_held_icons',return_value=[]), \
-             patch('rouge.run_recognition.read_config',return_value={}):
+        with patch('rouge.vision.run_recognition.match_held_icons',return_value=[]), \
+             patch('rouge.vision.run_recognition.read_config',return_value={}):
             if resources is None:
                 return read_run(self.image if image is None else image,texts,lambda *a,**k:([],0))
-            with patch('rouge.run_recognition.read_resources',return_value=resources):
+            with patch('rouge.vision.run_recognition.read_resources',return_value=resources):
                 return read_run(self.image if image is None else image,texts,lambda *a,**k:([],0))
 
     def test_expanded_real_multirow_hidden_hud_is_held_evidence(self):
@@ -56,7 +56,7 @@ class HeldIntegrationTests(unittest.TestCase):
         self.assertNotIn('char_buff_ids',result)
 
     def test_visible_cards_and_hud_publish_while_artwork_is_still_running(self):
-        from rouge.recognition_priority import ReadPriority, yield_to_current
+        from rouge.vision.recognition_priority import ReadPriority, yield_to_current
         priority = ReadPriority()
         priority.register(1, 10)
         waits = []
@@ -84,9 +84,9 @@ class HeldIntegrationTests(unittest.TestCase):
             hud_shown.set()
 
         with patch.object(priority.condition, 'wait_for', side_effect=record_wait), priority.read(1), \
-                patch('rouge.run_recognition.match_held_icons', side_effect=artwork), \
-                patch('rouge.run_recognition.read_resources', side_effect=resources), \
-                patch('rouge.run_recognition.read_config', return_value={}):
+                patch('rouge.vision.run_recognition.match_held_icons', side_effect=artwork), \
+                patch('rouge.vision.run_recognition.read_resources', side_effect=resources), \
+                patch('rouge.vision.run_recognition.read_config', return_value={}):
             result = read_run(self.image, self.texts(), lambda *a, **k: ([], 0),
                               on_held_names=lambda names: order.append('names'), on_hud=hud)
         self.assertTrue(result['relics']['cards'])
@@ -138,10 +138,10 @@ class HeldIntegrationTests(unittest.TestCase):
         base = [held, crew, label('技能',.30), label('分支+',.50)]
         for texts, expected in ((base, crew), (base+[roster_crew], roster_crew)):
             with self.subTest(x=expected['box'][0][0]), \
-                    patch('rouge.run_recognition.near_number', return_value=4) as number, \
-                    patch('rouge.run_recognition.match_held_icons', return_value=[]), \
-                    patch('rouge.run_recognition.read_roster', return_value=[]), \
-                    patch('rouge.run_recognition.read_selected_member', return_value=None):
+                    patch('rouge.vision.run_recognition.near_number', return_value=4) as number, \
+                    patch('rouge.vision.run_recognition.match_held_icons', return_value=[]), \
+                    patch('rouge.vision.run_recognition.read_roster', return_value=[]), \
+                    patch('rouge.vision.run_recognition.read_selected_member', return_value=None):
                 result = read_run(self.image,texts,lambda *a,**k:([],0))
                 self.assertEqual(result['crew_count'],4)
                 number.assert_called_once()
@@ -151,10 +151,10 @@ class HeldIntegrationTests(unittest.TestCase):
         def label(name,x):return {'text':name,'confidence':.99,
             'box':[[x,.9],[x+.05,.9],[x+.05,.93],[x,.93]]}
         texts=[label('收起',.05),label('技能',.3),label('分支+',.5)]
-        with patch('rouge.run_recognition.read_owned_cards',return_value=[{'confirmed':True,'id':'fake'}]), \
-             patch('rouge.run_recognition.match_held_icons',return_value=[]), \
-             patch('rouge.run_recognition.read_roster',return_value=[]), \
-             patch('rouge.run_recognition.read_selected_member',return_value=None):
+        with patch('rouge.vision.run_recognition.read_owned_cards',return_value=[{'confirmed':True,'id':'fake'}]), \
+             patch('rouge.vision.run_recognition.match_held_icons',return_value=[]), \
+             patch('rouge.vision.run_recognition.read_roster',return_value=[]), \
+             patch('rouge.vision.run_recognition.read_selected_member',return_value=None):
             result=read_run(self.image,texts,lambda *a,**k:([],0))
         self.assertEqual(result['page'],'run_roster')
         self.assertEqual(result['relics']['cards'],[])
@@ -191,9 +191,9 @@ class HeldIntegrationTests(unittest.TestCase):
 
     def test_duplicate_marker_candidates_for_one_card_remain_unbound(self):
         texts=self.texts();_,held,_=self.parts(texts)
-        from rouge.counter_badges import read_counter_badges
+        from rouge.vision.counter_badges import read_counter_badges
         badges=read_counter_badges(self.image,texts)
-        with patch('rouge.run_recognition.read_counter_badges',return_value=badges+copy.deepcopy(badges)):
+        with patch('rouge.vision.run_recognition.read_counter_badges',return_value=badges+copy.deepcopy(badges)):
             self.assertEqual(read_held_counters(self.image,texts,held),[])
 
     def test_evidence_polygons_remap_once_including_marker(self):

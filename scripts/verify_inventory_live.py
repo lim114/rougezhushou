@@ -3,8 +3,9 @@ import json,time,sys,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 import win32gui
-from rouge.capture import GameCapture,list_game_windows
-from rouge.recognition import ScreenReader
+from rouge.vision.capture import GameCapture
+from rouge.platform.win32_windows import list_game_windows
+from rouge.vision.recognition import ScreenReader
 targets=list_game_windows();assert len(targets)==1 and not targets[0]['minimized'],targets
 capture=GameCapture();reader=ScreenReader();foreground=win32gui.GetForegroundWindow()
 try:

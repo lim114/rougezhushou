@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'scripts'))
 from verify_relic_ui_025 import OfflineWindow, module
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
-from rouge.run_state import RunState
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
+from rouge.storage.run_state import RunState
 
 
 def sha(path):

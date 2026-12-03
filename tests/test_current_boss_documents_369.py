@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import json
 import unittest
 from unittest.mock import patch
-from rouge import current_boss_documents as model
+from rouge.data_ref import current_boss_documents as model
 
 
 class CurrentBossDocuments369Tests(unittest.TestCase):
@@ -133,7 +133,7 @@ class CurrentBossDocuments369Tests(unittest.TestCase):
         self.assertIsNone(model.resolve_entity(result, '0', bad))
 
     def test_original_map_reference_rejects_geometry_mismatch(self):
-        from rouge import current_map_position as maps
+        from rouge.data_ref import current_map_position as maps
         result = self.references['ro6_b_6']
         broken = {'stage_id': result['stage_id'], 'current_level_key': result['level_key'],
                   'source_identity': 'wrong', 'complete_current_geometry': {'mapData': {}}}

@@ -1,8 +1,8 @@
 import json,unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_guest_crystals as model
-from rouge.current_guest_crystals_view import CurrentGuestCrystalsPanel,CurrentGuestCrystalsDialog
+from rouge.data_ref import current_guest_crystals as model
+from rouge.ui.current_guest_crystals_view import CurrentGuestCrystalsPanel,CurrentGuestCrystalsDialog
 class GuestBossView379Tests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.app=QApplication.instance()or QApplication([])

@@ -105,9 +105,11 @@ def compile_data(db, pins):
                    (name, 'json', None, digest, encode(digest), encode(name)))
         db.execute('INSERT INTO records VALUES(?,?,?,?,?,?)',
                    (name, 'data', key, 'public', key, compressed(data)))
-        if key == 'operator-profiles':
-            for actor, row in data['operators'].items():
-                add_document(db, name, 'operator', actor, row['name'], row)
+        if key == 'catalog':
+            operators = data['operators']
+        elif key == 'operator-profiles':
+            profiles = data['operators']
+            profile_bundle = name
         elif key == 'current-event-directory':
             for row in data['rows']:
                 add_document(db, name, 'event', row['id'], row['title'], row)
@@ -115,26 +117,43 @@ def compile_data(db, pins):
                     db.execute('INSERT INTO edges VALUES(?,?,?,?,?,?)',
                                ('event', row['id'], 'catalogue', 'group', group['id'], encode(group)))
 
+    for actor, row in profiles.items():
+        details = operators.get(actor, {})
+        words = dict.fromkeys(row.get('aliases', []))
+        groups = list(details.get('talents', []))
+        groups.extend(skill['levels'] for skill in details.get('skills', []))
+        for group in groups:
+            for level in group:
+                for field in ('name', 'description'):
+                    if value := level.get(field):
+                        words[value] = None
+        add_document(db, profile_bundle, 'operator', actor, row['name'], row, ' '.join(words))
+
 
 def verify_historical_reader(name, digest, current):
     filename = name + '.py'
     raw = checked_bytes(ROOT, 'research/knowledge-source-originals/' + filename + '.txt', digest)
     original = ModuleType('rouge.historical_' + name)
-    original.__package__ = 'rouge'
+    original.__package__ = 'rouge.data_ref'
     original.__file__ = str(ROOT / 'rouge' / filename)
-    exec(compile(raw, original.__file__, 'exec'), original.__dict__)
+    # The archived readers import battle_data from its original module.
+    # Adapt only that import after verifying the intact historical bytes.
+    source = raw.replace(b'from .battle_preview import battle_data',
+                         b'from .battle_data import battle_data')
+    exec(compile(source, original.__file__, 'exec'), original.__dict__)
     previous = original._packet()
     if previous is None or encode(packet_value(previous, {})) != encode(packet_value(current, {})):
         raise ValueError(f'Historical reader differs: {name}')
 
 
 def compile_packets(db, registry, historical_readers):
-    from rouge import expansion_reference
+    from rouge.data_ref import expansion_reference
     manifests = {}
     verified = set()
     with source_validation(cache=True) as packets:
-        for name, entry in registry.items():
-            module = import_module('rouge.' + name)
+        for module_path, entry in registry.items():
+            name = module_path.rsplit('.', 1)[1]
+            module = import_module(module_path)
             manifest = json.loads(checked_bytes(ROOT, module.MANIFEST, module.MANIFEST_SHA256))
             commit = manifest.get('game_commit', manifest.get('current_commit'))
             if commit is not None and commit != expansion_reference.NEW_COMMIT:
@@ -146,6 +165,8 @@ def compile_packets(db, registry, historical_readers):
                         path = 'research/remaining-runtime-guards-20261031/baseline/event_named_reward_links.py'
                     elif path in ('rouge/node_catalog.py', 'rouge/event_planning.py'):
                         path = 'research/runtime-reference-loaders-20261031/baseline/historical-299/' + path
+                if path == 'rouge/node_rewards.py':
+                    path = 'research/knowledge-source-originals/node_rewards.py.txt'
                 if (path, digest, size) not in verified:
                     checked_bytes(ROOT, path, digest, size)
                     verified.add((path, digest, size))
@@ -203,10 +224,10 @@ def compile_packets(db, registry, historical_readers):
 
 
 def compile_proofs(db, assets):
-    from rouge import panel_native_finalization as panel, sp_recovery_attribute_reference as recovery
-    from rouge import skill_data_cost_consensus_reference as joint
-    from rouge import public_archive, public_node_statistics
-    from rouge import enemy_portrait_supplement as portraits
+    from rouge.data_ref import panel_native_finalization as panel, sp_recovery_attribute_reference as recovery
+    from rouge.data_ref import skill_data_cost_consensus_reference as joint
+    from rouge.data_ref import public_archive, public_node_statistics
+    from rouge.data_ref import enemy_portrait_supplement as portraits
     originals = 'research/knowledge-source-originals/'
     disabled = {}
     with source_validation():
@@ -231,17 +252,17 @@ def compile_proofs(db, assets):
         ):
             proof = json.loads(checked_bytes(ROOT, path.relative_to(ROOT), digest))
             for member, expected in proof[field].items():
-                if member in ('rouge/catalog.py', 'rouge/skill_sp_increment_reference.py'):
+                if member.startswith('rouge/') and member.endswith('.py'):
                     member = originals + Path(member).name + '.txt'
                 checked_bytes(ROOT, member, expected)
             disabled[name] = 'Historical catalog.py differs from the active calculation source'
         for key, (filename, expected) in joint.DEPENDENCY_CORES.items():
             raw = checked_bytes(ROOT, originals + filename + '.txt', expected)
-            checked_bytes(ROOT, 'rouge/' + filename, joint.MIGRATED_CORES[key])
+            checked_bytes(ROOT, 'rouge/data_ref/' + filename, joint.MIGRATED_CORES[key])
             historical = ModuleType('historical_' + key)
             historical.__file__ = str(ROOT / 'rouge' / filename)
             exec(compile(raw, historical.__file__, 'exec'), historical.__dict__)
-            current = import_module('rouge.' + Path(filename).stem)
+            current = import_module('rouge.data_ref.' + Path(filename).stem)
             sample = historical.public_example()
             operation = Path(filename).stem
             if getattr(historical, operation)(sample) != getattr(current, operation)(sample):
@@ -249,7 +270,7 @@ def compile_proofs(db, assets):
         for name in ('skill_data_cost_reference', 'skill_cost_rounding_consensus',
                      'skill_sp_cost_reference', 'skill_sp_increment_reference',
                      'skill_data_cost_consensus_reference'):
-            module = import_module('rouge.' + name)
+            module = import_module('rouge.data_ref.' + name)
             proof = module.source_data()
             if not proof['valid']:
                 raise ValueError(f'Invalid proof: {name}: {proof["status"]}')

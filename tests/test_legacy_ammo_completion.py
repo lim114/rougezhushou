@@ -1,9 +1,9 @@
 """Public-path completion regression proposal; unexecuted Source only."""
 import copy
 import unittest
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.reporting import format_report
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.engine.reporting import format_report
 
 
 def scenario(op='mechanist', skill=1, **extra):

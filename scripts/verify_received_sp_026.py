@@ -9,9 +9,9 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
 
 DEST=ROOT/'.cache/relic-026'
 BLOOM='rogue_6_relic_legacy_118'

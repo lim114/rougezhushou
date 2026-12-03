@@ -4,9 +4,9 @@ import json
 import unittest
 from unittest.mock import patch
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.summons import module_rules, token_concurrent_limit
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.summons import module_rules, token_concurrent_limit
 
 OP = 'char_110_deepcl'
 TOKEN = 'token_10001_deepcl_tentac'
@@ -110,7 +110,7 @@ class SummonCountReportingTests(unittest.TestCase):
             for mode in ('frames', 'continuous'):
                 base = scenario(mode=mode, module_level=stage, summon_count='2.0', relic_ids=[PERFUME],
                                 effects=[{'kind': 'hp_pct', 'value': .5, 'target_scope': 'all_units'}])
-                with patch('rouge.summons.module_rules', return_value=rules):
+                with patch('rouge.engine.summons.module_rules', return_value=rules):
                     result = calculate_damage(base)
                 token = next(t for t in result['relic_token_stats'] if t['id'] == TOKEN)
                 if stage == 1:

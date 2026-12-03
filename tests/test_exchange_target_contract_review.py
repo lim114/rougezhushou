@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from rouge import current_exchange_reference as model
-from rouge.current_exchange_view import CurrentExchangePanel
+from rouge.data_ref import current_exchange_reference as model
+from rouge.ui.current_exchange_view import CurrentExchangePanel
 
 
 class ExchangeTargetContractTests(unittest.TestCase):

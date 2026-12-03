@@ -1,7 +1,7 @@
 from tests.offline_scope_retirement import historical_combat_test
 """Out-of-battle collectible scenarios through the shared calculation/report interface."""
 import unittest
-from rouge.damage import calculate_damage
+from rouge.engine.damage import calculate_damage
 
 class RelicExtensionTests(unittest.TestCase):
     @historical_combat_test

@@ -9,10 +9,12 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from rouge.run_state import RunState
-from rouge.player_notes import NoteStore,NotesDialog,content_key
-from rouge.player_recent_notes import RecentNotesPanel
-from rouge.player_note_library import NoteLibrary,NoteLibraryPanel
+from rouge.storage.run_state import RunState
+from rouge.storage.note_store import NoteStore,content_key
+from rouge.ui.player_notes import NotesDialog
+from rouge.ui.player_recent_notes import RecentNotesPanel
+from rouge.storage.note_library import NoteLibrary
+from rouge.ui.player_note_library import NoteLibraryPanel
 
 class NoteReaderTests(unittest.TestCase):
     @classmethod
@@ -59,7 +61,7 @@ class NoteReaderTests(unittest.TestCase):
         self.assertEqual(dialog.editor.toPlainText(),'保留正文');self.assertEqual(self.store.read(key)[0],'保留正文');self.assertFalse(dialog.dirty)
     def test_refresh_button_reloads_picker_and_lost_fixed_source_preserves_saved_note(self):
         panel=self.panel();context=panel.selector.rows[0]['context'];self.save(context,'这份版本的笔记');panel.select_context(context)
-        from rouge import player_note_selector as selector,player_reference_notes as refs
+        from rouge.ui import player_note_selector as selector,player_reference_notes as refs
         before=deepcopy(panel.context)
         with patch.object(selector,'catalogue_snapshot',return_value={'rows':[],'unavailable':['固定资料']}),patch.object(refs,'reference_target',return_value=None):
             panel.reload.click();self.assertEqual(panel.selector.scene.count(),0);self.assertIn('原固定资料暂不可核对',panel.status.text())
@@ -78,7 +80,7 @@ class NoteReaderTests(unittest.TestCase):
 
 class CatalogueSourceReviewTests(unittest.TestCase):
     def test_one_unavailable_classifier_does_not_hide_other_verified_note_categories(self):
-        from rouge import player_note_selector as model
+        from rouge.ui import player_note_selector as model
         complete=model.catalogue_snapshot();self.assertFalse(complete['unavailable']);self.assertTrue(complete['rows'])
         with patch.object(model.events,'packet',return_value=None):
             rows=model.catalogue_snapshot();self.assertEqual(rows['unavailable'],['事件分类']);self.assertEqual(rows['rows'],[r for r in complete['rows']if r['context']['kind']=='reference-stage'])
@@ -87,7 +89,7 @@ class CatalogueSourceReviewTests(unittest.TestCase):
         with patch.object(model.model,'packet',return_value=None):self.assertEqual(model.catalogue_snapshot(),{'rows':[],'unavailable':['固定资料']})
     @source_validation()
     def test_unrelated_program_source_is_not_runtime_data_but_corrupted_data_still_refuses(self):
-        from rouge import current_event_directory as model
+        from rouge.data_ref import current_event_directory as model
         from tests.test_current_event_directory_372 import clone
         import json
         with TemporaryDirectory()as folder:
@@ -98,7 +100,7 @@ class CatalogueSourceReviewTests(unittest.TestCase):
                 self.assertIsNotNone(model.packet());p=root/model.DATA;raw=p.read_bytes();p.write_bytes(raw+b' ');self.assertIsNone(model.packet());p.write_bytes(raw);self.assertIsNotNone(model.packet())
     def test_migrated_derived_rows_are_identical_except_the_new_data_source_binding(self):
         import json
-        from rouge import current_event_resources as resources,current_event_item_uses as uses
+        from rouge.data_ref import current_event_resources as resources,current_event_item_uses as uses
         root=Path(__file__).resolve().parents[1]
         for model,path,field in((resources,'rouge/data/current-event-resources.json','directory_source_identity'),(uses,'rouge/data/current-event-item-uses.json','source_directory_identity')):
             old=json.loads((root/path).read_bytes());new=model.packet()['data'];self.assertEqual({k:v for k,v in old.items()if k!=field},{k:v for k,v in new.items()if k!=field})

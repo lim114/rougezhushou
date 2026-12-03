@@ -3,7 +3,7 @@ from copy import deepcopy
 
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
-from rouge.p2_technology_upgrade_view import TechnologyTargetDialog, TechnologyUpgradePlannerDialog
+from rouge.ui.p2_technology_upgrade_view import TechnologyTargetDialog, TechnologyUpgradePlannerDialog
 
 
 class TechnologyUpgradeViewTests(unittest.TestCase):
@@ -58,8 +58,8 @@ class TechnologyUpgradeEntryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
     def test_actual_reference_entry_captures_independent_readonly_snapshot(self):
-        from rouge.technology_view import TechnologyReferencePanel
-        from rouge.p2_technology_upgrade import capture_account_reference
+        from rouge.ui.technology_view import TechnologyReferencePanel
+        from rouge.data_ref.p2_technology_upgrade import capture_account_reference
         panel=TechnologyReferencePanel();panel.show()
         before=capture_account_reference(panel.account_state)
         panel.upgrade_planner_button.click();self.app.processEvents()

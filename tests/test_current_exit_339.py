@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import json, subprocess, sys, unittest
-from rouge import current_exit as model, node_catalog
+from rouge.data_ref import current_exit as model, node_catalog
 
 def clone(root):
     names = {model.MANIFEST, *json.loads((model.ROOT/model.MANIFEST).read_bytes())['files']}
@@ -61,7 +61,7 @@ class CurrentExit339Tests(unittest.TestCase):
         self.assertEqual(len(self.result(source_request={'category':'choices','key':'choice_ro6_final1_1'})['source_targets']),2)
         self.assertEqual(len(self.result(source_request={'category':'scenes','key':'scene_ro6_final1_3'})['source_targets']),2)
     def test_invalid_source_request_is_refused_before_loading_a_packet(self):
-        from rouge import current_resting
+        from rouge.data_ref import current_resting
         for reader in (model, current_resting):
             with patch.object(reader, 'packet', side_effect=AssertionError('invalid input read source')):
                 for request in ({}, {'category':[], 'key':'x'}, {'category':'choices','key':False},

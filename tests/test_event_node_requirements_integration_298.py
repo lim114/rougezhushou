@@ -7,9 +7,9 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from rouge import node_catalog as catalog, event_planning as planning
-from rouge import event_node_requirements as model
-from rouge.player_node_information import node_information_text
+from rouge.data_ref import node_catalog as catalog, event_planning as planning
+from rouge.data_ref import event_node_requirements as model
+from rouge.ui.player_node_information import node_information_text
 from tests.player_presentation_legacy_307 import legacy_node_information_text
 
 ROOT=Path(__file__).resolve().parents[1]

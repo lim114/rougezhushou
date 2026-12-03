@@ -13,9 +13,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rouge.recognition import ScreenReader
-from rouge.relic_recognition import match_held_icons, templates
-from rouge.recognition_cache import ExactImageCache
+from rouge.vision.recognition import ScreenReader
+from rouge.vision.relic_recognition import match_held_icons, templates
+from rouge.vision.recognition_cache import ExactImageCache
 
 
 def semantic(records):
@@ -75,12 +75,12 @@ def run(phase):
         for name, image, anchor in variants:
             templates.cache_clear()
             try:
-                from rouge.relic_recognition import prepared_templates
+                from rouge.vision.relic_recognition import prepared_templates
                 prepared_templates.cache_clear()
             except ImportError:
                 pass
             if phase=='refined':
-                from rouge.relic_recognition import _reference_image,_refined_template
+                from rouge.vision.relic_recognition import _reference_image,_refined_template
                 _reference_image.cache_clear();_refined_template.cache_clear()
             cache = ExactImageCache()
             start = time.perf_counter()

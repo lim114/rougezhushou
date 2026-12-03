@@ -4,9 +4,9 @@ from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from rouge import enemy_form_reference as model
-from rouge.enemy_form_view import EnemyFormReferencePanel,target_identity
-from rouge.battle_view import BattlePreviewPanel
+from rouge.data_ref import enemy_form_reference as model
+from rouge.ui.enemy_form_view import EnemyFormReferencePanel,target_identity
+from rouge.ui.battle_view import BattlePreviewPanel
 
 KEY=('ro6_n_2_3','enemy_2133_shdopl_lancer',0)
 

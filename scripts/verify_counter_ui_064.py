@@ -13,8 +13,8 @@ sys.path.insert(0, str(ROOT));sys.path.insert(0, str(ROOT/'scripts'))
 from verify_relic_ui_025 import OfflineWindow, module, QApplication
 from tests.test_counter_semantics_054 import CounterSemanticsTests
 from tests.test_recipient_lifecycle_063 import full_bar
-from rouge.relic_counter_semantics import counter_resources, COUNTER_BINDINGS
-from rouge.run_state import RunState
+from rouge.data_ref.relic_counter_semantics import counter_resources, COUNTER_BINDINGS
+from rouge.storage.run_state import RunState
 
 
 def sources():

@@ -3,9 +3,10 @@ from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from rouge.run_state import RunState
-from rouge.player_resource_history import resource_rows, resource_text, ResourceHistoryPage
-from rouge.player_floor_resources import snapshots, snapshot_text
+from rouge.storage.run_state import RunState
+from rouge.data_ref.resource_history import resource_rows, resource_text
+from rouge.ui.player_resource_history import ResourceHistoryPage
+from rouge.storage.floor_resources import snapshots, snapshot_text
 from PySide6.QtWidgets import QApplication
 
 class ResourceCapacity442Tests(unittest.TestCase):
@@ -50,7 +51,7 @@ class ResourceCapacity442Tests(unittest.TestCase):
         rows=resource_rows(self.run.state);self.assertEqual(len(rows),2)
         self.assertIn('容量',resource_text(rows[-1]));self.assertEqual(rows[-1]['capacity_delta'],4)
     def test_floor_snapshots_distinguish_equal_quantities_with_different_limits(self):
-        from rouge.run_config import config_data
+        from rouge.data_ref.run_settings import config_data
         zid=next(iter(config_data()['zones']));config={'zone':{'id':zid,'name':config_data()['zones'][zid]['name']}}
         self.observe({'value':7,'capacity':13},config=config)
         self.observe({'value':7,'capacity':17},config=config)
@@ -79,7 +80,7 @@ class ResourceCapacityWidgets442Tests(unittest.TestCase):
 
     def test_map_history_pills_use_only_the_selected_steps_capacity(self):
         from tests.test_map_resource_review import graph
-        from rouge.player_replay_nodes import NodeReplayPage
+        from rouge.ui.player_replay_nodes import NodeReplayPage
         with TemporaryDirectory(prefix='rouge-capacity442-map-')as folder:
             run=RunState(Path(folder)/'run.json');at=run.state['started_at']+1
             run.apply({'map':graph(position=0),'resources':{'hope':{'value':7,'capacity':13}}},at)

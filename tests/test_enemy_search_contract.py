@@ -1,6 +1,6 @@
 import unittest
-from rouge import current_battle_reference as battle
-from rouge.player_enemy_search import matches
+from rouge.data_ref import current_battle_reference as battle
+from rouge.ui.player_enemy_search import matches
 
 
 class EnemySearchContractTests(unittest.TestCase):

@@ -3,10 +3,10 @@ import copy,hashlib,json,math,unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rouge.ammo_reference import refill_parameters,refill_before_empty_is_safe,refill_source
-from rouge.damage import calculate_damage
-from rouge.relic_events import ammunition_rounds
-from rouge.relics import mechanics
+from rouge.data_ref.ammo_reference import refill_parameters,refill_before_empty_is_safe,refill_source
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_events import ammunition_rounds
+from rouge.data_ref.relic_matching import mechanics
 
 BOOK='rogue_6_relic_legacy_139'
 YA='rogue_6_relic_legacy_140'
@@ -213,7 +213,7 @@ class AmmoRefillReferenceTests(unittest.TestCase):
                 self.assertIsNotNone(r['estimate']['skill']['cycle_seconds'])
 
     def test_poll_race_masks_derived_metrics_without_hiding_independent_training(self):
-        with patch('rouge.ammo_reference.refill_before_empty_is_safe',return_value=False):
+        with patch('rouge.data_ref.ammo_reference.refill_before_empty_is_safe',return_value=False):
             r=calc('kaltsit',2,BOOK)
         self.assertFalse(r['relic_resolution']['complete'])
         self.assertTrue(r['relic_resolution']['rules'][0]['ammo_polling_pending'])

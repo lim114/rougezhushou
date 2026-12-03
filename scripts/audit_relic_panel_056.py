@@ -55,9 +55,9 @@ def main():
     parser.add_argument('--fetch-web', action='store_true')
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    from rouge.catalog import catalog, operator_attributes
-    from rouge.damage import calculate_damage
-    from rouge.relics import mechanics
+    from rouge.data_ref.catalog import catalog, operator_attributes
+    from rouge.engine.damage import calculate_damage
+    from rouge.data_ref.relic_matching import mechanics
     receipt = json.loads((ROOT / '.cache/game-data/receipt.json').read_text('utf-8'))
     sources = {}
     for name in ('character_table', 'skill_table', 'battle_equip_table', 'roguelike_topic_table'):

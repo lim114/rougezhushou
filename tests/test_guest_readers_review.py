@@ -1,4 +1,5 @@
 """Three real guest readers preserve all exact source variants and reading states."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from copy import deepcopy
 from hashlib import sha256
@@ -9,8 +10,8 @@ import json,unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge.guest_mechanism_view import GuestMechanismPanel,GuestMechanismDialog
-from rouge.reference_copy import mechanism_copy
+from rouge.ui.guest_mechanism_view import GuestMechanismPanel,GuestMechanismDialog
+from rouge.ui.reference_copy import mechanism_copy
 
 ROOT=Path(__file__).resolve().parents[1]
 PROFILES={
@@ -28,8 +29,8 @@ class GuestReadersReviewTests(unittest.TestCase):
   cls.qt=QApplication.instance()or QApplication([]);cls.modules={}
   for name,(_,_,expected)in PROFILES.items():
    raw=(ROOT/('research/guest-readers-review-20261031/before-current-guest-'+name+'-view.py')).read_bytes();assert sha256(raw).hexdigest()==expected
-   old=ModuleType('rouge._before_guest_'+name);old.__package__='rouge';exec(compile(raw,'<verified-own-prior-guest-reader>','exec'),old.__dict__)
-   cls.modules[name]=(old,import_module('rouge.current_guest_'+name+'_view'))
+   old=ModuleType('rouge._before_guest_'+name);old.__package__='rouge';exec(compile_previous(raw,'<verified-own-prior-guest-reader>','exec'),old.__dict__)
+   cls.modules[name]=(old,import_module('rouge.ui.current_guest_'+name+'_view'))
 
  def panel(self,name,sid,module=None):
   module=module or self.modules[name][1];p=getattr(module,PROFILES[name][0])(sid);self.addCleanup(p.close);self.addCleanup(p.clear_reference);return p

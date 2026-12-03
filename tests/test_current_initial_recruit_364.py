@@ -7,7 +7,7 @@ from unittest.mock import patch
 import json
 import unittest
 
-from rouge import current_initial_recruit as model
+from rouge.data_ref import current_initial_recruit as model
 
 
 def clone(root):

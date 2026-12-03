@@ -6,10 +6,10 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_reconstruction as model,current_exchange_reference as offers
-from rouge.current_reconstruction_view import CurrentReconstructionDialog
-from rouge.expansion_view import ExpansionUpdatePanel
-from rouge.node_catalog_view import NodeCatalogPanel
+from rouge.data_ref import current_reconstruction as model,current_exchange_reference as offers
+from rouge.ui.current_reconstruction_view import CurrentReconstructionDialog
+from rouge.ui.expansion_view import ExpansionUpdatePanel
+from rouge.ui.node_catalog_view import NodeCatalogPanel
 from tests.test_current_reconstruction_344 import clone
 from tests.test_current_exchange_reference_323 import clone as clone_offers
 

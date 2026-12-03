@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from rouge.recognition import ScreenReader
+from rouge.vision.recognition import ScreenReader
 
 
 class PageReturnReuseTests(unittest.TestCase):

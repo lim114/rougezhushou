@@ -7,9 +7,10 @@ from pathlib import Path
 import win32gui
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from rouge.capture import GameCapture,list_game_windows
-from rouge.recognition import ScreenReader
-from rouge.run_state import RunState
+from rouge.vision.capture import GameCapture
+from rouge.platform.win32_windows import list_game_windows
+from rouge.vision.recognition import ScreenReader
+from rouge.storage.run_state import RunState
 
 targets=list_game_windows();assert len(targets)==1 and not targets[0]['minimized']
 foreground=win32gui.GetForegroundWindow();capture=GameCapture()

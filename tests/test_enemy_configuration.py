@@ -1,14 +1,14 @@
 from copy import deepcopy
 import importlib.util,json,unittest
 from pathlib import Path
-from rouge.enemy_configuration import compiled_configuration,construction_text
-from rouge.enemy_skills import enemy_skill_reference,enemy_skill_text,skill_data
-from rouge.enemy_panel import enemy_panel_reference
-from rouge.catalog import stage_previews
-from rouge.damage import calculate_damage
-from rouge.battle_preview import enemy_preview,enemy_text
-from rouge.battle_planning import mechanism_provenance
-from rouge.enemy_reference_construction import source_path
+from rouge.data_ref.enemy_configuration import compiled_configuration,construction_text
+from rouge.data_ref.enemy_skills import enemy_skill_reference,enemy_skill_text,skill_data
+from rouge.engine.enemy_panel import enemy_panel_reference
+from rouge.data_ref.catalog import stage_previews
+from rouge.engine.damage import calculate_damage
+from rouge.engine.battle_preview import enemy_preview,enemy_text
+from rouge.engine.battle_planning import mechanism_provenance
+from rouge.data_ref.enemy_reference_construction import source_path
 
 def pair(key,value=1,text=None):return {'key':key,'value':value,'valueStr':text}
 def skill(key='s',board=None,**changes):
@@ -21,7 +21,7 @@ def reference(*records,override=None,exact=True):
 
 class EnemyConfigurationTests(unittest.TestCase):
     def test_consumers_require_explicit_source_and_keep_its_result_isolated(self):
-        from rouge.enemy_sp_reference import compiled_sp_reference
+        from rouge.data_ref.enemy_sp_reference import compiled_sp_reference
         for compile_reference in (compiled_configuration,compiled_sp_reference):
             with self.subTest(consumer=compile_reference.__name__):
                 source=reference()
@@ -95,7 +95,7 @@ class EnemyConfigurationTests(unittest.TestCase):
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
         check=module.verify(directory);self.assertEqual(check['native_file_comparison'],'unavailable')
         self.assertTrue(check['artifact_consistency']);self.assertFalse(check['runtime_binding_verified'])
-        from rouge.enemy_configuration import construction_rules
+        from rouge.data_ref.enemy_configuration import construction_rules
         rules=construction_rules();receipt=json.loads((directory/'receipt.json').read_text(encoding='utf8'))
         self.assertEqual(rules['native_evidence']['dll_sha256'],receipt['game_dll_sha256'])
         self.assertEqual(rules['native_evidence']['metadata_sha256'],receipt['metadata_sha256'])

@@ -38,7 +38,7 @@ def main():
         from PySide6.QtGui import QTextCursor
         from PySide6.QtWidgets import QApplication
         from PySide6.QtTest import QTest
-        from rouge import app as app_module,current_map_position as model
+        from rouge import app as app_module; from rouge.data_ref import current_map_position as model
         gui=QApplication([]);require(gui.platformName()=='windows','actual_windows_QPA')
         with TemporaryDirectory(prefix='rouge319-public-')as folder,ExitStack()as stack:
             temporary=Path(folder)

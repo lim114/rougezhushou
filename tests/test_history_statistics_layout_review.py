@@ -4,11 +4,12 @@ from copy import deepcopy
 import unittest
 from PySide6.QtWidgets import QApplication,QWidget
 from PySide6.QtCore import Qt,QPoint
-from rouge.run_state import RunState
-from rouge.player_replay import ReplayPanel,HISTORY_STYLE
-from rouge.player_compact import ToolPopover
-from rouge.player_personal_statistics import complete_inventory,statistics
-from rouge.player_statistics_samples import sample_rows
+from rouge.storage.run_state import RunState
+from rouge.ui.player_replay import ReplayPanel,HISTORY_STYLE
+from rouge.ui.chrome.popover import ToolPopover
+from rouge.engine.inventory_summary import complete_inventory
+from rouge.engine.personal_statistics import statistics
+from rouge.engine.statistics_samples import sample_rows
 from tests.test_inventory_modes_446 import observe,KETTLE,OTHER,TOOL
 
 
@@ -30,7 +31,7 @@ class HistoryStatisticsLayoutReview(unittest.TestCase):
  def test_small_statistics_page_scrolls_to_controls_and_keeps_selection(self):
   w,p,r,parent=self.panel();p.tabs.setCurrentWidget(p.statistics);w.resize(550,360);self.qt.processEvents();stats=p.statistics;self.assertTrue(stats.scroll.widgetResizable());self.assertGreater(stats.scroll.verticalScrollBar().maximum(),0);self.assertEqual(stats.scroll.horizontalScrollBar().maximum(),0);stats.relic.setCurrentIndex(1);choice=stats.relic.currentData();stats.scroll.ensureWidgetVisible(stats.reload);self.qt.processEvents();stats.refresh();self.assertEqual(stats.relic.currentData(),choice);self.assertTrue(stats.reload.isVisible());self.assertGreater(stats.scroll.verticalScrollBar().value(),0)
  def test_card_field_options_wrap_using_real_external_qt_flow(self):
-  from rouge.flow_layout import FlowLayout
+  from rouge.ui.flow_layout import FlowLayout
   w,p,r,parent=self.panel();stats=p.statistics;p.tabs.setCurrentWidget(stats);controls=stats.card_controls;controls.pages.setCurrentIndex(1);w.resize(550,460);boxes=list(controls.fields.values());font=boxes[0].font();font.setPointSize(18)
   for box in boxes:box.setFont(font)
   self.qt.processEvents();self.assertIsInstance(boxes[0].parentWidget().layout().itemAt(0).layout(),FlowLayout);self.assertGreater(len({box.y()for box in boxes}),1);self.assertTrue(all(box.geometry().right()<box.parentWidget().width()for box in boxes));before=deepcopy(stats.result);controls.fields['relic'].setChecked(False);self.assertTrue(controls.generate());self.assertEqual(stats.result,before);self.assertFalse(controls.fields['relic'].isChecked())
@@ -39,7 +40,7 @@ class HistoryStatisticsLayoutReview(unittest.TestCase):
  def test_statistics_heading_does_not_claim_the_selected_archive_is_its_scope(self):
   w,p,r,parent=self.panel();p.history_scope_button.setChecked(True);p.tabs.setCurrentWidget(p.statistics);self.qt.processEvents();self.assertEqual(p.reading_label.text(),'个人统计 · 本机归档');self.assertFalse(p.notice.isVisible());self.assertFalse(p.history_scope_button.isVisible());p.refresh();self.assertEqual(p.reading_label.text(),'个人统计 · 本机归档');p.tabs.setCurrentWidget(p.nodes);self.qt.processEvents();self.assertTrue(p.history_scope_button.isVisible());self.assertTrue(p.history_scope_button.isChecked());self.assertTrue(p.notice.isVisible())
  def test_unavailable_samples_and_known_empty_archive_have_different_meaning(self):
-  from rouge.player_statistics_samples import StatisticsSamplesPage
+  from rouge.ui.player_statistics_samples import StatisticsSamplesPage
   page=StatisticsSamplesPage();self.addCleanup(page.close);page.install([],None);self.assertTrue(page.source_available);self.assertIn('当前筛选下共0局',page.notice.text());page.install(None,None);self.assertFalse(page.source_available);self.assertIn('本项统计未知',page.notice.text());self.assertNotIn('当前筛选下共0局',page.notice.text());self.assertEqual(page.table.rowCount(),0);self.assertFalse(page.open_button.isEnabled());page.install([],None);self.assertIn('当前筛选下共0局',page.notice.text())
  def test_parent_source_failure_sends_unknown_to_samples_then_recovers_known_empty(self):
   from unittest.mock import patch

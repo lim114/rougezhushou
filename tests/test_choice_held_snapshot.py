@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
-from rouge import choice_held_requirements as held
+from rouge.data_ref import choice_held_requirements as held
 
 
 class ChoiceHeldSnapshotTests(unittest.TestCase):

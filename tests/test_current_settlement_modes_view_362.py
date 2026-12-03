@@ -1,8 +1,8 @@
 from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
-from rouge import current_settlement_modes_reference as model
-from rouge.current_settlement_modes_view import CurrentSettlementModesPanel
+from rouge.data_ref import current_settlement_modes_reference as model
+from rouge.ui.current_settlement_modes_view import CurrentSettlementModesPanel
 
 
 class CurrentSettlementModesView362Tests(unittest.TestCase):

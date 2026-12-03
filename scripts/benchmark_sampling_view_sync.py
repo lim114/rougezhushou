@@ -17,9 +17,9 @@ def main():
     output=Path(sys.argv[1]);output.mkdir(parents=True,exist_ok=False)
     from tests import test_sampling_flow as fixture
     from rouge.app import MainWindow
-    from rouge.node_catalog_view import NodeCatalogPanel
-    from rouge.player_inventory import InventoryPanel
-    from rouge.observation_timeline import ObservationTimeline
+    from rouge.ui.node_catalog_view import NodeCatalogPanel
+    from rouge.ui.player_inventory import InventoryPanel
+    from rouge.data_ref.observation_timeline import ObservationTimeline
     originals={}
     for name in ('app','node_catalog_view','player_inventory'):
         module=ModuleType('rouge._sampling_before_'+name);module.__package__='rouge';module.__file__=str(ROOT/'rouge'/f'{name}.py')

@@ -3,8 +3,8 @@ from pathlib import Path
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 import rouge.app as module
-from rouge.battle_view import BattlePreviewPanel
-from rouge.offline_tools_view import OfflineToolsPanel
+from rouge.ui.battle_view import BattlePreviewPanel
+from rouge.ui.offline_tools_view import OfflineToolsPanel
 
 class EnemyConfigurationViewTests(unittest.TestCase):
     @classmethod

@@ -6,9 +6,9 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_rest_travel as model
-from rouge.current_rest_travel_view import CurrentRestTravelPanel
-from rouge.expansion_view import ExpansionUpdatePanel
+from rouge.data_ref import current_rest_travel as model
+from rouge.ui.current_rest_travel_view import CurrentRestTravelPanel
+from rouge.ui.expansion_view import ExpansionUpdatePanel
 from tests.test_current_rest_travel_331 import clone,by_original
 class CurrentRestTravelView331Tests(unittest.TestCase):
     @classmethod

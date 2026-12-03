@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from rouge.damage import calculate_damage
-from rouge.relics import mechanics
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.relic_matching import mechanics
 
 
 def read(name):return json.loads((ROOT/name).read_text(encoding='utf-8'))
@@ -43,7 +43,7 @@ def main():
          'timing':{'windup_frames':0,'recovery_frames':0,'start_delay_frames':24,
                    'projectile_travel_seconds':35.1}}):
         after=calculate_damage(scenario)
-        with patch('rouge.timing.impact_delays',return_value={}):before=calculate_damage(scenario)
+        with patch('rouge.engine.timing.impact_delays',return_value={}):before=calculate_damage(scenario)
         examples.append({'synthetic_offline_preview':True,'scenario':scenario,
                          'before':summary(before),'after':summary(after)})
     receipt={'version':'0.37.0','verified_at':time.time(),'checked_date':'2026-10-04',

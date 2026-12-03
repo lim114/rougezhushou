@@ -1,10 +1,10 @@
 import os
 import unittest
 from copy import deepcopy
-from rouge.catalog import catalog,stage_previews
-from rouge.supplemental_skills import defaults
-from rouge.supplemental_run import run_skill_reference
-from rouge.supplemental_enemies import enemy_defaults,compare_fixed_enemies,format_fixed_enemies
+from rouge.data_ref.catalog import catalog,stage_previews
+from rouge.engine.supplemental_skills import defaults
+from rouge.engine.supplemental_run import run_skill_reference
+from rouge.engine.supplemental_enemies import enemy_defaults,compare_fixed_enemies,format_fixed_enemies
 from tests.test_supplemental_run_141 import environment
 
 
@@ -74,13 +74,13 @@ class Enemy149Tests(unittest.TestCase):
     def test_qt_fixed_target_entry_returns_readable_result(self):
         try:
             from PySide6.QtWidgets import QApplication
-            from rouge.supplemental_run_view import SupplementalRunDialog
+            from rouge.ui.supplemental_run_view import SupplementalRunDialog
         except ImportError:self.skipTest('Qt unavailable')
         app=QApplication.instance() or QApplication([])
         d=SupplementalRunDialog(defaults('char_210_stward'),environment)
         import json
         from unittest.mock import patch
-        from rouge import supplemental_enemies as model
+        from rouge.engine import supplemental_enemies as model
         with patch.object(model, '_run_inputs', wraps=model._run_inputs) as qualify, patch.object(
                 model, '_calculate_run_skill', wraps=model._calculate_run_skill) as calculate:
             d.show_enemies()

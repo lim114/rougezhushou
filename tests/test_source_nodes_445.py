@@ -1,34 +1,37 @@
 """Exact source nodes, distinct non-node origins and original shared atlas pixels."""
+from tests.archived_imports import compile_previous
+from rouge.ui.widgets import map_visuals
 from pathlib import Path
 from types import ModuleType,SimpleNamespace
 from copy import deepcopy
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication,QWidget,QLabel
-from rouge import player_map as artwork,public_archive
-from rouge.player_source_cards import source_cards,SourceCards
-from rouge.player_source_map import PAIRS
-from rouge.player_item_sources import ItemSourceIndex
-from rouge.player_item_hover import ItemHoverCard
+from rouge.ui import player_map as artwork
+from rouge.data_ref import public_archive
+from rouge.ui.player_source_cards import source_cards,SourceCards
+from rouge.ui.player_source_map import PAIRS
+from rouge.ui.player_item_sources import ItemSourceIndex
+from rouge.ui.player_item_hover import ItemHoverCard
 from tests.test_player_item_sources_394 import fixture
 
 class SourceNodes445(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.qt=QApplication.instance()or QApplication([])
  def test_every_original_node_sprite_keeps_exact_pixels_across_shared_views(self):
-  old=ModuleType('rouge._source_nodes_before_map');old.__package__='rouge';old.__file__=artwork.__file__
+  old=ModuleType('rouge._source_nodes_before_map');old.__package__='rouge';old.__file__=str(Path(artwork.__file__).parents[1]/'player_map.py')
   path=Path(__file__).resolve().parents[1]/'research/source-nodes-445/before-player_map.py'
-  exec(compile(path.read_bytes(),str(path),'exec'),old.__dict__)
+  exec(compile_previous(path.read_bytes(),str(path),'exec'),old.__dict__)
   before=old.PreviewMapView();after=artwork.PreviewMapView();self.addCleanup(before.close);self.addCleanup(after.close)
-  artwork.node_sprite.cache_clear();artwork.node_atlas.cache_clear()
-  for name in artwork.ICONS:self.assertEqual(before.sprite_for(name),after.sprite_for(name),name)
-  self.assertTrue(after.sprite_for('not-a-node').isNull());self.assertEqual(artwork.node_atlas.cache_info().misses,1)
-  again=artwork.PreviewMapView();self.addCleanup(again.close);again.sprite_for('作战');self.assertEqual(artwork.node_atlas.cache_info().misses,1)
+  map_visuals.node_sprite.cache_clear();map_visuals.node_atlas.cache_clear()
+  for name in map_visuals.ICONS:self.assertEqual(before.sprite_for(name),after.sprite_for(name),name)
+  self.assertTrue(after.sprite_for('not-a-node').isNull());self.assertEqual(map_visuals.node_atlas.cache_info().misses,1)
+  again=artwork.PreviewMapView();self.addCleanup(again.close);again.sprite_for('作战');self.assertEqual(map_visuals.node_atlas.cache_info().misses,1)
  def test_current_public_pool_frequencies_and_bindings_are_not_combined_or_dropped(self):
   data=public_archive.load();index=ItemSourceIndex(data);before=deepcopy(data)
   old=ModuleType('rouge._source_nodes_before_cards');old.__package__='rouge'
   path=Path(__file__).resolve().parents[1]/'research/source-nodes-445/before-player_source_cards.py'
-  exec(compile(path.read_bytes(),str(path),'exec'),old.__dict__)
+  exec(compile_previous(path.read_bytes(),str(path),'exec'),old.__dict__)
   for version,pools in data['versions'].items():
    for pool in pools:
     if not pool['collectibles']:continue

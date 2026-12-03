@@ -13,7 +13,7 @@ def main():
     parser.add_argument('--visible-ms',type=int,default=60000);args=parser.parse_args()
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
-    from rouge.battle_view import BattlePreviewPanel
+    from rouge.ui.battle_view import BattlePreviewPanel
     app=QApplication([]);panel=BattlePreviewPanel()
     loaded_sha={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in
         ('rouge/battle_view.py','rouge/branch_reference_view.py','rouge/branch_position_overview.py')}

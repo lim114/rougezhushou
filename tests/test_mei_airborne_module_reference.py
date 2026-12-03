@@ -4,11 +4,11 @@ import json
 import re
 import unittest
 
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.mei_module_reference import reference
-from rouge.operator_engine import selected_talents
-from rouge.reporting import format_report
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.mei_module_reference import reference
+from rouge.engine.operator_engine import selected_talents
+from rouge.engine.reporting import format_report
 
 
 def scenario(**extra):

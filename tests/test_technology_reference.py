@@ -1,7 +1,7 @@
 from collections import Counter
 import unittest
-from rouge.damage import calculate_damage
-from rouge.technology import format_technology, technology_gates, technology_labels, technology_node, technology_nodes
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.technology import format_technology, technology_gates, technology_labels, technology_node, technology_nodes
 
 
 class TechnologyReferenceTests(unittest.TestCase):

@@ -5,9 +5,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from rouge.shield_source_inventory import (mechanist_shield_inventory, public_example,
+from rouge.data_ref.shield_source_inventory import (mechanist_shield_inventory, public_example,
     float32_signed_number_raw, ONE, MIN_RAW, SOURCE, SOURCE_SHA256)
-from rouge.mechanist_barrier_ledger import mechanist_barrier_ledger, public_example as ledger_example
+from rouge.engine.mechanist_barrier_ledger import mechanist_barrier_ledger, public_example as ledger_example
 
 
 def filter_row(inventory, role='caster'):
@@ -151,7 +151,7 @@ class ShieldSourceInventoryTests(unittest.TestCase):
                 p=only_values();p[field]=value;out=mechanist_shield_inventory(p)
                 self.assertIsNone(out['both_filters_pass_reference'])
                 self.assertIsNone(out['source_filters']['caster']['total_raw_reference'])
-        with patch('rouge.shield_source_inventory.source_valid',return_value=False):
+        with patch('rouge.data_ref.shield_source_inventory.source_valid',return_value=False):
             out=mechanist_shield_inventory(only_values())
             self.assertFalse(out['source_valid']);self.assertIsNone(out['both_filters_pass_reference'])
 
@@ -253,7 +253,7 @@ class ShieldInventoryViewTests(unittest.TestCase):
         cls.app=QApplication.instance() or QApplication([])
 
     def test_chinese_query_packet_details_and_refresh_preserve_snapshots(self):
-        from rouge.offline_tools_view import OfflineToolsPanel,public_payload,run_offline_query,render_offline_result
+        from rouge.ui.offline_tools_view import OfflineToolsPanel,public_payload,run_offline_query,render_offline_result
         panel=OfflineToolsPanel();panel.select_query('calibration','shield-inventory')
         payload=public_payload('calibration','shield-inventory');result=run_offline_query('calibration','shield-inventory',payload)
         rendered=render_offline_result('calibration','shield-inventory',result)

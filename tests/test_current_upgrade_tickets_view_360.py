@@ -8,8 +8,8 @@ import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import current_upgrade_tickets as model
-from rouge.current_upgrade_tickets_view import CurrentUpgradeTicketsDialog
+from rouge.data_ref import current_upgrade_tickets as model
+from rouge.ui.current_upgrade_tickets_view import CurrentUpgradeTicketsDialog
 from tests.test_current_upgrade_tickets_360 import clone
 
 

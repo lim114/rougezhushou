@@ -11,9 +11,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rouge.battle_preview import DATA, battle_data
-from rouge.fixed_landmark_mapping import landmark_data
-from rouge.map_projection import grid_digest, projection_data, projection_for
+from rouge.data_ref.battle_data import DATA, battle_data
+from rouge.engine.fixed_landmark_mapping import landmark_data
+from rouge.data_ref.map_geometry import grid_digest
+from rouge.engine.map_projection import projection_data, projection_for
 from scripts import extend_direct_landmark_294 as builder
 
 STAGES = ('ro6_n_3_2', 'ro6_e_3_2', 'ro6_t_5', 'ro6_e_t_5')
@@ -203,11 +204,11 @@ class DirectCheckpoints294Tests(unittest.TestCase):
         for value in (None, False, 1, [], {}, 'tile_floor', 'tile_wall'):
             data = copy.deepcopy(self.output)
             data['references']['ro6_n_3_2']['points'][0]['tile_key'] = value
-            with self.subTest(value=value), patch('rouge.fixed_landmark_mapping.landmark_data', return_value=data):
+            with self.subTest(value=value), patch('rouge.engine.fixed_landmark_mapping.landmark_data', return_value=data):
                 self.assertIsNone(projected(stage))
         data = copy.deepcopy(self.output)
         data['references']['ro6_n_3_2']['points'][0].pop('tile_key')
-        with patch('rouge.fixed_landmark_mapping.landmark_data', return_value=data):
+        with patch('rouge.engine.fixed_landmark_mapping.landmark_data', return_value=data):
             self.assertIsNone(projected(stage))
         prior = builder.read(builder.BASE / 'prior-direct-references.json')
         for sid in prior['stages']:
@@ -222,7 +223,7 @@ class DirectCheckpoints294Tests(unittest.TestCase):
                 tile = stage['tiles'][stage['map'][point['row']][point['col']]]
                 tile['heightType'], tile['tileKey'] = height, key
                 data['references'][sid]['grid_sha256'] = grid_digest(stage)
-                with self.subTest(sid=sid, height=height, key=key), patch('rouge.fixed_landmark_mapping.landmark_data', return_value=data):
+                with self.subTest(sid=sid, height=height, key=key), patch('rouge.engine.fixed_landmark_mapping.landmark_data', return_value=data):
                     self.assertIsNone(projected(stage))
 
     def test_12_regular_planes_and_unresolved_regular_gap_are_not_counted_as_fixed(self):
@@ -307,7 +308,7 @@ class DirectCheckpoints294Tests(unittest.TestCase):
             x, y = point['observed_pixel']
             point['independent_pixel'] = [x + dx, y + dy]
             point['agreement_px'] = 0
-            with self.subTest(dx=dx, dy=dy), patch('rouge.fixed_landmark_mapping.landmark_data', return_value=data):
+            with self.subTest(dx=dx, dy=dy), patch('rouge.engine.fixed_landmark_mapping.landmark_data', return_value=data):
                 self.assertIs(projected(stage) is not None, accepted)
 
 

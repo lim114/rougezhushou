@@ -2,7 +2,7 @@ import unittest
 from PySide6.QtWidgets import QApplication,QListView
 from PySide6.QtCore import Qt
 from types import SimpleNamespace
-from rouge.player_inventory import InventoryPanel
+from rouge.ui.player_inventory import InventoryPanel
 class GridTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.gui=QApplication.instance()or QApplication([])

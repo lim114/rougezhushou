@@ -6,7 +6,7 @@ from unittest.mock import patch
 import argparse,json,os,sys
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolve().parent)]
 from player_ui_verification import run
-from rouge import player_acceptance
+from tests.acceptance import player_acceptance
 
 
 if __name__=='__main__':
@@ -17,9 +17,10 @@ if __name__=='__main__':
         from PySide6.QtTest import QTest
         from PySide6.QtWidgets import QAbstractButton
         import win32gui,win32process
-        from rouge import current_battle_reference as model
-        from rouge.player_map_reader import make_reader,REFERENCE_STYLE
-        from rouge.player_feature_431_acceptance import check as retained_map_checks
+        from rouge.data_ref import current_battle_reference as model
+        from rouge.ui.player_map_reader import make_reader
+        from rouge.ui.chrome.reference_style import REFERENCE_STYLE
+        from tests.acceptance.player_feature_431_acceptance import check as retained_map_checks
         initial=deepcopy(window.run.state)
         def save(widget,name):
             gui.processEvents();h=int(widget.winId());require(widget.isVisible()and win32gui.IsWindowVisible(h)and win32process.GetWindowThreadProcessId(h)[1]==os.getpid(),name+'_owned_visible')

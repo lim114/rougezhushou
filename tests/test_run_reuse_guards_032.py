@@ -4,10 +4,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rouge.run_config import confirmed_config
-from rouge.run_state import RunState
-from rouge.relic_recognition import resolve_difficulty_icons
-from rouge.viewport import map_evidence
+from rouge.data_ref.run_settings import confirmed_config
+from rouge.storage.run_state import RunState
+from rouge.data_ref.owned_icons import resolve_difficulty_icons
+from rouge.vision.viewport import map_evidence
 from tests.test_relic_grade_sync_032 import icon,bar,grade,BASE
 
 

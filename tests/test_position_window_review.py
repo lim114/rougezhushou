@@ -1,4 +1,5 @@
 """Bounded owned map windows and context-safe reuse without weakening sources."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from hashlib import sha256
 from types import ModuleType
@@ -6,9 +7,9 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
-from rouge.current_battle_view import CurrentBattlePanel
-from rouge.current_map_position_view import CurrentMapPositionDialog
-from rouge.current_action_positions_view import CurrentActionPositionsDialog,CurrentActionPositionsPanel
+from rouge.ui.current_battle_view import CurrentBattlePanel
+from rouge.ui.current_map_position_view import CurrentMapPositionDialog
+from rouge.ui.current_action_positions_view import CurrentActionPositionsDialog,CurrentActionPositionsPanel
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -23,7 +24,7 @@ class PositionWindowReviewTests(unittest.TestCase):
  def prior(self):
   raw=(ROOT/'research/position-window-review-20261031/before-current-battle-view.py').read_bytes()
   self.assertEqual(sha256(raw).hexdigest(),'7085628c97721cea21031b0c04c8f5c224b56e64d7c605ae2252f1bb5429eb72')
-  m=ModuleType('rouge._before_position_window_parent');m.__package__='rouge';exec(compile(raw,'<verified-own-prior-parent>','exec'),m.__dict__);return m.CurrentBattlePanel
+  m=ModuleType('rouge._before_position_window_parent');m.__package__='rouge';exec(compile_previous(raw,'<verified-own-prior-parent>','exec'),m.__dict__);return m.CurrentBattlePanel
 
  def test_three_map_opens_keep_one_instead_of_three_owned_native_dialog_objects(self):
   counts=[]

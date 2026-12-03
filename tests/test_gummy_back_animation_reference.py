@@ -1,7 +1,7 @@
 import unittest
 
-from rouge.animation_reference import choices, descriptor, references
-from rouge.damage import calculate_damage
+from rouge.data_ref.animation_reference import choices, descriptor, references
+from rouge.engine.damage import calculate_damage
 
 
 OP = 'char_196_sunbr'

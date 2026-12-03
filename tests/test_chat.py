@@ -2,7 +2,7 @@ import json
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from rouge.chat import ProviderConfig, stream_chat
+from rouge.platform.chat import ProviderConfig, stream_chat
 
 class ChatTests(unittest.TestCase):
     def test_stream_without_completion_marker_is_not_reported_as_finished(self):

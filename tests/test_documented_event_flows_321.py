@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from hashlib import sha256
 import json, shutil, unittest
-from rouge import documented_event_flows as model
+from rouge.data_ref import documented_event_flows as model
 from scripts import build_documented_event_flows_321 as builder
 
 ROOT = Path(__file__).resolve().parents[1]

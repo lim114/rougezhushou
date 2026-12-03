@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import unittest
-from rouge.player_note_library import NoteLibrary
+from rouge.storage.note_library import NoteLibrary
 
 
 class NoteMetadataReviewTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class NoteMetadataReviewTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             library = NoteLibrary(folder)
             library.record({'title': '公开场景', 'kind': 'battle'})
-            with patch('rouge.player_notes.content_key', side_effect=TypeError('internal defect')):
+            with patch('rouge.storage.note_store.content_key', side_effect=TypeError('internal defect')):
                 with self.assertRaisesRegex(TypeError, 'internal defect'):
                     library.records()
 

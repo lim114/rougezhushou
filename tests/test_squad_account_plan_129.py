@@ -1,8 +1,8 @@
 import unittest
 from copy import deepcopy
-from rouge.squad_account_plan import squad_account_plan, format_squad_plan
-from rouge.technology_state import TechnologyState
-from rouge.run_config import config_data
+from rouge.data_ref.squad_account_plan import squad_account_plan, format_squad_plan
+from rouge.storage.technology_state import TechnologyState
+from rouge.data_ref.run_settings import config_data
 
 
 class SquadAccountPlanTests(unittest.TestCase):

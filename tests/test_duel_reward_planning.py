@@ -7,8 +7,8 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
-from rouge import duel_reward_planning as rewards
-from rouge.duel_reward_view import DuelRewardPanel
+from rouge.data_ref import duel_reward_planning as rewards
+from rouge.ui.duel_reward_view import DuelRewardPanel
 from scripts.build_duel_reward_reference import build, cards
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -206,7 +206,7 @@ class DuelRewardEntryTests(unittest.TestCase):
         cls.qt = QApplication.instance() or QApplication([])
 
     def test_battle_entry_preserves_fixed_stage_without_importing_enemy_context(self):
-        from rouge.battle_view import BattlePreviewPanel
+        from rouge.ui.battle_view import BattlePreviewPanel
         panel = BattlePreviewPanel()
         panel.show()
         panel.set_context({'difficulty': 4, 'relics': ['not-an-event-context']})
@@ -230,7 +230,7 @@ class DuelRewardEntryTests(unittest.TestCase):
         self.qt.processEvents()
 
     def test_directory_battle_entry_retains_tier_and_independent_victory_declaration(self):
-        from rouge.node_catalog_view import NodeCatalogPanel
+        from rouge.ui.node_catalog_view import NodeCatalogPanel
         panel = NodeCatalogPanel()
         panel.show()
         index = next(i for i,e in enumerate(panel.entries)

@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from rouge import resting_corner_results as model
+from rouge.data_ref import resting_corner_results as model
 
 ROOT=Path(__file__).resolve().parents[1]
 EVENT='community_group_023'

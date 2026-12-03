@@ -7,11 +7,12 @@ import json,unittest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.run_state import RunState
-from rouge.player_notes import NotesDialog,content_key
-from rouge.player_inline_notes import InlineNotesPanel
-from rouge.player_note_scopes import scope,parents,scope_parts
-from rouge.player_note_library import NoteLibrary
+from rouge.storage.run_state import RunState
+from rouge.ui.player_notes import NotesDialog
+from rouge.storage.note_store import content_key
+from rouge.ui.player_inline_notes import InlineNotesPanel
+from rouge.ui.player_note_scopes import scope,parents,scope_parts
+from rouge.storage.note_library import NoteLibrary
 
 
 def rows():
@@ -45,7 +46,7 @@ class InlineNotebookTests(unittest.TestCase):
     def setUpClass(cls):cls.qt=QApplication.instance()or QApplication([])
     def setUp(self):
         self.temp=TemporaryDirectory();self.root=Path(self.temp.name);self.addCleanup(self.temp.cleanup)
-        self.catalogue=rows();self.patch=patch('rouge.player_note_selector.catalogue_snapshot',return_value={'rows':self.catalogue,'unavailable':[]});self.patch.start();self.addCleanup(self.patch.stop)
+        self.catalogue=rows();self.patch=patch('rouge.ui.player_note_selector.catalogue_snapshot',return_value={'rows':self.catalogue,'unavailable':[]});self.patch.start();self.addCleanup(self.patch.stop)
         self.run=RunState(self.root/'run.json');self.editor=NotesDialog(self.root/'notes');self.editor.autosave.setChecked(False)
         self.panel=InlineNotesPanel(self.run,self.editor);self.panel.resize(850,650);self.panel.show();self.qt.processEvents()
         self.addCleanup(self.cleanup)
@@ -85,7 +86,7 @@ class InlineNotebookTests(unittest.TestCase):
         self.assertEqual(p.context,b);self.assertEqual(self.editor.store.read(content_key(a))[0],'原范围的内容');self.assertFalse(self.editor.dirty);self.assertFalse(self.editor.autosave_timer.isActive())
 
     def test_external_conflict_blocks_close_and_preserves_both_copies(self):
-        from rouge.player_reference_window import ReferenceWindow,NotesPage
+        from rouge.ui.player_reference_window import ReferenceWindow,NotesPage
         p=self.panel;a=scope(self.catalogue,'floor1');p.select_context(a);p.edit.click();self.editor.autosave.setChecked(True);self.editor.editor.setPlainText('当前草稿');self.editor.store.folder.mkdir(exist_ok=True);self.editor.store.path(self.editor.key).write_text('外部保存','utf8')
         owner=QWidget();owner.reference_window=ReferenceWindow(owner);popup=NotesPage('隔离备忘录',p,owner);popup.panel=p;owner.reference_window.present(popup);self.qt.processEvents();self.assertFalse(owner.reference_window.close())
         self.assertTrue(self.editor.dirty);self.assertFalse(self.editor.autosave.isChecked());self.assertEqual(self.editor.editor.toPlainText(),'当前草稿');self.assertEqual(self.editor.store.read(self.editor.key)[0],'外部保存')
@@ -140,7 +141,7 @@ class InlineNotebookTests(unittest.TestCase):
 
     def test_external_exact_note_updates_picker_and_does_not_claim_autosave_disabled(self):
         p=self.panel;p.select_context(scope(self.catalogue,'floor2','紧急作战'));target=self.catalogue[0]['context']
-        with patch('rouge.player_reference_notes.reference_target',return_value=('stages','normal')):self.assertTrue(p.open_for_context(target))
+        with patch('rouge.data_ref.note_targets.reference_target',return_value=('stages','normal')):self.assertTrue(p.open_for_context(target))
         self.assertEqual(p.selector.floor.currentData(),'floor1');self.assertEqual(p.selector.node.currentData(),'普通作战');self.assertEqual(p.selector.scene.currentData(),target)
         p.refresh(force=True);self.assertNotIn('此处不自动保存',p.status.text());self.assertIn('上方选项',p.status.text())
 

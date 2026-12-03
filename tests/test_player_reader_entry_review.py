@@ -3,9 +3,9 @@ from unittest.mock import patch
 import unittest
 from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout,QPushButton,QComboBox,QListWidget,QLabel
 from PySide6.QtCore import Qt
-from rouge import player_overview as overview
-from rouge.player_action_menu import ButtonMenu
-from rouge.player_context import Fold
+from rouge.ui import player_overview as overview
+from rouge.ui.player_action_menu import ButtonMenu
+from rouge.ui.player_context import Fold
 
 class ReaderEntryTests(unittest.TestCase):
     @classmethod
@@ -44,8 +44,8 @@ class ReaderEntryTests(unittest.TestCase):
         self.assertTrue(content.isHidden())
 
     def test_battle_group_projection_checks_each_action_once(self):
-        from rouge.current_battle_view import CurrentBattlePanel
-        from rouge import player_spawn_filters as filters
+        from rouge.ui.current_battle_view import CurrentBattlePanel
+        from rouge.ui import player_spawn_filters as filters
         from tests.test_player_feature_434 import actions
         rows=actions()
         for i,row in enumerate(rows):row.update(enemy_candidates=[],predefined_candidates=[],action_index=i)

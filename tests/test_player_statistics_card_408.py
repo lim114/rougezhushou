@@ -1,6 +1,6 @@
 import unittest
-from rouge.player_personal_statistics import statistics
-from rouge.player_statistics_card import card_lines
+from rouge.engine.personal_statistics import statistics
+from rouge.ui.player_statistics_card import card_lines
 
 class StatisticsCardTests(unittest.TestCase):
     def test_missing_history_is_unknown_not_empty_card(self):self.assertIsNone(card_lines(None,'全部样本'))

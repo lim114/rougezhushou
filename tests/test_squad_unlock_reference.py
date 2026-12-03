@@ -1,12 +1,12 @@
 """Strengthened-squad source references do not authorize account or battle effects."""
 from copy import deepcopy
 import unittest
-from rouge.catalog import catalog
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
-from rouge.run_config import config_data
-from rouge.squad_unlock_reference import squad_unlock_reference
-from rouge.technology import technology_nodes
+from rouge.data_ref.catalog import catalog
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
+from rouge.data_ref.run_settings import config_data
+from rouge.data_ref.squad_unlock_reference import squad_unlock_reference
+from rouge.data_ref.technology import technology_nodes
 
 UPGRADES=('rogue_6_band_2','rogue_6_band_22','rogue_6_band_5','rogue_6_band_7',
           'rogue_6_band_16','rogue_6_band_18','rogue_6_band_20')

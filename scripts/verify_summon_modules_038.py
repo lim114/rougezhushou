@@ -5,11 +5,11 @@ from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'scripts'))
-from rouge.damage import calculate_damage
-from rouge.catalog import catalog
-from rouge.relics import mechanics
-from rouge.offline_scope import scope_counts
-from rouge.summons import module_reference
+from rouge.engine.damage import calculate_damage
+from rouge.data_ref.catalog import catalog
+from rouge.data_ref.relic_matching import mechanics
+from rouge.data_ref.offline_scope import scope_counts
+from rouge.engine.summons import module_reference
 
 def digest(name):return hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
 
@@ -46,7 +46,7 @@ def main():
             s={'operator':'char_110_deepcl','skill':skill,'module_id':'uniequip_002_deepcl',
                'module_level':3,'relic_ids':[rid]}
             actual=calculate_damage(s)
-            with patch('rouge.summons.module_rules',return_value={}):without=calculate_damage(s)
+            with patch('rouge.engine.summons.module_rules',return_value={}):without=calculate_damage(s)
             assert damage_payload(actual)==damage_payload(without),(skill,rid)
             combinations+=1
     assert combinations==544

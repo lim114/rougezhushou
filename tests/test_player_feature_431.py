@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.player_map_reader import make_reader
-from rouge.player_map_acceptance import fixtures
-from rouge.player_map_reference import node_dossier
+from rouge.ui.player_map_reader import make_reader
+from tests.acceptance.player_map_acceptance import fixtures
+from rouge.ui.player_map_reference import node_dossier
 
 class CompactMapReaders(unittest.TestCase):
  @classmethod
@@ -30,7 +30,7 @@ class CompactMapReaders(unittest.TestCase):
  def test_source_loss_refuses_cached_stage(self):
   parent=QWidget()
   try:
-   with patch('rouge.current_battle_reference.stage_reference',return_value=None):self.assertIsNone(make_reader('battle',{'id':'ro6_n_1_2','title':'遗忘时间'},parent))
+   with patch('rouge.data_ref.current_battle_reference.stage_reference',return_value=None):self.assertIsNone(make_reader('battle',{'id':'ro6_n_1_2','title':'遗忘时间'},parent))
   finally:parent.close()
  def test_stage_caption_comes_from_exact_source_not_caller_supplied_name(self):
   parent=QWidget();dialog=make_reader('battle',{'id':'ro6_b_7','title':'stale-title-fixture'},parent)

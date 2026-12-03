@@ -1,11 +1,12 @@
 """Deferred hidden directories retain exact lookup and source-loss behaviour."""
+from tests.archived_imports import compile_previous
 from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
 import unittest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
-from rouge import expansion_view as view
+from rouge.ui import expansion_view as view
 ROOT=Path(__file__).resolve().parents[1]
 
 class DeferredReferenceReviewTests(unittest.TestCase):
@@ -13,7 +14,7 @@ class DeferredReferenceReviewTests(unittest.TestCase):
     def setUpClass(cls):
         cls.qt=QApplication.instance()or QApplication([])
         old=ModuleType('rouge._before_deferred_reference');old.__package__='rouge';old.__file__=str(ROOT/'rouge/expansion_view.py')
-        exec(compile((ROOT/'research/deferred-reference-review-20261031/before-expansion_view.py').read_bytes(),'<own-before-deferred-reference>','exec'),old.__dict__)
+        exec(compile_previous((ROOT/'research/deferred-reference-review-20261031/before-expansion_view.py').read_bytes(),'<own-before-deferred-reference>','exec'),old.__dict__)
         cls.old=old
     def panel(self,**kw):
         p=view.ExpansionUpdatePanel(**kw);self.addCleanup(p.close);return p
@@ -75,7 +76,7 @@ class DeferredReferenceReviewTests(unittest.TestCase):
 
 def native_check(window,gui,require):
     from copy import deepcopy
-    from rouge import expansion_reference
+    from rouge.data_ref import expansion_reference
     before=deepcopy(window.run.state)
     # The shared native harness has already opened relics once.
     require(all(p._population_pending and p.entries.count()==0 for key,p in window.common_reference_panels.items()if key!='items'),'deferred_three_unopened_directories_not_populated')

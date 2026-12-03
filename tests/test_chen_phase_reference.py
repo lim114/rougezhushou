@@ -1,8 +1,8 @@
 """Pinned Chen source parameters without fabricated slash/projectile clocks."""
 import copy
 import unittest
-from rouge.damage import calculate_damage
-from rouge.estimate import format_estimate
+from rouge.engine.damage import calculate_damage
+from rouge.engine.estimate import format_estimate
 
 
 def evaluate(skill, **extra):

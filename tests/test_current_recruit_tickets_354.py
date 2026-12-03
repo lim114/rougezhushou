@@ -8,7 +8,7 @@ import subprocess
 import sys
 import unittest
 
-from rouge import current_recruit_tickets as model
+from rouge.data_ref import current_recruit_tickets as model
 
 
 def clone(root):
@@ -86,7 +86,7 @@ class CurrentRecruitTickets354Tests(unittest.TestCase):
             self.assertIn(phrase,text)
 
     def test_two_links_keep_exact_existing_originals_and_provider_targets(self):
-        from rouge import current_exit, current_rest_travel
+        from rouge.data_ref import current_exit, current_rest_travel
         for key,provider,cid in [('exit',current_exit,'choice_ro6_final1_2'),
                                  ('rest',current_rest_travel,'choice_ro6_rest_7')]:
             link=model.destination(key)
@@ -108,7 +108,7 @@ class CurrentRecruitTickets354Tests(unittest.TestCase):
 
     @source_validation()
     def test_underlying_provider_loss_is_not_hidden_by_directory_copy(self):
-        from rouge import current_exit,current_rest_travel
+        from rouge.data_ref import current_exit,current_rest_travel
         for provider in (current_exit,current_rest_travel):
             with patch.object(provider,'packet',return_value=None):self.assertIsNone(model.packet())
 

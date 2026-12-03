@@ -184,7 +184,7 @@ def main():
                 check_unknown(result, text, 'both-books-order-'+','.join(order), order=True)
 
             choose(ANGEL, 3)
-            with patch('rouge.ammo_reference.refill_before_empty_is_safe', return_value=False):
+            with patch('rouge.data_ref.ammo_reference.refill_before_empty_is_safe', return_value=False):
                 result, text = configure((BOOK,))
             check_unknown(result, text, 'unsafe-polling-window')
             assert '耗尽前检查窗口不足' in text

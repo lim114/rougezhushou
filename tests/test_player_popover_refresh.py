@@ -8,8 +8,9 @@ from PySide6.QtGui import QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget, QLineEdit, QTabBar, QPushButton
 
-from rouge.player_compact import CompactAssistant, ToolPopover
-from rouge.player_reference_window import ToolPage
+from rouge.ui.player_compact import CompactAssistant
+from rouge.ui.chrome.popover import ToolPopover
+from rouge.ui.player_reference_window import ToolPage
 
 
 class Reader(QWidget):
@@ -167,7 +168,7 @@ class MapDisclosureTests(unittest.TestCase):
     def test_optional_map_search_is_collapsed_and_keeps_reading_when_reopened(self):
         from copy import deepcopy
         from tests.test_batch185_mainwindow import Batch185WindowTests
-        from rouge.player_map_acceptance import fixtures
+        from tests.acceptance.player_map_acceptance import fixtures
         Batch185WindowTests.setUp(self)
         graphs, *_ = fixtures()
         self.window.run.state['maps'] = {g['zone_id']:g for g in graphs}

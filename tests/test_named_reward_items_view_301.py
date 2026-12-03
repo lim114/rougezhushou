@@ -11,8 +11,8 @@ from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from rouge import named_reward_items as results
-from rouge.named_reward_items_view import NamedRewardItemsPanel
+from rouge.data_ref import named_reward_items as results
+from rouge.ui.named_reward_items_view import NamedRewardItemsPanel
 
 
 EVENTS = tuple('community_group_' + n for n in ('005', '006', '007', '008', '010',
