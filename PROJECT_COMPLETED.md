@@ -1,3 +1,7 @@
+## 架构 v2 Phase 7A · 架构终验与主分支合入
+
+第 473 节保持不变。架构 v2 Phase 0–7A 已完成验收，按快进方式合入 `main`。资料库、识别进程、计算报告和共享阅读窗口已联验，安装包已在仓库外验证。[架构总回执](verification/maintenance/architecture-v2-20261202/summary.json)。
+
 ## 架构 v2 Phase 6 · 历史归档与活跃测试入口核对
 
 短期分支 `refactor/structure`，仍为第 473 节。根目录历史回执移至 verification/legacy-root，批次文档移至 docs/history/batches。543 个旧脚本归档，72 个仍被引用的编号脚本保留原位。默认只收集活跃测试，手动验证入口分别执行两类测试。全量执行仍关闭。[维护回执](verification/maintenance/architecture-v2-20261202/phase6.json)。

@@ -1,6 +1,6 @@
 # 黑流树海助手 · 未完成事项
 
-下一步为架构 v2 Phase 7「稳定性验收与合并准备」。最终稳定后统一维护一次 AOCI。Phase 7 合入 main 后才从第 474 节补产品功能。真实对局连续体验和核显资源计数待复测。工作区回放在 Windows 原生窗口通过，离屏运行仍遇到 metric 同名问题。面板最终值、技力回复属性仍缺当前版本的等价依据。[维护回执](verification/maintenance/architecture-v2-20261202/phase6.json)。
+下一步只做 Phase 7B，在 `main` 上收敛 AOCI Scope，待范围稳定后执行一次维护并入库。收到指令后再启动。此后从第 474 节按[终态产品规格](docs/plans/2026-12-02-final-product-spec.md)推进功能。全仓慢速检查继续关闭。 真实对局连续体验、核显资源计数、离屏工作区 metric 同名问题和两项停用资料的等价核验仍待处理。[架构总回执](verification/maintenance/architecture-v2-20261202/summary.json)。
 
 首次进入密集藏品页和动画地图的正确内容仍需在500毫秒内显示。长行模型提速须同时核对文字、关键数字和置信度跨线，整页完成与正确卡片首显分别验收。[卷积与双流实测](verification/maintenance/long-row-convolution-20261202/summary.json)。
 

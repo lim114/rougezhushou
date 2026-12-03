@@ -1,0 +1,393 @@
+{
+  "phase": "7A",
+  "branch": "main",
+  "binding": "enclosing_commit",
+  "base": "e225e2e14b14cfb2d413b2a0639099b6f5badb8a",
+  "section": 473,
+  "functional_section_incremented": false,
+  "acceptance_complete": true,
+  "full_validation_mode": "disabled_by_user",
+  "phase_receipts": [
+    {
+      "phase": 0,
+      "commit": "49ad36c65cc0f027d76993c6572014a4a6af1976",
+      "receipt": "verification/maintenance/architecture-v2-20261202/phase0.json",
+      "sha256": "c6c9634b460822fe261a7fb4d0a17f0d0d1c603258c5a4f0e9e78109d50b9104"
+    },
+    {
+      "phase": 1,
+      "commit": "ab8d8444048d192ebdb45d9e005ad67c1a4ea486",
+      "receipt": "verification/maintenance/architecture-v2-20261202/phase1.json",
+      "sha256": "d9bebf7c42082276a56c3f9ced51251a67dca1f219eb973ca869e08f3a2688ea"
+    },
+    {
+      "phase": 2,
+      "commit": "ebef12945cc75a4e125dca205b0c4f90e8d1125f",
+      "receipt": "verification/maintenance/architecture-v2-20261202/phase2.json",
+      "sha256": "ab7050c912bc1a2280cc3cb2c982a531bb3dd2d460089815d4bf233d99bd8248"
+    },
+    {
+      "phase": 3,
+      "commit": "8049a3b6a98cb7e04d92ffa0a1c567148939bb22",
+      "receipt": "verification/maintenance/architecture-v2-20261202/phase3.json",
+      "sha256": "c9b85f0bef9d7c100cdc664feeb472ae12bca3cadf5011e2fb8d412d3551e774"
+    },
+    {
+      "phase": 4,
+      "commit": "ef1d84f8dcce67b5a8e329dc697d4afe453f285a",
+      "receipt": "verification/maintenance/architecture-v2-20261202/phase4.json",
+      "sha256": "c3374b0aa6e4ec1eb6ef423d297b35df624fcf955c46774886dc84a850aadbbc"
+    },
+    {
+      "phase": 5,
+      "commit": "49a3d83cd5e2d84ddf6f2ce2ba5b6a09ff3bd54a",
+      "receipt": "verification/maintenance/architecture-v2-20261202/phase5.json",
+      "sha256": "9dbb2874cb82376ed41da670fec3a3183a70923af87ea88dbaa74c61a2b64a16"
+    },
+    {
+      "phase": 6,
+      "commit": "a22f1678204e726151be408c8af9304a7f666436",
+      "receipt": "verification/maintenance/architecture-v2-20261202/phase6.json",
+      "sha256": "795ee7cc89c76e6ec5fc0361c91c6ca6de6bc00658575c1e72011d37f293312a"
+    }
+  ],
+  "plans": {
+    "docs/plans/2026-12-02-architecture-v2-handoff.md": "c582a1e1508f62013dcf3e4cb9168e3c4f0138f5d81eeef6aa5f35b5ba344817",
+    "docs/plans/2026-12-02-final-product-spec.md": "bfbdce0939ccc75eb97963891c68bf1ebafecb9066809eef79566a1822455c4b",
+    "docs/plans/2026-12-02-structure-refactor-handoff.md": "bea8d7d777fd2878a41aa4b3a0b46751acb144dba323afacb7950a7f29590111"
+  },
+  "scope": "架构 v2 终验。以本提交为快进合入点。三份规划保留历史原文，执行顺序以 7A、7B 最新决定为准。",
+  "structure": {
+    "packages": [
+      "core",
+      "data_ref",
+      "engine",
+      "platform",
+      "storage",
+      "ui",
+      "vision",
+      "data"
+    ],
+    "layout_note": "八个职责目录，其中七个是 Python 子包，data 存放资源。app.py 为独立入口。",
+    "baseline_modules": 571,
+    "baseline_scc": 11,
+    "baseline_method": "e225e2e14 所有生产 Python 模块，含函数内静态导入，按双向可达关系分组。",
+    "final_graph": "630 modules, 2373 edges, no import cycles",
+    "final_scc": 0,
+    "import_contracts": "6/6 KEPT",
+    "ui_import_module_hits": 0,
+    "production_acceptance_modules": [
+      50,
+      0
+    ],
+    "acceptance_location": "tests/acceptance",
+    "tracked_counts": {
+      "columns": [
+        "e225e2e14",
+        "Phase 5",
+        "Phase 7A"
+      ],
+      "root_files": [
+        383,
+        384,
+        51
+      ],
+      "active_scripts_files_recursive": [
+        750,
+        755,
+        213
+      ],
+      "app_py_lines": [
+        2897,
+        2672,
+        1637
+      ],
+      "app_line_columns": [
+        "e225e2e14",
+        "Phase 4",
+        "Phase 7A"
+      ]
+    }
+  },
+  "A": {
+    "pack": "269 bundles, 12267520 bytes, 9ec724ca6d09612c41d59296176ce346c0e25c7d215a7ac3118012dfec71e1a5",
+    "read_only": "命名数据库 mode=ro，实际建表返回 SQLITE_READONLY。",
+    "search_ms": {
+      "望": {
+        "first_ms": 3.5213,
+        "median_ms": 0.9225,
+        "p95_ms": 1.3106,
+        "returned": 40,
+        "first": "望"
+      },
+      "中介": {
+        "first_ms": 2.1198,
+        "median_ms": 0.5048,
+        "p95_ms": 0.654,
+        "returned": 17,
+        "first": "临时中介所"
+      },
+      "酒神": {
+        "first_ms": 0.5982,
+        "median_ms": 0.6409,
+        "p95_ms": 1.4755,
+        "returned": 1,
+        "first": "酒神"
+      },
+      "酒神 损伤": {
+        "first_ms": 1.1293,
+        "median_ms": 0.6353,
+        "p95_ms": 1.2629,
+        "returned": 1,
+        "first": "酒神"
+      }
+    },
+    "method": "打开并核验后，每词首查一次，再重复 101 次测中位数和 p95。返回条数上限 40。",
+    "wheel": {
+      "wheel": "rouge_blackflow_helper-0.70.0-py3-none-any.whl",
+      "sha256": "26ad712d35bc940139188f64221c75153c4f904057a240d0b901324e0aaa9990",
+      "bytes": 146653127,
+      "matched": 3281,
+      "missing": [],
+      "assets": {
+        "rouge/ui/web_host/*.html": 1,
+        "rouge/ui/web_host/*.css": 1,
+        "rouge/ui/web_host/*.js": 1,
+        "rouge/platform/bridge/*.cjs": 3,
+        "third_party/qframelesswindow/_rc/**/*.svg": 1
+      }
+    },
+    "wheel_method": "仓库外干净构建，pip --no-index --no-deps，独立目标目录安装。Python -I -S 仅加入安装目录，提供 msgspec 和 mistune。未使用仓库根或 research。逐字节核对包文件、许可证、资源。仅验证离线查询及计算，Windows 客户端仍需桌面和视觉依赖。",
+    "examples": {
+      "kaltsit": {
+        "skill": 2,
+        "total_damage": 48450.0,
+        "sections": 16,
+        "chars": 4840,
+        "text_sha256": "22deea676e06d04152f297ec7742941c0797476c1849aaa5c9befe3b73643e9f",
+        "sample": "凯尔希·思衡托 · 医疗\n计算状态：不完整（部分条件待补充）\n\n【培养信息】\n精英 2 · 等级 90 · 潜能 1 · 信赖加成进度 100%\n\n【预计属性】\n已计入适用的天赋与藏品。\n生命值：2,650    攻击力：510\n防御：38"
+      },
+      "silverash": {
+        "skill": 1,
+        "total_damage": 0,
+        "sections": 11,
+        "chars": 3778,
+        "text_sha256": "a7d79e91f0003f8c85cf6a381d9ca16f401924a791e95d1c620bd7897c140c0e",
+        "sample": "凛御银灰 · 先锋\n计算状态：不完整（部分条件待补充）\n\n【培养信息】\n精英 2 · 等级 90 · 潜能 1 · 信赖加成进度 100%\n\n【预计属性】\n已计入适用的天赋与藏品。\n生命值：2,318    攻击力：653\n防御：497  "
+      },
+      "mechanist": {
+        "skill": 3,
+        "total_damage": 62273.64000000001,
+        "sections": 15,
+        "chars": 4795,
+        "text_sha256": "321ac94e8fe0e65b1090a209a00fac409c4b767fc0ce6e38253963e6f566dd9d",
+        "sample": "机械师 · 重装\n计算状态：不完整（部分条件待补充）\n\n【培养信息】\n精英 2 · 等级 90 · 潜能 1 · 信赖加成进度 100%\n\n【预计属性】\n已计入适用的天赋与藏品。\n生命值：3,631    攻击力：573\n防御：765   "
+      }
+    },
+    "source_wheel_comparison": {
+      "kaltsit": {
+        "input": {
+          "operator": "kaltsit",
+          "skill": 2,
+          "timing_mode": "frames"
+        },
+        "full_digest": "393afd7372e56d8809efcd04053271ad371bd7c7eaa1e099096ce211d93c5499",
+        "report_digest": "a6a619032638798c4bd019e51afca1586894d22caaac21abf401f75ba65c558b",
+        "technical_digest": "71e98e67f45815191346d909c3055e802203f1d532d063735f31b496edbbb0b3"
+      },
+      "silverash": {
+        "input": {
+          "operator": "silverash",
+          "skill": 1,
+          "timing_mode": "frames"
+        },
+        "full_digest": "fc7f52ca0d5265702b9e3ce687042f7b812c264983690629a224e87a68eaf39e",
+        "report_digest": "d1276051d1864ccea360c1e7e5df897ca4cf8485ce968a97e2d51d2bdb5c2553",
+        "technical_digest": "382c52567df688ee16e29135fe16a61516c36cefdfb62b4e3cb4e80559b10d54"
+      },
+      "mechanist": {
+        "input": {
+          "operator": "mechanist",
+          "skill": 3,
+          "timing_mode": "frames"
+        },
+        "full_digest": "067db4c64b41224144eaa0f5b26256dc3ab253012a83164d7d505861507765cd",
+        "report_digest": "cc74e11df3972ae6e5a905bf349c449db73c20d0b566fb9ad232d529549f28d2",
+        "technical_digest": "01c380249f9d6ee2ff3477a46dca77e625c3fa52aa8fd798318bb4e95f640ded"
+      },
+      "char_1042_phatm2": {
+        "input": {
+          "operator": "char_1042_phatm2",
+          "skill": 1,
+          "base_attack": 2000,
+          "timing_mode": "continuous"
+        },
+        "full_digest": "88b258d5aad7ac983b6ff0bb08166a7e343d082389dc6a45269f0f94ac65632c",
+        "report_digest": "af513925165aba7fe6d46301a584759a7b06cafde9be6cd6c80239f1c7e87f58",
+        "technical_digest": "862449aa960ac18ff5a32c4c996308f83cecdc009019778ef2c239a742c65c1a"
+      }
+    },
+    "numeric_control": "第四例已证分项为 6000，完整总量和周期继续为未知。四例完整结果、普通和技术报告摘要均与源码一致。",
+    "repair": "初版遗漏两份 UI 图标来源 JSON，已按文件名补入包配置，重建后无缺件。"
+  },
+  "B": {
+    "transport": "Windows Named Pipe，4 字节大端长度和 MessagePack。标准输出独立。纪元和序号去重，诊断预览按需使用单槽共享内存。",
+    "exit": "Job Object 随句柄关闭终止，管道断开退出。实测强杀识别进程自动重连、强杀主进程无孤儿、正常退出无残留。",
+    "normal_close_orphans": 0
+  },
+  "C2": {
+    "native": [
+      "探索地图透明叠加与连续性判定",
+      "工具条与轻量本局面板",
+      "游戏、地图及藏品悬停卡（5 秒）",
+      "固定地图交互格子、坐标与路线画布",
+      "计算、校准和 Markdown 笔记编辑及未保存拦截"
+    ],
+    "browser": "同一个 ReferenceWindow 和 QWebEngineView。本地 rouge:// 页与外部页各有无痕配置，仅本地页挂载通道。外页用回环 HTTP 固定页验证，未访问外站。",
+    "windows_chain": [
+      "toolbar responsive",
+      "event rouge://app/ memory336:memorytree",
+      "battle 熄日 512.0",
+      "native grid 426 727",
+      "search fold and back restored",
+      "one view isolated profiles restored",
+      "workspace True kaltsit 4960",
+      "worker 63728 ui 30184",
+      "worker exited"
+    ],
+    "diagnostic": "实际 --diagnostic 窗口构造并可见，正常退出。",
+    "teardown_warnings": 0,
+    "startup_seconds": {
+      "baseline": {
+        "paint": [
+          17.380990199977532,
+          3.8698388000484556,
+          4.129159100120887
+        ],
+        "interactive": [
+          17.420129799982533,
+          3.908116300124675,
+          4.168350599939004
+        ],
+        "median": [
+          4.129159100120887,
+          4.168350599939004
+        ]
+      },
+      "phase4": {
+        "paint": [
+          0.4995,
+          0.599,
+          0.4547
+        ],
+        "interactive": [
+          5.9221,
+          4.8236,
+          3.6265
+        ],
+        "median": [
+          0.4995,
+          4.8236
+        ]
+      },
+      "phase7A": {
+        "paint": [
+          0.5555887001100928,
+          0.5411990999709815,
+          0.5946304998360574
+        ],
+        "interactive": [
+          1.277554600033909,
+          1.1066820998676121,
+          1.205175400013104
+        ],
+        "median": [
+          0.5555887001100928,
+          1.205175400013104
+        ]
+      },
+      "method": "每轮启动新进程，外部开始计时，记录工具条第一次 Paint 和可见启用后首次事件循环回调。未清系统缓存，未计真实鼠标反应或识别预热。改造前为 D 盘单独导出的公开运行材料，当前在 C 盘，硬盘、系统负载和缓存会影响对比。普通模式要求每项小于 2 秒，诊断窗口另测。"
+    },
+    "earlier": "首轮指定禁用 GPU 的隔离联测出现 Chromium 图形上下文日志。默认图形配置重测完整交互、退出和三轮启动，标准错误为空。"
+  },
+  "D": {
+    "modules": [
+      "engine/combat",
+      "engine/operators",
+      "engine/reporting"
+    ],
+    "equivalence": {
+      "public_cases": 732,
+      "inputs": "scripts.capture_phase_baseline_036.scenarios，顺序和内容与 041 的 732 个历史输入一致。",
+      "compare": "同一环境先在原版运行 scripts/verify_combat_equivalence.py --root <原版> --save <摘要文件>，再指定新版 --root 并用 --compare <摘要文件>。完整结果、各段、普通与技术文本分别比较。",
+      "digest": "732 cases, digest a0a8e870fd54b1c4fbb107c0921cebcb02a7e967813ad4f3ad22817b41165b06",
+      "ordered_jsonl_sha256": "f4e1160330aa8c8417ce6ec39515b09c5c2f46b54ca68ca6f4993764492ac95f",
+      "bytes": 44648443,
+      "differences": 0,
+      "additional": "每个技能用帧模式分别设置 skill_rank=1 和 window_seconds=0，两版完整输出和两类文字相同。174 bcc9765aa024a05538c5443f1b050c533abfc4808623c4b97548add7aef1419e"
+    },
+    "basis": "沿用 Phase 4 的两版逐项比较。核对至合入版本 engine、data_ref、data 未变化，另跑报告顺序及独立安装包对照。"
+  },
+  "gates": {
+    "ruff": "E9,F63,F7,F82 rouge tests scripts，0 错误",
+    "collection": "8900 tests collected in 24.65s",
+    "full_scan_executed": false,
+    "targeted_pytest": {
+      "knowledge_pack": 14,
+      "vision_process": 7,
+      "combat_report_order": 2,
+      "web_reference_host": 7,
+      "event_web_navigation": 4,
+      "battle_documents_phase5": 10,
+      "lazy_workspace": 5,
+      "cloud_index_sync": 33
+    },
+    "cloud": {
+      "ordinary_exit": 1,
+      "methods": 2805,
+      "ordinary_pass": 2794,
+      "permission": "6 方法的 16 个分项报 Windows 1314，另 3 方法按权限跳过。逐项按名称核对，单独提升权限后 9/9 通过。",
+      "combined_pass": 2803,
+      "excluded": [
+        "tests.test_enemy_environment.EnemyEnvironmentTests.test_visible_region_from_native_client_sample",
+        "tests.test_relics.RelicMechanismTests.test_hp_curve_and_unverified_stacking_remain_explicit"
+      ],
+      "reason": "公开副本缺本机截图、历史 0.30 停用。"
+    },
+    "cloud_method": "7A 重新执行 verify_cloud.py，普通权限退出 1。逐个方法对齐权限错误和跳过名单，管理员仅补验 9 项，合并 2803 通过。",
+    "private_sha256_comparison": {
+      "local-settings.json": {
+        "exists": false,
+        "files": 0,
+        "unchanged": true
+      },
+      ".local/run-state.json": {
+        "exists": true,
+        "files": 1,
+        "unchanged": true
+      },
+      ".local/operator-state.json": {
+        "exists": true,
+        "files": 1,
+        "unchanged": true
+      },
+      ".local/player-notes": {
+        "exists": true,
+        "files": 2,
+        "unchanged": true
+      },
+      ".local/desktop-chat": {
+        "exists": true,
+        "files": 3,
+        "unchanged": true
+      }
+    },
+    "privacy": "五条路径前后存在性、文件集合、逐文件 SHA-256 全部相同。逐文件明细仅存本机。",
+    "public_index": "8 个公开指针及本回执随提交绑定。AGENTS.md 使用提交版本。"
+  },
+  "limits": [
+    "未运行全仓慢速行为扫描。保留缺截图和历史停用两项排除。",
+    "真实连续对局、外站服务可用性、核显资源计数、离屏 metric 同名问题和 OCR 专项另验。",
+    "Phase 7B 在 main 上收敛 AOCI Scope、执行一次性维护与入库，7A 未操作 AOCI。之后第 474 节开始终态产品功能开发。"
+  ]
+}
