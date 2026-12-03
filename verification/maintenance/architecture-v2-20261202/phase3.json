@@ -1,0 +1,182 @@
+{
+  "phase": 3,
+  "base": "ebef12945",
+  "branch": "refactor/structure",
+  "binding": "enclosing_commit",
+  "scope": [
+    "界面先绘制正式工具条，装配完成后启用。主事件循环启动识别子进程并预热。仅构造离线窗口不启动识别。",
+    "Windows 本机命名管道按界面 PID 和 UUID 区分实例。消息使用四字节大端长度和 MessagePack。标准输出、错误输出各自独立。界面持有退出作业，分别核对虚拟环境启动器和实际管道客户端。断管退出，已就绪进程异常退出后重连。",
+    "采集、资源与地图预读、悬停二次确认、地图连续性检查都在子进程。叠加就地借用帧缓冲，保留 30 秒、2 秒、0.99、0.9 至 1.1 和光标排除条件。界面复核窗口、几何、前台和时间。图集清单移至资料层。",
+    "仅诊断预览开启时写入单槽共享缩略图，收到消费确认才覆盖。普通地图可按当前识别结果画示意图。窗口切换、重置、历史回填及短页处理分别验收。旧验证脚本改查界面持有的绑定信息。"
+  ],
+  "environment": {
+    "venv": "requirements-dev.txt 已安装，pip check 通过",
+    "pytest": "8.4.2",
+    "import_linter": "2.5.2",
+    "msgspec": "0.19.0"
+  },
+  "gates": {
+    "contracts": 5,
+    "violations": 0,
+    "modules": 580,
+    "edges": 2292,
+    "cyclic_components": 0,
+    "commands": [
+      "lint-imports --no-cache",
+      "python scripts/check_import_graph.py",
+      "ruff check --select F821,F811,F822 rouge tests",
+      "python scripts/verify_vision_capture.py"
+    ],
+    "targeted_files": [
+      "tests/test_sampling_flow.py",
+      "tests/test_busy_gold.py",
+      "tests/test_overlay_display.py",
+      "tests/test_player_feature_424.py",
+      "tests/test_software_pointer.py",
+      "tests/test_settling_detection.py",
+      "tests/test_map_preview_marker.py",
+      "tests/test_map_overlay_video.py",
+      "tests/test_hover_defense_decisions.py",
+      "tests/test_gate0_recording.py",
+      "tests/test_vision_process.py",
+      "tests/test_capture_queue.py",
+      "tests/test_frame_buffer.py",
+      "tests/test_hotkey_entry_review.py",
+      "tests/test_player_compact_389.py",
+      "tests/test_player_feature_416.py",
+      "tests/test_player_feature_417.py",
+      "tests/test_player_toolbar_412.py",
+      "tests/test_recognition_priority.py",
+      "tests/test_new_run_capture_view_112.py",
+      "tests/test_sampling_deadline.py",
+      "tests/test_current_sync_ui.py",
+      "tests/test_owned_window_follow_review.py",
+      "tests/test_ui_refresh_045.py",
+      "tests/test_branch_choices_046.py",
+      "tests/test_hydra_history_060.py",
+      "tests/test_route_information_scope.py"
+    ],
+    "final_offscreen": {
+      "warmup_ms": [
+        4346.95,
+        2903.88
+      ],
+      "forced_exit_ms": 62,
+      "summary": "================ 296 passed, 1 deselected in 205.48s (0:03:25) ================"
+    },
+    "native": "test_owned_native_identity_and_geometry 在 Windows 平台单独通过，合计 297 项。未运行全量扫描。",
+    "process": "真实 OpenVINO 预热，结束实际识别进程后纪元递增并重新握手。强制结束测试界面后等待启动器和实际进程两个句柄退出。另测无作业约束时仅断管自退。",
+    "capture": "隔离窗口代替游戏，仅替换窗口枚举。真实 WGC、识别、共享预览和管道。控制台同时写入两路噪声，得到 640×380 缩略图和 1398 字节结果。测试文字页识别为 unknown 符合场景。",
+    "active_exit": "另一次保持采集中强制结束测试窗口。确认界面、启动器和识别进程全部退出，用时 218 毫秒。",
+    "window": "公开隔离副本按 pythonw -m rouge.app 启动。工具条可见、已启用且响应 Windows 窗口消息。识别启动器和实际进程均在运行，启动错误输出为空。",
+    "timing_scope": "启动对照先于最后的解绑状态同步修正。最终源码已复验实际窗口、重连、强制退出和定向用例。"
+  },
+  "startup_seconds": {
+    "method": "同机公开副本，每次新建进程。外部计时从启动到 Windows 首次枚举到可见工具条，再到工具条启用且主窗存在。每行依次为首显、启用。未清系统缓存，未计入真实点击处理时间。最后一处解绑同步修正仅影响已启动后的状态消息。",
+    "baseline": [
+      [
+        9.3028,
+        9.3029
+      ],
+      [
+        6.7799,
+        6.78
+      ],
+      [
+        5.7171,
+        5.7171
+      ]
+    ],
+    "phase3": [
+      [
+        0.6826,
+        6.9423
+      ],
+      [
+        0.7934,
+        6.5669
+      ],
+      [
+        0.4551,
+        4.9718
+      ]
+    ],
+    "medians": {
+      "before": [
+        6.78,
+        6.78
+      ],
+      "after": [
+        0.683,
+        6.567
+      ]
+    },
+    "earlier_visible_only": {
+      "baseline": [
+        [
+          11.0912
+        ],
+        [
+          4.1235
+        ],
+        [
+          4.5153
+        ]
+      ],
+      "initial_split": [
+        [
+          5.3107
+        ],
+        [
+          5.404
+        ],
+        [
+          3.9752
+        ]
+      ]
+    },
+    "early_two_stage": [
+      [
+        0.6845,
+        6.3817
+      ],
+      [
+        0.5042,
+        5.2537
+      ],
+      [
+        0.544,
+        7.783
+      ]
+    ],
+    "conclusion": "三轮首显均低于两秒。工具条装配期间不可点击，首次启用仍需约五到七秒。样本有限，无法据此断言交互速度显著改善。"
+  },
+  "iterations": [
+    "首次作业创建遇到名称参数不兼容，改用唯一名称。首次强杀测试误用 Windows 控制台信号，改为按实际进程句柄结束。早期成功的强杀退出用时 47 毫秒。",
+    "前两次定向收集缺公开验证脚本，补齐副本。旧接口试跑中止后改为逐项记录。首次完整回归 128 通过、17 失败，含重复收集。修正暂停时重复清队列、旧测试耦合、坐标和来源路径后，失败组复验 15 通过、2 失败。调整手动失败通知与缓存清理顺序，并修正最后一个坐标夹具。",
+    "扩大检查后 184 通过、6 失败、1 个原生窗口项单列。更正窗口枚举替身所在模块后 190 项通过，原生另验通过。扩展检查 103 通过、2 失败，补齐隔离副本缺失的公开技能表和命令行脚本。",
+    {
+      "warmup_ms": [
+        2916.48,
+        2143.59
+      ],
+      "forced_exit_ms": 47,
+      "summary": "================ 190 passed, 1 deselected in 131.07s (0:02:11) ================"
+    },
+    {
+      "warmup_ms": [
+        3658.94,
+        2836.51
+      ],
+      "forced_exit_ms": 78,
+      "summary": "================ 295 passed, 1 deselected in 266.32s (0:04:26) ================"
+    },
+    "补齐预览的本局时间核对。最后修正采集关闭后无重复错误提示时仍需同步解绑，增加旧纪元不得解除新绑定的回归。最终结果见 gates。"
+  ],
+  "limits": [
+    "未操作游戏，未验收真实对局准确率或长时间流畅度。",
+    "未逐项测量核显驱动句柄或显存回收。进程退出证据限于本机实测。",
+    "历史验证脚本已迁移调用，未逐个执行。私人资料和 OCR 专项未纳入。",
+    "AOCI 本轮容量不足，按源码核对。统一维护留到 Phase 7。"
+  ]
+}

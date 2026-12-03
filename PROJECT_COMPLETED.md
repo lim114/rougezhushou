@@ -1,3 +1,7 @@
+## 架构 v2 Phase 3 · 界面与画面识别分进程运行
+
+短期分支 `refactor/structure`。界面与采样、识别、地图连续性核对已拆分。工具条先显示，页面装配完成后可操作，识别引擎随后预热。独立窗口实测覆盖采集、重连和强制退出。[维护回执](verification/maintenance/architecture-v2-20261202/phase3.json)。
+
 ## 架构 v2 Phase 2 · 分包、解除循环依赖与本局记录校验
 
 短期分支 `refactor/structure`。50 个验收模块已迁入测试目录。包含函数内导入和动态资料入口的依赖图无环，四项分层约束通过。本局记录保留旧格式和错误拒绝规则，资料搜索支持多个词同时命中。[维护回执](verification/maintenance/architecture-v2-20261202/phase2.json)。

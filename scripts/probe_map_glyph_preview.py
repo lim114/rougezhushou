@@ -15,7 +15,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from rouge.ui.map_text_preview import glyph_boxes, pointer_height, preview
+from rouge.vision.map_text_preview import glyph_boxes, pointer_height, preview
 from rouge.vision.ocr_engine import create_engine
 from rouge.vision.viewport import prepare_frame
 

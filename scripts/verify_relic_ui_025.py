@@ -52,7 +52,7 @@ def main():
             item.setCheckState(Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked)
             window.calculate()
         try:
-            assert not window.auto.isChecked() and window.capture.target is None
+            assert not window.auto.isChecked() and window.vision.target is None
             window.auto_relics.setChecked(False)
             select_op('mechanist', 3)
             select_relic('rogue_6_relic_cargo_11')

@@ -30,7 +30,7 @@ def main():
         if font_file.exists():
             font=QFontDatabase.addApplicationFont(str(font_file));families=QFontDatabase.applicationFontFamilies(font)
             if families:app.setFont(QFont(families[0],9))
-        window=OfflineWindow();assert not window.auto.isChecked() and window.capture.target is None
+        window=OfflineWindow();assert not window.auto.isChecked() and window.vision.target is None
         assert window.windowTitle()=='黑流树海助手 0.49 · 识别与计算测试版'
         tab=window.centralWidget();tab.setCurrentIndex(next(i for i in range(tab.count()) if tab.tabText(i)=='地图预测'))
         window.resize(1120,900);window.show();app.processEvents()
@@ -90,7 +90,7 @@ def main():
         # RunState intentionally changes only its notice to explain recovery.
         assert {k:v for k,v in window.run.state.items() if k!='notice'}=={k:v for k,v in before.items() if k!='notice'}
         assert window.map_view.historical and not window.map_view.route()['display_path']
-        assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+        assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
         window.close();app.processEvents()
     names=['rouge/exploration_routes.py','rouge/map_reporting.py','rouge/map_view.py','rouge/app.py',
            'scripts/verify_exploration_routes_049.py','tests/test_exploration_routes_049.py']

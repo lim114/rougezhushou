@@ -1,4 +1,20 @@
 """Native player assistant and explicit diagnostic workspaces."""
+# Paint the actual dock before loading the reference and calculation pages.
+def prepare_dock():
+    import sys
+    from PySide6.QtWidgets import QApplication
+    from rouge.ui.player_compact import CompactAssistant
+    app=QApplication(sys.argv)
+    dock=CompactAssistant()
+    dock.show()
+    app.processEvents()
+    return app,dock
+
+
+if __name__=='__main__':
+    startup=prepare_dock()
+
+
 from rouge.core.constants import NORMAL_GRADES
 from rouge.data_ref.map_conditions import map_conditions
 from rouge.data_ref.run_settings import difficulty_value
@@ -12,15 +28,15 @@ import os
 import sys
 import threading
 import time
-import numpy as np
 import win32gui
 from pathlib import Path
 from PySide6.QtCore import QObject, Signal, Qt, QTimer,QSize,QSignalBlocker
-from PySide6.QtGui import QImage, QPixmap, QIcon
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QFormLayout, QPushButton, QLabel, QComboBox, QTabWidget, QPlainTextEdit, QLineEdit,
     QDoubleSpinBox, QSpinBox, QCheckBox, QListWidget, QListWidgetItem, QSplitter,QScrollArea,QDialog,QTableWidget,QTableWidgetItem,QGridLayout)
-from rouge.vision.capture import GameCapture
+from rouge.core import vision_protocol as protocol
+from rouge.ui.vision_client import VisionClient
 from rouge.platform.win32_windows import list_game_windows
 from rouge.data_ref.catalog import catalog,operator_profiles,stage_previews
 from rouge.data_ref.operator_summary import format_operator_observation
@@ -35,7 +51,6 @@ from rouge.data_ref.operator_options import OPTIONS
 from rouge.engine.estimate import format_estimate
 from rouge.engine.reporting import format_report
 from rouge.data_ref.animation_reference import choices as animation_choices, label as animation_label
-from rouge.vision.recognition import ScreenReader
 from rouge.engine.map_reporting import format_map, format_node, format_rewards, format_route, node_reports, location
 from rouge.ui.map_view import MapView
 from rouge.ui.battle_view import BattlePreviewPanel
@@ -73,12 +88,6 @@ def apply_relic_history_notice(scenario,result):
         if warning not in status['warnings']:status['warnings'].append(warning)
 
 class Events(QObject):
-    settling = Signal()
-    pending_frame = Signal()
-    sample = Signal(object)
-    sample_error = Signal(object)
-    hud_read = Signal(object)
-    held_names_read = Signal(object)
     error = Signal(str, str)
     chunk = Signal(str)
     chat_done = Signal(bool)
@@ -127,25 +136,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle('黑流树海助手 · 局外计算与节点测试')
         if self.diagnostic_layout:self.setWindowTitle(self.windowTitle()+' · 历史布局诊断')
         self.resize(1050, 830)
-        self.reader = ScreenReader(backend=ocr_backend)
-        self.settling_detection = None
-        from rouge.vision.ocr_engine import default_backend
-        backend = default_backend() if ocr_backend is None else ocr_backend
-        self.map_preview_pool = None
-        if backend == 'openvino-gpu':
-            from rouge.ui.map_text_preview import CurrentMapPreview
-            self.map_preview_pool = CurrentMapPreview(self)
-        self.capture = GameCapture(pace_updates=True, prioritize_scene_changes=backend == 'openvino-gpu')
-        if backend in ('openvino', 'openvino-gpu'):
-            from rouge.vision.page_detection import SettlingDetection
-            self.settling_detection = SettlingDetection(whole_page_only=backend == 'openvino')
-        self.secondary_reader = None
-        self.reserve_reader = None
+        self.vision = VisionClient(self, ocr_backend)
         self.sample_jobs = {}
-        self.next_sample_job = 0
-        from rouge.vision.recognition_priority import ReadPriority
-        self.read_priority = ReadPriority()
-        self.visual_reader = None
+        self.gold_preview = None
         self.events = Events()
         self.busy = False
         self._damage_ready = False
@@ -159,7 +152,6 @@ class MainWindow(QMainWindow):
         self.active_sample_seq = 0
         self.observation_timeline = None
         self.timeline_marker = None
-        self.prefer_current_capture = True
         self.next_capture_attempt = 0
         self.observation = None
         self.map_overlay_reference = None
@@ -189,19 +181,6 @@ class MainWindow(QMainWindow):
         self.displayed_enemy_context=None
         self.transcript_key=None
         self.desktop = DesktopBackend(ROOT/'.local/desktop-chat',self.events.desktop_state.emit)
-        self.events.sample.connect(self.sample_received)
-        self.events.sample_error.connect(self.sample_failed)
-        from rouge.ui.busy_gold import BusyGold
-        self.busy_gold = BusyGold(self)
-        self.events.hud_read.connect(self.show_sample_hud)
-        self.events.held_names_read.connect(self.show_held_names)
-        if self.map_preview_pool is not None:
-            self.capture.on_pending_frame = self.events.pending_frame.emit
-            self.events.pending_frame.connect(self.probe_pending_map, Qt.ConnectionType.QueuedConnection)
-            self.map_preview_pool.candidate_ready.connect(self.take_map_candidate, Qt.ConnectionType.QueuedConnection)
-        if self.settling_detection is not None:
-            self.events.settling.connect(self.prepare_settling_page, Qt.ConnectionType.QueuedConnection)
-            self.capture.on_settling = self.events.settling.emit
         self.held_names_job = None
         self.sample_hud = {}
         self.sample_hud_seq = 0
@@ -567,8 +546,8 @@ class MainWindow(QMainWindow):
         captured=(self.observation or {}).get('captured_at')
         fresh=bool(current and current.get('status')=='matched' and remembered and
                    current.get('template_id')==remembered.get('template_id') and
-                   captured==remembered.get('captured_at') and captured>=self.run.state['started_at'] and self.map_frame is not None)
-        if fresh:
+                   captured==remembered.get('captured_at') and captured>=self.run.state['started_at'])
+        if fresh and self.map_frame is not None:
             self.map_frames[zid]=(remembered['template_id'],captured,self.map_frame)
             self.map_frame_sequences[zid]=self.map_frame_seq
         saved=self.map_frames.get(zid)
@@ -577,7 +556,7 @@ class MainWindow(QMainWindow):
         if not remembered:
             mode='尚无可用地图记录；等待充分匹配的后台采样。'
         elif fresh:
-            mode=f"当前画面 · {time.strftime('%H:%M:%S',time.localtime(captured))}采样 · 模板 {remembered['template_id']} · 点击节点查看完整候选；候选不是概率。"
+            mode=("当前画面" if paired else "当前示意图")+f" · {time.strftime('%H:%M:%S',time.localtime(captured))}采样 · 模板 {remembered['template_id']} · 点击节点查看完整候选；候选不是概率。"
         else:
             mode=('历史画面' if paired else '历史示意图')+f" · 模板 {remembered['template_id']} · 仅作本局历史参考。"
         if not fresh and current and current.get('reason'):
@@ -642,33 +621,41 @@ class MainWindow(QMainWindow):
         if not target:
             self.capture_status.setText('请打开游戏并刷新窗口列表。')
             return
-        try:
-            self.capture.connect(target)
-            self.sample_epoch += 1
-            self.capture.set_collecting(self.auto.isChecked())
-            self.capture_status.setText('已连接；点击一键采样，或开启自动采样。')
-        except Exception as error:
-            self.capture_status.setText(str(error))
+        self.vision.bind(target)
+
+    def invalidate_sampling(self):
+        self.sample_epoch += 1
+        self.vision.overlay = self.map_overlay_reference = None
+        self.vision.thumbnail = self.vision.thumbnail_key = None
+        self.vision.pending.clear()
+        self.sample_jobs.clear()
+        self.timeline_marker = None
+        self.busy = False
+        self.ready_timer.stop()
+        self.clear_held_names()
+        self.gold_preview = None
+        self.restore_committed_hud()
+        self.sample_button.setEnabled(True)
+        self.connect_button.setEnabled(True)
+        self.recognition_mode.setEnabled(True)
+        if self.compact_window:
+            hover=self.compact_window.game_hover
+            hover.invalidate()
+            hover.busy=False
+            self.refresh_display_hud()
 
     def toggle_auto(self, checked):
         if checked:
-            self.capture.set_collecting(True)
-            if self.capture.target is None:
-                self.connect_game()
             self.timer.start(int(self.period.value()*1000))
             self.sample_now(automatic=True)
         else:
             self.timer.stop()
-            self.ready_timer.stop()
-            self.clear_held_names()
-            self.sample_epoch += 1
-            self.busy_gold.clear()
-            self.restore_committed_hud()
-            self.capture.set_collecting(False)
+            self.invalidate_sampling()
+            self.vision.sync()
             self.capture_status.setText('自动采样已暂停；保留上次观测。')
 
     def update_sampling_status(self):
-        stats=self.capture.stats()
+        stats=self.vision.stats
         age=max(0,time.time()-stats['oldest_at']) if stats.get('oldest_at') else 0
         self.sampling_status.setText(f"后台最多10帧/秒 · 待识别{stats['pending']}帧 · 缓存{stats['bytes']/1048576:.1f} MiB"
             +(f' · 较早帧等待{age:.1f}秒' if stats['pending'] else '')
@@ -676,248 +663,58 @@ class MainWindow(QMainWindow):
             +(f" · 超出单帧预算{stats['oversized']}帧" if stats.get('oversized') else ''))
 
     def change_recognition_mode(self):
-        self.clear_held_names()
-        self.sample_epoch += 1
-        self.busy_gold.clear()
-        self.restore_committed_hud()
-        self.capture.discard_pending()
+        self.invalidate_sampling()
+        self.vision.sync()
         if self.auto.isChecked():QTimer.singleShot(0,lambda:self.sample_now(automatic=True))
-
-    def prepare_settling_page(self):
-        if (self.closing or not self.auto.isChecked()
-                or self.recognition_mode.currentData() == 'visual'):
-            return
-        bar = self.compact_window
-        page_visible = whole_page_visible(bar)
-        if self.settling_detection.whole_page_only and (self.busy or not page_visible):
-            return
-        reader = self.reader
-        if self.busy:
-            if not page_visible or len(self.sample_jobs) != 1 or self.secondary_reader is None:
-                return
-            job, = self.sample_jobs.values()
-            if not job['seq']:
-                return
-            reader = self.secondary_reader if job['slot'] == 0 else self.reader
-        discovery = reader._discovery_ocr
-        if discovery is not None:
-            self.settling_detection.offer(self.capture.buffer, discovery.provider,
-                discovery=discovery if page_visible else None, previous=reader._last_frame,
-                inventory_visible=bool(bar and bar.inventory_popup and bar.active_popup is bar.inventory_popup
-                                       and bar.inventory_popup.panel.isVisible()))
 
     def waiting_for_current_map(self):
         bar = self.compact_window
         return (bar and bar.map_popup and bar.map_popup.panel.view.isVisible()
                 and ((self.observation or {}).get('map') or {}).get('status') != 'matched')
 
-    def probe_pending_map(self):
-        if (self.map_preview_pool is not None and not self.closing and self.auto.isChecked()
-                and self.recognition_mode.currentData() != 'visual' and self.waiting_for_current_map()
-                and self.reader._engine is not None and len(self.sample_jobs) < 3):
-            self.map_preview_pool.probe_pending(self.capture.buffer, self.sample_epoch, self.last_sample_seq)
+    def vision_context(self):
+        bar=self.compact_window
+        inventory=bool(bar and bar.inventory_popup and bar.inventory_popup.panel.isVisible())
+        current=self.run.recognition_context()
+        history=self.observation_timeline.base_run.recognition_context() if self.timeline_marker else current
+        flags=dict(auto=self.auto.isChecked(),mode=self.recognition_mode.currentData(),
+                   context=current,history=history,active_inventory=inventory and bar.active_popup is bar.inventory_popup,
+                   hud=bool(bar and bar.visible_current_resource_strips()),
+                   overlay=bool(bar and bar.game_overlay.enabled),
+                   map_visible=bool(bar and bar.map_popup and bar.map_popup.panel.view.isVisible()),
+                   waiting=bool(self.waiting_for_current_map()))
+        return protocol.SyncRunContext(self.sample_epoch,current['run_id'],inventory,bool(whole_page_visible(bar)),flags)
 
-    def take_map_candidate(self, epoch, generation, seq):
-        if (epoch == self.sample_epoch and seq > self.last_sample_seq and self.waiting_for_current_map()
-                and self.recognition_mode.currentData() != 'visual'):
-            self.sample_now(automatic=True, ready_candidate=(generation, seq))
-
-    def sample_now(self, checked=False, *, automatic=False, ready_candidate=None):
-        if automatic and not self.auto.isChecked():return
-        self.update_sampling_status()
-        if self.closing:
+    def sample_now(self, checked=False, *, automatic=False):
+        if self.closing or automatic and (not self.auto.isChecked() or time.monotonic()<self.next_capture_attempt):
             return
-        if automatic:
-            self.busy_gold.poll()
-        competing = len(self.sample_jobs)
-        inventory = self.compact_window.inventory_popup if self.compact_window else None
-        inventory_scenes = bool(automatic and self.capture.buffer.prioritize_scene_changes
-                                and inventory and inventory.panel.isVisible())
-        reserve_allowed = (self.busy and automatic and self.capture.buffer.prioritize_scene_changes
-                           and whole_page_visible(self.compact_window))
-        if self.busy and (not automatic or self.recognition_mode.currentData() == 'visual'
-                          or self.secondary_reader is None or competing >= 3
-                          or (competing == 2 and not (reserve_allowed and self.reserve_reader is not None))
-                          or any(job['seq'] == 0 for job in self.sample_jobs.values())):
-            return
-        if automatic and time.monotonic()<self.next_capture_attempt:return
-        self.capture.set_collecting(True)
-        if self.capture.target is None:
-            targets = list_game_windows()
-            if len(targets) == 1:
-                try:
-                    self.capture.connect(targets[0])
-                    self.sample_epoch += 1
-                except Exception as error:
-                    self.capture_status.setText(str(error))
-            else:
-                self.connect_game()
-            if self.capture.target is None:
-                if not self.auto.isChecked():self.capture.set_collecting(False)
+        if self.vision.target is None:
+            targets=list_game_windows()
+            if len(targets)==1:self.vision.bind(targets[0])
+            else:self.connect_game()
+            if self.vision.target is None:
                 self.next_capture_attempt=time.monotonic()+1
-                self.capture_status.setText('等待游戏窗口；自动模式会继续重试。' if self.auto.isChecked() else '请连接游戏窗口。')
+                if not self.vision.connection or self.vision.ready:
+                    self.capture_status.setText('等待游戏窗口；自动模式会继续重试。' if automatic else '请连接游戏窗口。')
                 return
-        self.capture.set_collecting(True)
-        capture_start=time.perf_counter()
-        try:
-            overlay=self.compact_window.game_overlay if self.compact_window is not None else None
-            reference=self.map_overlay_reference
-            refresh_overlay=bool(automatic and overlay is not None and overlay.enabled and reference
-                                 and reference['observation'].get('page')in('exploration','node_detail')
-                                 and(reference['observation'].get('map')or{}).get('status')=='matched'
-                                 and time.time()-reference['captured_at']>=20)
-            preferred=self.busy or not automatic or self.prefer_current_capture or ready_candidate is not None
-            # While an older read runs, reserve the other reader for newer pixels.
-            # Historical candidates remain queued until a reader is available.
-            after_seq=max(self.last_sample_seq, *(job['seq'] for job in self.sample_jobs.values())) if self.sample_jobs else None
-            if ready_candidate is not None:
-                frame = self.capture.buffer.take(ready_candidate=ready_candidate, after_seq=after_seq,
-                                                 scene_change_only=competing == 2)
-                if frame is None:
-                    return
-            else:
-                frame=self.capture.next_frame(force=not automatic or (refresh_overlay and not self.busy),
-                                              prefer_latest=preferred,after_seq=after_seq,scene_change_only=competing == 2,
-                                              regional_changes=inventory_scenes)
-        except Exception as error:
-            self.show_error('capture',str(error))
-            return
-        if frame is None and automatic:
-            timing = self.capture.stats()
-            remaining = max(timing['settle_remaining_ms'], timing['dispatch_remaining_ms'])
-            if remaining > 0:
-                self.ready_timer.start(int(remaining)+1)
-            return
-        self.ready_timer.stop()
-        epoch=self.sample_epoch
-        stats=self.capture.stats();generation=stats['generation']
-        if frame is not None:self.prefer_current_capture=not preferred if stats['pending'] else True
-        marker=(epoch,generation,self.run.state['id'])
+        self.vision.request(protocol.RequestSample(self.sample_epoch,automatic))
+
+    def start_sample(self,event):
+        marker=(event.epoch,event.generation,self.run.state['id'])
         if self.timeline_marker!=marker:
             from rouge.data_ref.observation_timeline import ObservationTimeline
-            self.observation_timeline=ObservationTimeline(self.run,self.account_cache);self.timeline_marker=marker
-        timeline=self.observation_timeline
-        slot=next(slot for slot in (0,1,2) if all(job['slot'] != slot for job in self.sample_jobs.values()))
-        selected_reader = (self.reader, self.secondary_reader, self.reserve_reader)[slot]
-        # Fork the idle reader before it starts its own job. Both older jobs
-        # can then yield in place without surrendering their frame or caches.
-        if reserve_allowed and competing == 1 and self.reserve_reader is None:
-            self.reserve_reader = selected_reader.fork()
-        self.next_sample_job += 1
-        job_id=self.next_sample_job
-        scene = frame.pop('scene', None) if frame is not None else None
-        related_job = None
-        if scene is not None and competing == 2:
-            # The closed inventory can supply the count hidden by the expanded cards.
-            # Similar pixels select a worker only; it must still read its own page.
-            related_job = self.capture.buffer.closest_scene(scene, (
-                (older_id, job['scene']) for older_id, job in self.sample_jobs.items()
-                if job['marker'] == marker and job['scene'] is not None))
-        self.sample_jobs[job_id]={'slot':slot,'seq':frame['seq'] if frame is not None else 0,'marker':marker,
-                                  'scene':scene}
-        self.busy = True
-        self.active_sample_seq = frame['seq'] if frame is not None else 0
+            self.observation_timeline=ObservationTimeline(self.run,self.account_cache)
+            self.timeline_marker=marker
+        self.sample_jobs[event.job_id]=dict(seq=event.seq,marker=marker,received=set())
+        self.busy=True
+        self.active_sample_seq=event.seq
+        self.ready_timer.stop()
         self.sample_button.setEnabled(False)
         self.connect_button.setEnabled(False)
-        self.capture_status.setText('正在提取已捕获页面；后台仍继续采集…')
-        mode=self.recognition_mode.currentData()
-        run_context=(timeline.base_run if frame and frame['captured_at']<self.last_sample_at else self.run).recognition_context()
-        show_hud = (preferred and mode != 'visual' and self.compact_window is not None
-                    and bool(self.compact_window.visible_current_resource_strips()))
-        if preferred:
-            self.clear_held_names()
-            popup = self.compact_window.inventory_popup if self.compact_window else None
-            if mode != 'visual' and popup and popup.panel.isVisible():
-                self.held_names_job = job_id
-        show_names = self.held_names_job == job_id
         self.recognition_mode.setEnabled(False)
-        detection = (self.settling_detection.for_frame(frame)
-                     if self.settling_detection is not None and mode != 'visual' else None)
-        prepared_text = None
-        if detection is not None:
-            prepared_text = self.settling_detection.take_text(selected_reader._discovery_ocr)
-        def publish_map(selected, observation, age_ms, *, preview=False):
-            observation['captured_at']=selected['captured_at']
-            observation['_sampling']={'epoch':epoch,'generation':generation,'seq':selected['seq'],
-                                      'job_id':job_id,'phase':'map','age_at_read_ms':age_ms}
-            if preview:
-                observation['_sampling']['current_map_preview'] = True
-            observation['_overlay_frame']={'image':selected['image'],'client_rect':selected.get('client_rect'),
-                'target':selected.get('target'),'captured_at':selected['captured_at'],
-                'run_id':run_context['run_id'],'pointer_bounds':selected.get('pointer_bounds')}
-            self.events.sample.emit((selected['image'],observation))
-
-        if (self.map_preview_pool is not None and automatic and mode != 'visual' and frame is not None
-                and frame['seq'] > self.last_sample_seq and self.waiting_for_current_map()):
-            engine = selected_reader._engine
-            if engine is not None:
-                from rouge.ui.map_text_preview import read_alongside_full_frame
-                def eligible():
-                    popup = self.compact_window.map_popup
-                    return (not self.closing and self.auto.isChecked() and job_id in self.sample_jobs
-                            and epoch == self.sample_epoch and generation == self.capture.stats()['generation']
-                            and popup is not None and popup.panel.view.isVisible()
-                            and (frame['captured_at'],frame['seq']) > (self.last_sample_at,self.last_sample_seq))
-                self.map_preview_pool.offer((epoch,generation,frame['seq']), eligible,
-                    lambda: read_alongside_full_frame(frame, engine, run_context,
-                        lambda result, age: publish_map(frame, result, age, preview=True)))
-        def work():
-            try:
-                selected = frame
-                deadline=time.monotonic()+4
-                while selected is None:
-                    if time.monotonic()>=deadline:raise TimeoutError('未收到新的游戏画面。')
-                    if self.closing or epoch!=self.sample_epoch:raise RuntimeError('本次采样已失效。')
-                    selected=self.capture.next_frame(force=True)
-                    if selected is None:time.sleep(.02)
-                capture_ms=(time.perf_counter()-capture_start)*1000
-                if mode=='visual':
-                    if self.visual_reader is None:
-                        from rouge.vision.visual_recognition import VisualReader
-                        self.visual_reader=VisualReader()
-                    reader=self.visual_reader
-                else:reader=selected_reader
-                age_at_read_ms = (time.time() - selected['captured_at']) * 1000
-                options = {}
-                if detection is not None:
-                    options['detection'] = detection
-                if prepared_text is not None:
-                    options['prepared_text'] = prepared_text
-                if mode != 'visual':
-                    target = selected.get('target') or {}
-                    options['hud_source'] = (epoch, target.get('hwnd'), target.get('pid'))
-                    options['on_map']=lambda result: publish_map(selected, result, age_at_read_ms)
-                if show_names:
-                    def publish_names(names):
-                        self.events.held_names_read.emit((job_id, marker, selected['captured_at'], selected['seq'], names))
-                        if related_job is not None:
-                            self.read_priority.allow_history(job_id, related_job)
-                    options['on_held_names'] = publish_names
-                if show_hud:
-                    def publish(hud):
-                        self.events.hud_read.emit((marker, selected['captured_at'], selected['seq'], hud))
-                    options['on_hud'] = publish
-                    if automatic and selected['image'].nbytes <= 32*1024*1024:
-                        def provide_reference(observation, line_reader):
-                            from rouge.ui.busy_gold import GoldReference
-                            reference = GoldReference(marker, selected, observation, line_reader)
-                            self.busy_gold.reference_ready.emit(reference)
-                        options['on_gold_reference'] = provide_reference
-                self.read_priority.register(job_id,selected['seq'])
-                with self.read_priority.read(job_id):
-                    observation = reader.read(selected['image'],client_rect=selected.get('client_rect'),run_context=run_context,**options)
-                observation['capture_ms']=capture_ms
-                observation['captured_at'] = selected['captured_at']
-                observation['_sampling']={'epoch':epoch,'generation':generation,'seq':selected.get('seq'),'job_id':job_id}
-                observation['_sampling']['age_at_read_ms'] = age_at_read_ms
-                observation['_sampling']['recognition_attempts']=1
-                observation['_sampling']['lane']='current' if preferred else 'history'
-                if mode != 'visual':observation['_completed_reader']=reader
-                observation['_overlay_frame']={'image':selected['image'],'client_rect':selected.get('client_rect'),'target':selected.get('target'),'captured_at':selected['captured_at'],'run_id':run_context['run_id'],'pointer_bounds':selected.get('pointer_bounds')}
-                self.events.sample.emit((selected['image'],observation))
-            except Exception as error:
-                self.events.sample_error.emit((epoch,generation,str(error),job_id,selected['seq'] if selected is not None else 0))
-        threading.Thread(target=work,daemon=True).start()
+        self.capture_status.setText('正在提取已捕获页面；后台仍继续采集…')
+        if event.preferred:self.clear_held_names()
+        if event.names:self.held_names_job=event.job_id
 
     def clear_held_names(self):
         if self.held_names_job is not None:
@@ -933,7 +730,7 @@ class MainWindow(QMainWindow):
     def show_held_names(self, payload):
         job_id, marker, captured_at, seq, names = payload
         if (self.closing or job_id != self.held_names_job
-                or marker != (self.sample_epoch, self.capture.stats()['generation'], self.run.state['id'])
+                or marker != (self.sample_epoch, self.vision.stats['generation'], self.run.state['id'])
                 or captured_at < max(self.run.state['started_at'], self.run.state.get('last_read') or 0)
                 or (captured_at, seq) < (self.last_sample_at, self.last_sample_seq)):
             return
@@ -950,7 +747,7 @@ class MainWindow(QMainWindow):
 
     def show_sample_hud(self, payload):
         marker, at, seq, hud = payload
-        if (self.closing or not self.busy or marker != (self.sample_epoch, self.capture.stats()['generation'], self.run.state['id'])
+        if (self.closing or not self.busy or marker != (self.sample_epoch, self.vision.stats['generation'], self.run.state['id'])
                 or at < max(self.run.state['started_at'], self.run.state.get('last_read') or 0)
                 or (at, seq) < (self.last_sample_at, self.last_sample_seq)
                 or ((at, seq) == (self.last_sample_at, self.last_sample_seq)
@@ -962,12 +759,12 @@ class MainWindow(QMainWindow):
         self.refresh_display_hud()
 
     def reapply_sample_hud(self):
-        if self.sample_hud or self.busy_gold.shown is not None:
+        if self.sample_hud or self.gold_preview is not None:
             self.refresh_display_hud()
 
     def refresh_display_hud(self):
         resources = {**self.run.state['resources'], **self.sample_hud}
-        preview = self.busy_gold.shown
+        preview = self.gold_preview
         gold_seq = self.sample_hud_seq if 'gold' in self.sample_hud else self.last_sample_seq
         if preview is not None and (preview[1]['captured_at'], preview[0]) > (
                 resources.get('gold', {}).get('captured_at', 0), gold_seq):
@@ -985,20 +782,16 @@ class MainWindow(QMainWindow):
         if job_id is not None:del self.sample_jobs[job_id]
         if seq >= self.sample_hud_seq:self.restore_committed_hud()
         self.busy=bool(self.sample_jobs)
-        if not self.busy:
-            self.reserve_reader = None
         self.recognition_mode.setEnabled(not self.busy)
         self.sample_button.setEnabled(not self.busy)
         self.connect_button.setEnabled(not self.busy)
         if self.auto.isChecked():
             QTimer.singleShot(0,lambda:self.sample_now(automatic=True))
-        elif not self.busy:self.capture.set_collecting(False)
 
     def sample_failed(self, result):
         if self.closing:return
         epoch,generation,message,job_id,seq=result
-        self.busy_gold.complete((epoch,generation,self.run.state['id']),seq,map_read=False)
-        valid=epoch==self.sample_epoch and generation==self.capture.stats()['generation']
+        valid=epoch==self.sample_epoch and generation==self.vision.stats['generation']
         self.finish_sample(job_id,seq)
         if valid:
             self.show_error('capture',message)
@@ -1007,30 +800,16 @@ class MainWindow(QMainWindow):
         if self.closing:
             return
         ui_start=time.perf_counter()
-        image, observation = result
+        _, observation = result
         marker=observation.get('_sampling')
         map_progress=(marker or {}).get('phase')=='map'
-        valid=not marker or (marker['epoch']==self.sample_epoch and marker['generation']==self.capture.stats()['generation'])
-        if valid and marker is not None and not map_progress:
-            run = observation.get('run') or {}
-            gold_map = run.get('page') == 'run_map' and 'gold' in run.get('resources', {})
-            self.busy_gold.complete((marker['epoch'], marker['generation'], self.run.state['id']),
-                                    marker.get('seq') or 0, map_read=gold_map)
+        valid=not marker or (marker['epoch']==self.sample_epoch and marker['generation']==self.vision.stats['generation'])
         seq=(marker or{}).get('seq')or 0
         if (map_progress and marker.get('current_map_preview') and
                 (not valid or marker['job_id'] not in self.sample_jobs or
                  (observation['captured_at'],seq) <= (self.last_sample_at,self.last_sample_seq))):
             return
         if not map_progress:self.finish_sample((marker or {}).get('job_id'),seq)
-        completed_reader=observation.pop('_completed_reader',None)
-        if completed_reader is not None and not self.busy:
-            fork_start=time.perf_counter()
-            if completed_reader is self.secondary_reader:
-                self.reader = completed_reader.fork()
-            else:
-                self.reader = completed_reader
-                self.secondary_reader = completed_reader.fork()
-            observation.setdefault('performance',{})['reader_fork_ms']=(time.perf_counter()-fork_start)*1000
         prepared=None
         if valid and marker is not None and 'job_id' in marker and observation['captured_at'] >= self.run.state['started_at']:
             # All completions fold against the latest timeline on the GUI thread.
@@ -1038,7 +817,7 @@ class MainWindow(QMainWindow):
             # compaction, so late historical facts can be inserted chronologically.
             current_marker=(marker['epoch'],marker['generation'],self.run.state['id'])
             pending=[job['seq'] for job in self.sample_jobs.values() if job['marker']==current_marker]
-            oldest=self.capture.stats().get('oldest_seq')
+            oldest=self.vision.stats.get('oldest_seq')
             if oldest is not None:pending.append(oldest)
             fold_start=time.perf_counter()
             prepared=self.observation_timeline.prepare(observation,seq,min(pending) if pending else None)
@@ -1054,7 +833,6 @@ class MainWindow(QMainWindow):
             run_changed,account_changed=prepared.commit(self.run,self.account_cache)
             self.operator_observations=self.account_cache.records
             self.observation_timeline=prepared
-        overlay_frame=observation.pop('_overlay_frame',None)
         if current_frame:
             self.last_sample_at=observation['captured_at'];self.last_sample_seq=seq
             previous=self.map_overlay_reference;graph=observation.get('map')or{}
@@ -1062,14 +840,12 @@ class MainWindow(QMainWindow):
                             and graph.get('zone_id')==(previous['observation'].get('map')or{}).get('zone_id'))
             # A missed template read is not a new registration. Keep its real
             # capture time; payload still checks fresh pixels and the30s limit.
-            if not retain_map:self.map_overlay_reference={**overlay_frame,'observation':observation}if overlay_frame else None
+            if not retain_map:
+                self.map_overlay_reference=(dict(captured_at=observation['captured_at'],observation=observation)
+                                            if graph.get('status')=='matched' else None)
             self.observation=observation
-        pixels = np.ascontiguousarray(image)
-        height, width = pixels.shape[:2]
-        qimage = QImage(pixels.data, width, height, pixels.strides[0],
-                        QImage.Format.Format_BGR888).convertToFormat(QImage.Format.Format_RGB888)
-        if current_frame:
-            self.map_frame=qimage;self.map_frame_seq=seq
+            self.map_frame=self.vision.thumbnail if self.vision.thumbnail_key==(self.sample_epoch,self.vision.stats['generation'],seq) else None
+            self.map_frame_seq=seq
         popup = self.compact_window.map_popup if current_frame and map_progress and self.compact_window else None
         paint_map_first = popup is not None and popup.panel.view.isVisible()
         if paint_map_first:
@@ -1115,15 +891,10 @@ class MainWindow(QMainWindow):
                 self.capture_operator_picture.set_subject(None,None,'')
                 replace_text(self.operator_summary,'本帧未确认新的干员培养信息；本局已确认记录继续保留，见本局状态与计算页。')
         if not current_frame:
-            graph=observation.get('map')or{};remembered=self.run.state['maps'].get(graph.get('zone_id'))
-            if remembered and seq>=self.map_frame_sequences.get(graph.get('zone_id'),0) and (graph.get('template_id'),observation['captured_at'])==(remembered.get('template_id'),remembered.get('captured_at')):
-                self.map_frames[graph['zone_id']]=(graph['template_id'],observation['captured_at'],qimage)
-                self.map_frame_sequences[graph['zone_id']]=seq
             self.render_map();self.update_sampling_status()
             self.capture_status.setText('已补记较早页面；当前画面与最新数值保持。')
             if self.session_recorder is not None:self.session_recorder.sample(observation,self.run.state,applied=True,reason='historical_backfill',ui_ms=(time.perf_counter()-ui_start)*1000)
             return
-        self.preview.setPixmap(QPixmap.fromImage(qimage).scaled(self.preview.size(),Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
         replace_text(self.observed_text,json.dumps(observation,ensure_ascii=False,indent=2))
         performance=observation.get('performance',{})
         timing=f" · 识别{performance['total_ms']/1000:.2f}秒" if 'total_ms' in performance else ''
@@ -1142,6 +913,7 @@ class MainWindow(QMainWindow):
         ui_timing=f' · 界面更新{time.perf_counter()-ui_start:.2f}秒'
         age=max(0,time.time()-observation['captured_at'])
         stamp=time.strftime('%H:%M:%S',time.localtime(observation['captured_at']))
+        width,height=(marker or {}).get('source_size') or (observation.get('viewport') or {}).get('source_size') or ('—','—')
         self.capture_status.setText(f'画面{stamp}（{age:.1f}秒前） · {width}×{height} · {observation["page"]} · {len(observation["nodes"])} 个可见标签。'+backend+capture_timing+timing+ui_timing+reuse)
         self.update_sampling_status()
         if self.session_recorder is not None:
@@ -2120,12 +1892,9 @@ class MainWindow(QMainWindow):
             except(OSError,ValueError,TypeError,RecursionError)as error:
                 from rouge.ui.player_file_messages import file_issue
                 self.capture_status.setText('未开始新局：上一局本机归档未完成。'+file_issue(error)+' 当前记录保持，请处理后重试。');self.capture_status.setToolTip(str(error));return False
-            self.sample_epoch += 1
-            self.clear_held_names()
-            self.busy_gold.clear()
-            self.restore_committed_hud()
-            self.capture.discard_pending()
+            self.invalidate_sampling()
             self.run.reset()
+            self.vision.sync()
             self.clear_skill_rank_reference()
             self.refresh_operator_overview()
             self.observation=None
@@ -2829,13 +2598,14 @@ class MainWindow(QMainWindow):
         if channel=='capture':
             if self.session_recorder is not None:self.session_recorder.event('sample_failure',reason='capture_or_recognition',message=message)
             self.next_capture_attempt=time.monotonic()+1
-            if not self.auto.isChecked():self.capture.set_collecting(False)
             self.busy=bool(self.sample_jobs)
             self.recognition_mode.setEnabled(not self.busy)
             self.sample_button.setEnabled(not self.busy)
             self.connect_button.setEnabled(not self.busy)
-            if self.capture.closed or (self.capture.target and not win32gui.IsWindow(self.capture.target['hwnd'])):
-                self.capture.close()
+            if self.vision.target and not win32gui.IsWindow(self.vision.target['hwnd']):
+                self.vision.target=None
+                self.invalidate_sampling()
+                if self.vision.ready:self.vision.send(protocol.UnbindGameWindow(self.sample_epoch))
             stamp = time.strftime('%H:%M:%S',time.localtime(self.observation['captured_at'])) if self.observation else '无'
             status='地图已确认，其余信息尚未读完。' if (self.observation or {}).get('_sampling',{}).get('phase')=='map' else '未更新。'
             self.capture_status.setText(message+f' 上次观测时间：{stamp}；'+status+(' 自动采样继续监测。' if self.auto.isChecked() else ''))
@@ -2870,28 +2640,33 @@ class MainWindow(QMainWindow):
         if self.public_statistics is not None:self.public_statistics.close()
         if self.public_archive is not None:self.public_archive.close()
         self.closing=True
-        if self.settling_detection is not None:self.settling_detection.close()
-        self.busy_gold.clear()
         if self.compact_window is not None:self.compact_window.close()
         self.node_catalog._close_current_event_reference()
         self.node_catalog._close_shop_vault()
         for panel in self.common_reference_panels.values():panel.close_children()
         self.timer.stop()
         self.cancel_event.set()
-        self.capture.close()
+        self.vision.close()
         self.desktop.close()
         event.accept()
         # The compact Tool window is not a Qt primary window. With the main
         # window hidden, accepting WM_CLOSE alone may leave its event loop alive.
         if self.compact_window is not None:QApplication.instance().quit()
 
-def main():
+def main(startup=None):
     backend = 'openvino-gpu' if '--gpu-ocr' in sys.argv[1:] else None
-    app=QApplication(sys.argv)
+    app,dock=startup or prepare_dock()
     window=MainWindow(ocr_backend=backend)
+    dock.attach(window,ROOT/'.local/player-shortcut.json')
+    window.compact_window=dock
+    dock.resources_refreshed.connect(window.reapply_sample_hud)
+    dock.setEnabled(True)
     window.show_compact()
-    window.auto.setChecked(True)
+    def start_sampling():
+        window.vision.start()
+        window.auto.setChecked(True)
+    QTimer.singleShot(0,start_sampling)
     sys.exit(app.exec())
 
 if __name__=='__main__':
-    main()
+    main(startup)

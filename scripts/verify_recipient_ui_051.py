@@ -114,7 +114,7 @@ def main():
             screenshots.append(path)
 
         try:
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             parents = {rid: data for rid, data in mechanics()['relics'].items() if data.get('recipient_binding')}
             assert len(parents) == 7, len(parents)
             for rid, data in parents.items():
@@ -279,7 +279,7 @@ def main():
             assert '本局藏品读取未完整' in window.damage_text.toPlainText()
             cases.append({'parent': None, 'operator': 'mechanist', 'state': 'owned_tool_survives_grade_correction', 'passed': True})
 
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert not (isolated / 'chat').exists() and not (isolated / 'settings.json').exists()
             assert source_hashes == {name: sha(ROOT / name) for name in source_names}, 'Source changed during UI validation.'
             receipt = {'version': '0.51.0', 'window_title': window.windowTitle(), 'passed': True,

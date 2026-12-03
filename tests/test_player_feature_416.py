@@ -23,8 +23,8 @@ class BindingTests(unittest.TestCase):
    self.assertIsNone(api.read({'hwnd':int(w.winId()),'pid':os.getpid()+10000000}))
   finally:w.close()
  def test_ambiguous_discovery_not_auto_selected(self):
-  owner=SimpleNamespace(capture=SimpleNamespace(target=None),closing=False);w=QWidget();binding=GameWindowBinding(w,owner);binding.timer.stop()
+  owner=SimpleNamespace(vision=SimpleNamespace(target=None),closing=False);w=QWidget();binding=GameWindowBinding(w,owner);binding.timer.stop()
   try:
    with patch('rouge.app.list_game_windows',return_value=[{'hwnd':1,'pid':1},{'hwnd':2,'pid':2}]):self.assertIsNone(binding.target())
-   owner.capture.target={'hwnd':9,'pid':9};self.assertEqual(binding.target(),owner.capture.target)
+   owner.vision.target={'hwnd':9,'pid':9};self.assertEqual(binding.target(),owner.vision.target)
   finally:binding.close();w.close()

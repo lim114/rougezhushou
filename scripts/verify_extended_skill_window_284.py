@@ -103,7 +103,7 @@ def main():
 
             def assert_isolated():
                 assert w.isVisible() and not w.auto.isChecked() and not w.timer.isActive()
-                assert w.capture.target is None and w.desktop.process is None
+                assert w.vision.target is None and w.desktop.process is None
 
             def snapshot():
                 cursor = w.damage_text.textCursor()

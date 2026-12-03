@@ -88,7 +88,7 @@ def main():
     saved_parent=None;saved_dialog=None;saved_child=None;old_child_hwnd=None
     def isolated():
      require(not window.auto.isChecked()and not window.timer.isActive(),'automatic_sampling_and_timer_disabled')
-     require(window.capture.target is None and window.desktop.process is None,'capture_and_desktop_backend_inactive')
+     require(window.vision.target is None and window.desktop.process is None,'capture_and_desktop_backend_inactive')
      require(all(v==0 for v in attempts.values()),'all_eight_external_entry_attempts_zero')
     def native(widget,kind,size):
      hwnd=int(widget.winId());thread,pid=win32process.GetWindowThreadProcessId(hwnd)

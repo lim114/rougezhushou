@@ -45,7 +45,7 @@ def main():
             window.target_enemy.setCurrentIndex(1)
             window.calculate()
         try:
-            assert not window.auto.isChecked() and window.capture.target is None
+            assert not window.auto.isChecked() and window.vision.target is None
             window.auto_relics.setChecked(False)
             choose('mechanist', 3)
             assert not window.damage_form.isRowVisible(window.relic_context)

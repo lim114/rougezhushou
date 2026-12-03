@@ -90,7 +90,7 @@ def main():
             r,text=select('mechanist',3,set())
             assert '河谷祭祈' not in text
             checks.append({'scope':'unheld_river_reference_absent'})
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert window.run.state['history']==[] and window.run.state['config']=={}
             after=source_hashes()
             changed=[n for n in sorted(set(before)|set(after)) if before.get(n)!=after.get(n)]

@@ -64,7 +64,7 @@ def main():
             panel.stage_choices.select_value('ro6_n_1_2')
             panel.enemy_choices.select_branch(OVERVIEW)
             app.processEvents();file=base/'floor-branch.png';assert window.grab().save(str(file));images['floor_branch']=file
-            assert not window.auto.isChecked() and not window.capture.target and not window.desktop.process
+            assert not window.auto.isChecked() and not window.vision.target and not window.desktop.process
             assert not (p/'settings.json').exists() and not (p/'chat').exists()
             receipt={'version':'0.48.0','passed':True,'profile_panels':431,'skill_icon_slots':slots,
                      'recruited_overview_members':3,'profession_branch_filtered':True,'enemy_tier_branch_filtered':True,

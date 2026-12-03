@@ -27,7 +27,7 @@ def main():
         window = OfflineWindow()
         try:
             assert '0.29' in window.windowTitle()
-            assert not window.auto.isChecked() and window.capture.target is None
+            assert not window.auto.isChecked() and window.vision.target is None
             cases = 0
             for op, profile in module.catalog()['operators'].items():
                 window.operator.setCurrentIndex(window.operator.findData(op))

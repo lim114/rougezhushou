@@ -59,7 +59,7 @@ def main():
                 panel.set_scenario({'operator':'mechanist','skill':2});gui.processEvents()
                 assert not panel.import_scenario.isEnabled()
                 assert snapshot==(panel.current_query(),panel.editor.toPlainText(),panel.result_snapshot(),panel.result_view.toHtml(),panel.result_view.verticalScrollBar().value())
-                assert w.isVisible() and not w.auto.isChecked() and w.capture.target is None and w.desktop.process is None
+                assert w.isVisible() and not w.auto.isChecked() and w.vision.target is None and w.desktop.process is None
                 after={f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest() for f in sorted(files)};assert before==after
                 report={'passed':True,'qpa':gui.platformName(),'visible':True,'query':['calibration','sp-cost'],
                     'public_rows':10,'calibration_and_battle_queries':32,'exploration_product_queries':9,'historical_exploration_queries':13,

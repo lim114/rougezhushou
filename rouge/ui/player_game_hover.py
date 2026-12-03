@@ -1,7 +1,5 @@
 """Five-second game-client hover, asynchronous read-only pixels, no game input."""
-from rouge.vision.capture import GameCapture
 from copy import deepcopy
-from threading import Thread
 import time
 from PySide6.QtCore import QObject,QTimer,Signal,Qt,QPoint
 from rouge.ui.player_game_binding import clamp_window
@@ -19,22 +17,13 @@ class HoverGate:
 
 class GameHover(QObject):
     received=Signal(object)
-    def __init__(self,companion,owner,*,frame_provider=None,matcher=None):
-        super().__init__(companion);self.companion=companion;self.owner=owner;self.gate=HoverGate();self.enabled=True;self.busy=False;self.serial=0;self.card=None;self.last_request=None;self.last_report=None;self.text_reader=None
-        self.frame_provider=frame_provider or self.read_frame;self.matcher=matcher
+    def __init__(self,companion,owner):
+        super().__init__(companion);self.companion=companion;self.owner=owner;self.gate=HoverGate();self.enabled=True;self.busy=False;self.serial=0;self.card=None;self.last_request=None;self.last_report=None
         self.received.connect(self.accept);self.timer=QTimer(self);self.timer.setInterval(125);self.timer.timeout.connect(self.tick);self.timer.start()
     def set_enabled(self,value):self.enabled=bool(value);self.invalidate()
     def invalidate(self):
         self.serial+=1;self.gate.reset();self.last_request=None
         if self.card:self.card.dismiss()
-    def read_frame(self,request):
-        frame=self.owner.capture.buffer.latest()
-        from rouge.vision.player_hover_match import client_image
-        if client_image(frame,request)is not None:return frame
-        # A short separate read session does not consume the automatic sampler's FIFO.
-        session=GameCapture()
-        try:session.connect(request['target']);return session.capture(timeout=2.)
-        finally:session.close()
     def tick(self):
         if self.owner.closing or not self.enabled or self.companion.hidden_windows is not None:self.invalidate();return
         binding=self.companion.game_binding;snapshot=binding.snapshot
@@ -54,37 +43,7 @@ class GameHover(QObject):
         if not ready:return
         context=deepcopy(self.owner.run.recognition_context());request={k:deepcopy(snapshot[k])for k in('key','target','physical_client','cursor')}
         request.update(serial=self.serial,run_id=context.get('run_id'),difficulty=(context.get('config')or{}).get('difficulty'));self.last_request=request;self.busy=True
-        def work():
-            result=None;reason='没有可唯一确认的图标';began=time.monotonic()
-            try:
-                from rouge.vision.player_hover_match import client_image,hover_item
-                frame=self.frame_provider(request);image=client_image(frame,request)
-                if image is None:reason='新画面范围或时间无法核对'
-                if image is not None:
-                    point=(request['cursor'][0]-request['physical_client'][0],request['cursor'][1]-request['physical_client'][1])
-                    if self.matcher is not None:result=self.matcher(image,point,cancelled=lambda:self.serial!=request['serial']or self.owner.closing,difficulty=request['difficulty'])
-                    else:
-                        from rouge.vision.player_shop_hover import ShopNameReader
-                        if self.text_reader is None:self.text_reader=ShopNameReader()
-                        result=self.text_reader.identify(image,point)
-                        if result is None and not self.text_reader.is_shop:result=hover_item(image,point,cancelled=lambda:self.serial!=request['serial']or self.owner.closing,difficulty=request['difficulty'])
-                        elif result is None:reason='商店商品名称或对应位置未能核对，未使用图标猜测'
-                    if result is not None:
-                        # Refresh after retrieval: expensive matching must not publish old pixels.
-                        fresh=self.frame_provider(request);current=client_image(fresh,request)
-                        if current is None:result=None;reason='复核画面范围或时间无法核对'
-                        elif self.matcher is None:
-                            if result.get('source')=='shop_exact_name_and_current_grid':result=self.text_reader.verify(current,result)
-                            else:
-                                from rouge.vision.player_hover_match import verify_again
-                                result=verify_again(current,point,result,difficulty=request['difficulty'],cancelled=lambda:self.serial!=request['serial']or self.owner.closing)
-                            if result is None:reason='复核画面中的名称或图标无法一致确认'
-                            elif result.get('source')=='shop_exact_name_and_current_grid':result['shop_snapshot']=self.text_reader.snapshot(current)
-                        request['captured_at']=fresh.get('captured_at')if current is not None else None
-
-            except Exception as error:result=None;reason='读取或匹配未完成：'+type(error).__name__
-            self.received.emit({'request':request,'item':result,'reason':reason,'elapsed_seconds':time.monotonic()-began})
-        Thread(target=work,daemon=True,name='rouge-game-hover').start()
+        self.owner.vision.inspect(request)
     def accept(self,result):
         self.busy=False;request=result['request'];item=result['item'];self.last_report={'reason':result.get('reason'),'elapsed_seconds':result.get('elapsed_seconds'),'item_found':item is not None,'accepted':False}
         if self.owner.closing or not self.enabled or self.companion.hidden_windows is not None or item is None or item.get('confirmed')is not True or request['serial']!=self.serial:return

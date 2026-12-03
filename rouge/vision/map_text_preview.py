@@ -4,7 +4,7 @@ from time import perf_counter, time
 
 import cv2
 import numpy as np
-from PySide6.QtCore import QObject, QThreadPool, Qt, Signal
+from threading import Thread
 
 from rouge.vision.map_recognition import read_map
 from rouge.vision.recognition import node_names
@@ -191,19 +191,13 @@ def read_alongside_full_frame(frame, engine, context, publish):
         publish(observation, age_ms)
 
 
-class CurrentMapPreview(QObject):
-    """One active map read and at most the newest waiting frame, owned by the GUI."""
-    finished = Signal()
-    candidate_ready = Signal(int, int, int)
-
-    def __init__(self, parent):
-        super().__init__(parent)
-        self.pool = QThreadPool(self)
-        self.pool.setMaxThreadCount(1)
+class CurrentMapPreview:
+    """One active read and only the newest waiting candidate."""
+    def __init__(self, owner):
+        self.owner = owner
         self.running = False
         self.pending = None
         self.last_probe_seq = 0
-        self.finished.connect(self._finished, Qt.ConnectionType.QueuedConnection)
 
     def probe_pending(self, buffer, epoch, last_sample_seq):
         if self.running:
@@ -221,11 +215,11 @@ class CurrentMapPreview(QObject):
                 # A transitional crop can be too small for recognition.
                 return
             if pointer_height(image, glyph_boxes(image)) is not None:
-                self.candidate_ready.emit(*key)
+                self.owner.post(self.owner.take_map_candidate, *key)
                 return
             bounds = _detached_word_bounds(image)
             if bounds is not None and _has_marker_strokes(image, bounds):
-                self.candidate_ready.emit(*key)
+                self.owner.post(self.owner.take_map_candidate, *key)
 
         self.offer(key, lambda: True, probe)
 
@@ -246,8 +240,8 @@ class CurrentMapPreview(QObject):
             try:
                 work()
             finally:
-                self.finished.emit()
-        self.pool.start(read)
+                self.owner.post(self._finished)
+        Thread(target=read, daemon=True).start()
 
     def _finished(self):
         self.running = False

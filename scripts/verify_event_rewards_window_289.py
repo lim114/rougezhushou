@@ -137,7 +137,7 @@ def main():
             def isolated():
                 require(not window.auto.isChecked(), 'automatic_game_sampling_disabled')
                 require(not window.timer.isActive(), 'game_sampling_timer_inactive')
-                require(window.capture.target is None, 'no_game_capture_target')
+                require(window.vision.target is None, 'no_game_capture_target')
                 require(window.desktop.process is None, 'desktop_chat_backend_not_started')
 
             def native_window():

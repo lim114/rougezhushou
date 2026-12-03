@@ -114,7 +114,7 @@ def main():
                 assert '攻速' in text and text==format_report(r,technical=window.damage_technical.isChecked())
                 checks.append({'scope':'default_attack_speed_bounds','operator':op,'base':base,'skill':active,
                     'input':'synthetic_resolved_modifier','live_game_panel_verified':False})
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert window.run.state['history']==[] and window.run.state['config']=={}
             after=source_hashes()
             changed=[n for n in sorted(set(before)|set(after)) if before.get(n)!=after.get(n)]

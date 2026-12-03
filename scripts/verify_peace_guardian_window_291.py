@@ -180,7 +180,7 @@ def main():
             def isolated():
                 require(not window.auto.isChecked(), 'automatic_sampling_disabled')
                 require(not window.timer.isActive(), 'sampling_timer_inactive')
-                require(window.capture.target is None, 'no_capture_target')
+                require(window.vision.target is None, 'no_capture_target')
                 require(window.desktop.process is None, 'desktop_backend_not_started')
                 require(all(value == 0 for value in attempts.values()), 'all_external_operation_attempt_counts_zero')
 

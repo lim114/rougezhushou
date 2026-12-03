@@ -2,7 +2,6 @@
 from dataclasses import dataclass
 from threading import Thread
 
-from PySide6.QtCore import QObject, Signal
 
 from rouge.vision.hud_gold_preview import read_gold_preview
 from rouge.vision.viewport import prepare_frame
@@ -22,23 +21,17 @@ class GoldReference:
                 and self.frame['image'].shape == other.frame['image'].shape)
 
 
-class BusyGold(QObject):
-    reference_ready = Signal(object)
-    finished = Signal(object)
-
+class BusyGold:
     def __init__(self, owner):
-        super().__init__(owner)
         self.owner = owner
         self.reference = None
         self.checked_seq = 0
         self.running = False
         self.shown = None
-        self.reference_ready.connect(self.accept_reference)
-        self.finished.connect(self.accept_result)
 
     def current_marker(self):
         w = self.owner
-        return w.sample_epoch, w.capture.stats()['generation'], w.run.state['id']
+        return w.sample_epoch, w.capture.stats()['generation'], w.run_id
 
     def source_available(self, reference):
         if reference.marker != self.current_marker():
@@ -53,7 +46,7 @@ class BusyGold(QObject):
 
     def accept_reference(self, reference):
         w = self.owner
-        if (w.closing or not w.auto.isChecked() or reference.marker != self.current_marker()
+        if (w.closing or not w.automatic or reference.marker != self.current_marker()
                 or reference.frame['seq'] < w.last_sample_seq or reference.frame['client_rect'] is None
                 or (self.reference is not None and reference.frame['seq'] < self.reference.frame['seq'])
                 or reference.frame['target'] != w.capture.target):
@@ -73,7 +66,7 @@ class BusyGold(QObject):
         if not self.source_available(reference):
             self.clear()
             return
-        if not w.compact_window.visible_current_resource_strips():
+        if not w.flags["hud"]:
             return
         frame = w.capture.buffer.latest(after_seq=max(self.checked_seq, w.last_sample_seq),
                                         settling_only=not w.busy)
@@ -100,7 +93,7 @@ class BusyGold(QObject):
                                          viewport, reference.line_reader)
             finally:
                 if not w.closing:
-                    self.finished.emit((reference, frame['captured_at'], frame['seq'], gold))
+                    w.post(self.accept_result, (reference, frame['captured_at'], frame['seq'], gold))
 
         Thread(target=work, daemon=True, name='rouge-current-gold').start()
 
@@ -115,7 +108,7 @@ class BusyGold(QObject):
         if (w.closing or current is None or not reference.same_source(current)
                 or seq < current.frame['seq']
                 or (at, seq) <= (w.last_sample_at, w.last_sample_seq)
-                or not w.auto.isChecked()):
+                or not w.automatic):
             return
         if not self.source_available(reference):
             self.clear()

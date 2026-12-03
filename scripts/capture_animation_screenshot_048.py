@@ -36,7 +36,7 @@ def main():
                 cursor=window.damage_text.textCursor();cursor.setPosition(position)
                 window.damage_text.setTextCursor(cursor);window.damage_text.ensureCursorVisible();app.processEvents()
                 target=ROOT/'.cache/mechanisms-048'/file;assert window.grab().save(str(target));images.append(target)
-            assert not window.auto.isChecked() and not window.capture.target and not window.desktop.process
+            assert not window.auto.isChecked() and not window.vision.target and not window.desktop.process
             assert not (p/'settings.json').exists() and not (p/'chat').exists()
         finally:window.close();app.processEvents()
     receipt={'version':'0.48.0','passed':True,'private_data_isolated':True,'game_actions':0,'chat_requests':0,

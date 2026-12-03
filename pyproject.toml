@@ -49,3 +49,9 @@ type = "forbidden"
 source_modules = ["rouge.engine", "rouge.data_ref"]
 forbidden_modules = ["rouge.platform", "win32gui", "win32api", "win32process",
                      "cv2", "openvino", "rapidocr_onnxruntime", "windows_capture"]
+
+[[tool.importlinter.contracts]]
+name = "Only the recognition process may load vision libraries"
+type = "forbidden"
+source_modules = ["rouge.app", "rouge.ui", "rouge.engine", "rouge.data_ref", "rouge.storage"]
+forbidden_modules = ["rouge.vision", "cv2", "openvino", "rapidocr_onnxruntime", "windows_capture"]

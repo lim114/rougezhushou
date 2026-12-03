@@ -37,7 +37,7 @@ def main():
             assert detail.viewport().rect().contains(detail.cursorRect().center())
             screenshot=ROOT/'.cache/preview-042/enemy-skill-readable.png'
             assert window.grab().save(str(screenshot))
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert window.run.state['config']=={} and window.run.state['history']==[]
             receipt={'version':'0.42.0','passed':True,'verified_at':time.time(),'synthetic_gui_only':True,
                 'stage_id':sid,'enemy_id':enemy['id'],'enemy_level':enemy['level'],

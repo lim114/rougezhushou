@@ -55,7 +55,25 @@ class NewRunCaptureView112Tests(unittest.TestCase):
         self.assertEqual(color.getRgb(), (140, 80, 20, 255))
 
     def sample(self,observation):
-        before=deepcopy(observation);self.window.sample_received((self.image,observation));self.qt.processEvents()
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from rouge.vision.worker import VisionWorker
+        from rouge.core.vision_protocol import SetPreviewStream
+        before=deepcopy(observation)
+        client=self.window.vision
+        marker=dict(epoch=self.window.sample_epoch,generation=client.stats['generation'],seq=1)
+        marker.update(observation.get('_sampling',{}))
+        worker=VisionWorker(client.accept)
+        worker.sample_epoch=marker['epoch']
+        frame=dict(marker,image=self.image,captured_at=observation['captured_at'])
+        worker.capture=SimpleNamespace(buffer=SimpleNamespace(latest=lambda **kw:frame))
+        client.preview=True
+        worker.handle(SetPreviewStream(True))
+        with patch.object(self.window.preview,'isVisible',return_value=True),patch.object(client,'send',worker.handle):
+            worker.update_pixels()
+        worker.handle(SetPreviewStream(False))
+        self.window.sample_received((None,dict(observation,_sampling=marker)))
+        self.qt.processEvents()
         self.assertEqual(observation,before)
 
     def current_run_observation(self,level=20,gold=10):
@@ -120,7 +138,7 @@ class NewRunCaptureView112Tests(unittest.TestCase):
 
     def test_old_epoch_and_pre_reset_frame_cannot_repopulate_cleared_view(self):
         observed=self.seed_reading();old_epoch=self.window.sample_epoch
-        observed['_sampling']={'epoch':old_epoch,'generation':self.window.capture.stats()['generation']}
+        observed['_sampling']={'epoch':old_epoch,'generation':self.window.vision.stats['generation']}
         self.window.reset_run();before=deepcopy(self.window.run.state)
         self.sample(observed);self.cleared_reading();self.assertEqual(self.window.run.state,before)
         stale=deepcopy(observed);stale.pop('_sampling')
@@ -131,7 +149,7 @@ class NewRunCaptureView112Tests(unittest.TestCase):
         self.seed_reading();account_bytes=(self.directory/'account.json').read_bytes()
         self.window.reset_run();identity=self.window.run.state['id']
         observed=self.current_run_observation(level=30,gold=2)
-        observed['_sampling']={'epoch':self.window.sample_epoch,'generation':self.window.capture.stats()['generation']}
+        observed['_sampling']={'epoch':self.window.sample_epoch,'generation':self.window.vision.stats['generation']}
         self.sample(observed)
         self.assertEqual(self.window.run.state['id'],identity)
         self.assertEqual(self.window.run.state['operators']['mechanist']['fields']['level'],30)

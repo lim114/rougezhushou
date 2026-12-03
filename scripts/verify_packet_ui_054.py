@@ -126,7 +126,7 @@ def main():
             window.relic_list.blockSignals(False)
 
         try:
-            assert not window.auto.isChecked() and window.capture.target is None
+            assert not window.auto.isChecked() and window.vision.target is None
             assert not window.desktop.process
             window.auto_relics.setChecked(False)
             window.use_run_training.setChecked(False)
@@ -231,7 +231,7 @@ def main():
 
             assert len(cases) == 18, len(cases)
             assert window.run.state['config'] == {} and window.run.state['history'] == []
-            assert not window.auto.isChecked() and window.capture.target is None
+            assert not window.auto.isChecked() and window.vision.target is None
             assert not window.desktop.process and not (isolated / 'chat').exists()
             after = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sources}
             assert before == after, 'Sources changed during Qt verification.'

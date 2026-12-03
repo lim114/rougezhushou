@@ -6,7 +6,8 @@ from unittest.mock import patch
 import json,tempfile,time,unittest
 import numpy as np
 from PySide6.QtWidgets import QApplication,QWidget
-from rouge.ui.player_game_map import payload,GameMapOverlay
+from rouge.ui.player_game_map import GameMapOverlay
+from rouge.vision.overlay_continuity import payload
 from rouge.ui.player_overlay_settings import OverlayPreferences
 from rouge.vision.viewport import map_evidence
 from tests.test_player_feature_424 import fixture
@@ -112,6 +113,14 @@ class OverlayAnchorTests(unittest.TestCase):
         app=QApplication.instance()or QApplication([]);reference,current,snapshot=fixture();companion=QWidget()
         companion.hidden_windows=None;companion.game_binding=SimpleNamespace(api=SimpleNamespace(read=lambda target:snapshot),target=lambda:reference['target'])
         owner=SimpleNamespace(session_recorder=None,map_overlay_reference=reference,closing=False,run=SimpleNamespace(state={'id':'one','maps':{},'config':{}}),capture=SimpleNamespace(buffer=SimpleNamespace(latest=lambda:current)))
+        from rouge.vision.worker import VisionWorker
+        from PySide6.QtCore import QRect
+        worker=VisionWorker(lambda proof:setattr(owner.vision,'overlay',proof))
+        owner.vision=SimpleNamespace(stats={'generation':0})
+        worker.capture=SimpleNamespace(buffer=SimpleNamespace(latest=lambda **kw:current),stats=lambda:owner.vision.stats)
+        worker.run_id='one';worker.reference=reference
+        snapshot['logical_client']=QRect(-1200,67,*snapshot['logical_client'])
+        with patch('time.time',return_value=100):worker.update_pixels()
         overlay=GameMapOverlay(companion,owner);overlay.timer.stop()
         try:
             with patch('rouge.ui.player_game_map.time.time',return_value=100):overlay.set_enabled(True)
@@ -134,10 +143,9 @@ class OverlaySamplingTests(unittest.TestCase):
         for page,zone,status,retain in [('exploration','z','ambiguous',True),('exploration','z','insufficient',True),('exploration','other','ambiguous',False),('inventory','z','ambiguous',False)]:
             with self.subTest(page=page,zone=zone,status=status):
                 w.map_overlay_reference=old;at+=1
-                frame={'captured_at':at,'image':image}
-                w.sample_received((image,{'page':page,'nodes':[],'map':{'zone_id':zone,'status':status},'captured_at':at,'_overlay_frame':frame}))
+                w.sample_received((image,{'page':page,'nodes':[],'map':{'zone_id':zone,'status':status},'captured_at':at}))
                 if retain:self.assertIs(w.map_overlay_reference,old)
-                else:self.assertEqual(w.map_overlay_reference['captured_at'],at)
+                else:self.assertIsNone(w.map_overlay_reference)
 
     def test_saved_off_stays_off_on_actual_compact_startup(self):
         from rouge import app as module
@@ -149,31 +157,31 @@ class OverlaySamplingTests(unittest.TestCase):
 
     def test_static_map_refresh_takes_fresh_latest_without_fabricating_timestamp(self):
         w=self.window;w.show_compact();w.compact_window.game_overlay.timer.stop();self.release.set()
-        stamp=time.time();self.offer(20,stamp);w.capture.buffer.take(force=True)
-        self.assertEqual(w.capture.stats()['pending'],0)
-        w.map_overlay_reference={'captured_at':stamp-21,'observation':{'page':'exploration','map':{'status':'matched'}}}
+        stamp=time.time();self.offer(20,stamp);w.worker.capture.buffer.take(force=True)
+        self.assertEqual(w.worker.capture.stats()['pending'],0)
+        w.worker.reference=w.map_overlay_reference={'captured_at':stamp-21,'observation':{'page':'exploration','map':{'status':'matched'}}}
         w.auto.blockSignals(True);w.auto.setChecked(True);w.auto.blockSignals(False)
-        with patch.object(w.capture,'next_frame',wraps=w.capture.next_frame)as take:
+        with patch.object(w.worker.capture,'next_frame',wraps=w.worker.capture.next_frame)as take:
             w.sample_now(automatic=True);self.wait_for(lambda:len(self.seen)==1 and not w.busy)
             self.assertTrue(take.call_args_list[0].kwargs['force']);self.assertTrue(take.call_args_list[0].kwargs['prefer_latest'])
         self.assertEqual(w.observation['captured_at'],stamp)
 
     def test_disabled_overlay_does_not_force_static_repeat(self):
         w=self.window;w.show_compact();w.compact_window.game_overlay.timer.stop();w.compact_window.game_overlay.set_enabled(False)
-        stamp=time.time();self.offer(20,stamp);w.capture.buffer.take(force=True)
-        w.map_overlay_reference={'captured_at':stamp-21,'observation':{'page':'exploration','map':{'status':'matched'}}}
+        stamp=time.time();self.offer(20,stamp);w.worker.capture.buffer.take(force=True)
+        w.worker.reference=w.map_overlay_reference={'captured_at':stamp-21,'observation':{'page':'exploration','map':{'status':'matched'}}}
         w.auto.blockSignals(True);w.auto.setChecked(True);w.auto.blockSignals(False)
-        with patch.object(w.capture,'next_frame',wraps=w.capture.next_frame)as take:w.sample_now(automatic=True)
+        with patch.object(w.worker.capture,'next_frame',wraps=w.worker.capture.next_frame)as take:w.sample_now(automatic=True)
         self.assertFalse(take.call_args.kwargs['force']);self.assertFalse(self.seen)
 
     def test_repeated_map_refresh_does_not_starve_short_page_backfill(self):
         w=self.window;w.show_compact();w.compact_window.game_overlay.timer.stop();self.release.set()
-        stamp=time.time();original=w.reader.read
+        stamp=time.time();original=w.worker.reader.read
         def incomplete(image,**kwargs):
             original(image,**kwargs)
             return {'page':'exploration','nodes':[],'map':{'zone_id':'z','status':'insufficient'}}
-        w.reader.read=incomplete
-        w.map_overlay_reference={'captured_at':stamp-21,'observation':{'page':'exploration','map':{'zone_id':'z','status':'matched'}}}
+        w.worker.reader.read=incomplete
+        w.worker.reference=w.map_overlay_reference={'captured_at':stamp-21,'observation':{'page':'exploration','map':{'zone_id':'z','status':'matched'}}}
         for value in(20,40,60,80):self.offer(value,stamp)
         w.auto.blockSignals(True);w.auto.setChecked(True);w.auto.blockSignals(False)
         # Drive each poll explicitly while retaining the real job and reader lifecycle.

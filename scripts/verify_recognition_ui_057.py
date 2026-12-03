@@ -52,7 +52,7 @@ def main():
             assert window.operator_observations['mechanist']['fields']['level']==90
             checks.append({'scope':'unsupported_current_page_no_fabricated_fields'})
             assert window.run.state['history']==[] and window.run.state['config']=={}
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             receipt={'version':'0.57.0','passed':True,'verified_at':time.time(),'checks':checks,
                 'real_reader_results_used':True,'private_state_isolated':True,'game_actions':0,'chat_requests':0,
                 'sample_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),

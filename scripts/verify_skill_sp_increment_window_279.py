@@ -96,7 +96,7 @@ def main():
                 assert snapshot == (panel.current_query(), panel.editor.toPlainText(), panel.result_snapshot(),
                                     panel.result_view.toHtml(), panel.result_view.verticalScrollBar().value())
                 assert w.isVisible() and not w.auto.isChecked()
-                assert w.capture.target is None and w.desktop.process is None
+                assert w.vision.target is None and w.desktop.process is None
                 after = {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in sorted(files)}
                 assert before == after
                 report = {'passed': True, 'qpa': gui.platformName(), 'visible': True,

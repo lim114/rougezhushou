@@ -14,7 +14,7 @@ from unittest.mock import patch
 import numpy as np
 from PySide6.QtCore import QRect
 from PySide6.QtWidgets import QApplication, QWidget
-from rouge.ui import player_game_map as overlay
+from rouge.vision import overlay_continuity as overlay
 from rouge.ui.session_recording import SessionRecorder, state_snapshot
 from scripts.gate0_report import summarize
 from scripts.benchmark_gate0_recording import benchmark
@@ -60,7 +60,7 @@ class Gate0Tests(unittest.TestCase):
 
     def test_overlay_matches_original_decisions_and_coordinates(self):
         raw=subprocess.check_output(['git','show','e17cd2237fd60a6bac71b0ee87fded16302796a2:rouge/player_game_map.py'])
-        node=next(n for n in ast.parse(raw).body if isinstance(n,ast.FunctionDef)and n.name=='payload')
+        node=next(n for n in ast.parse(raw.replace(b"from .run_config import",b"from rouge.data_ref.run_settings import")).body if isinstance(n,ast.FunctionDef)and n.name=='payload')
         namespace={'__package__':'rouge','time':time,'math':math,'np':np}
         exec(compile(ast.Module(body=[node],type_ignores=[]),'baseline-payload','exec'),namespace)
         cases=[]
@@ -75,6 +75,9 @@ class Gate0Tests(unittest.TestCase):
         with patch('rouge.data_ref.run_settings.config_data',return_value={'zones':{'z':{'name':'固定层'}}}):
             for a,b,c in cases:
                 expected=namespace['payload'](a,b,c,'run-test',now=100)
+                rect=c['logical_client']
+                c['logical_client']=(rect.width(),rect.height())
+                if expected:expected['rect']=c['logical_client']
                 self.assertEqual(overlay.payload(a,b,c,'run-test',now=100),expected)
                 self.assertEqual(overlay.payload(a,b,c,'run-test',now=100,diagnostics={}),expected)
 
@@ -83,13 +86,14 @@ class Gate0Tests(unittest.TestCase):
             a,b,c=fixture();a['captured_at']=40;d={}
             self.assertIsNone(overlay.payload(a,b,c,'run-test',now=100,diagnostics=d))
             self.assertEqual(d['reason'],'reference_expired')
-            a,b,c=fixture();a['observation']['map']['nodes'].pop();d={}
+            a,b,c=fixture();c['logical_client']=(100,100);a['observation']['map']['nodes'].pop();d={}
             self.assertIsNone(overlay.payload(a,b,c,'run-test',now=100,diagnostics=d))
             self.assertEqual((d['reason'],d['anchor_count']),('anchors_insufficient',3))
             a,b,c=fixture();b['client_rect']=[0,0,90,100];d={}
             self.assertIsNone(overlay.payload(a,b,c,'run-test',now=100,diagnostics=d))
             self.assertEqual(d['reason'],'geometry_changed')
             a['client_rect']=b['client_rect'];c['physical_client']=(0,0,90,100)
+            c['logical_client']=(100,100)
             self.assertIsNotNone(overlay.payload(a,b,c,'run-test',now=100,diagnostics={}))
 
     def test_recording_diff_is_detached_and_excludes_private_text(self):

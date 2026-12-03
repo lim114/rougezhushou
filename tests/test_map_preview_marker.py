@@ -6,7 +6,7 @@ from time import monotonic, sleep
 import cv2
 import numpy as np
 
-from rouge.ui.map_text_preview import CurrentMapPreview, detached_marker
+from rouge.vision.map_text_preview import CurrentMapPreview, detached_marker
 from rouge.vision.map_recognition import _label_point, _label_rows, _ring_candidates, read_map
 
 
@@ -87,7 +87,7 @@ class MapPreviewMarkerTests(unittest.TestCase):
         self.reader.text_rec.assert_not_called()
 
     def test_early_marker_cue_requires_strokes_across_the_whole_line(self):
-        from rouge.ui.map_text_preview import _detached_word_bounds, _has_marker_strokes
+        from rouge.vision.map_text_preview import _detached_word_bounds, _has_marker_strokes
         bounds = _detached_word_bounds(self.image)
         self.assertIsNotNone(bounds)
         self.assertFalse(_has_marker_strokes(self.image, bounds))
@@ -104,11 +104,12 @@ class MapPreviewQueueTests(unittest.TestCase):
         from PySide6.QtWidgets import QApplication
         from rouge.vision.frame_buffer import FrameBuffer
         qt = QApplication.instance() or QApplication([])
-        reader = CurrentMapPreview(None)
+        from types import SimpleNamespace
+        reader = CurrentMapPreview(SimpleNamespace(post=lambda fn,*args:fn(*args)))
         buffer = FrameBuffer()
         buffer.offer(np.zeros((100, 160, 3), np.uint8), 1.)
         with patch.object(reader, 'offer', side_effect=lambda key, eligible, work: work()), \
-                patch('rouge.ui.map_text_preview.glyph_boxes') as locate:
+                patch('rouge.vision.map_text_preview.glyph_boxes') as locate:
             reader.probe_pending(buffer, 0, 0)
             locate.assert_not_called()
 
@@ -117,7 +118,8 @@ class MapPreviewQueueTests(unittest.TestCase):
         qt = QApplication.instance() or QApplication([])
         for still_visible in (True, False):
             with self.subTest(still_visible=still_visible):
-                reader = CurrentMapPreview(None)
+                from types import SimpleNamespace
+                reader = CurrentMapPreview(SimpleNamespace(post=lambda fn,*args:fn(*args)))
                 release = Event()
                 calls = []
                 def first():

@@ -82,7 +82,7 @@ def main():
                 if expected is None:assert '未知' in text
                 checks.append({'scope':'empty_bed_offline_cost','items':sorted(ids),
                     'condition':context,'expected_cost':expected,'actual_deployment_asserted':False})
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert window.run.state['history']==[] and window.run.state['config']=={}
             after=source_hashes()
             changed=[n for n in sorted(set(before)|set(after)) if before.get(n)!=after.get(n)]

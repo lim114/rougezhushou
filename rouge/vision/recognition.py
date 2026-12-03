@@ -69,6 +69,16 @@ class ScreenReader:
         self._page_results = ExactImageCache(max_bytes=32*1024*1024, max_entries=3) if cache_enabled else None
         self._icon_cache = ExactImageCache(max_bytes=2*1024*1024,max_entries=8) if cache_enabled else None
 
+    def warmup(self):
+        if self._engine is None:
+            from rouge.vision.ocr_engine import create_engine
+            self._engine = create_engine(backend=self.backend)
+            if self.cache_enabled: self._engine = CachedOCR(self._engine)
+            if self.cache_enabled and self.page_ocr_enabled:
+                from rouge.vision.page_ocr import PageOCR
+                self._discovery_ocr=PageOCR(self._engine,reuse_text_rows=True,max_entries=256)
+            self._frame_ocr=DynamicOCR(self._engine,discovery_engine=self._discovery_ocr) if self.cache_enabled else self._engine
+
     def fork(self):
         """Copy a completed reader; only inference sessions share model weights.
 
@@ -171,14 +181,7 @@ class ScreenReader:
             timings[name] = timings.get(name,0.0)+(now-mark)*1000
             yield_to_current()
             mark = time.perf_counter()
-        if self._engine is None:
-            from rouge.vision.ocr_engine import create_engine
-            self._engine = create_engine(backend=self.backend)
-            if self.cache_enabled: self._engine = CachedOCR(self._engine)
-            if self.cache_enabled and self.page_ocr_enabled:
-                from rouge.vision.page_ocr import PageOCR
-                self._discovery_ocr=PageOCR(self._engine,reuse_text_rows=True,max_entries=256)
-            self._frame_ocr=DynamicOCR(self._engine,discovery_engine=self._discovery_ocr) if self.cache_enabled else self._engine
+        self.warmup()
         elapsed('initialization')
         source_image = image
         image,viewport=prepare_frame(image,client_rect)

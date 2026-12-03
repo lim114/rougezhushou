@@ -8,7 +8,7 @@ import numpy as np
 from PySide6.QtCore import QCoreApplication, QObject
 from PySide6.QtWidgets import QApplication
 
-from rouge.ui.busy_gold import BusyGold, GoldReference
+from rouge.vision.busy_gold import BusyGold, GoldReference
 from rouge.vision.frame_buffer import FrameBuffer
 
 
@@ -23,6 +23,10 @@ class BusyGoldTests(unittest.TestCase):
         self.w.capture = SimpleNamespace(buffer=self.buffer, stats=self.buffer.stats, check_health=Mock(),
                                          target={'hwnd': 1, 'pid': 2})
         self.w.run = SimpleNamespace(state={'id': 'one'})
+        self.w.run_id='one'
+        self.w.automatic=True
+        self.w.flags={'hud':True}
+        self.w.post=lambda fn,*args:fn(*args)
         self.w.closing = False
         self.w.busy = True
         self.w.auto = Mock()
@@ -55,7 +59,7 @@ class BusyGoldTests(unittest.TestCase):
             return {'value':int(frame[0,0,0])}
         self.offer(22);reference_frame=self.buffer.latest()
         self.offer(32);reading_frame=self.buffer.latest()
-        with patch('rouge.ui.busy_gold.read_gold_preview',side_effect=check) as read:
+        with patch('rouge.vision.busy_gold.read_gold_preview',side_effect=check) as read:
             self.probe.poll();self.assertTrue(started.wait(2))
             try:
                 updated=GoldReference(self.ref.marker,reference_frame,{},Mock())
@@ -97,7 +101,7 @@ class BusyGoldTests(unittest.TestCase):
             return {'value':32}
         self.offer(22);reference_frame=self.buffer.latest()
         self.offer(32)
-        with patch('rouge.ui.busy_gold.read_gold_preview',side_effect=check) as read:
+        with patch('rouge.vision.busy_gold.read_gold_preview',side_effect=check) as read:
             self.probe.poll();self.assertTrue(started.wait(2))
             self.probe.accept_reference(GoldReference(self.ref.marker,reference_frame,{'new_labels':True},Mock()))
             release.set();self.wait_idle()
@@ -111,7 +115,7 @@ class BusyGoldTests(unittest.TestCase):
         self.offer(32);frame=self.buffer.latest()
         self.probe.accept_result((self.ref,frame['captured_at'],frame['seq'],{'value':32}))
         self.probe.accept_reference(GoldReference(self.ref.marker,reference_frame,{},Mock()))
-        with patch('rouge.ui.busy_gold.read_gold_preview') as read:
+        with patch('rouge.vision.busy_gold.read_gold_preview') as read:
             self.probe.poll();self.wait_idle();read.assert_not_called()
 
     def wait_idle(self):
@@ -130,7 +134,7 @@ class BusyGoldTests(unittest.TestCase):
             started.set()
             release.wait(3)
             return {'value': value}
-        with patch('rouge.ui.busy_gold.read_gold_preview', side_effect=check):
+        with patch('rouge.vision.busy_gold.read_gold_preview', side_effect=check):
             self.offer(22)
             self.probe.poll()
             self.assertTrue(started.wait(2))
@@ -155,12 +159,12 @@ class BusyGoldTests(unittest.TestCase):
         self.w.busy = False
         self.buffer.take(force=True)
         self.offer(22)
-        with patch('rouge.ui.busy_gold.read_gold_preview', return_value={'value': 22}) as read:
-            self.w.compact_window.visible_current_resource_strips.return_value = []
+        with patch('rouge.vision.busy_gold.read_gold_preview', return_value={'value': 22}) as read:
+            self.w.flags["hud"] = []
             self.probe.poll()
             self.wait_idle()
             read.assert_not_called()
-            self.w.compact_window.visible_current_resource_strips.return_value = [object()]
+            self.w.flags["hud"] = [object()]
             self.probe.poll()
             self.wait_idle()
             self.assertIsNotNone(self.probe.shown)

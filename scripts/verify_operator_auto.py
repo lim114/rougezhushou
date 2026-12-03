@@ -19,8 +19,7 @@ app=QApplication([])
 before=win32gui.GetForegroundWindow()
 started=time.time()
 window=MainWindow()
-latest={}
-window.events.sample.connect(lambda result:latest.update(image=result[0]))
+window.show()
 try:
     window.auto.setChecked(True)
     deadline=time.monotonic()+35
@@ -42,8 +41,8 @@ try:
     operator=observed['operator']
     fields=operator['fields']
     if not operator.get('complete'):
-        import cv2
-        (root/'.cache/auto-operator-page.png').write_bytes(cv2.imencode('.png',latest['image'])[1].tobytes())
+        if window.vision.thumbnail is not None:
+            window.vision.thumbnail.save(str(root/'.cache/auto-operator-page.png'))
         (root/'.cache/auto-operator-page.json').write_text(json.dumps(observed,ensure_ascii=False,indent=2),encoding='utf-8')
         raise RuntimeError('本帧培养信息仍不完整：'+json.dumps(operator,ensure_ascii=False))
     assert window.level.value()==fields['level']
@@ -55,7 +54,7 @@ try:
     readonly=all(isinstance(field,QLabel) for field in (window.elite,window.trust,window.potential,window.module,window.rank,window.attack))
     receipt={'captured_at':observed['captured_at'],'fresh_capture':True,'complete_frames':len(complete_frames),
         'foreground_unchanged':before==win32gui.GetForegroundWindow(),
-        'game_in_background':window.capture.target['hwnd']!=before,
+        'game_in_background':window.vision.target['hwnd']!=before,
         'operator':operator['name'],'fields':fields,'skill_ranks':operator['skill_ranks'],
         'page':observed['page'],'missing_fields':operator['missing_fields'],'all_required_fields_read':True,
         'readonly_cultivation':readonly,'automatically_applied':True,'chat_requests':0,

@@ -23,7 +23,7 @@ def main():
             assert window.damage_result,window.damage_text.toPlainText()
         skills=tanks=0
         try:
-            assert not window.auto.isChecked() and window.capture.target is None and not hasattr(window,'received_sp_scenario')
+            assert not window.auto.isChecked() and window.vision.target is None and not hasattr(window,'received_sp_scenario')
             window.auto_relics.setChecked(False)
             for op,profile in module.catalog()['operators'].items():
                 for skill in range(1,len(profile['skills'])+1):

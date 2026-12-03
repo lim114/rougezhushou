@@ -29,7 +29,7 @@ def main():
             window.relic_list.blockSignals(False);window.calculate()
             assert window.damage_result,window.damage_text.toPlainText()
         try:
-            assert not window.auto.isChecked() and window.capture.target is None
+            assert not window.auto.isChecked() and window.vision.target is None
             assert not hasattr(window,'received_sp_scenario')
             window.auto_relics.setChecked(False)
             refs=[]

@@ -10,7 +10,7 @@ from rouge.ui.player_game_map import registered_rows,frequency_text,battle_targe
 from rouge.data_ref.public_node_statistics import FrequencyIndex,load
 from rouge.data_ref.map_prediction import map_data
 from tests.test_player_feature_424 import fixture
-from tests.test_sampling_flow import SamplingFlowTests
+from tests import test_sampling_flow as flow
 
 def map_fixture():
     reference,current,snapshot=fixture();template=map_data()['templates'][0];nodes=[]
@@ -53,7 +53,8 @@ class FrequencyBindingTests(unittest.TestCase):
 
     def test_accepted_gates_change_only_by_explicit_pointer_exclusions(self):
         old=subprocess.check_output(['git','show','a6a9ddbbc:rouge/player_game_map.py']).decode('utf8')
-        new=Path('rouge/ui/player_game_map.py').read_text('utf8')
+        old=old.replace('from .run_config import','from rouge.data_ref.run_settings import').replace('area.width()','area[0]').replace('area.height()','area[1]')
+        new=Path('rouge/vision/overlay_continuity.py').read_text('utf8')
         fn=lambda text:next(n for n in ast.parse(text).body if isinstance(n,ast.FunctionDef)and n.name=='payload')
         original=fn(old);updated=fn(new)
         start=next(i for i,n in enumerate(updated.body)if isinstance(n,ast.Assign)and isinstance(n.targets[0],ast.Name)and n.targets[0].id=='pointer_boxes')
@@ -63,14 +64,18 @@ class FrequencyBindingTests(unittest.TestCase):
         self.assertEqual(ast.dump(original),ast.dump(updated))
 
 class ControllerTests(unittest.TestCase):
-    setUpClass=classmethod(SamplingFlowTests.setUpClass.__func__)
+    setUpClass=classmethod(flow.SamplingFlowTests.setUpClass.__func__)
     def setUp(self):
-        SamplingFlowTests.setUp(self);self.window.show_compact();self.c=self.window.compact_window;self.overlay=self.c.game_overlay
+        flow.SamplingFlowTests.setUp(self);self.window.show_compact();self.c=self.window.compact_window;self.overlay=self.c.game_overlay
         self.overlay.timer.stop();self.c.game_binding.timer.stop()
         self.reference,self.current,self.snapshot=map_fixture();self.reference['run_id']=self.window.run.state['id'];self.window.map_overlay_reference=self.reference
         self.c.game_binding.api=SimpleNamespace(read=lambda _:self.snapshot)
-        p=patch.object(self.window.capture.buffer,'latest',return_value=self.current);p.start();self.addCleanup(p.stop)
+        from PySide6.QtCore import QRect
+        self.snapshot['logical_client']=QRect(-1200,67,*self.snapshot['logical_client'])
+        self.window.worker.reference=self.reference
+        p=patch.object(self.window.worker.capture.buffer,'latest',return_value=self.current);p.start();self.addCleanup(p.stop)
         self.clock=patch('rouge.ui.player_game_map.time.time',return_value=100);self.clock.start();self.addCleanup(self.clock.stop)
+        self.window.worker.update_pixels()
         self.overlay.set_enabled(True)
 
     def test_default_entry_visible_without_script_selecting_type_and_toggle(self):

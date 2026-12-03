@@ -49,7 +49,7 @@ class SamplingDeadlineTests(unittest.TestCase):
         self.offer(20)
         self.window.auto.setChecked(True)
         self.window.timer.stop()
-        self.window.capture.discard_pending()
+        self.window.worker.capture.discard_pending()
         self.offer(40)
         self.wait_for(lambda: self.seen == [40], .4)
         self.wait_for(lambda: not self.window.busy)

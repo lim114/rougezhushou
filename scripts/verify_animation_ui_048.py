@@ -59,7 +59,7 @@ def main():
             app.processEvents();bait_image=base/'bait-unknown.png';assert window.grab().save(str(bait_image))
             window.select_operator('mechanist')
             assert '本能的召唤 · 诱饵持续效果待核验' not in window.damage_text.toPlainText()
-            assert not window.auto.isChecked() and not window.capture.target and not window.desktop.process
+            assert not window.auto.isChecked() and not window.vision.target and not window.desktop.process
             assert not (p/'settings.json').exists() and not (p/'chat').exists()
         finally:window.close();app.processEvents()
     names=['rouge/app.py','rouge/animation_reference.py','rouge/timing.py','rouge/operator_engine.py',

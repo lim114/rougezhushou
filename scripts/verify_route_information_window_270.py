@@ -46,7 +46,7 @@ def main():
         def check():
             try:
                 assert window.isVisible()
-                assert not window.auto.isChecked() and window.capture.target is None
+                assert not window.auto.isChecked() and window.vision.target is None
                 assert window.desktop.process is None
                 tabs = window.centralWidget()
                 labels = {tabs.tabText(i) for i in range(tabs.count())}
@@ -103,7 +103,7 @@ def main():
                 # Leave the changed map interface visible for visual inspection.
                 window.map_view.select_node('a'); tabs.setCurrentWidget(window.exploration_map_tab)
                 gui.processEvents()
-                assert not window.auto.isChecked() and window.capture.target is None
+                assert not window.auto.isChecked() and window.vision.target is None
                 assert window.desktop.process is None
                 after = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in files}
                 assert after == loaded, 'source changed during window validation'

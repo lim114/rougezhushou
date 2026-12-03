@@ -131,7 +131,7 @@ def main():
                     nodes.battle_button.click()
                     require(tabs.currentWidget() is battle and battle.current_stage == 'ro6_n_5_3', 'node_link_opens_exact_battle')
                     require(not window.auto.isChecked() and not window.timer.isActive(), 'game_sampling_disabled')
-                    require(window.capture.target is None and window.desktop.process is None, 'no_game_target_or_chat_process')
+                    require(window.vision.target is None and window.desktop.process is None, 'no_game_target_or_chat_process')
                     require(fingerprint() == before, 'frozen_source_unchanged')
                     report['passed'] = True
                     window.close()

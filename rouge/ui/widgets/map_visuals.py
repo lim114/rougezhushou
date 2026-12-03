@@ -1,7 +1,7 @@
 
-from rouge.vision.map_art import ART
+from rouge.data_ref.map_art import ART
 from PySide6.QtGui import QImage
-from rouge.vision.map_art import art_manifest
+from rouge.data_ref.map_art import art_manifest
 from rouge.data_ref.run_settings import config_data
 from functools import lru_cache
 

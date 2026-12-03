@@ -114,7 +114,7 @@ def main():
             screenshots.append(path)
 
         try:
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             parents = {rid: data for rid, data in mechanics()['relics'].items() if data.get('recipient_binding')}
             assert len(parents) == 7, len(parents)
             for rid, data in parents.items():
@@ -226,7 +226,7 @@ def main():
             cases.append({'parent': rid, 'operator': 'mechanist', 'state': 'inventory_unread_warning', 'passed': True})
             screenshot('inventory-unread.png')
 
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert not (isolated / 'chat').exists() and not (isolated / 'settings.json').exists()
             assert source_hashes == {name: sha(ROOT / name) for name in source_names}, 'Source changed during UI validation.'
             receipt = {'version': '0.50.0', 'window_title': window.windowTitle(), 'passed': True,

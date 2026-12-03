@@ -75,7 +75,7 @@ def main():
                 after = (panel.editor.toPlainText(), panel.result_view.toHtml(), panel.current_query(),
                          panel.result_snapshot(), panel.result_view.verticalScrollBar().value())
                 assert before == after
-                assert not window.auto.isChecked() and window.capture.target is None
+                assert not window.auto.isChecked() and window.vision.target is None
                 assert window.desktop.process is None
                 source_after = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sorted(files)}
                 assert loaded == source_after, 'source changed during window validation'

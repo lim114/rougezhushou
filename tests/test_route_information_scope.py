@@ -89,7 +89,7 @@ class RouteInformationScopeTests(unittest.TestCase):
         self.addCleanup(self.window.close)
         self.window.resize(1200, 850); self.window.show(); self.qt.processEvents()
         self.assertFalse(self.window.auto.isChecked())
-        self.assertIsNone(self.window.capture.target)
+        self.assertIsNone(self.window.vision.target)
         self.assertIsNone(self.window.desktop.process)
 
     def install_graph(self):

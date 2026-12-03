@@ -179,7 +179,7 @@ class HydraApp060Tests(unittest.TestCase):
                 self.assertNotIn('relic_history_context',window.damage_result['scenario'])
                 self.assertNotIn('relic_history_context',window.damage_result['result'])
                 self.assertNotIn('襁褓九头蛇',window.damage_text.toPlainText())
-                self.assertFalse(window.auto.isChecked());self.assertIsNone(window.capture.target)
+                self.assertFalse(window.auto.isChecked());self.assertIsNone(window.vision.target)
                 self.assertIsNone(window.desktop.process)
                 self.assertFalse((folder/'chat').exists())
                 self.assertFalse((folder/'settings.json').exists())

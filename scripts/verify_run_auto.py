@@ -30,7 +30,7 @@ try:
     if len(frames)<2:
         (root/'.cache/run-auto-last.json').write_text(json.dumps(window.observation,ensure_ascii=False,indent=2),encoding='utf-8')
         raise RuntimeError(json.dumps({'capture_status':status,'page':(window.observation or {}).get('page'),
-            'run':(window.observation or {}).get('run'),'target':window.capture.target},ensure_ascii=True))
+            'run':(window.observation or {}).get('run'),'target':window.vision.target},ensure_ascii=True))
     selected=window.observation['run']['selected_operator'] or 'mechanist'
     window.operator.setCurrentIndex(window.operator.findData(selected))
     scenario=window.damage_result['scenario']
@@ -48,7 +48,7 @@ try:
     session=window.run.state['id']
     observed_members=[m['name'] for m in window.observation['run']['operators']]
     receipt={'verified_at':time.time(),'fresh_frames':len(frames),'foreground_unchanged':foreground_unchanged,
-        'game_in_background':window.capture.target['hwnd']!=foreground,
+        'game_in_background':window.vision.target['hwnd']!=foreground,
         'run_id':session,'members_this_frame':observed_members,
         'emergency_hires':[m['name'] for m in window.observation['run']['operators'] if m.get('recruitment_kind')=='emergency_hire'],
         'advanced_members':[m['name'] for m in window.observation['run']['operators'] if m.get('advanced')],

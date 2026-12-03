@@ -25,7 +25,13 @@ class HoverDefenseTests(unittest.TestCase):
         self.owner = SimpleNamespace(closing=False, run=SimpleNamespace(
             recognition_context=lambda: {'run_id': 'isolated', 'config': {}}))
         self.provider = Mock(side_effect=RuntimeError('isolated failure'))
-        self.hover = GameHover(self.companion, self.owner, frame_provider=self.provider)
+        from rouge.vision.worker import VisionWorker
+        from rouge.core.vision_protocol import InspectHover
+        worker=VisionWorker(lambda event:self.hover.received.emit(event.payload))
+        worker.read_frame=self.provider
+        worker.post=lambda fn,*args:fn(*args)
+        self.owner.vision=SimpleNamespace(inspect=lambda req:worker.inspect(InspectHover(req['serial'],0,*req['cursor'],req)))
+        self.hover = GameHover(self.companion, self.owner)
         self.hover.timer.stop()
         self.hover.gate.delay = 0
         self.addCleanup(self.companion.deleteLater)

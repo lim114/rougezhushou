@@ -78,7 +78,7 @@ def verify():
             assert isinstance(window.sample_button, QPushButton)
             assert window.period.value() == .1
             assert not window.auto.isChecked() and not window.timer.isActive()
-            assert window.capture.target is None
+            assert window.vision.target is None
             assert window.desktop.data_dir == isolated / 'desktop'
             assert window.desktop.process is None
             window.centralWidget().setCurrentIndex(3)
@@ -88,9 +88,23 @@ def verify():
             # The saved fixture's original capture time is not known. This is
             # the timestamp assigned to this offline replay, before recognition.
             captured_at = time.time()
-            observation = window.reader.read(image, client_rect=client_rect)
+            from rouge.vision.recognition import ScreenReader
+            from rouge.vision.worker import VisionWorker
+            from rouge.vision.capture import GameCapture
+            from rouge.core.vision_protocol import SetPreviewStream
+            observation = ScreenReader().read(image, client_rect=client_rect)
+            worker=VisionWorker(window.vision.accept)
+            worker.capture=GameCapture()
+            window.vision.send=worker.handle
+            window.vision.preview=True
+            worker.handle(SetPreviewStream(True))
+            worker.capture.buffer.offer(image,captured_at,client_rect)
+            worker.update_pixels()
+            worker.handle(SetPreviewStream(False))
+            epoch,generation,seq=window.vision.thumbnail_key
             observation['captured_at'] = captured_at
-            window.sample_received((image, observation))
+            observation['_sampling']=dict(epoch=epoch,generation=generation,seq=seq)
+            window.sample_received((None, observation))
             app.processEvents()
 
             summary = window.run_summary.text()
@@ -102,7 +116,7 @@ def verify():
             assert graph['current_node'] == '1,2', graph.get('current_node')
             assert not window.map_view.historical
             assert window.map_view.image is not None
-            assert (window.map_view.image.width(), window.map_view.image.height()) == (width, height)
+            assert (window.map_view.image.width(), window.map_view.image.height()) == (round(width*min(1,640/max(width,height))),round(height*min(1,640/max(width,height))))
 
             nodes = {node['id']: node for node in graph['nodes']}
             expected = {'1,2': (1026, 584), '1,3': (1284, 584), '2,3': (1284, 844)}
@@ -132,7 +146,7 @@ def verify():
             cache_caption = window.sampling_status.text()
             assert '待识别0帧' in cache_caption and '缓存0.0 MiB' in cache_caption, cache_caption
             # Presentation of pending work uses the real bounded frame buffer.
-            window.capture.buffer.offer(image, captured_at + .1, client_rect)
+            window.vision.stats=worker.capture.stats()
             window.update_sampling_status()
             pending_caption = window.sampling_status.text()
             assert '待识别1帧' in pending_caption and '缓存' in pending_caption, pending_caption

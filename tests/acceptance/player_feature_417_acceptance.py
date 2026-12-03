@@ -7,15 +7,22 @@ def check(window,gui,require):
  window.show_compact();c=window.compact_window;c.game_binding.timer.stop();c.game_hover.close()
  fixture=QWidget();fixture.setWindowTitle('自有悬停流程验证，不是游戏');fixture.resize(800,500);fixture.show();gui.processEvents();target={'hwnd':int(fixture.winId()),'pid':os.getpid()}
  api=BindingApi();s=api.read(target);require(s is not None,'owned_hover_client_geometry_available')
- x,y,w,h=s['physical_client'];s.update(cursor=(x+245,y+170),cursor_on_game=True);old_target=window.capture.target;window.capture.target=target
+ x,y,w,h=s['physical_client'];s.update(cursor=(x+245,y+170),cursor_on_game=True);old_target=window.vision.target;window.vision.target=target
  original_api=c.game_binding.api;c.game_binding.api=type('OwnedHoverApi',(),{'read':lambda _,target:s})()
  c.game_binding.snapshot=s;calls=[]
  def frame(request):
   calls.append(time.monotonic());return {'image':np.full((h,w,3),24,np.uint8),'client_rect':[0,0,w,h],'captured_at':time.time(),'target':target}
  from rouge.vision.player_shop_hover import ShopNameReader
  from tests.test_player_feature_417 import shop_fixture
- probe=GameHover(c,window,frame_provider=frame)
- probe.text_reader=ShopNameReader(lambda *args,**kw:([['第一法则',.99]]if kw.get('use_det')is False else shop_fixture(),None))
+ from rouge.vision.worker import VisionWorker
+ from rouge.core.vision_protocol import InspectHover
+ probe=GameHover(c,window)
+ worker=VisionWorker(lambda event:probe.received.emit(event.payload))
+ worker.post=lambda fn,*args:fn(*args)
+ worker.read_frame=frame
+ old_inspect=window.vision.inspect
+ window.vision.inspect=lambda req:worker.inspect(InspectHover(req['serial'],0,*req['cursor'],req))
+ worker.text_reader=ShopNameReader(lambda *args,**kw:([['第一法则',.99]]if kw.get('use_det')is False else shop_fixture(),None))
  from unittest.mock import patch
  stock_guard=patch('rouge.storage.shop_memory.remember',return_value=True);stock_guard.start()
  try:
@@ -33,4 +40,4 @@ def check(window,gui,require):
   require(probe.last_request is None,'old_request_invalidated_after_leave')
   c.binding_status.setText('隔离验收：5秒后触发、二次新鲜画面核对与离开清理通过；文字识别由隔离数据注入，不冒充游戏识别。')
   c.game_hover_enabled.setChecked(False);c.present(c.settings_popup);gui.processEvents();window.player_validation_target=c.settings_popup
- finally:stock_guard.stop();probe.close();fixture.close();window.capture.target=old_target;c.game_binding.api=original_api;c.game_binding.snapshot=None;c.game_binding.previous=None;c.game_binding.ever_bound=False;c.game_binding.suspended=[]
+ finally:window.vision.inspect=old_inspect;stock_guard.stop();probe.close();fixture.close();window.vision.target=old_target;c.game_binding.api=original_api;c.game_binding.snapshot=None;c.game_binding.previous=None;c.game_binding.ever_bound=False;c.game_binding.suspended=[]

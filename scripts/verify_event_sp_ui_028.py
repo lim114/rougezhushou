@@ -42,7 +42,7 @@ def main():
             window.relic_list.blockSignals(False)
             window.calculate()
         try:
-            assert not window.auto.isChecked() and window.capture.target is None
+            assert not window.auto.isChecked() and window.vision.target is None
             window.auto_relics.setChecked(False)
             choose('mechanist', 3)
             relics(HORN)

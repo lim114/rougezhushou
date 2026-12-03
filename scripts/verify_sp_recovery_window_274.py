@@ -83,7 +83,7 @@ def main():
                          panel.result_snapshot(), panel.result_view.verticalScrollBar().value())
                 assert before == after
                 assert window.isVisible() and window.centralWidget().currentWidget() is panel
-                assert not window.auto.isChecked() and window.capture.target is None and window.desktop.process is None
+                assert not window.auto.isChecked() and window.vision.target is None and window.desktop.process is None
                 after_sources = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sorted(files)}
                 assert after_sources == loaded, 'source changed during window validation'
                 report = {'passed': True, 'qpa': gui.platformName(), 'visible': window.isVisible(),

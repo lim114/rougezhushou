@@ -75,7 +75,7 @@ def main():
                 if expected is None:assert '未知' in text
                 checks.append({'scope':'empty_bed_offline_cost','items':sorted(ids),
                     'condition':context,'expected_cost':expected,'actual_deployment_asserted':False})
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert window.run.state['history']==[] and window.run.state['config']=={}
             receipt={'version':'0.57.0','passed':True,'checks':checks,'game_actions':0,'chat_requests':0,
                 'private_data_isolated':True,'elapsed_seconds':time.perf_counter()-started,

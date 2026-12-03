@@ -91,7 +91,7 @@ def main():
             assert window.damage_result['scenario']['char_buff_ids']==[]
             assert binding(COOKIE)=='unknown'
             checks.append('account_preview_does_not_inherit_run_recipient_evidence')
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert sources()==before
             receipt={'version':'0.63.0','passed':True,'checks':checks,'source_sha256':before,
                      'source_stable':True,'private_data_isolated':True,'synthetic_evidence_sequence':True,

@@ -180,7 +180,7 @@ def main(popup_freeze):
             assert final_reload.state['operators'][MYRTLE]==window.run.state['operators'][MYRTLE]
             checks.append({'scope':'unknown_page_retains_recovered_current_run_and_manual_browsing',
                 'operator':MYRTLE,'count':2,'display_operator':'mechanist','new_ocr_calls':0})
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert read(RECOVERY)['source_sha256']==current_public_sources()
             after=source_hashes(fixtures)
             changed=[n for n in sorted(set(before)|set(after)) if before.get(n)!=after.get(n)]

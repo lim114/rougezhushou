@@ -64,7 +64,7 @@ class GameWindowBinding(QObject):
         self.timer=QTimer(self);self.timer.setInterval(250);self.timer.timeout.connect(self.tick);self.timer.start()
         QApplication.instance().installEventFilter(self)
     def target(self):
-        selected=getattr(self.owner.capture,'target',None)
+        selected=getattr(self.owner.vision,'target',None)
         if selected is not None:return selected
         if time.monotonic()>=self._next_discovery:
             from rouge.platform.win32_windows import list_game_windows

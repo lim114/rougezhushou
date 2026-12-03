@@ -107,7 +107,7 @@ def main():
             window.run.reset();window.sync_run_relics();result()
             assert not window.run.state['resources'] and not context()
             checks.append('temporary_manual_new_run_has_no_previous_counter')
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert sources()==before
             receipt={'version':'0.64.0','passed':True,'checks':checks,'source_sha256':before,
                      'source_stable':True,'private_data_isolated':True,'synthetic_evidence_sequence':True,

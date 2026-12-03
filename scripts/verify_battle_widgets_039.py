@@ -87,7 +87,7 @@ def verify_battle(window,app):
     panel.set_stage('unrecognized-variant');assert panel.current_stage is None
     assert not panel.rows and panel.original.pixmap.isNull()
     window.target_stage.setCurrentIndex(0)
-    assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+    assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
     return {'battle_stages_checked':stages,'battle_enemy_panels_checked':enemy_panels,
         'battle_main_spawn_rows':main_rows,'battle_branch_rows':branches,
         'battle_resize_clicks':clicks,'battle_sizes':sizes,

@@ -72,7 +72,7 @@ def main():
         image=np.full((24,36,3),65,np.uint8)
         for seq,floor in((3,1),(1,2),(2,None)):
             packet=deepcopy(rows[seq-1]);timeline=timeline.prepare(packet,seq,floor);packet['_timeline_result']=timeline
-            packet['_sampling']={'epoch':w.sample_epoch,'generation':w.capture.stats()['generation'],'seq':seq}
+            packet['_sampling']={'epoch':w.sample_epoch,'generation':w.vision.stats['generation'],'seq':seq}
             w.sample_received((image,packet));gui.processEvents()
             require(w.observation['captured_at']==at and w.observation['_sampling']['seq']==3,'display_remains_on_newest_frame_'+str(seq))
             require(w.run.state['resources']['gold']['value']==9,'older_frame_does_not_roll_back_resource_'+str(seq))

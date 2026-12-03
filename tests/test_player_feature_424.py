@@ -2,13 +2,13 @@ import unittest,time
 from copy import deepcopy
 import numpy as np
 from PySide6.QtCore import QRect
-from rouge.ui.player_game_map import payload
+from rouge.vision.overlay_continuity import payload
 from rouge.data_ref.run_settings import config_data
 
 def fixture():
  target={'hwnd':4,'pid':5};image=np.full((600,1000,3),60,np.uint8);nodes=[{'id':str(i),'center':[.25+i*.25,.5],'visible':True,'observed_type':'未知的诡秘','prediction':{'candidates':['诡意行商']},'distance':2}for i in range(3)]
  graph={'status':'matched','zone_id':'zone_1','template_id':'fixture','nodes':nodes};observation={'page':'exploration','map':graph,'texts':[{'text':config_data()['zones']['zone_1']['name'],'confidence':.99,'box':[[.35,.1],[.65,.1],[.65,.15],[.35,.15]]}]}
- source={'run_id':'one','image':image,'target':target,'captured_at':95,'client_rect':[20,40,980,580],'observation':observation};current={'image':image.copy(),'target':target,'captured_at':100,'client_rect':[20,40,980,580]};snapshot={'active':True,'foreground_on_game':True,'key':(4,5),'physical_client':(-1800,100,960,540),'logical_client':QRect(-1200,67,640,360)};return source,current,snapshot
+ source={'run_id':'one','image':image,'target':target,'captured_at':95,'client_rect':[20,40,980,580],'observation':observation};current={'image':image.copy(),'target':target,'captured_at':100,'client_rect':[20,40,980,580]};snapshot={'active':True,'foreground_on_game':True,'key':(4,5),'physical_client':(-1800,100,960,540),'logical_client':(640,360)};return source,current,snapshot
 class OverlayTests(unittest.TestCase):
  def test_source_frame_to_client_and_logical_dpi(self):
   a,b,s=fixture();r=payload(a,b,s,'one',100);self.assertIsNotNone(r);self.assertAlmostEqual(r['points'][0][1],(250-20)*640/960);self.assertAlmostEqual(r['points'][0][2],(300-40)*360/540)

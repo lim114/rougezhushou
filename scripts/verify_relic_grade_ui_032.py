@@ -21,7 +21,7 @@ def main():
         backend=module.DesktopBackend;module.DesktopBackend=lambda _path,callback:backend(p/'chat',callback)
         app=QApplication([]);window=OfflineWindow()
         try:
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             at=window.run.state['started_at']+1
             window.operator.setCurrentIndex(window.operator.findData('mechanist'))
             window.skill.setCurrentIndex(window.skill.findData(1))

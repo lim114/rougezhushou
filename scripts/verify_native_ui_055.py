@@ -53,7 +53,7 @@ def main():
             r,text=select('mechanist',1,set())
             assert '部署限时攻速' not in text and '藏品补弹参考' not in text
             checks.append({'scope':'absent_sections'})
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert window.run.state['history']==[] and window.run.state['config']=={}
             receipt={'version':'0.55.0','passed':True,'checks':checks,'game_actions':0,'chat_requests':0,
                 'private_data_isolated':True,'elapsed_seconds':time.perf_counter()-started,

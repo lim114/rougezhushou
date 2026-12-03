@@ -83,7 +83,7 @@ def main():
                     owner == 'kaltsit' and window.skill.currentData() in supported), key
 
         try:
-            assert not window.auto.isChecked() and window.capture.target is None
+            assert not window.auto.isChecked() and window.vision.target is None
             assert not window.desktop.process
             window.auto_relics.setChecked(False)
             window.frame_timing.setChecked(True)
@@ -152,7 +152,7 @@ def main():
             assert counts == {'full_skill_cases': 10, 'cap_clamp_cases': 2, 'window_cases': 20,
                               'unknown_combo_cases': 5, 'unrelated_panel_cases': 9}, counts
             assert window.run.state['config'] == {} and window.run.state['history'] == []
-            assert not window.auto.isChecked() and window.capture.target is None
+            assert not window.auto.isChecked() and window.vision.target is None
             assert not window.desktop.process and not (isolated / 'chat').exists()
             after = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sources}
             assert hashes == after, 'Sources changed during isolated verification.'

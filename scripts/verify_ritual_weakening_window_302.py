@@ -183,7 +183,7 @@ def main():
                 def isolated():
                     require(not window.auto.isChecked() and not window.timer.isActive(),
                             'automatic_sampling_and_timer_disabled')
-                    require(window.capture.target is None and window.desktop.process is None,
+                    require(window.vision.target is None and window.desktop.process is None,
                             'capture_and_desktop_backend_inactive')
                     require(all(v == 0 for v in attempts.values()), 'all_eight_external_original_entry_attempts_zero')
 

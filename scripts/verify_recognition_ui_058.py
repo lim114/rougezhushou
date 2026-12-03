@@ -71,7 +71,7 @@ def main():
             assert window.operator_observations['mechanist']['fields']['level']==90
             checks.append({'scope':'unsupported_current_page_no_fabricated_fields'})
             assert window.run.state['history']==[] and window.run.state['config']=={}
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             after=source_hashes()
             changed=[n for n in sorted(set(before)|set(after)) if before.get(n)!=after.get(n)]
             assert not changed,changed

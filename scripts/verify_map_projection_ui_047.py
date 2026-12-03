@@ -95,7 +95,7 @@ def verify_projection(window,app,folder):
     assert original.pixmap.isNull() and original.projection is None and original.selected is None
     assert not original.rows and not original.marker_cells()
     assert window.run.state==before
-    assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+    assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
     return {'calibrated_stage_clicks':clicks,'projected_row_selection_checks':selection_checks,
         'original_and_grid_selection_synced':True,'occurrence_synced_on_original':True,
         'non_spawn_selection_clears_both_maps':True,'letterbox_sizes_checked':4,

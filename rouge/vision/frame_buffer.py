@@ -329,7 +329,7 @@ class FrameBuffer:
                 result['scene'] = dict(key=frame['key'], novelty=self._novelty(frame).copy())
             return result
 
-    def latest(self, *, after_seq=None, settling_only=False, pending_only=False):
+    def latest(self, *, after_seq=None, settling_only=False, pending_only=False, copy_pixels=True):
         """Peek without consuming. An idle preview yields to a ready full read."""
         with self._lock:
             if settling_only and not self._settling():
@@ -339,7 +339,7 @@ class FrameBuffer:
             frame = self._pending[-1] if pending_only else self._latest
             if frame is None or (after_seq is not None and frame['seq'] <= after_seq):
                 return None
-            return self._export(frame, copy_pixels=True)
+            return self._export(frame, copy_pixels=copy_pixels)
 
     def clear(self):
         """Invalidate a capture/run generation without reusing sequence IDs."""

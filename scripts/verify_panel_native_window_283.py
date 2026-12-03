@@ -127,7 +127,7 @@ def main():
             def assert_isolated():
                 assert w.isVisible() and not w.auto.isChecked()
                 assert not w.timer.isActive()
-                assert w.capture.target is None and w.desktop.process is None
+                assert w.vision.target is None and w.desktop.process is None
 
             def validate_main_query(data, payload):
                 assert data is not None, panel.status.text()

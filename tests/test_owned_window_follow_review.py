@@ -18,7 +18,7 @@ class OwnedWindowFollowTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.qt=QApplication.instance()or QApplication([])
  def make(self):
-  owner=QWidget();owner.closing=False;owner.capture=SimpleNamespace(target={'hwnd':1,'pid':1});owner.player_notes=None;owner.public_archive=None;owner.public_statistics=None
+  owner=QWidget();owner.closing=False;owner.vision=SimpleNamespace(target={'hwnd':1,'pid':1});owner.player_notes=None;owner.public_archive=None;owner.public_statistics=None
   c=QDialog(owner);c.owner=owner;c.active_popup=None;c.hidden_windows=None;c.map_popup=None;c.game_hover=SimpleNamespace(invalidate=lambda:None);c._dock_positioned=False;c._move_dock=c.move;c.resize(120,40);c.show()
   api=SimpleNamespace(read=lambda target:None);b=GameWindowBinding(c,owner,api=api);b.timer.stop();c.game_binding=b
   def clean():

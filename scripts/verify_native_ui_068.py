@@ -148,7 +148,7 @@ def main():
                             'relics':sorted(ids),'expected_hp':expected,'input':'synthetic_observed_training'})
             r,text=select('mechanist',1,set())
             assert '触手持有上限' not in text and '再计入模组天赋' not in text
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert window.run.state['history']==[] and window.run.state['config']=={}
             after=source_hashes()
             changed=[n for n in sorted(set(before)|set(after)) if before.get(n)!=after.get(n)]

@@ -35,7 +35,34 @@ class SamplingFlowTests(unittest.TestCase):
                   patch('rouge.vision.capture.win32gui.IsIconic',return_value=False)):
             p.start();self.addCleanup(p.stop)
         self.window=MainWindow()
-        self.window.capture.target={'hwnd':1,'pid':1}
+        from PySide6.QtCore import QTimer
+        from rouge.vision.worker import VisionWorker
+        from rouge.core import vision_protocol as v
+        import queue
+        w=self.window
+        client=w.vision
+        self.messages=[]
+        def receive(message):
+            event=v.events.decode(v.encode(message)[4:])
+            self.messages.append(event)
+            client.accept(event)
+        w.worker=VisionWorker(receive)
+        with patch('rouge.vision.recognition.ScreenReader.warmup'):
+            client.start=lambda:None
+            client.send=lambda c:w.worker.handle(v.commands.decode(v.encode(c)[4:]))
+            w.worker.configure(v.ConfigureWorker('auto',False,False,'onnx'))
+        client.target=w.worker.capture.target={'hwnd':1,'pid':1}
+        w.worker.capture.set_collecting(True)
+        client.stats=w.worker.capture.stats()
+        def drain():
+            while True:
+                try:fn,args=w.worker.mail.get_nowait()
+                except queue.Empty:return
+                fn(*args)
+        self.pump=QTimer(w)
+        self.pump.timeout.connect(drain)
+        self.pump.start(2)
+        self.addCleanup(self.pump.stop)
         self.addCleanup(self.window.close)
         self.seen=[];self.entered=threading.Event();self.release=threading.Event()
         self.addCleanup(self.release.set)
@@ -45,14 +72,14 @@ class SamplingFlowTests(unittest.TestCase):
                 self.entered.set();self.release.wait(5)
             return {'page':'operator','nodes':[],
                     'operator':{'id':'kaltsit','fields':{'level':level},'scope':'account'}}
-        self.window.reader=StubReader(read)
-        self.window.secondary_reader=StubReader(read)
+        self.window.worker.reader=StubReader(read)
+        self.window.worker.secondary_reader=StubReader(read)
 
     def offer(self,level,at=None):
         image=np.full((120,180,3),level*2,dtype=np.uint8)
         image[::3,:,1]=200-level
         image[0,0,0]=level
-        return self.window.capture.buffer.offer(image,time.time()if at is None else at)
+        return self.window.worker.capture.buffer.offer(image,time.time()if at is None else at)
 
     def wait_for(self,predicate,timeout=5):
         end=time.monotonic()+timeout
@@ -66,8 +93,8 @@ class SamplingFlowTests(unittest.TestCase):
         window = self.window
         window.show_compact()
         window.compact_window.open_inventory()
-        window.capture.buffer.prioritize_scene_changes = True
-        window.capture.buffer.settle_seconds = 0
+        window.worker.capture.buffer.prioritize_scene_changes = True
+        window.worker.capture.buffer.settle_seconds = 0
 
         def read(image, **options):
             level = int(image[0, 0, 0])
@@ -77,7 +104,7 @@ class SamplingFlowTests(unittest.TestCase):
             return {'page': 'operator', 'nodes': [],
                     'operator': {'id': 'kaltsit', 'fields': {'level': level}, 'scope': 'account'}}
 
-        window.reader.read = window.secondary_reader.read = read
+        window.worker.reader.read = window.worker.secondary_reader.read = read
         try:
             self.offer(20)
             window.auto.setChecked(True)
@@ -86,13 +113,13 @@ class SamplingFlowTests(unittest.TestCase):
             window.sample_now(automatic=True)
             self.wait_for(lambda: 50 in self.seen)
             self.offer(80)
-            window.capture.buffer.prioritize_scene_changes = False
+            window.worker.capture.buffer.prioritize_scene_changes = False
             window.sample_now(automatic=True)
-            self.assertEqual(window.capture.stats()['pending'], 1)
-            window.capture.buffer.prioritize_scene_changes = True
+            self.assertEqual(window.worker.capture.stats()['pending'], 1)
+            window.worker.capture.buffer.prioritize_scene_changes = True
             with patch.object(module, 'whole_page_visible', return_value=False):
                 window.sample_now(automatic=True)
-            self.assertEqual(window.capture.stats()['pending'], 1)
+            self.assertEqual(window.worker.capture.stats()['pending'], 1)
             window.sample_now(automatic=True)
             self.wait_for(lambda: window.last_sample_seq == 3, timeout=2)
             self.assertEqual(len(window.sample_jobs), 2)
@@ -102,14 +129,14 @@ class SamplingFlowTests(unittest.TestCase):
         self.assertEqual(self.seen, [20, 50, 80])
         self.assertEqual(window.operator_observations['kaltsit']['fields']['level'], 80)
         self.assertEqual(window.observation_timeline.committed_seq, 3)
-        self.assertIsNone(window.reserve_reader)
+        self.assertIsNone(window.worker.reserve_reader)
 
     def test_last_reserved_reader_supplies_both_idle_readers(self):
         window = self.window
         window.show_compact()
         window.compact_window.open_map()
-        window.capture.buffer.prioritize_scene_changes = True
-        window.capture.buffer.settle_seconds = 0
+        window.worker.capture.buffer.prioritize_scene_changes = True
+        window.worker.capture.buffer.settle_seconds = 0
         current = threading.Event()
 
         def read(image, **options):
@@ -118,14 +145,14 @@ class SamplingFlowTests(unittest.TestCase):
             (current if level == 80 else self.release).wait(8)
             return {'page': 'unknown', 'nodes': []}
 
-        window.reader.read = window.secondary_reader.read = read
+        window.worker.reader.read = window.worker.secondary_reader.read = read
         try:
             for level in (20, 50, 80):
                 self.offer(level)
                 window.auto.setChecked(True)
                 window.sample_now(automatic=True)
                 self.wait_for(lambda: level in self.seen)
-            reserve = window.reserve_reader
+            reserve = window.worker.reserve_reader
             self.assertIsNotNone(reserve)
             self.release.set()
             self.wait_for(lambda: len(window.sample_jobs) == 1)
@@ -133,10 +160,10 @@ class SamplingFlowTests(unittest.TestCase):
             self.release.set()
             current.set()
         self.wait_for(lambda: not window.busy)
-        self.assertIsNone(window.reserve_reader)
-        self.assertIs(window.reader, reserve)
-        self.assertIsNot(window.secondary_reader, reserve)
-        self.assertIs(window.secondary_reader.read, reserve.read)
+        self.assertIsNone(window.worker.reserve_reader)
+        self.assertIs(window.worker.reader, reserve)
+        self.assertIsNot(window.worker.secondary_reader, reserve)
+        self.assertIs(window.worker.secondary_reader.read, reserve.read)
 
     def test_short_pages_are_drained_after_busy_reader_without_revisiting(self):
         self.offer(20)
@@ -148,10 +175,10 @@ class SamplingFlowTests(unittest.TestCase):
         self.assertEqual(self.seen,[20,80,50])
         self.assertEqual(self.window.observation['operator']['fields']['level'],80)
         self.assertEqual(self.window.operator_observations['kaltsit']['fields']['level'],80)
-        self.assertEqual(self.window.capture.stats()['pending'],0)
+        self.assertEqual(self.window.worker.capture.stats()['pending'],0)
 
     def test_burst_deadline_wakes_spare_reader_before_long_poll(self):
-        self.window.capture.buffer.prioritize_scene_changes = True
+        self.window.worker.capture.buffer.prioritize_scene_changes = True
         self.window.period.setValue(5)
         self.offer(20)
         self.window.auto.setChecked(True)
@@ -192,7 +219,7 @@ class SamplingFlowTests(unittest.TestCase):
             if level == 20:
                 self.entered.set();self.release.wait(8)
             return deepcopy(rows[level])
-        window.reader.read = window.secondary_reader.read = read
+        window.worker.reader.read = window.worker.secondary_reader.read = read
         self.offer(20, at);window.auto.setChecked(True)
         self.wait_for(self.entered.is_set)
         self.offer(80, at + 1)
@@ -239,7 +266,7 @@ class SamplingFlowTests(unittest.TestCase):
             options['on_hud']({'life': {'value': 8}})
             self.entered.set();self.release.wait(8)
             return deepcopy(complete)
-        window.reader.read = read
+        window.worker.reader.read = read
         self.offer(20, at);window.sample_now()
         try:
             self.wait_for(lambda: bool(window.run.state['maps']), timeout=2)
@@ -271,7 +298,7 @@ class SamplingFlowTests(unittest.TestCase):
             options['on_map']({'page':'exploration','nodes':[],'map':deepcopy(graph),'run':None,'operator':None})
             self.entered.set();self.release.wait(8)
             raise ValueError('inventory incomplete')
-        window=self.window;window.reader.read=read
+        window=self.window;window.worker.reader.read=read
         self.offer(20)
         with patch.object(window,'show_error') as error:
             window.sample_now()
@@ -287,11 +314,11 @@ class SamplingFlowTests(unittest.TestCase):
 
     def test_late_parallel_map_cannot_replace_the_completed_frame(self):
         from copy import deepcopy
-        from rouge.ui.map_text_preview import CurrentMapPreview
+        from rouge.vision.map_text_preview import CurrentMapPreview
         from tests.acceptance.player_map_acceptance import fixtures
         window = self.window
-        window.map_preview_pool = CurrentMapPreview(window)
-        window.reader._engine = object()
+        window.worker.map_preview_pool = CurrentMapPreview(window.worker)
+        window.worker.reader._engine = object()
         window.show_compact()
         window.compact_window.open_map()
         preview_started = threading.Event()
@@ -304,7 +331,7 @@ class SamplingFlowTests(unittest.TestCase):
             release_preview.wait(5)
             publish({'page': 'exploration', 'nodes': [], 'map': graph}, 0.)
             sent.set()
-        with patch('rouge.ui.map_text_preview.read_alongside_full_frame', delayed_preview):
+        with patch('rouge.vision.map_text_preview.read_alongside_full_frame', delayed_preview):
             self.offer(20)
             window.auto.setChecked(True)
             try:
@@ -321,39 +348,39 @@ class SamplingFlowTests(unittest.TestCase):
         self.assertFalse(window.run.state['maps'])
 
     def test_map_hint_starts_an_ordinary_job_on_the_same_unsettled_frame(self):
-        from rouge.ui.map_text_preview import CurrentMapPreview
+        from rouge.vision.map_text_preview import CurrentMapPreview
         window = self.window
         window.show_compact()
         window.compact_window.open_map()
-        window.reader._engine = object()
-        window.capture.buffer.settle_seconds = 30
+        window.worker.reader._engine = object()
+        window.worker.capture.buffer.settle_seconds = 30
         window.period.setValue(5)
-        pool = CurrentMapPreview(window)
-        window.map_preview_pool = pool
-        pool.candidate_ready.connect(window.take_map_candidate)
+        pool = CurrentMapPreview(window.worker)
+        window.worker.map_preview_pool = pool
+
         previewed = []
         def preview(frame, engine, context, publish):
             previewed.append(frame['seq'])
         pixels = np.full((240, 400, 3), 35, dtype=np.uint8)
-        seq = window.capture.buffer.offer(pixels, time.time())
-        with patch('rouge.ui.map_text_preview.pointer_height', return_value=10), \
-                patch('rouge.ui.map_text_preview.read_alongside_full_frame', preview):
+        seq = window.worker.capture.buffer.offer(pixels, time.time())
+        with patch('rouge.vision.map_text_preview.pointer_height', return_value=10), \
+                patch('rouge.vision.map_text_preview.read_alongside_full_frame', preview):
             window.auto.setChecked(True)
             self.assertFalse(window.busy)
-            window.probe_pending_map()
+            window.worker.probe_pending_map()
             try:
                 self.wait_for(lambda: self.entered.is_set() and previewed == [seq])
                 self.assertEqual(self.seen, [35])
                 self.assertEqual([job['seq'] for job in window.sample_jobs.values()], [seq])
-                self.assertEqual(window.capture.stats()['pending'], 0)
+                self.assertEqual(window.worker.capture.stats()['pending'], 0)
             finally:
                 self.release.set()
             self.wait_for(lambda: not window.busy)
 
     def test_inventory_view_does_not_schedule_a_map_preview(self):
         window = self.window
-        window.map_preview_pool = Mock()
-        window.reader._engine = object()
+        window.worker.map_preview_pool = Mock()
+        window.worker.reader._engine = object()
         window.show_compact()
         window.compact_window.open_map()
         window.compact_window.open_inventory()
@@ -361,9 +388,9 @@ class SamplingFlowTests(unittest.TestCase):
         window.auto.setChecked(True)
         try:
             self.wait_for(self.entered.is_set)
-            window.probe_pending_map()
-            window.map_preview_pool.probe_pending.assert_not_called()
-            window.map_preview_pool.offer.assert_not_called()
+            window.worker.probe_pending_map()
+            window.worker.map_preview_pool.probe_pending.assert_not_called()
+            window.worker.map_preview_pool.offer.assert_not_called()
         finally:
             self.release.set()
         self.wait_for(lambda: not window.busy)
@@ -376,7 +403,7 @@ class SamplingFlowTests(unittest.TestCase):
             self.entered.set();self.release.wait(8)
             options['on_map']({'page':'exploration','nodes':[],'map':deepcopy(graph),'run':None,'operator':None})
             return {'page':'exploration','nodes':[],'map':graph,'run':{'map':graph}}
-        window=self.window;window.reader.read=read
+        window=self.window;window.worker.reader.read=read
         self.offer(20);window.sample_now();self.wait_for(self.entered.is_set)
         window.reset_run();self.release.set();self.wait_for(lambda:not window.busy)
         self.assertFalse(window.run.state['maps'])
@@ -390,7 +417,7 @@ class SamplingFlowTests(unittest.TestCase):
             self.release.wait(8)
             return {'page': 'operator', 'nodes': [],
                     'operator': {'id': 'kaltsit', 'scope': 'account', 'fields': {'level': level}}}
-        self.window.reader.read = self.window.secondary_reader.read = read
+        self.window.worker.reader.read = self.window.worker.secondary_reader.read = read
         self.offer(20);self.window.auto.setChecked(True)
         self.wait_for(self.entered.is_set);self.offer(50)
         try:
@@ -398,7 +425,7 @@ class SamplingFlowTests(unittest.TestCase):
             self.offer(80)
             self.window.sample_now(automatic=True)
             self.assertEqual(self.seen, [20, 50])
-            self.assertEqual(self.window.capture.stats()['pending'], 1)
+            self.assertEqual(self.window.worker.capture.stats()['pending'], 1)
             self.window.reset_run()
         finally:
             self.release.set()
@@ -419,7 +446,7 @@ class SamplingFlowTests(unittest.TestCase):
         def new_read(image, *, on_hud, **kwargs):
             on_hud({'life': {'value': 8}});current_entered.set();current_release.wait(8)
             return {'page': 'operator', 'nodes': [], 'run': {'resources': {'life': {'value': 8}}}}
-        window.reader.read = old_read;window.secondary_reader.read = new_read
+        window.worker.reader.read = old_read;window.worker.secondary_reader.read = new_read
         self.offer(20);window.auto.setChecked(True);self.wait_for(self.entered.is_set)
         self.offer(80)
         try:
@@ -443,7 +470,7 @@ class SamplingFlowTests(unittest.TestCase):
             (self.entered if level == 20 else second_entered).set();self.release.wait(8)
             return {'page': 'operator', 'nodes': [],
                     'operator': {'id': 'kaltsit', 'scope': 'account', 'fields': {'level': level}}}
-        self.window.reader.read = self.window.secondary_reader.read = read
+        self.window.worker.reader.read = self.window.worker.secondary_reader.read = read
         self.offer(20);self.window.auto.setChecked(True);self.wait_for(self.entered.is_set)
         self.offer(50)
         try:
@@ -453,7 +480,7 @@ class SamplingFlowTests(unittest.TestCase):
         finally:self.release.set()
         self.wait_for(lambda: not self.window.busy)
         self.assertFalse(self.window.operator_observations)
-        self.assertEqual(self.window.capture.stats()['pending'], 0)
+        self.assertEqual(self.window.worker.capture.stats()['pending'], 0)
         self.window.auto.setChecked(True);self.offer(80)
         self.wait_for(lambda: bool(self.window.operator_observations) and not self.window.busy)
         self.assertEqual(self.window.operator_observations['kaltsit']['fields']['level'], 80)
@@ -466,7 +493,7 @@ class SamplingFlowTests(unittest.TestCase):
             finished.append(level)
             return {'page': 'operator', 'nodes': [],
                     'operator': {'id': 'kaltsit', 'scope': 'account', 'fields': {'level': level}}}
-        self.window.reader.read = self.window.secondary_reader.read = read
+        self.window.worker.reader.read = self.window.worker.secondary_reader.read = read
         self.offer(20);self.window.auto.setChecked(True);self.wait_for(self.entered.is_set)
         self.offer(50)
         try:
@@ -492,7 +519,7 @@ class SamplingFlowTests(unittest.TestCase):
             self.release.wait(8)
             raise ValueError('test incomplete observation')
 
-        window.reader.read = read
+        window.worker.reader.read = read
         self.offer(20)
         with patch.object(window, 'show_error'):
             window.sample_now()
@@ -521,7 +548,7 @@ class SamplingFlowTests(unittest.TestCase):
             self.release.wait(8)
             raise ValueError('incomplete inventory')
 
-        window.reader.read = read
+        window.worker.reader.read = read
         self.offer(20)
         with patch.object(window, 'show_error'):
             window.sample_now()
@@ -566,7 +593,7 @@ class SamplingFlowTests(unittest.TestCase):
         with patch.object(panel.view, 'graph', {'zone_id': 'old'}), patch.object(panel.view, 'historical', True):
             self.assertNotIn(panel.resources, bar.visible_current_resource_strips())
         window.busy = True
-        epoch, generation, run_id = window.sample_epoch, window.capture.stats()['generation'], window.run.state['id']
+        epoch, generation, run_id = window.sample_epoch, window.worker.capture.stats()['generation'], window.run.state['id']
         at = time.time()
         window.last_sample_at, window.last_sample_seq = at, 4
         with patch.object(bar, 'update_current_hud') as show:
@@ -580,19 +607,20 @@ class SamplingFlowTests(unittest.TestCase):
             show.assert_not_called()
 
     def test_busy_gold_preserves_other_partial_fields_through_refresh_and_older_commit(self):
-        from rouge.ui.busy_gold import GoldReference
+        from rouge.vision.busy_gold import GoldReference
         window = self.window
         window.show_compact()
         bar = window.compact_window
         bar.open_inventory()
         chips = bar.inventory_popup.resources.chips
-        probe = window.busy_gold
+        probe = window.worker.busy_gold
         marker = probe.current_marker()
-        ref = GoldReference(marker, {'seq': 1, 'target': window.capture.target, 'client_rect': [0, 0, 360, 200],
+        ref = GoldReference(marker, {'seq': 1, 'target': window.worker.capture.target, 'client_rect': [0, 0, 360, 200],
                                     'image': np.zeros((200, 360, 3), np.uint8)}, {}, Mock())
         at = time.time()
         window.busy = True
         with patch.object(window.auto, 'isChecked', return_value=True):
+            window.vision.sync()
             probe.accept_reference(ref)
             window.show_sample_hud((marker, at, 1, {'life': {'value': 6}, 'gold': {'value': 20}}))
             probe.accept_result((ref, at, 2, {'value': 22}))
@@ -609,10 +637,11 @@ class SamplingFlowTests(unittest.TestCase):
 
     def test_overlay_reference_keeps_pointer_bounds_from_its_recognized_frame(self):
         self.release.set();image=np.full((120,180,3),60,dtype=np.uint8)
-        self.window.capture.buffer.offer(image,time.time(),pointer_bounds=[20,30,50,80])
+        self.window.worker.reader.read=lambda *a,**k:{'page':'exploration','nodes':[],'map':{'status':'matched','zone_id':'z','nodes':[]}}
+        self.window.worker.capture.buffer.offer(image,time.time(),pointer_bounds=[20,30,50,80])
         self.window.auto.setChecked(True)
         self.wait_for(lambda:not self.window.busy and self.window.map_overlay_reference is not None)
-        self.assertEqual(self.window.map_overlay_reference['pointer_bounds'],(20,30,50,80))
+        self.assertEqual(self.window.worker.reference['pointer_bounds'],(20,30,50,80))
 
     def test_reset_discards_queued_and_inflight_results(self):
         self.offer(20);self.window.auto.setChecked(True)
@@ -621,7 +650,7 @@ class SamplingFlowTests(unittest.TestCase):
         self.wait_for(lambda:not self.window.busy)
         self.assertFalse(self.window.operator_observations)
         self.assertIsNone(self.window.observation)
-        self.assertEqual(self.window.capture.stats()['pending'],0)
+        self.assertEqual(self.window.worker.capture.stats()['pending'],0)
         self.offer(80)
         self.wait_for(lambda:bool(self.window.operator_observations))
         self.assertEqual(self.seen,[20,80])
@@ -646,7 +675,7 @@ class SamplingFlowTests(unittest.TestCase):
         self.assertEqual(self.window.observation['captured_at'],stamp)
 
     def test_changing_recognition_mode_rechecks_same_static_page(self):
-        self.release.set();self.window.visual_reader=self.window.reader
+        self.release.set();self.window.worker.visual_reader=self.window.worker.reader
         self.window.recognition_mode.setCurrentIndex(1)
         self.offer(50);self.window.auto.setChecked(True)
         self.wait_for(lambda:not self.window.busy and len(self.seen)==1)
@@ -655,20 +684,21 @@ class SamplingFlowTests(unittest.TestCase):
         self.wait_for(lambda:not self.window.busy and len(self.seen)==2)
 
     def test_manual_failure_keeps_automatic_capture_paused(self):
-        self.window.capture.set_collecting(False)
+        self.window.worker.capture.set_collecting(False)
         with patch('rouge.vision.capture.win32gui.IsIconic',return_value=True):
             self.window.sample_now()
         self.assertFalse(self.window.auto.isChecked())
-        self.assertFalse(self.window.capture.stats()['collecting'])
+        self.assertFalse(self.window.worker.capture.stats()['collecting'])
 
     def test_reader_failure_reports_once_and_next_frame_still_runs(self):
-        self.release.set();original=self.window.reader.read;attempts=[];errors=[]
-        self.window.events.sample_error.connect(errors.append)
+        self.release.set();original=self.window.worker.reader.read;attempts=[];errors=[]
+        failed=self.window.sample_failed
+        self.window.sample_failed=lambda event:(errors.append(event),failed(event))
         def unreliable(image,**kwargs):
             attempts.append(int(image[0,0,0]))
             if len(attempts)==1:raise RuntimeError('temporary recognition failure')
             return original(image,**kwargs)
-        self.window.reader.read=unreliable
+        self.window.worker.reader.read=unreliable
         self.offer(50);self.window.auto.setChecked(True)
         self.wait_for(lambda:len(errors)==1 and not self.window.busy)
         self.assertEqual(attempts,[50])

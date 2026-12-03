@@ -11,17 +11,15 @@ from rouge.vision.page_detection import SettlingDetection, detect_boxes
 
 class SettlingDetectionTests(unittest.TestCase):
     def test_busy_page_preparation_uses_only_the_free_reader(self):
-        from rouge.app import MainWindow
+        from rouge.vision.worker import VisionWorker
         app = Mock(closing=False, busy=True)
         app.settling_detection.whole_page_only = False
-        app.auto.isChecked.return_value = True
-        app.recognition_mode.currentData.return_value = 'ocr'
-        popup = app.compact_window.inventory_popup
-        app.compact_window.active_popup = popup
-        popup.panel.isVisible.return_value = True
+        app.automatic=True
+        app.mode='ocr'
+        app.whole_page=True;app.flags={'active_inventory':True}
         for slot, free in ((0, app.secondary_reader), (1, app.reader)):
             app.sample_jobs = {8: {'slot': slot, 'seq': 27}}
-            MainWindow.prepare_settling_page(app)
+            VisionWorker.prepare_settling_page(app)
             app.settling_detection.offer.assert_called_once_with(
                 app.capture.buffer, free._discovery_ocr.provider, discovery=free._discovery_ocr,
                 previous=free._last_frame, inventory_visible=True)
@@ -29,20 +27,19 @@ class SettlingDetectionTests(unittest.TestCase):
         for jobs in ({8: {'slot': 0, 'seq': 0}},
                      {8: {'slot': 0, 'seq': 27}, 9: {'slot': 1, 'seq': 28}}):
             app.sample_jobs = jobs
-            MainWindow.prepare_settling_page(app)
+            VisionWorker.prepare_settling_page(app)
             app.settling_detection.offer.assert_not_called()
         app.sample_jobs = {8: {'slot': 0, 'seq': 27}}
-        popup.panel.isVisible.return_value = False
-        app.compact_window.map_popup = None
-        MainWindow.prepare_settling_page(app)
+        app.whole_page=False;app.flags={'active_inventory':False}
+        VisionWorker.prepare_settling_page(app)
         app.settling_detection.offer.assert_not_called()
         app.settling_detection.whole_page_only = True
-        popup.panel.isVisible.return_value = True
-        MainWindow.prepare_settling_page(app)
+        app.whole_page=True;app.flags={'active_inventory':True}
+        VisionWorker.prepare_settling_page(app)
         app.settling_detection.offer.assert_not_called()
         app.busy = False
         app.sample_jobs = {}
-        MainWindow.prepare_settling_page(app)
+        VisionWorker.prepare_settling_page(app)
         app.settling_detection.offer.assert_called_once_with(
             app.capture.buffer, app.reader._discovery_ocr.provider, discovery=app.reader._discovery_ocr,
             previous=app.reader._last_frame, inventory_visible=True)

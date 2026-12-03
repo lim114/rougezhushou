@@ -29,7 +29,7 @@ try:
         module.DesktopBackend=lambda _path,callback:backend(isolated/'chat',callback)
         app=QApplication([]);window=module.MainWindow();window.show();app.processEvents()
         assert window.isVisible()
-        assert not window.auto.isChecked() and window.capture.target is None
+        assert not window.auto.isChecked() and window.vision.target is None
         assert not window.desktop.process and not window.desktop_request_busy
         assert not list_game_windows()
         checks.append({'scope':'actual_main_window_visible','title':window.windowTitle(),
@@ -63,7 +63,7 @@ try:
         assert window.grab().save(str(screenshot))
         receipt['window_screenshot']='wine-window.png'
         assert not isolated.joinpath('chat').exists()
-        assert not window.auto.isChecked() and window.capture.target is None
+        assert not window.auto.isChecked() and window.vision.target is None
         assert not window.desktop.process
         checks.append({'scope':'no_external_operations','game_captures':0,'chat_requests':0,'temporary_state':True})
         window.close();app.processEvents();window=None

@@ -215,7 +215,7 @@ def main():
             r,text=select('mechanist',1,set())
             assert '两段动作参考' not in text
             checks.append({'scope':'wine_s1_section_absent_on_other_operator'})
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert window.run.state['history']==[] and window.run.state['config']=={}
             after=source_hashes()
             changed=[n for n in sorted(set(before)|set(after)) if before.get(n)!=after.get(n)]

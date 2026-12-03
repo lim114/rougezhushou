@@ -106,7 +106,8 @@ def verify():
         backend_type = app_module.DesktopBackend
         app_module.DesktopBackend = lambda _path, on_state: backend_type(directory / 'desktop', on_state)
         window = ReplayWindow()
-        reader = window.reader
+        from rouge.vision.recognition import ScreenReader
+        reader = ScreenReader()
 
         def producer():
             nonlocal emitted_at

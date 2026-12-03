@@ -15,29 +15,30 @@ import numpy as np
 from PySide6.QtCore import QTimer
 
 from rouge.vision.recognition_cache import CachedOCR
-from rouge.ui.map_text_preview import read_frame as _read
+from rouge.vision.map_text_preview import read_frame as _read
 
 
 class ReplayMapLane:
-    def __init__(self, window, temporary_directory):
+    def __init__(self, window, temporary_directory, vision):
         state_dir = Path(temporary_directory.name).resolve()
         temp = Path(gettempdir()).resolve()
         if (state_dir == temp or not state_dir.is_relative_to(temp)
                 or Path(window.run.file).resolve().parent != state_dir
-                or (window.capture.target or {}).get('executable') != 'isolated-replay'):
+                or (window.vision.target or {}).get('executable') != 'isolated-replay'):
             raise ValueError('地图实验需要临时本局目录和独立录像源窗口。')
         self.window = window
-        self.source = dict(window.capture.target)
+        self.vision = vision
+        self.source = dict(window.vision.target)
         self.worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix='replay-map-preview')
         self.job = self.reader = self.frame = self.marker = None
         self.read_seq = self.checked_seq = self.thumb = None
         self.until = self.rearm = 0.
         self.dispatch = window.sample_now
-        self.settle = window.prepare_settling_page
-        self.product_preview = window.map_preview_pool
-        window.map_preview_pool = None
+        self.settle = vision.prepare_settling_page
+        self.product_preview = vision.map_preview_pool
+        vision.map_preview_pool = None
         window.sample_now = self.sample_now
-        window.prepare_settling_page = self.prepare_settling
+        vision.prepare_settling_page = self.prepare_settling
         self.timer = QTimer(window)
         self.timer.setInterval(20)
         self.timer.timeout.connect(self.poll)
@@ -47,13 +48,13 @@ class ReplayMapLane:
         w = self.window
         popup = w.compact_window.map_popup
         return (not w.closing and w.auto.isChecked() and popup and popup.panel.isVisible()
-                and w.capture.target == self.source)
+                and w.vision.target == self.source)
 
     def defer(self):
         if self.reader is None or not self.active():
             return False
         now = time.perf_counter()
-        frame = self.window.capture.buffer.latest(after_seq=self.checked_seq)
+        frame = self.vision.capture.buffer.latest(after_seq=self.checked_seq)
         if frame is not None:
             self.checked_seq = frame['seq']
             thumb = frame['image'][::24, ::24].copy()
@@ -84,17 +85,17 @@ class ReplayMapLane:
                 return
             observation = self.job.result()
             self.job = None
-            marker = (w.sample_epoch, w.capture.stats()['generation'], w.run.state['id'])
+            marker = (w.sample_epoch, self.vision.capture.stats()['generation'], w.run.state['id'])
             if observation and self.marker == marker and self.frame['seq'] > w.last_sample_seq:
                 frame = self.frame
                 observation.update(captured_at=frame['captured_at'], _sampling={
                     'epoch': marker[0], 'generation': marker[1], 'seq': frame['seq'],
                     'phase': 'map', 'job_id': -1, 'age_at_read_ms': self.age_ms})
-                observation['_overlay_frame'] = dict(frame, run_id=marker[2])
-                w.events.sample.emit((frame['image'], observation))
+                self.vision.reference=dict(frame,run_id=marker[2],observation=observation)
+                w.sample_received((None,observation))
                 self.until = 0.
         if self.reader is None:
-            provider = w.reader._engine
+            provider = self.vision.reader._engine
             if provider is None:
                 return
             provider = provider.engine if isinstance(provider, CachedOCR) else provider
@@ -102,7 +103,7 @@ class ReplayMapLane:
             self.reader.text_rec = copy(provider.text_rec)
         if not self.defer():
             return
-        frame = w.capture.buffer.latest(after_seq=self.read_seq)
+        frame = self.vision.capture.buffer.latest(after_seq=self.read_seq)
         if frame is None:
             return
         self.frame = frame
@@ -116,6 +117,6 @@ class ReplayMapLane:
     def close(self):
         self.timer.stop()
         self.window.sample_now = self.dispatch
-        self.window.prepare_settling_page = self.settle
-        self.window.map_preview_pool = self.product_preview
+        self.vision.prepare_settling_page = self.settle
+        self.vision.map_preview_pool = self.product_preview
         self.worker.shutdown(cancel_futures=True)

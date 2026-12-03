@@ -242,7 +242,7 @@ class SamplingRefreshTests(unittest.TestCase):
 
     def close(self):
         self.assertFalse(self.window.auto.isChecked())
-        self.assertIsNone(self.window.capture.target)
+        self.assertIsNone(self.window.vision.target)
         self.assertIsNone(self.window.desktop.process)
         self.assertFalse((self.folder/'settings.json').exists())
         self.assertFalse((self.folder/'chat').exists())

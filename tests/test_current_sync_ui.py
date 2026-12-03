@@ -23,7 +23,7 @@ class CurrentSyncUiTests(unittest.TestCase):
         self.assertEqual(self.seen[:2],[20,80]);self.assertEqual(set(self.seen),{20,30,40,50,80})
         self.assertEqual(self.window.operator_observations['kaltsit']['fields']['level'],80)
         self.assertEqual(self.window.observation['operator']['fields']['level'],80)
-        self.assertEqual(self.window.capture.stats()['pending'],0)
+        self.assertEqual(self.window.vision.stats['pending'],0)
         self.assertFalse(self.window.observation_timeline.pending)
 
     def test_same_training_refresh_preserves_open_skill_menu(self):

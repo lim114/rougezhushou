@@ -75,7 +75,7 @@ class AppBranchTests(unittest.TestCase):
         self.window=prior.OfflineWindow();self.window.show();APP.processEvents();self.addCleanup(self.close)
 
     def close(self):
-        self.assertFalse(self.window.auto.isChecked());self.assertIsNone(self.window.capture.target)
+        self.assertFalse(self.window.auto.isChecked());self.assertIsNone(self.window.vision.target)
         self.assertIsNone(self.window.desktop.process);self.assertFalse((self.folder/'chat').exists())
         self.assertFalse((self.folder/'settings.json').exists());self.window.close();APP.processEvents()
 

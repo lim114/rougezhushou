@@ -24,7 +24,7 @@ class CaptureQueueTests(unittest.TestCase):
     def setUp(self):
         FakeWGC.instances.clear()
         self.target={'hwnd':12,'pid':123,'title':'Arknights'}
-        for p in (patch('rouge.platform.win32_windows.list_game_windows',return_value=[self.target]),
+        for p in (patch('rouge.vision.capture.list_game_windows',return_value=[self.target]),
                   patch('windows_capture.WindowsCapture',FakeWGC),
                   patch('rouge.vision.capture._frame_geometry',return_value=([0,0,80,60],(-100,40))),
                   patch('rouge.vision.capture.win32gui.GetCursorInfo',return_value=(1,0,(-80,50))),

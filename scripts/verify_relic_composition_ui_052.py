@@ -43,7 +43,7 @@ def main():
             app.processEvents();path=out/name;assert window.grab().save(str(path))
             screenshots[path.relative_to(ROOT).as_posix()]=sha(path.relative_to(ROOT))
         try:
-            assert not window.auto.isChecked() and window.capture.target is None
+            assert not window.auto.isChecked() and window.vision.target is None
             window.auto_relics.setChecked(False)
             for op in module.catalog()['operators']:
                 window.select_operator(op)
@@ -91,7 +91,7 @@ def main():
                 assert '复合触发生命值保持未知' in window.damage_text.toPlainText()
                 cases.append({'case':label,'passed':True})
             image('unknown-composition.png')
-            assert not window.auto.isChecked() and window.capture.target is None and not window.desktop.process
+            assert not window.auto.isChecked() and window.vision.target is None and not window.desktop.process
             assert not (root/'chat').exists() and not (root/'settings.json').exists()
             assert all('probe_stacks' not in json.dumps(v) and 'entered_zone_count' not in json.dumps(v)
                        for v in window.run.state.get('resources',{}).values())
