@@ -136,7 +136,7 @@ class FullEntrySelection441Tests(unittest.TestCase):
             with patch.object(sys,'argv',argv),patch.object(unittest.defaultTestLoader,'loadTestsFromNames',side_effect=observe):
                 with self.assertRaises(SelectionObserved):
                     runpy.run_path(str(path),run_name='__main__')
-        self.assertEqual(selected,expected)
+        self.assertEqual(selected+list(runpy.run_path(str(path))['PYTEST_MODULES']),expected)
 
 
 if __name__ == '__main__':

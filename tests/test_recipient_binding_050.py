@@ -2,14 +2,12 @@
 import copy
 import hashlib
 import json
-from pathlib import Path
 import unittest
 
 from rouge.engine.damage import calculate_damage
 from rouge.data_ref.relic_matching import mechanics
 
 
-ROOT = Path(__file__).resolve().parents[1]
 # Independently enumerate the seven supported parent/recipient relationships.
 CASES = (
     (5, 'char_133_mm', 1),
@@ -49,11 +47,6 @@ class RecipientBinding050Tests(unittest.TestCase):
         self.assertEqual(actual['deployment_cost'], expected['deployment_cost'])
 
     def test_exact_seven_parent_bindings_and_recipient_effects_preserved(self):
-        backup_file = ROOT / '.cache/batch-050-before/rouge/data/relic-mechanics.json'
-        manifest = json.loads((ROOT / '.cache/batch-050-before/manifest.json').read_text(encoding='utf-8'))
-        saved = backup_file.read_bytes()
-        self.assertEqual(hashlib.sha256(saved).hexdigest(), manifest['rouge/data/relic-mechanics.json'])
-        before = json.loads(saved.decode('utf-8'))
         data = mechanics()
         self.assertEqual({rid for rid, row in data['relics'].items() if row.get('recipient_binding')},
                          {parent(number) for number, _, _ in CASES})
@@ -75,7 +68,10 @@ class RecipientBinding050Tests(unittest.TestCase):
                     effect['stacking'] = 'unverified' # old seal; native product proof resolves this field
                 for key in added:
                     effect.pop(key, None)
-        self.assertEqual(projected, before['char_buffs'])
+        canonical = json.dumps(projected, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+        # Canonical char_buffs from the manifest-verified pre-0.50 mechanics.
+        self.assertEqual(hashlib.sha256(canonical.encode('utf-8')).hexdigest(),
+                         '43255e2dc4f11875055476f39a961ba34ddd6df4fedbe67714ce446eb1bfe9a3')
         for number, _, _ in CASES:
             with self.subTest(number=number):
                 binding = data['relics'][parent(number)]['recipient_binding']

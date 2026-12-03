@@ -136,6 +136,38 @@ class KnowledgeTests(unittest.TestCase):
                         compiler.compile_packets(None, {current_cave.__name__: 'packet'}, {})
                     target.write_bytes(raw)
 
+    def test_compiler_rejects_modified_and_missing_manifest_pinned_builders(self):
+        validators = json.loads(compiler.SOURCES.read_bytes())['validators']
+        builders = {
+            'choice_recruitment_results': 'build_choice_recruitment_results_290.py',
+            'event_named_reward_links': 'build_event_named_reward_links_289.py',
+            'peace_guardian_results': 'build_peace_guardian_results_291.py',
+            'resting_corner_results': 'build_resting_corner_results_293.py',
+            'stage_entry_reference': 'build_stage_entry_configuration_296.py',
+        }
+        original_check = compiler.checked_bytes
+        for module, builder in builders.items():
+            qualified = 'rouge.data_ref.' + module
+            registry = {qualified: validators[qualified]}
+            relative = 'scripts/' + builder
+            target = self.root / relative
+            target.parent.mkdir(exist_ok=True)
+            raw = (compiler.ROOT / relative).read_bytes()
+
+            def check_selected(root, name, digest, size=None):
+                return original_check(self.root if name == relative else root, name, digest, size)
+
+            with patch.object(compiler, 'checked_bytes', side_effect=check_selected):
+                with self.subTest(builder=builder, failure='modified'):
+                    target.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
+                    with self.assertRaisesRegex(ValueError, 'Source mismatch: ' + relative):
+                        compiler.compile_packets(None, registry, {})
+                with self.subTest(builder=builder, failure='missing'):
+                    target.unlink()
+                    with self.assertRaises(FileNotFoundError) as missing:
+                        compiler.compile_packets(None, registry, {})
+                    self.assertEqual(Path(missing.exception.filename), target)
+
     def test_installed_readers_match_original_generated_results(self):
         sources = json.loads(compiler.SOURCES.read_bytes())
         for name, digest in sources['historical_readers'].items():

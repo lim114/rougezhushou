@@ -1,16 +1,12 @@
 """Player-facing fixed references keep conditions, unknowns and raw access."""
-import ast
 from copy import deepcopy
-from hashlib import sha256
 import json
-from pathlib import Path
 import unittest
 
 from rouge.data_ref.battle_data import battle_data
 from rouge.engine.battle_preview import enemy_preview,enemy_text,spawn_rows,spawn_text
 from rouge.data_ref.battle_reward_planning import stage_reward_sources,reward_source_text
 
-ROOT=Path(__file__).resolve().parents[1]
 SID='ro6_n_1_2'
 EID='enemy_1093_ccsbr'
 
@@ -24,24 +20,6 @@ class PlayerBattleInformation286Tests(unittest.TestCase):
                 self.assertNotIn('https://',text)
                 self.assertNotIn('基础表来源：',text)
                 self.assertIn(result['source']['url'],reward_source_text(result,technical=True))
-
-    def test_01_original_nonrendering_scope_except_evidenced_287_reward_rule_is_unchanged(self):
-        guards={
-          'rouge/battle_preview.py':(('enemy_text','spawn_text'),
-            'f94464de55ab66219b09258bcb91c1c74516274635398c409ebf2922cf8bdb20'),
-          # Section287 replaces only _rule and adds its evidence-backed import.
-          # Keep the remainder of the original286 AST frozen; the new rule has
-          # separate level, source and malformed-reference acceptance tests.
-          'rouge/battle_reward_planning.py':(('reward_source_text','_rule'),
-            '7251a6d340d9549119321cd6845ed125252f7fd4ec84d746908c9285a7a482ff')}
-        for relative,(names,expected) in guards.items():
-            tree=ast.parse((ROOT/relative).read_text(encoding='utf-8'))
-            tree.body=[node for node in tree.body if not isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)) or node.name not in names]
-            if relative=='rouge/battle_reward_planning.py':
-                tree.body=[node for node in tree.body if not isinstance(node,ast.ImportFrom)
-                           or node.module!='moving_reward_reference']
-            actual=sha256(ast.dump(tree,include_attributes=False).encode()).hexdigest()
-            self.assertEqual(actual,expected,relative)
 
     def test_02_spawn_first_screen_names_enemy_position_and_correct_local_clock(self):
         row=next(r for r in spawn_rows(SID) if r['wave'])

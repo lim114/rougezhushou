@@ -4,7 +4,7 @@ def check(window,gui,require):
  before=deepcopy(window.run.state)
  try:
   window.run.state['last_node_content']={'kind':'event','title':'桑尼的邀请'}
-  window.show_compact();compact=window.compact_window;compact.scene_button.click();gui.processEvents();p=compact.scene_popup.panel
+  window.show_compact();compact=window.compact_window;compact.open_scene_battle();gui.processEvents();p=compact.scene_popup.panel
   require(compact.scene_popup.isVisible()and p.event_body.isVisible(),'compact_recent_event_opens_without_full_main_window')
   require(not p.stages.isVisible()and not p.tabs.isVisible(),'event_does_not_show_unrelated_enemy_controls')
   require(p.event_choices.count()>=2 and p.event_choices.currentData()is None,'documented_candidates_require_manual_selection')
@@ -15,9 +15,10 @@ def check(window,gui,require):
   entry=p.event_entries.currentData();text=p.event_text.toPlainText();window.run.state['last_node_content']['captured_at']=123;compact.refresh();gui.processEvents()
   require(p.event_entries.currentData()==entry and p.event_text.toPlainText()==text,'timestamp_refresh_preserves_event_entry_reading')
   require(p.open_event(),'event_has_verified_flow_navigation');gui.processEvents();target=p._target()
-  require(p.event_dialog.isVisible()and p.event_dialog.panel.scene_id==target['scene_id'],'flow_reader_opens_exact_cited_scene')
-  require(p.event_dialog.panel.choice_id==target['choice_id'],'flow_reader_opens_exact_cited_choice')
-  p.event_dialog.close();p.event_note.click();gui.processEvents()
+  host=compact.reference_window;page=host.pages.currentWidget()
+  require(host.isVisible() and page.source_parent is compact.scene_popup and page.panel.scene_id==target['scene_id'],'flow_reader_opens_exact_cited_scene')
+  require(page.panel.choice_id==target['choice_id'],'flow_reader_opens_exact_cited_choice')
+  host.back.click();p.event_note.click();gui.processEvents()
   require(window.player_notes.isVisible()and window.player_notes.content['kind']=='reference-scene','scene_note_opens_as_manual_fixed_reference')
   require(window.player_notes.content['event_id']==target['scene_id'],'note_is_bound_to_exact_fixed_scene')
   window.player_notes.close();compact.open_scene_battle();gui.processEvents()

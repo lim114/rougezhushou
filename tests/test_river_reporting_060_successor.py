@@ -142,7 +142,7 @@ class RiverReporting060CurrentSuccessorTests(unittest.TestCase):
 
     def test_reference_parameters_match_exact_sealed_post060_public_source(self):
         raw = (ROOT / 'rouge/data_ref/river_effects.py').read_bytes()
-        sealed = json.loads((ROOT / 'FINAL_0.60_VERIFICATION.json').read_text(encoding='utf-8'))
+        sealed = json.loads((ROOT / 'verification/legacy-root/FINAL_0.60_VERIFICATION.json').read_text(encoding='utf-8'))
         self.assertEqual(sealed['source_sha256']['rouge/river_effects.py'], POST060_REFERENCE_SHA)
         self.assertEqual(hashlib.sha256(raw).hexdigest(), POST060_REFERENCE_SHA)
         # This source really has original sealed0.60 bytes.  Read its literal

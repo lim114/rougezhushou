@@ -31,7 +31,7 @@ class ReadableBattleTests(unittest.TestCase):
             'rouge/battle_preview.py':'002dd99ee9a420935c007f8c2e1f8970f199d7a58c029918cc3ee360660154c6',
             'rouge/enemy_skills.py':'c9beb115bfcfbd240f859a5e47a1f5ce8ddff914b52491a1dbe8fcc4da398bde',
             'rouge/spawn_reference.py':'2181af529db79a34e18428600c1156afb62335c72d3738179d81bae17667cedb'}
-        sealed=json.loads((ROOT/'FINAL_0.47_VERIFICATION.json').read_text(encoding='utf-8'))
+        sealed=json.loads((ROOT/'verification/legacy-root/FINAL_0.47_VERIFICATION.json').read_text(encoding='utf-8'))
         for file,names in groups.items():
             old_raw=(ROOT/'research/presentation-source-guard/047-original-pre'/file).read_bytes()
             new_raw=(ROOT/'research/presentation-source-guard/047-public-post'/file).read_bytes()

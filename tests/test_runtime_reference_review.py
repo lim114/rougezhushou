@@ -33,11 +33,14 @@ def outputs(model):
 
 def clone(root,model,manifest_name):
     manifest=json.loads((ROOT/manifest_name).read_bytes())
+    historical = {
+        'rouge/node_catalog.py': 'research/runtime-reference-loaders-20261031/baseline/historical-299/rouge/node_catalog.py',
+        'rouge/event_planning.py': 'research/runtime-reference-loaders-20261031/baseline/historical-299/rouge/event_planning.py',
+        'rouge/node_rewards.py': 'research/knowledge-source-originals/node_rewards.py.txt',
+        'rouge/event_named_reward_links.py': 'research/remaining-runtime-guards-20261031/baseline/event_named_reward_links.py',
+    }
     for name in (manifest_name,*manifest.get('runtime_files',manifest['files'])):
-        source=ROOT/name
-        if name=='rouge/event_named_reward_links.py':
-            source=ROOT/'research/remaining-runtime-guards-20261031/baseline/event_named_reward_links.py'
-        if name in ('rouge/node_catalog.py','rouge/event_planning.py'):source=ROOT/'research/runtime-reference-loaders-20261031/baseline/historical-299'/name
+        source = ROOT / historical.get(name, name)
         target=root/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(source.read_bytes())
     return manifest
 
@@ -75,7 +78,12 @@ class RuntimeReferenceReviewTests(unittest.TestCase):
     def test_unrelated_program_bytes_do_not_hide_unchanged_public_data(self):
         for model,_,_ in RECIPES:
             with TemporaryDirectory()as folder,ExitStack()as stack:
-                root=Path(folder);clone(root,model,model.MANIFEST);path=root/'rouge/node_catalog.py';path.parent.mkdir(parents=True,exist_ok=True);path.write_text('# unrelated reviewed refactor\n','utf8')
+                root = Path(folder)
+                clone(root, model, model.MANIFEST)
+                for relative in ('rouge/node_catalog.py', 'rouge/data_ref/node_catalog.py'):
+                    source = root / relative
+                    source.parent.mkdir(parents=True, exist_ok=True)
+                    source.write_text('# unrelated reviewed refactor\n', 'utf-8')
                 stack.enter_context(patch.object(model,'ROOT',root))
                 if model is battle:stack.enter_context(patch.object(model,'_CACHE',{}))
                 if model is items:stack.enter_context(patch.object(model,'_parsed_packet',None))

@@ -80,7 +80,7 @@ class TimedOCR:
 
 
 def main(case_id):
-    baseline=ROOT/'HYBRID_0.58_VERIFICATION.json'
+    baseline=ROOT/'verification/legacy-root/HYBRID_0.58_VERIFICATION.json'
     proof=json.loads(baseline.read_text(encoding='utf-8'));assert proof['passed']
     selected=[(ROOT/p,digest) for p,digest in proof['replay_receipts'].items()
               if json.loads((ROOT/p).read_text(encoding='utf-8'))['case']==case_id]

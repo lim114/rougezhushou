@@ -18,7 +18,9 @@ class ShopReadingComparisonTests(unittest.TestCase):
         rows=recorded_shops({'history':[first,second]});result=compare_shops(rows,1)
         self.assertEqual(result['unread'],first['items'][:1]);self.assertEqual(result['added'],[])
         self.assertEqual(result['both'],second['items']);text=comparison_text(result)
-        self.assertIn('不等于已购买',text);self.assertIn('不同商店',text)
+        self.assertIn('前次读到、本次未读到：第一法则', text)
+        self.assertIn('两次读取记录中的商品与标价', text)
+        self.assertNotRegex(text, '已购买|同一家商店|不同商店')
         self.assertNotIn('purchased',result)
     def test_first_and_missing_observations_have_no_fake_previous(self):
         row=observations();rows=recorded_shops({'history':[row]})

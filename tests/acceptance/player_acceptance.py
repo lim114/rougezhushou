@@ -183,14 +183,15 @@ def check(section,window,gui,require):
         target=next(i for i in range(panel.pools.count())if panel.pools.item(i).data(256)=='rogue_6:node_battle_boss_scrap')
         panel.pools.setCurrentRow(target);gui.processEvents()
         require(panel.members.rowCount()>0 and any(panel.members.item(i,1).text()!='未知'for i in range(panel.members.rowCount())),'real_source_drop_counts_render')
-        require('不表示最终领取概率'in panel.pool_note.toPlainText(),'candidate_frequency_distinguished_from_claimed_reward')
+        require('候选出现频率'in panel.pool_note.toPlainText() and panel.members.horizontalHeaderItem(1).text()=='候选出现频率','candidate_frequency_distinguished_from_claimed_reward')
         selection=panel.pools.currentItem().data(256);panel.install();require(panel.pools.currentItem().data(256)==selection,'public_refresh_preserves_exact_pool_selection')
         panel.tabs.setCurrentIndex(1);panel.floor.setCurrentIndex(0);panel.treehole.setChecked(True);gui.processEvents();require(panel.events.count()==0,'treehole_not_available_from_first_floor')
         panel.floor.setCurrentIndex(2);require(panel.events.count()>0,'treehole_third_floor_has_source_events')
-        panel.events.setCurrentRow(0);require('未确认'in panel.event_note.toPlainText(),'event_source_candidate_not_actual_eligibility')
+        panel.events.setCurrentRow(0);event=panel.reference_context()['event']
+        require(event['actual_eligible'] is None and event['condition'] in panel.event_note.toPlainText(),'event_source_candidate_not_actual_eligibility')
         panel.treehole.setChecked(False);panel.floor.setCurrentIndex(0);panel.events.setCurrentRow(0);identity=panel.events.currentItem().data(256).split(':',1)[-1]
-        panel.event_button.click();gui.processEvents();reference=window.reference_panel('scenes',activate=False)
-        require(reference.result is not None and reference.result['row']['id']==identity,'exact_event_reference_link')
+        panel.event_button.click();gui.processEvents();host=bar.reference_window;reference=host.pages.currentWidget()
+        require(host.isVisible() and reference.source_parent is bar.archive_popup and reference.link_context['archive']['event']['id'].split(':',1)[-1]==identity,'exact_event_reference_link')
         notes=window.player_notes;notes.autosave.setChecked(False);from rouge.data_ref.note_targets import note_for;bar.open_saved_note(note_for('stages','ro6_n_1_2'));notes.editor.setPlainText('尚未保存的测试笔记')
         require(not bar.open_inventory()and notes.isVisible(),'dirty_note_not_hidden_by_toolbar_switch');notes.discard()
         window.show_compact();bar.open_archive();panel.tabs.setCurrentIndex(0);QTest.qWait(120);gui.processEvents()
@@ -207,7 +208,7 @@ def check(section,window,gui,require):
         old_state=deepcopy(window.run.state);window.run.state['maps']={g['zone_id']:g for g in graphs}
         bar.open_map();mp=bar.map_popup.panel;gui.processEvents()
         require(mp.floors.count()==2,'recorded_floors_have_separate_tabs')
-        require(not mp.view.atlas.isNull()and not mp.view.background.isNull(),'real_game_art_loaded_without_network')
+        require(not mp.view.sprite_for('作战').isNull() and not mp.view.background.isNull(),'real_game_art_loaded_without_network')
         mp.details_toggle.click();mp.view.select_node(graphs[0]['nodes'][0]['id']);gui.processEvents();selected=mp.view.selected
         require(mp.drawer.isVisible()and mp.entries.topLevelItemCount()>0,'node_click_has_grouped_events_or_battles')
         require(all(mp.entries.topLevelItem(i).text(0).startswith('作战预览')for i in range(mp.entries.topLevelItemCount())),'template_battle_not_all_event_types')
@@ -234,8 +235,12 @@ def check(section,window,gui,require):
         window.run.state=old_state;bar.open_archive();QTest.qWait(150);gui.processEvents()
 
     if section==390:
-        ws=window.centralWidget();panel=window.inventory_panel;ws.setCurrentWidget(panel);panel.search.setText('攻击');query=panel.search.text()
-        ws.setCurrentWidget(window.exploration_map_tab);window.back_button.click();gui.processEvents()
+        from PySide6.QtWidgets import QPushButton
+        window.show_compact();bar=window.compact_window;bar.open_full()
+        ws=window.workspace;panel=window.inventory_panel;ws.setCurrentWidget(panel);panel.search.setText('攻击');query=panel.search.text()
+        ws.setCurrentWidget(window.exploration_map_tab)
+        next(button for button in bar.workspace_popup.header.findChildren(QPushButton) if button.text()=='上一栏目').click()
+        gui.processEvents()
         require(ws.currentWidget()is panel and panel.search.text()==query,'back_preserves_inventory_query')
         window.sync_run_config();gui.processEvents();require(ws.currentWidget()is panel and panel.search.text()==query,'run_refresh_keeps_current_reading')
         for owner in (385,386,387,388):check(owner,window,gui,require)
@@ -254,14 +259,15 @@ def check(section,window,gui,require):
         from PySide6.QtCore import Qt
         require(bool(panel.windowFlags()&Qt.WindowType.WindowStaysOnTopHint),'companion_topmost_enabled')
         panel.pin.click();gui.processEvents();require(not bool(panel.windowFlags()&Qt.WindowType.WindowStaysOnTopHint),'topmost_can_be_disabled')
-        panel.buttons['本局藏品'].click();gui.processEvents();require(window.centralWidget().currentWidget()is window.inventory_panel or bool(getattr(panel,'inventory_popup',None)and panel.inventory_popup.isVisible()),'compact_inventory_shortcut')
+        panel.buttons['本局藏品'].click();gui.processEvents();require(panel.inventory_popup.isVisible() and panel.reference_window.pages.currentWidget() is panel.inventory_popup,'compact_inventory_shortcut')
         window.show_compact();gui.processEvents();require(panel.isVisible(),'return_to_same_companion_instance')
     if section==388:
         window.open_public_statistics();gui.processEvents();panel=window.public_statistics
         require(panel.isVisible(),'actual_public_statistics_reader_visible')
         require(panel.table.rowCount()>0,'offline_public_aggregate_available')
-        require('历史'in panel.status.text()and'未核验'in panel.status.text(),'old_distribution_not_current_DLC_prediction')
-        panel.distance.setValue(100);require(panel.table.rowCount()==0 and'未知'in panel.status.text(),'no_sample_not_zero_probability')
+        panel.scope.setChecked(True);gui.processEvents()
+        require(panel.notice.isVisible() and '历史节点'in panel.notice.text() and '当前版本适用范围待核对'in panel.notice.text(),'old_distribution_not_current_DLC_prediction')
+        panel.distance.setValue(100);require(panel.table.rowCount()==0 and '该步数暂无统计'in panel.status.text(),'no_sample_not_zero_probability')
         panel.distance.setValue(3);gui.processEvents();require(panel.table.rowCount()>0,'local_query_computes_without_network')
     if section==387:
         notes=window.player_notes;require(notes.set_context({'kind':'battle','title':'测试关卡','variant_id':'fixture-a'}),'notes_bind_explicit_context')
@@ -273,18 +279,23 @@ def check(section,window,gui,require):
         notes.set_context({'kind':'battle','title':'测试关卡','variant_id':'fixture-a'});gui.processEvents()
         require('第二阶段'in notes.editor.toPlainText(),'local_note_restored_by_exact_context')
     if section==386:
-        panel=window.inventory_panel;window.centralWidget().setCurrentWidget(panel);gui.processEvents()
+        window.show_compact();window.compact_window.open_full()
+        panel=window.inventory_panel;window.workspace.setCurrentWidget(panel);gui.processEvents()
         require(panel.entries.count()==0,'empty_run_not_filled_from_reference')
         panel.held.setChecked(False);gui.processEvents();require(panel.entries.count()>0,'reference_inventory_available')
         panel.search.setText('希望');gui.processEvents();require(panel.entries.count()>0,'effect_search_returns_results')
         panel.entries.setCurrentRow(0);gui.processEvents();identity=panel.entries.currentItem().data(256)
         panel.reference_button.click();gui.processEvents()
         require(window.reference_panel('relics',activate=False).result['row']['id']==identity,'inventory_exact_reference_navigation')
-        window.centralWidget().setCurrentWidget(panel);require(panel.search.text()=='希望','inventory_query_kept_after_navigation')
+        window.workspace.setCurrentWidget(panel);require(panel.search.text()=='希望','inventory_query_kept_after_navigation')
     if section==385:
-        ws=window.centralWidget();ws.groups['本局'].setCurrentIndex(0);ws.setCurrentIndex(0);gui.processEvents()
-        require(window.context_bar.isVisible(),'context_shortcuts_visible_across_pages')
-        require(not window.context_bar.open_button.isEnabled(),'no_fabricated_recent_content_link')
+        window.show_compact();bar=window.compact_window
+        bar.buttons['本局概况'].click();gui.processEvents()
+        require(bar.context.isVisible() and bar.scene_button.isVisible(),'context_shortcuts_visible_in_overview')
+        bar.scene_button.click();gui.processEvents();scene=bar.scene_popup.panel
+        require(not scene.open_button.isEnabled() and not scene.event_open.isVisible(),'no_fabricated_recent_content_link')
+        bar.open_full();ws=window.workspace
+        ws.show_group('本局');gui.processEvents()
         require(not window.capture_details.content.isVisible(),'technical_capture_details_collapsed')
         from PySide6.QtTest import QTest
         QTest.qWait(120);gui.processEvents()
@@ -302,14 +313,16 @@ def check(section,window,gui,require):
         require(menu.menu.isVisible(),'actual_query_menu_opens');menu.menu.hide();gui.processEvents()
         require(panel.search.isVisible()and panel.entries.isVisible(),'main_search_and_results_remain_visible')
     if section==383:
-        ws=window.centralWidget();ws.setCurrentWidget(window.node_catalog);gui.processEvents()
+        window.show_compact();window.compact_window.open_full()
+        ws=window.workspace;ws.setCurrentWidget(window.node_catalog);gui.processEvents()
         require(window.exploration_map_tab.isVisible()and window.node_catalog.isVisible(),'map_and_node_readers_visible_together')
         require(ws.currentWidget()is window.node_catalog,'exact_node_alias_routes_to_shared_workspace')
         require(ws.groups['地图与节点'].count()==3,'duplicate_node_top_subpage_removed')
         ws.setCurrentWidget(window.exploration_map_tab);gui.processEvents()
         require(ws.currentWidget()is window.exploration_map_tab,'existing_map_link_routes_preserved')
     if section==382:
-        ws=window.centralWidget();ws.groups['本局'].setCurrentIndex(0);ws.setCurrentIndex(0);gui.processEvents()
+        window.show_compact();window.compact_window.open_full()
+        ws=window.workspace;ws.show_group('本局');gui.processEvents()
         require(window.run_cards.cards['保密等级'].text()=='尚未确认','unknown_grade_card_not_zero')
         window.run_cards.map_button.click();gui.processEvents()
         require(ws.currentWidget()is window.exploration_map_tab,'home_map_shortcut')
@@ -319,7 +332,8 @@ def check(section,window,gui,require):
         require(window.run_cards.isVisible(),'overview_cards_visible_on_home')
     if section==381:
         from rouge.ui.player_workspace import DEVELOPER_PAGES
-        ws=window.centralWidget()
+        window.show_compact();window.compact_window.open_full()
+        ws=window.workspace
         require(all(ws.pages[p][0]=='developer'for p in ws.pages if ws.pages[p][1]in DEVELOPER_PAGES),'all_existing_developer_readers_outside_player_groups')
         ws.setCurrentWidget(window.exploration_map_tab);gui.processEvents()
         require(ws.currentWidget()is window.exploration_map_tab,'map_is_direct_player_page')

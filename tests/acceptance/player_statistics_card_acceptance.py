@@ -76,8 +76,9 @@ def check_presentation(window,gui,require):
     bar.toggle_visibility();gui.processEvents();require(not viewer.isVisible()and not popup.isVisible(),'card447_visibility_toggle_hides_all_owned_card_windows')
     bar.toggle_visibility();gui.processEvents();require(viewer.isVisible()and popup.isVisible(),'card447_visibility_toggle_restores_card_without_rebuilding')
     binding.enabled=False;binding.ever_bound=False;binding.snapshot=None;binding.previous=None
+    host=popup.window()
     for width in(900,550,400):
-        popup.resize(width,650);gui.processEvents();sizes.append({'requested_width':width,'actual_width':popup.width(),'actual_height':popup.height(),'preview_width':controls.preview.width()})
+        host.resize(width,650);gui.processEvents();sizes.append({'requested_width':width,'actual_width':host.width(),'actual_height':host.height(),'preview_width':controls.preview.width()})
         require(controls.scroll.horizontalScrollBar().maximum()==0,'card447_preview_has_no_horizontal_scroll_at_actual_width_'+str(width))
         require(controls.preview.pixmap().deviceIndependentSize().width()<=controls.preview.contentsRect().width()+.5/controls.preview.devicePixelRatioF() and controls.preview.pixmap().devicePixelRatioF()==controls.preview.devicePixelRatioF(),'card447_preview_fits_current_viewport_at_actual_pixel_ratio_'+str(width))
         require(controls.card is card and card.png()==raw,'card447_resize_keeps_full_export_and_exact_card_'+str(width))

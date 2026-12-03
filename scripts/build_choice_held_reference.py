@@ -63,7 +63,8 @@ def build(root=ROOT):
     for identity,record in records.items():
         known=original['choices'][identity]
         assert all(known[k]==v for k,v in record.items() if k in known)
-        description=plain(record['description']);match=re.fullmatch(r'持有([^，]+)，(.+)',description)
+        description=plain(record['description'])
+        match=re.fullmatch(r'持有([^，]+)，(.+)',description)
         assert match
         name=match.group(1);ids=names[name];assert len(ids)==1
         original_rows[identity]={'record_id':identity,'description':record['description'],

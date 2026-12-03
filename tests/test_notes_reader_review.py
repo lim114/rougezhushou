@@ -95,7 +95,10 @@ class CatalogueSourceReviewTests(unittest.TestCase):
         with TemporaryDirectory()as folder:
             root=clone(folder)
             self.assertTrue(all(not n.endswith('.py')for n in json.loads((root/model.MANIFEST).read_bytes())['files']))
-            (root/'rouge/node_catalog.py').write_text('# unrelated reviewed source change','utf8')
+            for relative in ('rouge/node_catalog.py', 'rouge/data_ref/node_catalog.py'):
+                source = root / relative
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text('# unrelated reviewed source change', 'utf-8')
             with patch.object(model,'ROOT',root):
                 self.assertIsNotNone(model.packet());p=root/model.DATA;raw=p.read_bytes();p.write_bytes(raw+b' ');self.assertIsNone(model.packet());p.write_bytes(raw);self.assertIsNotNone(model.packet())
     def test_migrated_derived_rows_are_identical_except_the_new_data_source_binding(self):

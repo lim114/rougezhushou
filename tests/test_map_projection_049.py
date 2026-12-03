@@ -14,7 +14,6 @@ from rouge.engine.fixed_landmark_mapping import FixedLandmarkReference
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / '.cache/research/map-projection-049'
-PRIOR = ROOT / '.cache/batch-049-before/rouge/data/battle-map-projections.json'
 NEW = ('ro6_n_4_5', 'ro6_e_4_5', 'ro6_n_4_3', 'ro6_e_4_3')
 
 
@@ -26,15 +25,18 @@ def load(stage, sha=None, size=None):
 
 class GroundReferenceTests(unittest.TestCase):
     def test_prior_six_calibrations_twelve_bindings_thirty_four_checks_unchanged(self):
-        prior = json.loads(PRIOR.read_text(encoding='utf-8'))
+        calibration_ids = ('ro6_n_1_1', 'ro6_n_1_2', 'ro6_n_1_4', 'ro6_n_1_3', 'ro6_n_3_4', 'ro6_n_3_6')
+        stage_ids = tuple(stage for name in calibration_ids for stage in (name, name.replace('_n_', '_e_')))
         current = projection_data()
-        self.assertEqual(len(prior['calibrations']), 6)
-        self.assertEqual(len(prior['stages']), 12)
-        self.assertEqual(sum(len(c['checks']) for c in prior['calibrations'].values()), 34)
-        for key, record in prior['calibrations'].items():
-            self.assertEqual(current['calibrations'][key], record)
-        for key, record in prior['stages'].items():
-            self.assertEqual(current['stages'][key], record)
+        preserved = {
+            'calibrations': {key: current['calibrations'][key] for key in calibration_ids},
+            'stages': {key: current['stages'][key] for key in stage_ids},
+        }
+        self.assertEqual(sum(len(row['checks']) for row in preserved['calibrations'].values()), 34)
+        canonical = json.dumps(preserved, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+        # Canonical projection of the manifest-verified pre-0.49 records.
+        self.assertEqual(hashlib.sha256(canonical.encode('utf-8')).hexdigest(),
+                         '96d1be6e70800ed50236e2faa4d469abbe41332e45e7abe0050bd66d18a07b9c')
 
     def test_independent_checks_are_original_ground_centers_and_never_fit_inputs(self):
         inputs = json.loads((BASE / 'calibration-input.json').read_text(encoding='utf-8'))

@@ -10,6 +10,8 @@ import json
 import platform
 import re
 import sys
+import subprocess
+import xml.etree.ElementTree as ET
 import tempfile
 import traceback
 import unittest
@@ -201,12 +203,13 @@ def source_hashes():
              *ROOT.glob('third_party/qframelesswindow/**/*.py'),
              *ROOT.glob('third_party/qframelesswindow/**/*.qrc'),
              *ROOT.glob('third_party/qframelesswindow/**/*.svg'),
-             *ROOT.glob('tests/test_*.py'), *ROOT.glob('scripts/**/*.py'),
+             *ROOT.glob('tests/test_*.py'), *ROOT.glob('tests/acceptance/*.py'),
+             *(p for p in ROOT.glob('scripts/**/*.py') if 'archive' not in p.relative_to(ROOT).parts),
              ROOT / 'third_party/qframelesswindow/LICENSE',
              ROOT / 'third_party/qframelesswindow/COPYING',
              ROOT / 'third_party/qframelesswindow/NOTICE.md', ROOT / 'pyproject.toml',
              ROOT / 'tests/player_presentation_legacy_307.py',
-             ROOT / 'CORE_0.70_VERIFICATION.json']
+             ROOT / 'verification/legacy-root/CORE_0.70_VERIFICATION.json']
     return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(set(files))}
 
@@ -376,12 +379,48 @@ ADDITIONAL_MODULES += ('tests.test_current_enemy_spawns_371', 'tests.test_curren
 
 ADDITIONAL_MODULES += ('tests.test_current_event_directory_372', 'tests.test_current_event_directory_view_372')
 
+# Function tests need pytest fixtures and parametrization. unittest would silently
+# load zero cases for these modules.
+PYTEST_MODULES = (
+    'tests.test_vision_process', 'tests.test_clock_source_binding',
+    'tests.test_combat_report_order', 'tests.test_web_reference_host',
+    'tests.test_lazy_workspace', 'tests.test_battle_documents_phase5',
+    'tests.test_catalog_documents',
+)
+
+
+def run_pytest_modules(modules, log):
+    """Run the fixture-based portion only on explicit invocation of this runner."""
+    paths = [name.replace('.', '/') + '.py' for name in modules]
+    with tempfile.TemporaryDirectory() as folder:
+        report = Path(folder) / 'results.xml'
+        log.flush()
+        run = subprocess.run([sys.executable, '-m', 'pytest', '-q', '--junitxml', str(report), *paths],
+                             cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        cases = ET.parse(report).findall('.//testcase')
+    issues = []
+    skips = []
+    passed = 0
+    for case in cases:
+        name = case.get('classname', '') + '.' + case.get('name', '')
+        outcomes = [node for node in case if node.tag in ('failure', 'error', 'skipped')]
+        if not outcomes:
+            passed += 1
+        for node in outcomes:
+            row = {'test': name, 'reason': node.get('message', '')}
+            if node.tag == 'skipped':
+                skips.append(row)
+            else:
+                issues.append(dict(row, kind=node.tag))
+    return dict(exit_code=run.returncode, tests=len(cases), passed=passed, issues=issues, skips=skips)
+
+
 def maintained_selectors():
     """Original maintained ordered union, then all explicit post290 additions."""
-    historical = json.loads((ROOT / 'CORE_0.70_VERIFICATION.json').read_bytes())
-    from verify_cloud import MODULES
+    historical = json.loads((ROOT / 'verification/legacy-root/CORE_0.70_VERIFICATION.json').read_bytes())
+    from scripts.verify_cloud import MODULES
     original = list(dict.fromkeys(historical['test_modules'] + list(NEW_MODULES) + list(MODULES)))
-    return list(dict.fromkeys(original + list(ADDITIONAL_MODULES)))
+    return list(dict.fromkeys(original + list(ADDITIONAL_MODULES) + list(PYTEST_MODULES)))
 
 
 def main():
@@ -393,16 +432,17 @@ def main():
                         help='Use 2 to record each test ID while a long run is in progress')
     args = parser.parse_args()
     before = source_hashes()
-    historical = json.loads((ROOT / 'CORE_0.70_VERIFICATION.json').read_text(encoding='utf-8'))
     # Pick up future cloud selectors automatically as the project advances.
     selectors = maintained_selectors()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.with_suffix('.log').open('x', encoding='utf-8') as log:
         result = unittest.TextTestRunner(stream=log, verbosity=args.verbosity,
-            resultclass=AvailableResult).run(unittest.defaultTestLoader.loadTestsFromNames(selectors))
+            resultclass=AvailableResult).run(unittest.defaultTestLoader.loadTestsFromNames(
+                [name for name in selectors if name not in PYTEST_MODULES]))
+        extra = run_pytest_modules(PYTEST_MODULES, log)
     # Explicitly destroy the real Qt application after every assertion has run.
     # Record failure and retain the ordinary process exit; never bypass teardown.
-    from qt_verification_cleanup import shutdown_verification_qt
+    from scripts.qt_verification_cleanup import shutdown_verification_qt
     try:
         qt_shutdown = shutdown_verification_qt()
         qt_shutdown_error = None
@@ -417,19 +457,21 @@ def main():
         'platform': ('Windows' if sys.platform == 'win32' else platform.system()), 'wine_compatibility': args.wine,
         'verbosity': args.verbosity,
         'native_windows_integration_verified': False,
-        'available_checks_passed': result.wasSuccessful() and not drift and qt_shutdown_error is None,
-        'complete_repository_validation': result.wasSuccessful() and not drift and qt_shutdown_error is None and not result.unavailable,
+        'available_checks_passed': result.wasSuccessful() and extra['exit_code'] == 0 and not drift and qt_shutdown_error is None,
+        'complete_repository_validation': result.wasSuccessful() and extra['exit_code'] == 0 and not drift and qt_shutdown_error is None and not result.unavailable,
         'qt_shutdown': qt_shutdown, 'qt_shutdown_error': qt_shutdown_error,
-        'tests_run': result.testsRun, 'tests_passed': result.passed_count,
-        'historical_or_declared_skips': len(result.skipped),
-        'failures': len(result.failures), 'errors': len(result.errors),
+        'pytest': extra,
+        'tests_run': result.testsRun + extra['tests'], 'tests_passed': result.passed_count + extra['passed'],
+        'historical_or_declared_skips': len(result.skipped) + len(extra['skips']),
+        'failures': len(result.failures) + sum(x['kind'] == 'failure' for x in extra['issues']),
+        'errors': len(result.errors) + sum(x['kind'] == 'error' for x in extra['issues']),
         'unavailable_records': len(result.unavailable),
         'unavailable_parent_count': len(unavailable_parents),
         'native_symlink_prerequisite': result.native_symlink_prerequisite,
         'unavailable': result.unavailable,
         'failed_cases': [{'test': t.id(), 'reason': e.splitlines()[-1]}
-                         for t, e in result.failures + result.errors],
-        'skips': [{'test': t.id(), 'reason': why} for t, why in result.skipped],
+                         for t, e in result.failures + result.errors] + extra['issues'],
+        'skips': [{'test': t.id(), 'reason': why} for t, why in result.skipped] + extra['skips'],
         'selectors': selectors, 'source_sha256': before, 'source_drift': drift,
         'scope': 'All maintained offline selectors; absent migrated evidence is unavailable, not passed; no game or chat actions',
     }
@@ -574,8 +616,6 @@ ADDITIONAL_MODULES += ('tests.test_guest_readers_review',)
 
 ADDITIONAL_MODULES += ('tests.test_event_battle_reader_review',)
 
-ADDITIONAL_MODULES += ('tests.test_enemy_overview_review',)
-
 ADDITIONAL_MODULES += ('tests.test_run_lifecycle_review',)
 
 ADDITIONAL_MODULES += ('tests.test_map_resource_review',)
@@ -640,23 +680,15 @@ ADDITIONAL_MODULES += ('tests.test_notebook_controls_review',)
 
 ADDITIONAL_MODULES += ('tests.test_player_outer_close_review',)
 
-ADDITIONAL_MODULES += ('tests.test_battle_overview_sections_review',)
-
-ADDITIONAL_MODULES += ('tests.test_enemy_table_reading_review',)
-
 ADDITIONAL_MODULES += ('tests.test_reward_overview_review',)
 
 ADDITIONAL_MODULES += ('tests.test_spawn_reading_review',)
 
-ADDITIONAL_MODULES += ('tests.test_battle_document_review','tests.test_interpret_lookup_review')
-
-ADDITIONAL_MODULES += ('tests.test_mechanism_focus_review',)
+ADDITIONAL_MODULES += ('tests.test_interpret_lookup_review',)
 
 ADDITIONAL_MODULES += ('tests.test_compact_battle_window_review',)
 
 ADDITIONAL_MODULES += ('tests.test_remaining_event_window_review',)
-
-ADDITIONAL_MODULES += ('tests.test_map_thumbnail_fit_review',)
 
 ADDITIONAL_MODULES += ('tests.test_cache_pixel_bytes_review',)
 
@@ -666,6 +698,8 @@ ADDITIONAL_MODULES += ('tests.test_mechanism_reader_windows_review',
         'tests.test_mechanism_reading_density_review',
         'tests.test_current_enemy_component_448',
         'tests.test_mechanism_reading_449',)
+
+ADDITIONAL_MODULES += ('tests.test_knowledge_pack', 'tests.test_event_web_navigation')
 
 if __name__ == '__main__':
     sys.exit(main())

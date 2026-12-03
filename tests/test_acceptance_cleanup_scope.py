@@ -5,6 +5,7 @@ import unittest
 from tests.acceptance import player_feature_418_acceptance as a418
 from tests.acceptance import player_feature_422_acceptance as a422
 from tests.acceptance import player_feature_423_acceptance as a423
+from tests.acceptance import player_feature_427_acceptance as a427
 
 
 class Hover:
@@ -61,6 +62,20 @@ class AcceptanceCleanupTests(unittest.TestCase):
         with patch('rouge.vision.player_shop_hover.ShopNameReader', side_effect=interrupt):
             with self.assertRaisesRegex(RuntimeError, 'interrupted'):
                 a423.check(window, MagicMock(), lambda *args: None)
+        self.assertEqual(window.run.state, before)
+
+    def test_recent_scene_failure_restores_isolated_state(self):
+        before = {'id': 'isolated', 'last_node_content': None}
+        window = SimpleNamespace(
+            run=SimpleNamespace(state=deepcopy(before)),
+            show_compact=MagicMock(),
+            compact_window=SimpleNamespace(open_scene_battle=MagicMock(
+                side_effect=RuntimeError('recent scene interrupted')
+            )),
+        )
+        with self.assertRaisesRegex(RuntimeError, 'recent scene interrupted'):
+            a427.check(window, MagicMock(), lambda *args: None)
+        window.compact_window.open_scene_battle.assert_called_once_with()
         self.assertEqual(window.run.state, before)
 
     def test_other_approved_entries_restore_state_on_interruption(self):

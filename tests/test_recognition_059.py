@@ -17,7 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class OwnedPopupSemanticTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        receipt=json.loads((ROOT/'HYBRID_0.58_VERIFICATION.json').read_text(encoding='utf-8'))
+        receipt=json.loads((ROOT/'verification/legacy-root/HYBRID_0.58_VERIFICATION.json').read_text(encoding='utf-8'))
         for name,sha in receipt['replay_receipts'].items():
             path=ROOT/name
             assert hashlib.sha256(path.read_bytes()).hexdigest()==sha

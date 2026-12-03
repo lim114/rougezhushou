@@ -24,8 +24,8 @@ class RecentEventCandidates(unittest.TestCase):
   self.assertEqual(len(event_candidates({'kind':'event','title':row['title']},{'rows':[row,other]})),2)
  def test_default_excerpt_leads_with_selected_content_and_keeps_limits(self):
   result=events.reference(events.reference()['rows'][0]['id']);entry=result['selected']['entries'][0];text=event_excerpt(result,entry['key'])
-  self.assertLess(text.index(entry['title']),text.index('这是固定资料'))
-  self.assertIn(entry['description'],text);self.assertIn('可选资格',text);self.assertNotIn(result['selected']['id'],text)
+  self.assertLess(text.index(entry['title']),text.index('资料对照：事件选项与结果'))
+  self.assertIn(entry['description'],text);self.assertNotRegex(text,'本局可选|已满足条件|已获得该结果');self.assertNotIn(result['selected']['id'],text)
 
 class RecentEventWindow(unittest.TestCase):
  @classmethod

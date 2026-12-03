@@ -16,11 +16,14 @@ def owned(widget,parent):
 def check(window,gui,require):
     from rouge.data_ref.expansion_reference import CATEGORIES
     require(not window.include_historical_route_diagnostics,'normal_player_does_not_enable_historical_route_tools')
-    require(type(window.centralWidget()).__name__=='PlayerWorkspace','actual_normal_player_workspace_not_diagnostic_layout')
+    window.show_compact()
+    bar=window.compact_window
+    require(bar.open_full(),'normal_workspace_opens_from_compact_toolbar')
+    require(type(window.workspace).__name__=='PlayerWorkspace','actual_normal_player_workspace_not_diagnostic_layout')
     done=set()
     for category,_ in CATEGORIES:
         panel=window.reference_panel(category);gui.processEvents()
-        require(window.centralWidget().currentWidget()is panel and panel.isVisible(),'normal_exact_category_home_'+category)
+        require(window.workspace.currentWidget()is panel and panel.isVisible(),'normal_exact_category_home_'+category)
         panel.query_menu.sync()
         for button,action in panel.query_menu.actions:
             if not action.isVisible()or not action.isEnabled()or id(button)in done:continue

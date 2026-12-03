@@ -1,5 +1,6 @@
 def check(window,gui,require):
  import os,time,numpy as np
+ from copy import deepcopy
  from PySide6.QtWidgets import QWidget
  from PySide6.QtTest import QTest
  from rouge.ui.player_game_binding import BindingApi
@@ -24,6 +25,7 @@ def check(window,gui,require):
  window.vision.inspect=lambda req:worker.inspect(InspectHover(req['serial'],0,*req['cursor'],req))
  worker.text_reader=ShopNameReader(lambda *args,**kw:([['第一法则',.99]]if kw.get('use_det')is False else shop_fixture(),None))
  from unittest.mock import patch
+ held_before=deepcopy(window.run.state['relics'])
  stock_guard=patch('rouge.storage.shop_memory.remember',return_value=True);stock_guard.start()
  try:
   probe.tick();QTest.qWait(4800);gui.processEvents();require(not calls,'no_capture_before_five_seconds')
@@ -32,7 +34,7 @@ def check(window,gui,require):
   require(len(calls)==2,'fresh_frame_rechecked_after_retrieval: '+repr({'reads':len(calls),'report':probe.last_report,'busy':probe.busy}))
   require(probe.card is not None and probe.card.isVisible(),'native_five_second_flow_shows_nonactivating_card')
   require('第一法则'in probe.card.title.text(),'exact_item_reference_loaded')
-  require('不表示本局已持有'in probe.card.notice.text(),'shop_hover_does_not_claim_possession')
+  require('藏品来源'in probe.card.notice.text() and window.run.state['relics']==held_before,'shop_hover_does_not_claim_possession')
   from unittest.mock import patch
   s['cursor_on_game']=False
   with patch.object(probe.card,'underMouse',return_value=False):probe.tick()

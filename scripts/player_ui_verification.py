@@ -33,7 +33,11 @@ def run(section,receipt):
     from PySide6.QtCore import Qt
     import win32gui,win32process
     from rouge import app as a
+    from rouge.platform import chat, win32_windows
+    from rouge.ui import chat_workspace, player_compact
     from rouge.ui.player_workspace import GROUPS
+    from rouge.ui.web_host import ensure_rouge_scheme_registered
+    from rouge.vision.capture import GameCapture
     receipt=Path(receipt).resolve();assert not receipt.exists();receipt.parent.mkdir(parents=True,exist_ok=True)
     before=source_hashes();checks=[];calls={k:0 for k in('game_connect','capture','next_frame','desktop_start','desktop_request','provider_chat','credential_read')}
     def require(value,label):
@@ -42,17 +46,21 @@ def run(section,receipt):
     def forbidden(key):
         def f(*args,**kwargs):calls[key]+=1;raise AssertionError('Forbidden real operation: '+key)
         return f
+    ensure_rouge_scheme_registered()
     gui=QApplication.instance()or QApplication([]);window=None;failure=None;images=[]
     try:
         require(sys.platform=='win32'and gui.platformName()=='windows','real_Windows_QPA')
         with TemporaryDirectory(prefix=f'rouge-player{section}-')as folder,ExitStack()as stack:
             tmp=Path(folder)
             for key,value in {'ROOT':tmp,'SETTINGS':tmp/'settings.json','OPERATOR_STATE':tmp/'operators.json','RUN_STATE':tmp/'run.json'}.items():stack.enter_context(patch.object(a,key,value))
+            stack.enter_context(patch.object(player_compact,'PACKAGE_PROJECT_ROOT',tmp))
             backend=a.DesktopBackend;stack.enter_context(patch.object(a,'DesktopBackend',lambda _path,callback:backend(tmp/'chat',callback)))
             stack.enter_context(patch.object(a,'list_game_windows',return_value=[]))
-            for name,key in [('connect','game_connect'),('capture','capture'),('next_frame','next_frame')]:stack.enter_context(patch.object(a.GameCapture,name,side_effect=forbidden(key)))
+            stack.enter_context(patch.object(win32_windows,'list_game_windows',return_value=[]))
+            stack.enter_context(patch.object(a.VisionClient,'start',side_effect=forbidden('game_connect')))
+            for name,key in [('connect','game_connect'),('capture','capture'),('next_frame','next_frame')]:stack.enter_context(patch.object(GameCapture,name,side_effect=forbidden(key)))
             for name,key in [('start','desktop_start'),('request','desktop_request')]:stack.enter_context(patch.object(backend,name,side_effect=forbidden(key)))
-            stack.enter_context(patch.object(a,'stream_chat',side_effect=forbidden('provider_chat')));stack.enter_context(patch.object(a,'read_key',side_effect=forbidden('credential_read')))
+            stack.enter_context(patch.object(chat,'stream_chat',side_effect=forbidden('provider_chat')));stack.enter_context(patch.object(chat_workspace,'read_key',side_effect=forbidden('credential_read')))
             from rouge.data_ref import public_node_statistics
             calls['public_statistics_read']=0
             stack.enter_context(patch.object(public_node_statistics,'fetch',side_effect=forbidden('public_statistics_read')))
@@ -82,8 +90,8 @@ def run(section,receipt):
             QTest.qWait(120);gui.processEvents()
             shot=receipt.with_suffix('.png');shot_target=getattr(window,'player_validation_target',None) or (window.compact_window.team_popup if section==396 else window.compact_window.scene_popup if section==395 else window.compact_window.inventory_popup if section==394 else window.compact_window.settings_popup if section==393 else window.compact_window.map_popup if section==392 else window.player_notes if section==387 else window.public_statistics if section==388 else window.compact_window if section in (389,390,391) else window)
             if section>=396:
-                feature_handle=int(shot_target.winId())
-                require(win32gui.IsWindowVisible(feature_handle)and win32process.GetWindowThreadProcessId(feature_handle)[1]==os.getpid(),'visible_owned_actual_feature_native_window')
+                feature_handle=int(shot_target.window().winId())
+                require(shot_target.isVisible() and win32gui.IsWindowVisible(feature_handle)and win32process.GetWindowThreadProcessId(feature_handle)[1]==os.getpid(),'visible_owned_actual_feature_native_window')
             assert shot_target.grab().save(str(shot))
             images.append({'file':image_name(shot),'sha256':sha256(shot.read_bytes()).hexdigest()})
             if section==445:
@@ -93,7 +101,7 @@ def run(section,receipt):
             if section==444:
                 window.compact_window.inventory_popup.panel.hover_card.dismiss()
                 require(window.open_item_reference('rogue_6_relic_legacy_1'),'item444_full_reader_screenshot_uses_exact_reference')
-                window.show();gui.processEvents();reader=window.reference_panel('relics',activate=False)
+                window.compact_window.open_full();gui.processEvents();reader=window.reference_panel('relics',activate=False)
                 require(reader.isVisible()and reader.map_image.isHidden(),'item444_full_reader_screenshot_has_no_empty_map')
                 reading=receipt.with_name('full-item-reader.png');assert reader.grab().save(str(reading))
                 images.append({'file':image_name(reading),'sha256':sha256(reading.read_bytes()).hexdigest()})

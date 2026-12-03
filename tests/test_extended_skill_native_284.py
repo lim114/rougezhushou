@@ -19,17 +19,21 @@ Q = 4294967296
 
 
 def load(overlay=None):
-    prefix = 'rouge.engine'
-    if overlay is not None:
-        overlay = Path(overlay).resolve(strict=True)
-        assert (overlay / 'rouge/operator_engine.py').is_file()
-        assert (overlay / 'rouge/panel_native_bridge.py').is_file()
-        prefix = 'skill284_author_' + uuid.uuid4().hex
-        package = types.ModuleType(prefix)
-        package.__package__ = prefix
-        package.__path__ = [str(overlay / 'rouge'), str(ROOT / 'rouge')]
-        package.__spec__ = importlib.machinery.ModuleSpec(prefix, loader=None, is_package=True)
-        sys.modules[prefix] = package
+    if overlay is None:
+        from rouge.engine import damage, panel_native_bridge
+
+        return damage, panel_native_bridge
+
+    # An explicit --overlay-root replays the historical flat-layout capture.
+    legacy_root = Path(overlay).resolve(strict=True) / 'rouge'
+    for name in ('operator_engine', 'panel_native_bridge'):
+        assert (legacy_root / f'{name}.py').is_file()
+    prefix = 'skill284_author_' + uuid.uuid4().hex
+    package = types.ModuleType(prefix)
+    package.__package__ = prefix
+    package.__path__ = [str(legacy_root), str(ROOT / 'rouge')]
+    package.__spec__ = importlib.machinery.ModuleSpec(prefix, loader=None, is_package=True)
+    sys.modules[prefix] = package
     return importlib.import_module(prefix + '.damage'), importlib.import_module(prefix + '.panel_native_bridge')
 
 

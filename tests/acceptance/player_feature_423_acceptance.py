@@ -12,7 +12,8 @@ def check(window,gui,require):
   require(window.run.state['relics']==before['relics'],'shop_names_do_not_become_held_relics')
   window.show_compact();c=window.compact_window;c.open_inventory();popup=c.inventory_popup;popup.pages.setCurrentWidget(popup.shop);gui.processEvents();panel=popup.shop
   require(panel.entries.count()==len(snapshot['items']),'off_shop_panel_retains_exact_read_names')
-  require('价格、剩余刷新次数'in panel.notice.text()and '未读'in panel.notice.text(),'unread_price_and_refresh_not_invented')
-  panel.entries.setCurrentRow(0);gui.processEvents();require('资料效果'in panel.detail.toPlainText(),'shop_item_opens_fixed_effects')
+  panel.entries.setCurrentRow(0);gui.processEvents();text=panel.detail.toPlainText()
+  require('标价：未读'in text and '刷新次数' not in panel.notice.text()+text,'unread_price_and_refresh_not_invented')
+  require('资料效果'in text,'shop_item_opens_fixed_effects')
   current=panel.entries.currentItem();c.refresh();require(panel.entries.currentItem()is current,'refresh_keeps_shop_item_reading');window.player_validation_target=popup
  finally:window.run.state=before

@@ -104,7 +104,7 @@ class CurrentPresentationSourceGuard047Tests(unittest.TestCase):
     def test_six_archived_originals_keep_verified_public_bytes(self):
         sources = self.manifest['source_files']
         self.assertEqual(len(sources), 6)
-        sealed047 = json.loads((PROJECT_ROOT / 'FINAL_0.47_VERIFICATION.json').read_text(encoding='utf-8'))
+        sealed047 = json.loads((PROJECT_ROOT / 'verification/legacy-root/FINAL_0.47_VERIFICATION.json').read_text(encoding='utf-8'))
         for source in sources:
             with self.subTest(source=source['archive_path']):
                 raw = (ARCHIVE / source['archive_path']).read_bytes()

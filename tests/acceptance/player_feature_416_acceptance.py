@@ -20,7 +20,7 @@ def check(window,gui,require):
  try:
   target={'hwnd':int(fixture.winId()),'pid':os.getpid()};api=BindingApi();snap=api.read(target)
   require(snap is not None and snap['active'],'actual_owned_client_geometry_readable')
-  binding.apply(snap);c.open_inventory();gui.processEvents();popup=c.inventory_popup;before=c.pos();p_before=popup.pos()
+  binding.apply(snap);c.open_inventory();gui.processEvents();popup=c.reference_window;before=c.pos();p_before=popup.pos()
   fixture.move(180,155);gui.processEvents();after=api.read(target);binding.apply(after);gui.processEvents()
   require(c.pos()!=before,'actual_toolbar_follows_owned_client_move')
   require(popup.pos()!=p_before,'actual_popup_follows_owned_client_move')

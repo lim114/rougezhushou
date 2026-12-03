@@ -65,4 +65,8 @@ source_modules = ["rouge.core", "rouge.data_ref", "rouge.storage", "rouge.engine
 forbidden_modules = ["PySide6"]
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
 addopts = "--ignore=tests/archive"
+
+[tool.ruff]
+extend-exclude = ["scripts/archive", "tests/archive"]

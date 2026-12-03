@@ -37,7 +37,7 @@ class PeaceGuardianCandidateTests(unittest.TestCase):
         self.assertEqual(model.ROOT,ROOT)
         self.assertEqual(model.__name__,'rouge.data_ref.peace_guardian_results')
         self.assertNotIn('rouge.data_ref.node_catalog',model.__dict__)
-        self.assertEqual(model.__file__,str(ROOT/'rouge/peace_guardian_results.py'))
+        self.assertEqual(Path(model.__file__).resolve(), ROOT / 'rouge/data_ref/peace_guardian_results.py')
 
     def test_literal_move_result_is_exact_and_only_one_way(self):
         result=self.call()

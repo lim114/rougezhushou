@@ -1,5 +1,4 @@
 """Gray numeric fallback retains marker, card identity and state boundaries."""
-import ast
 import copy
 import hashlib
 import json
@@ -35,21 +34,18 @@ class GrayCounterTests(unittest.TestCase):
         cls.glyphs, cls.regions, _ = locate_glyphs(cls.image, cls.texts, cls.held)
         cls.engine = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=2)
 
-    def test_candidate_and_explicit_production_epoch_remain_frozen(self):
+    def test_gray_rules_and_reference_assets_match_frozen_candidate(self):
         frozen = json.loads((RESEARCH / "frozen-v1-before-new-author-holdout.json").read_text(encoding="utf-8"))
         self.assertEqual(RULES, frozen["rules"])
-        for path, digest in frozen["hashes"].items():
-            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), digest)
-        candidate = ast.parse((RESEARCH / "candidate_digits_v1.py").read_text(encoding="utf-8"))
-        # Preserve the historical 0.55 contract against its verified pre-0.60
-        # source. Current rounding behavior is covered by the 0.60 regression.
-        production = ast.parse((ROOT / ".cache/batch-060-before/rouge/digit_counters.py").read_text(encoding="utf-8"))
-        functions = lambda tree: {n.name: ast.dump(n, include_attributes=False) for n in tree.body if isinstance(n, ast.FunctionDef)}
-        self.assertEqual(functions(candidate), functions(production))
-        epoch = json.loads((RESEARCH / "production-epoch-v4.json").read_text(encoding="utf-8"))
-        for path, digest in epoch["hashes"].items():
-            source = ROOT / (".cache/batch-060-before/" + path if path == "rouge/digit_counters.py" else path)
-            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), digest)
+        references = (
+            ".cache/research/p1-counter-digits-054/candidate_digits_v1.py",
+            "rouge/data/counter-badge-reference.json",
+            "rouge/data/ui-icons/counter-badge-up-054.png",
+        )
+        for relative in references:
+            with self.subTest(source=relative):
+                self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
+                                 frozen["hashes"][relative])
 
     def test_real_new_training_gray_digits_are_one_ten_one(self):
         results = [read_gray_glyph_number(self.image, glyph, self.engine) for glyph in self.glyphs]

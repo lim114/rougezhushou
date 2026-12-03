@@ -15,6 +15,25 @@ def run_case(case):
 
 
 class FullValidationPrerequisiteTests(unittest.TestCase):
+    def test_current_selection_keeps_live_modules_and_fixture_tests(self):
+        from scripts.verify_full_available import ROOT, PYTEST_MODULES, maintained_selectors
+
+        names = maintained_selectors()
+        self.assertEqual(len(names), len(set(names)))
+        for name in names:
+            self.assertTrue((ROOT / "tests" / (name.split(".")[1] + ".py")).is_file(), name)
+        for module in ("knowledge_pack", "vision_process", "clock_source_binding", "combat_report_order",
+                       "web_reference_host", "event_web_navigation", "lazy_workspace"):
+            self.assertIn("tests.test_" + module, names)
+        self.assertIn("tests.test_vision_process", PYTEST_MODULES)
+
+    def test_fixture_runner_counts_individual_parameter_cases(self):
+        from scripts.verify_full_available import run_pytest_modules
+
+        with tempfile.TemporaryFile() as log:
+            result = run_pytest_modules(("tests.test_clock_source_binding",), log)
+        self.assertEqual(result, dict(exit_code=0, tests=2, passed=2, issues=[], skips=[]))
+
     def test_original_relative_link_case_is_attempted_and_not_counted_passed_when_blocked(self):
         result = run_case(initial_fixture.InitialInstallTests(
             'test_manual_reset_retains_relative_link_text_and_target_resolution'))

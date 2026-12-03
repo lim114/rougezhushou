@@ -108,9 +108,12 @@ class OwnedPopupFeatureTests(unittest.TestCase):
                     PageFeatureRouter().classify(original(name))['candidates']])
 
     def test_old_binary_assets_and_reference_scope_unchanged(self):
-        before=json.loads((ROOT/'.cache/batch-059-before/manifest.json').read_text(encoding='utf-8'))
-        assets={n:v for n,v in before['source_hashes'].items()
-                if n.startswith('rouge/data/page-features/') and Path(n).suffix in ('.npz','.png')}
+        receipt = ROOT / 'verification/legacy-root/FINAL_0.59_VERIFICATION.json'
+        published = json.loads(receipt.read_bytes())['source_sha256']
+        assets = {name: digest for name, digest in published.items()
+                  if name.startswith('rouge/data/page-features/')
+                  and Path(name).suffix in ('.npz', '.png')
+                  and not Path(name).name.startswith('owned-popup')}
         self.assertEqual(len(assets),20)
         for name,value in assets.items():self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),value)
         router=PageFeatureRouter();self.assertEqual(len(router.pages),5)

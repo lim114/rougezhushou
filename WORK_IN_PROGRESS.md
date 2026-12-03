@@ -1,8 +1,8 @@
-## 架构 v2 Phase 5 · 共用资料阅读窗口与按需加载工作区
+## 架构 v2 Phase 6 · 历史归档与活跃测试入口核对
 
-短期分支 `refactor/structure`，仍为第 473 节。事件、作战与目录共用一个阅读窗口，本地资料与外部网页分开运行。普通启动按需加载完整工作区，保留原生格子、计算和笔记。[维护回执](verification/maintenance/architecture-v2-20261202/phase5.json)。
+短期分支 `refactor/structure`，仍为第 473 节。根目录历史回执移至 verification/legacy-root，批次文档移至 docs/history/batches。543 个旧脚本归档，72 个仍被引用的编号脚本保留原位。默认只收集活跃测试，手动验证入口分别执行两类测试。全量执行仍关闭。[维护回执](verification/maintenance/architecture-v2-20261202/phase6.json)。
 
-下一步为架构 v2 Phase 6「测试、脚本与根目录归档治理」，包括旧窗口验收脚本中的控件引用。Phase 7 合入 main 后才从第 474 节补产品功能。真实对局连续体验和核显资源计数待复测。面板最终值、技力回复属性仍缺当前版本的等价依据。[维护回执](verification/maintenance/architecture-v2-20261202/phase5.json)。
+下一步为架构 v2 Phase 7「稳定性验收与合并准备」。最终稳定后统一维护一次 AOCI。Phase 7 合入 main 后才从第 474 节补产品功能。真实对局连续体验和核显资源计数待复测。工作区回放在 Windows 原生窗口通过，离屏运行仍遇到 metric 同名问题。面板最终值、技力回复属性仍缺当前版本的等价依据。[维护回执](verification/maintenance/architecture-v2-20261202/phase6.json)。
 
 ## 图像识别专项 · 长行卷积局部量化、通道校正与双流首显对照
 
