@@ -526,7 +526,10 @@ class SpRecoveryClockTests(unittest.TestCase):
         source = module.source_data(); self.assertIsNotNone(source)
         self.assertEqual(hashlib.sha256((ROOT / module.SOURCE).read_bytes()).hexdigest(), module.SOURCE_SHA256)
         for name, digest in source['source_artifacts_sha256'].items():
-            self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
+            path = ROOT / name
+            if name in ('rouge/mechanist_explosion_math.py', 'rouge/regeneration_clock.py'):
+                path = ROOT / 'research/knowledge-source-originals' / (path.name + '.txt')
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, name)
         proof_path = next(name for name in source['source_artifacts_sha256'] if '274' in name and name.endswith('/source-proof.json'))
         proof = json.loads((ROOT / proof_path).read_text(encoding='utf8'))
         self.assertEqual(len(proof['methods']), 50); unique = {}

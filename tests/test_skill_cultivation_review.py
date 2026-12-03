@@ -3,7 +3,7 @@ from copy import deepcopy
 from importlib import import_module
 from unittest.mock import patch
 import unittest
-from rouge.engine import calibration as c
+from rouge.engine import calibration as c, panel_calculation
 
 
 class SkillCultivationReviewTests(unittest.TestCase):
@@ -12,7 +12,7 @@ class SkillCultivationReviewTests(unittest.TestCase):
         source = {'operator': 'mechanist', 'skill': 3, 'module_id': 'uniequip_002_mcnist', 'module_level': 3}
         before = deepcopy(source)
         with patch.object(catalog, 'operator_attributes', wraps=catalog.operator_attributes) as attributes, \
-                patch.object(c, 'operator_attributes', attributes):
+                patch.object(panel_calculation, 'operator_attributes', attributes):
             result = c.skill_matrix(source)
         self.assertEqual(attributes.call_count, 3)
         calls = {call.args[0]: call.args for call in attributes.call_args_list}
@@ -25,7 +25,7 @@ class SkillCultivationReviewTests(unittest.TestCase):
     def test_extended_owner_uses_one_cultivation_read_for_all_skills(self):
         catalog = import_module('rouge.data_ref.catalog')
         with patch.object(catalog, 'operator_attributes', wraps=catalog.operator_attributes) as attributes, \
-                patch.object(c, 'operator_attributes', attributes):
+                patch.object(panel_calculation, 'operator_attributes', attributes):
             result = c.skill_matrix({'operator': 'char_151_myrtle'})
         self.assertEqual(attributes.call_count, 1)
         self.assertEqual([row['skill'] for row in result['rows']], [1, 2])

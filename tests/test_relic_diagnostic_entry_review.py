@@ -1,9 +1,8 @@
-from rouge.engine import panel_calculation
+from rouge.engine import relic_panel_diagnostics as diagnostics
 from rouge.engine import panel_calculation as panel_calculation_module
 from copy import deepcopy
 from unittest import TestCase
 from unittest.mock import patch
-from rouge.engine import calibration
 from rouge.engine.relic_panel_diagnostics import relic_panel_diagnostics
 
 
@@ -11,7 +10,7 @@ class RelicDiagnosticEntryTests(TestCase):
     def test_diagnostic_normalizes_once_and_calculates_each_distinct_subset(self):
         scenario = {'operator': 'mechanist', 'skill': 3, 'relic_ids': ['rogue_6_relic_legacy_16', 'rogue_6_relic_legacy_17']}
         original = deepcopy(scenario)
-        with patch.object(panel_calculation_module, '_scenario', wraps=panel_calculation_module._scenario) as normalize, patch.object(panel_calculation, '_normalized_panel_calculation', wraps=panel_calculation._normalized_panel_calculation) as calculate:
+        with patch.object(diagnostics, '_scenario', wraps=panel_calculation_module._scenario) as normalize, patch.object(diagnostics, '_normalized_panel_calculation', wraps=diagnostics._normalized_panel_calculation) as calculate:
             relic_panel_diagnostics(scenario)
         normalize.assert_called_once_with(scenario)
         subsets = [tuple(call.args[0]['relic_ids']) for call in calculate.call_args_list]

@@ -12,6 +12,23 @@ import pytest
 from rouge.core import vision_protocol as v
 
 
+def test_preview_mapping_disappears_after_notification(monkeypatch):
+    from types import SimpleNamespace as State
+    from unittest.mock import Mock
+    from rouge.ui import vision_client
+
+    sent = []
+    owner = State(closing=False, preview=State(isVisible=lambda: True),
+                  run=State(state={"started_at": 0}), sample_epoch=4)
+    client = State(owner=owner, preview=True, stats={"generation": 3}, send=sent.append)
+    opening = Mock(side_effect=FileNotFoundError)
+    monkeypatch.setattr(vision_client, "SharedMemory", opening)
+    event = v.PreviewFrameUpdated(1., "released", 1, 1, 3, 7, 4, 3)
+    vision_client.VisionClient.accept(client, event)
+    opening.assert_called_once_with(name="released")
+    assert sent == [v.PreviewConsumed(7)]
+
+
 def test_fragmented_binary_messages():
     first = v.RequestSample(8, True)
     packet = v.encode(first)

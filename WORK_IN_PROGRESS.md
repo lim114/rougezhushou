@@ -1,8 +1,8 @@
-## 架构 v2 Phase 3 · 界面与画面识别分进程运行
+## 架构 v2 Phase 4 · 干员计算内核、策略与分段报告
 
-短期分支 `refactor/structure`。界面与采样、识别、地图连续性核对已拆分。工具条先显示，页面装配完成后可操作，识别引擎随后预热。独立窗口实测覆盖采集、重连和强制退出。[维护回执](verification/maintenance/architecture-v2-20261202/phase3.json)。
+短期分支 `refactor/structure`。29 个编号共用 24 组攻击策略。732 份公开算例的完整结果、报告顺序及两种文字与 Phase 3 逐字节一致。预览通知到达后若共享内存已释放，跳过该帧并回执。[维护回执](verification/maintenance/architecture-v2-20261202/phase4.json)。
 
-架构 v2 下一步为 Phase 4，整理计算引擎与报告，验证数值和文本等价。工具条虽已在 1 秒内显示，首次可操作仍需数秒，后续主窗瘦身时继续处理。真实对局连续体验和核显资源计数尚未单独复测。面板最终值、技力回复属性仍缺当前版本的等价依据。[维护回执](verification/maintenance/architecture-v2-20261202/phase3.json)。
+架构 v2 下一步为 Phase 5，按最终产品规范整合主资料浮窗并精简主窗口。工具条首显后到可操作仍有等待。真实对局连续体验和核显资源计数待复测。面板最终值、技力回复属性仍缺当前版本的等价依据。[维护回执](verification/maintenance/architecture-v2-20261202/phase4.json)。
 
 ## 图像识别专项 · 长行卷积局部量化、通道校正与双流首显对照
 

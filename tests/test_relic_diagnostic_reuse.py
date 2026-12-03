@@ -2,7 +2,7 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from rouge.engine import calibration
+from rouge.engine import panel_calculation
 from rouge.engine.relic_panel_diagnostics import relic_panel_diagnostics
 
 
@@ -13,7 +13,7 @@ class RelicDiagnosticReuseTests(unittest.TestCase):
         original = deepcopy(scenario)
         for count, expected in ((1, 2), (2, 4), (3, 8)):
             with self.subTest(audited=count):
-                with patch.object(calibration, '_calculate_prepared', wraps=calibration._calculate_prepared) as predict:
+                with patch.object(panel_calculation, '_calculate_prepared', wraps=panel_calculation._calculate_prepared) as predict:
                     first = relic_panel_diagnostics(scenario, ids[:count])
                     self.assertEqual(predict.call_count, expected)
                     combinations = [tuple(call.args[0]['relic_ids']) for call in predict.call_args_list]

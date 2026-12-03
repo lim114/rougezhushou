@@ -223,14 +223,13 @@ class ExperimentResidualBoundaryTests(TestCase):
             self.assertEqual(result['records'][1]['state'], 'evaluable')
 
     def test_internal_context_or_normalization_failure_is_not_an_invalid_record(self):
-        from rouge.engine import calibration
         payload = model.public_experiment_payload()
         for name in ('_scenario', '_panel_context'):
-            real = getattr(calibration, name)
+            real = getattr(panel_calculation, name)
             def broken(scenario, **kwargs):
                 if scenario.get('level') == 75: raise KeyError('missing source field')
                 return real(scenario, **kwargs)
-            with self.subTest(name=name), patch.object(calibration, name, side_effect=broken):
+            with self.subTest(name=name), patch.object(panel_calculation, name, side_effect=broken):
                 with self.assertRaisesRegex(KeyError, 'missing source field'):
                     model.calibration_experiment(**payload)
 

@@ -1,3 +1,7 @@
+## 架构 v2 Phase 4 · 干员计算内核、策略与分段报告
+
+短期分支 `refactor/structure`。29 个编号共用 24 组攻击策略。732 份公开算例的完整结果、报告顺序及两种文字与 Phase 3 逐字节一致。预览通知到达后若共享内存已释放，跳过该帧并回执。[维护回执](verification/maintenance/architecture-v2-20261202/phase4.json)。
+
 ## 架构 v2 Phase 3 · 界面与画面识别分进程运行
 
 短期分支 `refactor/structure`。界面与采样、识别、地图连续性核对已拆分。工具条先显示，页面装配完成后可操作，识别引擎随后预热。独立窗口实测覆盖采集、重连和强制退出。[维护回执](verification/maintenance/architecture-v2-20261202/phase3.json)。

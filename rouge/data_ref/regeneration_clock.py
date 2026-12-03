@@ -6,6 +6,7 @@ from rouge.core.resources import PROJECT as PACKAGE_PROJECT_ROOT
 from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
+from rouge.data_ref.clock_sources import verified_clock_source
 import hashlib
 import json
 from rouge.data_ref.mechanist_explosion_math import ONE,MIN_RAW,MAX_RAW,EPSILON,add,subtract,multiply
@@ -21,8 +22,7 @@ def _source_data():
         raw=(root/SOURCE).read_bytes()
         if hashlib.sha256(raw).hexdigest()!=SOURCE_SHA256:return None
         data=json.loads(raw)
-        for path,digest in data['source_artifacts_sha256'].items():
-            if hashlib.sha256((root/path).read_bytes()).hexdigest()!=digest:return None
+        if not verified_clock_source(root, 'regeneration_clock.py', data['source_artifacts_sha256']):return None
         return data
     except (OSError,ValueError,KeyError):return None
 

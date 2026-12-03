@@ -19,7 +19,7 @@ Q = 4294967296
 
 
 def load(overlay=None):
-    prefix = 'rouge'
+    prefix = 'rouge.engine'
     if overlay is not None:
         overlay = Path(overlay).resolve(strict=True)
         assert (overlay / 'rouge/operator_engine.py').is_file()
@@ -54,7 +54,34 @@ class ExtendedSkillCapture284(unittest.TestCase):
         if cls.damage is None:
             cls.damage, cls.bridge = load()
 
+    def use_verified_283_inputs(self):
+        if self.damage.__package__ != 'rouge.engine':
+            return
+        # These two formula oracles require the original, fully verified 283 inputs.
+        # Validate those bytes separately. Keep the installed partition disabled.
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from shutil import copyfile
+        from rouge.data_ref import panel_native_finalization as panel
+        from rouge.data_ref.knowledge_store import source_validation
+
+        self.assertIsNone(panel.source_data())
+        root = Path(self.enterContext(TemporaryDirectory()))
+        manifest = ROOT / panel.SOURCE
+        for name in [panel.SOURCE, *json.loads(manifest.read_bytes())['files']]:
+            source = ROOT / name
+            if name.startswith('rouge/') and name.endswith('.py'):
+                source = ROOT / 'research/knowledge-source-originals' / (source.name + '.txt')
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(source, target)
+        with source_validation(), patch.object(panel, '__file__', str(root / 'rouge/data_ref/panel_native_finalization.py')):
+            evidence = panel.source_data()
+        self.assertIsNotNone(evidence)
+        self.enterContext(patch.object(panel, 'source_data', return_value=evidence))
+
     def test_generic_myrtle_field_primitives_are_now_known_not_actual_state(self):
+        self.use_verified_283_inputs()
         scenario = {'operator': 'char_151_myrtle', 'skill': 2,
                     'effects': [{'kind': 'attack_pct', 'value': .25}, {'kind': 'attack_speed', 'value': 600}]}
         before = deepcopy(scenario)
@@ -76,6 +103,7 @@ class ExtendedSkillCapture284(unittest.TestCase):
         self.assertNotIn('_panel_native_skill_qualification', result['estimate'])
 
     def test_special_actor_rewrites_exclude_only_affected_fields(self):
+        self.use_verified_283_inputs()
         cases = [
             ('char_110_deepcl', 1, {}, False, True),
             ('char_4228_closur', 2, {}, False, True),
@@ -137,14 +165,39 @@ class ExtendedSkillCapture284(unittest.TestCase):
 
     def test_existing_actor_arithmetic_assignment_expressions_are_preserved(self):
         engine = importlib.import_module(self.damage.__package__ + '.operator_engine')
-        current = ast.parse(Path(engine.__file__).read_text(encoding='utf8'))
         def assignments(tree):
-            plan = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'plan')
-            return [ast.dump(node, include_attributes=False) for node in ast.walk(plan)
+            return [ast.dump(node, include_attributes=False) for node in ast.walk(tree)
                     if isinstance(node, (ast.Assign, ast.AugAssign)) and
                     any(isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n.id in ('attack', 'speed_reference')
                         for n in ast.walk(node))]
-        values = assignments(current)
+
+        root = Path(engine.__file__).parent
+        if self.damage.__package__ != 'rouge.engine':
+            # Historical overlay supplied through --overlay-root.
+            tree = ast.parse(Path(engine.__file__).read_text(encoding='utf8'))
+            values = assignments(next(n for n in ast.walk(tree)
+                                      if isinstance(n, ast.FunctionDef) and n.name == 'plan'))
+        else:
+            class OriginalNames(ast.NodeTransformer):
+                def visit_Attribute(self, node):
+                    if isinstance(node.value, ast.Name) and node.value.id == self.receiver:
+                        return ast.Name('self' if node.attr == 'combat' else node.attr, node.ctx)
+                    return self.generic_visit(node)
+
+            # Reassemble the old breadth-first inventory across files. Only
+            # storage names change. Operators, operands and multiplicity stay pinned.
+            groups = {}
+            for path in [root / 'combat/timeline.py', *(root / 'operators').glob('*.py')]:
+                names = OriginalNames()
+                names.receiver = 'self' if path.stem == 'timeline' else 'plan'
+                groups[path.stem] = assignments(names.visit(ast.parse(path.read_text(encoding='utf8'))))
+            order = [('timeline', 0), ('timeline', 1), ('yato2', 0), ('amiya', 2),
+                     ('closur', 0), ('closur', 1), ('amiya', 0), ('chen3', 0),
+                     ('medics', 0), ('medics', 1), ('amiya', 1), ('deepcolor', 0),
+                     ('amiya', 3), ('haruka', 0), ('aglna2', 0), ('oblvns', 0),
+                     ('oblvns', 1), ('angel2', 0)]
+            self.assertCountEqual(order, [(name, i) for name, rows in groups.items() for i in range(len(rows))])
+            values = [groups[name][i] for name, i in order]
         self.assertEqual(len(values), 18)
         digest = hashlib.sha256(json.dumps(values, separators=(',', ':')).encode()).hexdigest()
         # Exact pre284 source ab607af9... held this actor-expression inventory.

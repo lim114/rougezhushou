@@ -25,7 +25,7 @@ class SelectedRuneBoundaryReviewTests(unittest.TestCase):
         original=relics.finish;calls=[]
 
         def finish(*args,**kwargs):
-            with patch.object(runes,'is_attribute_rune',wraps=runes.is_attribute_rune) as qualify:
+            with patch.object(relics,'is_attribute_rune',wraps=relics.is_attribute_rune) as qualify:
                 result=original(*args,**kwargs)
             calls.extend(qualify.call_args_list)
             return result

@@ -170,7 +170,12 @@ class VisionClient(QObject):
                 and event.epoch == w.sample_epoch
                 and event.generation == self.stats["generation"]
             ):
-                slot = SharedMemory(name=event.shm_name)
+                try:
+                    slot = SharedMemory(name=event.shm_name)
+                except FileNotFoundError:
+                    # The worker can exit after announcing the slot.
+                    self.send(v.PreviewConsumed(event.seq))
+                    return
                 try:
                     image = QImage(
                         slot.buf, event.width, event.height, event.stride, QImage.Format.Format_BGR888

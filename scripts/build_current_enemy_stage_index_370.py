@@ -4,7 +4,7 @@ from hashlib import sha256
 import argparse, importlib.util, json, sys
 
 BASE = Path(__file__).resolve().parents[1]
-SOURCE_ROOT = BASE if (BASE / 'rouge/expansion_reference.py').is_file() else BASE.parents[1]
+SOURCE_ROOT = BASE if (BASE / 'rouge/data_ref/expansion_reference.py').is_file() else BASE.parents[1]
 
 
 def enc(value):
@@ -14,7 +14,7 @@ def enc(value):
 def build(root):
     sys.path.insert(0, str(root))
     from rouge.data_ref import current_battle_reference as battle, current_stage_directory as directory
-    spec = importlib.util.spec_from_file_location('rouge.data_ref.current_enemy_stage_index', BASE / 'rouge/current_enemy_stage_index.py')
+    spec = importlib.util.spec_from_file_location('rouge.data_ref.current_enemy_stage_index', BASE / 'rouge/data_ref/current_enemy_stage_index.py')
     model = importlib.util.module_from_spec(spec); spec.loader.exec_module(model)
     current, stages = battle.packet(), directory.packet()
     if current is None or stages is None: raise ValueError('Current complete source chains required')

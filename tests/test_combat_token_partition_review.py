@@ -2,7 +2,7 @@ from collections import Counter
 from unittest.mock import patch
 import unittest
 
-from rouge.engine import relic_attributes
+from rouge.engine.combat import attributes
 from rouge.engine.damage import calculate_damage
 from rouge.engine.operator_engine import Combat
 
@@ -16,8 +16,8 @@ class CombatTokenPartitionReviewTests(unittest.TestCase):
                 counts=[]
 
                 def plan(combat,*args,**kwargs):
-                    with patch.object(relic_attributes,'is_attribute_rune',
-                                      wraps=relic_attributes.is_attribute_rune) as qualify:
+                    with patch.object(attributes,'is_attribute_rune',
+                                      wraps=attributes.is_attribute_rune) as qualify:
                         result=original(combat,*args,**kwargs)
                     counts.append(Counter(id(c.args[0]) for c in qualify.call_args_list))
                     return result

@@ -3,14 +3,14 @@ from copy import deepcopy
 from unittest.mock import patch
 import unittest
 
-from tests import test_batch185_mainwindow as setup_module
+from tests import test_batch185_mainwindow as window_fixture
 
 OP='char_298_susuro'
 
 
 class RunCommonSkillWindowTests(unittest.TestCase):
-    setUpClass=classmethod(setup_module.Batch185WindowTests.setUpClass.__func__)
-    setUp=setup_module.Batch185WindowTests.setUp
+    setUpClass=classmethod(window_fixture.Batch185WindowTests.setUpClass.__func__)
+    setUp=window_fixture.Batch185WindowTests.setUp
 
     def run_view(self,ranks=None):
         state={'id':OP,'scope':'run','fields':{'elite':1,'level':40,'trust':0,'potential':1,

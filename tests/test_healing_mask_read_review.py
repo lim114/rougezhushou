@@ -13,6 +13,9 @@ class HealingMaskReadReviewTests(unittest.TestCase):
             def __init__(self, values):
                 super().__init__(values)
                 self.reads=Counter()
+            def __getitem__(self, key):
+                self.reads[key]+=1
+                return super().__getitem__(key)
             def get(self, key, default=None):
                 self.reads[key]+=1
                 return super().get(key,default)

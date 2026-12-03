@@ -3,7 +3,7 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from rouge.engine import calibration, damage
+from rouge.engine import damage
 from rouge.engine.timing_calibration import timing_reference
 
 
@@ -14,7 +14,7 @@ class TimingPredictionReviewTests(unittest.TestCase):
                 with self.subTest(operator=operator, skill=skill):
                     scenario = {'operator': operator, 'skill': skill}
                     original = deepcopy(scenario)
-                    with patch.object(calibration, '_calculate_prepared', wraps=damage._calculate_prepared) as calculate:
+                    with patch.object(panel_calculation, '_calculate_prepared', wraps=damage._calculate_prepared) as calculate:
                         with patch.object(damage, '_calculate_prepared', new=calculate):
                             result = timing_reference(scenario)
                     self.assertEqual(calculate.call_count, 1)

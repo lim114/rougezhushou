@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QApplication
 from rouge import app as module; from rouge.data_ref import public_archive, public_node_statistics
 from rouge.storage.run_state import RunState
 from rouge.ui.ui_state import calculation_batch
+from rouge.vision.capture import GameCapture
 
 
 def observation():
@@ -44,8 +45,9 @@ class StateCalculationUpdateTests(unittest.TestCase):
                 raise AssertionError(name)
             return called
 
+        self.enterContext(patch.object(module.VisionClient, 'start', side_effect=fail('vision_start')))
         for name in ('connect', 'capture', 'next_frame'):
-            self.enterContext(patch.object(module.GameCapture, name, side_effect=fail(name)))
+            self.enterContext(patch.object(GameCapture, name, side_effect=fail(name)))
         for name in ('start', 'request'):
             self.enterContext(patch.object(backend, name, side_effect=fail('desktop_'+name)))
         for owner, name in ((module, 'stream_chat'), (module, 'read_key'),
