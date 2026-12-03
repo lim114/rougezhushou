@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -54,6 +55,7 @@ class CurrentShadow346Tests(unittest.TestCase):
         r=model.reference();self.assertFalse(r['run_updated']);self.assertFalse(r['data']['complete_game_option_pool'])
         for key in('actual_eligible','actual_inventory','actual_received','actual_result','actual_choice','actual_transition','actual_pool','actual_life','actual_round'):self.assertIsNone(r[key])
         self.assertEqual(r['choices']['node-21:option:0']['description'],'回复3目标生命值');self.assertEqual(r['choices']['node-22:option:0']['description'],'获得5目标生命值');self.assertEqual(r['choices']['node-20:option:0']['description'],'可携带干员+1')
+    @source_validation()
     def test_sources_fail_closed_and_icon_failure_only_falls_back(self):
         with TemporaryDirectory()as f:
             root=Path(f);clone(root)

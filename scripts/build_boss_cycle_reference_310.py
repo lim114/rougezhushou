@@ -229,7 +229,7 @@ def build(root=ROOT, output_root=None, *, enemy_database=None, original_level=No
         'actual_state_or_numeric_model_added': False}
     outputs[MANIFEST] = encoded(manifest)
     runtime_literal = '{' + ', '.join(repr(name) for name in sorted(runtime)) + '}'
-    outputs['rouge/boss_cycle_reference.py'] = template.decode('utf8').replace('__DATA_SHA__', sha256(outputs[DATA]).hexdigest()).replace('__MANIFEST_SHA__', sha256(outputs[MANIFEST]).hexdigest()).replace('__RUNTIME_FILES__', runtime_literal).encode('utf8')
+    outputs['research/knowledge-source-originals/boss_cycle_reference.py.txt'] = template.decode('utf8').replace('__DATA_SHA__', sha256(outputs[DATA]).hexdigest()).replace('__MANIFEST_SHA__', sha256(outputs[MANIFEST]).hexdigest()).replace('__RUNTIME_FILES__', runtime_literal).encode('utf8')
     for name, raw in outputs.items():
         destination = output / name
         destination.parent.mkdir(parents=True, exist_ok=True)

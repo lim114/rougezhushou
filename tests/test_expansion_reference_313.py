@@ -1,4 +1,5 @@
 """Complete version selections, explicit next-scene links and exact map bytes."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from hashlib import sha256
 from tempfile import TemporaryDirectory
@@ -78,6 +79,7 @@ class ExpansionReference313Tests(unittest.TestCase):
         self.assertTrue(raw['row']['value']['effect']['buffs'])
         self.assertIn('熄日余径',raw['player_text']);self.assertFalse(raw['mutations_applied'])
 
+    @source_validation()
     def test_warm_source_damage_clears_packet_and_restores_from_actual_exact_bytes(self):
         manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
         with TemporaryDirectory()as folder:
@@ -92,6 +94,7 @@ class ExpansionReference313Tests(unittest.TestCase):
                     finally:p.write_bytes(raw)
                     self.assertIsNotNone(model.packet())
 
+    @source_validation()
     def test_image_guard_refuses_private_outside_and_wrong_content(self):
         with patch.object(model,'_file',side_effect=AssertionError('Must not open unsafe input')):
             self.assertIsNone(model.image_bytes({'file':'.local/run-state.json'}));self.assertIsNone(model.image_bytes({'file':'local-settings.json'}))

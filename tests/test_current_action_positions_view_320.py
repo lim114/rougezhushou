@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -41,6 +42,7 @@ class CurrentActionPositionsView320Tests(unittest.TestCase):
             bar = reader.verticalScrollBar(); self.assertGreater(bar.maximum(), 0); bar.setValue(min(3, bar.maximum())); before = (cursor.anchor(), cursor.position(), bar.value(), p.tabs.currentIndex(), p.combo.currentIndex(), p.grid.selected)
             self.assertTrue(p.refresh_reference()); self.qt.processEvents(); cursor = reader.textCursor(); self.assertEqual(before, (cursor.anchor(), cursor.position(), bar.value(), p.tabs.currentIndex(), p.combo.currentIndex(), p.grid.selected))
 
+    @source_validation()
     def test_actual_map_source_damage_clears_everything_and_recovery_requires_choice(self):
         p = self.panel(); p.combo.setCurrentIndex(1)
         with TemporaryDirectory() as folder:

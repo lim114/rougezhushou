@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -103,6 +104,7 @@ class CurrentRegions359Tests(unittest.TestCase):
             self.assertIsNone(model.locate('regions', 'zone_1'))
             self.assertIsNone(model.reference('zone_1'))
 
+    @source_validation()
     def test_every_pinned_source_mutation_and_recovery(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

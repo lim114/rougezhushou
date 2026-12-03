@@ -1,4 +1,5 @@
 """Source-bound documentary boss forms; no game, Qt, private state or prediction."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
@@ -174,6 +175,7 @@ class BossPhase309Tests(unittest.TestCase):
         self.assertTrue(second['reference']['skills'][0]['complete_DOM']['children'])
         self.assertEqual(second['source_identity']['data_sha256'], model.DATA_SHA256)
 
+    @source_validation()
     def test15_each_runtime_member_byte_change_delete_and_recovery_is_fresh(self):
         root, manifest = self.clone()
         with patch.object(model, 'ROOT', root):
@@ -196,6 +198,7 @@ class BossPhase309Tests(unittest.TestCase):
                         path.write_bytes(old)
                     self.assertTrue(self.result()['source_valid'], (name, mode))
 
+    @source_validation()
     def test16_manifest_is_fresh_and_cannot_authorize_changed_data(self):
         root, _ = self.clone()
         with patch.object(model, 'ROOT', root):

@@ -1,10 +1,12 @@
 """Fixed choice-specific node documents; never mutate a run or infer live nodes."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path, PurePosixPath
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-curiosity-node-rules-304'
 DATA = 'rouge/data/curiosity-node-rules.json'
 MANIFEST = PACK + '/source-manifest.json'
@@ -112,6 +114,20 @@ def _valid_packet(packet, authority, rules, current_events):
 
 
 def _verified_packet():
+    fixed = _fixed_packet()
+    if fixed is None:
+        return None
+    try:
+        from . import node_catalog
+        if any(not _same_json(node_catalog._event(key), fixed['expected_events'][key]) for key in EVENT_IDS):
+            return None
+        return fixed
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, StopIteration, RecursionError):
+        return None
+
+
+@compiled(MANIFEST_SHA256)
+def _fixed_packet():
     # No mutable decoded snapshot is cached: every target query independently
     # checks current bytes and parses the small complete authority records.
     try:
@@ -137,8 +153,6 @@ def _verified_packet():
         current = {key: next(e for e in catalog['events'] if e['id'] == key) for key in EVENT_IDS}
         if not _valid_packet(packet, authority, rules, current): return None
         # Do not trust a previously returned or mutated legacy catalog object.
-        from . import node_catalog
-        if any(not _same_json(node_catalog._event(key), current[key]) for key in EVENT_IDS): return None
         return deepcopy(packet)
     except (OSError,ValueError,TypeError,KeyError,AttributeError,IndexError,StopIteration,RecursionError):
         return None

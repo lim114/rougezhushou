@@ -1,4 +1,5 @@
 """Exact current Hanko/smoke documentary references; no live or numeric model."""
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import json
 from . import current_battle_reference as battle
@@ -16,6 +17,7 @@ NOTICE = ('只查阅这份关卡中的准确敌人和完整机制文献。原说
 UNAVAILABLE = '汉科与烟雾资料无法核对，旧实体、招式、图片和入口已清除；恢复后请重新选择。'
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     expected = {PACK + '/' + name for name in ('reference-data.json', 'source-materials.json',
                 'source-notes.json', 'http-source-records.json', 'hanko-complete.html',

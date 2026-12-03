@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from collections import Counter
 from copy import deepcopy
 from pathlib import Path
@@ -109,6 +110,7 @@ class CurrentEnemyStageIndex370Tests(unittest.TestCase):
                 else: found += 1
         self.assertEqual((found, missing), (2047, 13))
 
+    @source_validation()
     def test_actual_tampered_public_data_or_manifest_and_dependency_loss_clear_packet(self):
         manifest = json.loads((ROOT / model.MANIFEST).read_bytes())
         with TemporaryDirectory() as tmp:

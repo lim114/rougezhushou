@@ -4,8 +4,8 @@ The installed prefab and native coroutine establish a relative wait, not a
 current-client absolute damage frame or SP unblock phase. Keep that boundary
 visible and do not reuse a conventional next-attack end frame.
 """
+from .core.numeric import float32
 import math
-import struct
 
 from .animation_reference import choices, descriptor
 from .attribute_limits import effective_attack_speed
@@ -15,8 +15,6 @@ OPERATOR = 'char_1042_phatm2'
 TRIGGER_DELTA = 0.4000000059604645
 
 
-def float32(value):
-    return struct.unpack('<f', struct.pack('<f', value))[0]
 
 
 def relative_wait(interval, animation_seconds=1.6):

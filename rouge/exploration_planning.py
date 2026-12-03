@@ -3,18 +3,16 @@
 These functions never read or mutate run state. Range membership, declared
 resources and source-backed subtotals are separate from actual game eligibility.
 """
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
 from collections import deque
-from functools import lru_cache
-import json
-from pathlib import Path
 from .base_settlement_planning import settlements
 from .node_arrival import arrival_reference,validate_arrival_state
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def reference_data():
-    return json.loads((Path(__file__).with_name('data')/'exploration-reference.json').read_text(encoding='utf-8'))
+    return data_json('exploration-reference')
 
 
 def _integer(value,label,optional=False,minimum=0):

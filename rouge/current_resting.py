@@ -1,14 +1,17 @@
 """Resting references keep source conflicts, outcomes and actual run state separate."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-resting-345';DATA='rouge/data/current-resting.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-resting-345';DATA='rouge/data/current-resting.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='418e6be9505e2a699802b922387c3ce132bc05fb021e63f2248578eb22de1b1a'
 OLD_FILES={'rouge/data/resting-corner-results.json','research/p3-resting-results-293/prts-events-427904.html','research/p3-resting-results-293/prts-events-440271.html'}
 UNAVAILABLE='安眠一隅的完整资料暂时无法核对，旧结果、对照入口与图片已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

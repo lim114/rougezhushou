@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -46,6 +47,7 @@ class CurrentEncounters327Tests(unittest.TestCase):
                     count+=1;target=model.battle_target(fresh,row['scene_id'],row['id']);self.assertIsNotNone(target);self.assertIn(target['choice_id'],row['variant_ids'])
         self.assertEqual(count,9)
         with patch('rouge.current_event_battles.locate',return_value=None):self.assertIsNotNone(model.reference('传奇团伙'));c=by_original(r,'choice_ro6_bat4_3');self.assertIsNone(model.battle_target(r,c['scene_id'],c['id']))
+    @source_validation()
     def test_each_file_damage_and_complete_primary_drift_fail_closed(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes())

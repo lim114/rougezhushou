@@ -1,4 +1,5 @@
 """Public305 fixed offering/flow checks; no game, chat, Qt or run state."""
+from rouge.data_ref.knowledge_store import source_validation
 import copy
 from importlib.util import spec_from_file_location,module_from_spec
 from pathlib import Path
@@ -122,6 +123,7 @@ class OfferingFlow305(unittest.TestCase):
   with patch.object(node_catalog,'_event',return_value=e):
    for got in(flow.event_reference(EVENT),flow.choice_details(EVENT,EVENT+':scene:0',EVENT+':scene:0:choice:0'),flow.relic_offer_reference(self.allowed)):
     self.assertEqual(got['status'],'source_unavailable');self.assertEqual(got['choices'],[]);self.assertIsNone(got['source_identity']);self.assertIsNone(got['reference'])
+ @source_validation()
  def test_every_runtime_member_fresh_tamper_delete_and_recovery(self):
   manifest=json.loads((ROOT/flow.MANIFEST).read_text(encoding='utf8'))
   with tempfile.TemporaryDirectory()as td:

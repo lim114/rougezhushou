@@ -187,7 +187,7 @@ def build(root=ROOT,output_root=None,*,authority_root=None,enemy_database=None,n
   'actual_state_or_numeric_model_added':False}
  outputs[MANIFEST]=encoded(manifest)
  literal='{'+', '.join(repr(n)for n in sorted(runtime))+'}'
- outputs['rouge/boss_hunt_reference.py']=template.decode('utf8').replace('__DATA_SHA__',sha256(outputs[DATA]).hexdigest()).replace('__MANIFEST_SHA__',sha256(outputs[MANIFEST]).hexdigest()).replace('__RUNTIME_FILES__',literal).encode('utf8')
+ outputs['research/knowledge-source-originals/boss_hunt_reference.py.txt']=template.decode('utf8').replace('__DATA_SHA__',sha256(outputs[DATA]).hexdigest()).replace('__MANIFEST_SHA__',sha256(outputs[MANIFEST]).hexdigest()).replace('__RUNTIME_FILES__',literal).encode('utf8')
  for name,raw in outputs.items():
   path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
  receipt={'kind':'SECTION311_SOURCE_BUILD_NOT_PRODUCT_ACCEPTANCE','targets':[list(t)for t in TARGETS],

@@ -1,4 +1,5 @@
 """Source identity, six fogs/nine rules, refresh exceptions and original links."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -117,6 +118,7 @@ class CurrentPortalRules358Tests(unittest.TestCase):
             changed = deepcopy(self.result); changed['actual_rewards'] = []
             self.assertIsNone(model.resolve_link(changed, request, rule_id='variation_6'))
 
+    @source_validation()
     def test_bad_own_source_is_unavailable_without_modifying_project_files(self):
         original_file = model.version._file
         with tempfile.TemporaryDirectory() as folder:
@@ -125,6 +127,7 @@ class CurrentPortalRules358Tests(unittest.TestCase):
                 self.assertIsNone(model.packet()); self.assertIsNone(model.locate('variations', 'variation_1'))
         self.assertIsNotNone(model.packet())
 
+    @source_validation()
     def test_current_original_field_drift_is_rejected(self):
         current = model.version.packet()
         changed = deepcopy(current)

@@ -1,4 +1,5 @@
 """Named document references must not become source-scene or actual grants."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import importlib.util
 import json
@@ -159,6 +160,7 @@ class EventNamedRewardLinkTests(unittest.TestCase):
         self.assertEqual(links.source_data()['expected_event']['title'],'沉寂之屋')
         self.assertEqual(self.call()['status'],'documented_reference')
 
+    @source_validation()
     def test_warm_call_does_not_hide_changes_in_any_manifest_file(self):
         for relative in self.manifest['files']:
             with self.subTest(relative=relative),tempfile.TemporaryDirectory(prefix='rouge-289-public-') as tmp:
@@ -174,6 +176,7 @@ class EventNamedRewardLinkTests(unittest.TestCase):
                     self.assertFalse(result['source_valid'])
                     self.assertIsNone(links.source_data())
 
+    @source_validation()
     def test_missing_source_file_does_not_use_previous_valid_parse(self):
         with tempfile.TemporaryDirectory(prefix='rouge-289-public-') as tmp:
             clone=Path(tmp)
@@ -185,6 +188,7 @@ class EventNamedRewardLinkTests(unittest.TestCase):
                 self.assertEqual(result['links'],{})
                 self.assertEqual(result['reason_codes'],['fixed_source_unverified'])
 
+    @source_validation()
     def test_invalid_manifest_after_warm_read_is_unknown(self):
         with tempfile.TemporaryDirectory(prefix='rouge-289-public-') as tmp:
             clone=Path(tmp)

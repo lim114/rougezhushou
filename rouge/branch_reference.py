@@ -1,14 +1,13 @@
 """Explicit fixed branch origins and phases, separate from native execution."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
 import json
-from pathlib import Path
 from .battle_preview import battle_data,display_cell
 from .battle_planning import branch_phase_catalog
 
-@lru_cache(maxsize=1)
+@cached_table
 def origin_data():
-    return json.loads((Path(__file__).with_name('data')/'branch-origin-reference.json').read_text(encoding='utf8'))
+    return data_json('branch-origin-reference')
 
 def _document(origin):
     rule=origin_data()['observation']['rules'].get(origin.get('entity_id'))

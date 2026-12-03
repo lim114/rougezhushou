@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -48,6 +49,7 @@ class CriticalRewardView349Tests(unittest.TestCase):
         self.assertEqual(c.gold.value(), 9); self.assertIs(c.flow_dialog, flow); self.assertTrue(flow.isVisible())
         self.assertEqual(flow.panel.result['choices'][flow.panel.choice_id]['variant_ids'], ['choice_ro6_final1_8'])
 
+    @source_validation()
     def test_damage_clears_nested_flow_and_recovery_requires_item_reselection(self):
         p, c = self.child('rogue_6_relic_final_9'); self.assertTrue(c.open_flow()); flow = c.flow_dialog; child = p.event_dialog
         with TemporaryDirectory() as folder:

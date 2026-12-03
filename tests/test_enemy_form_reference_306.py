@@ -1,4 +1,5 @@
 """Exact documentary form relationships; no Qt/game/chat or actual combat state."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from importlib.util import module_from_spec,spec_from_file_location
 import json
@@ -82,6 +83,7 @@ class EnemyForm306(unittest.TestCase):
   b=deepcopy(self.battle);b['stages']['ro6_n_2_3']['map'][0][0]='poison'
   with patch.object(battle_preview,'battle_data',return_value=b):
    r=self.first();self.assertEqual(r['status'],'source_unavailable');self.assertIsNone(r['reference']);self.assertEqual(r['documented_lifecycle'],[]);self.assertUnknown(r)
+ @source_validation()
  def test_each_runtime_member_tamper_delete_and_recover(self):
   manifest=json.loads((ROOT/form.MANIFEST).read_bytes())
   with tempfile.TemporaryDirectory()as td:
@@ -97,6 +99,7 @@ class EnemyForm306(unittest.TestCase):
       else:f.unlink()
       r=self.first();self.assertFalse(r['source_valid']);self.assertIsNone(r['body_reference']);self.assertIsNone(r['disguise_enemy_reference']);self.assertIsNone(r['source_identity']);self.assertUnknown(r)
       f.write_bytes(old);self.assertTrue(self.first()['source_valid'])
+ @source_validation()
  def test_manifest_itself_is_freshly_checked(self):
   with tempfile.TemporaryDirectory()as td:
    temp=Path(td);f=temp/form.MANIFEST;f.parent.mkdir(parents=True);f.write_bytes((ROOT/form.MANIFEST).read_bytes()+b' ')

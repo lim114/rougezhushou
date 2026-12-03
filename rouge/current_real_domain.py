@@ -1,4 +1,6 @@
 """Read-only ideology/policy directory; declared conditions are not live effects."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
@@ -6,7 +8,7 @@ import json
 
 from . import expansion_reference as version
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-current-real-domain-357'
 DATA = 'rouge/data/current-real-domain.json'
 MANIFEST = PACK+'/runtime-manifest.json'
@@ -65,6 +67,7 @@ def _read(name):
     return path.read_bytes()
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=_read(MANIFEST)

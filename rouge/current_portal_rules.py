@@ -1,11 +1,13 @@
 """Nine documentary portal rules, without choosing a region or changing a run."""
+from .core.resources import PROJECT
+from .core.json_eq import same as _same
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 import json
-from pathlib import Path
 from . import expansion_reference as version
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-current-portal-rules-358'
 MANIFEST = PACK + '/runtime-manifest.json'
 MANIFEST_SHA256 = 'ca804fa40e1373a023ec5e79cb72dfed1a260d4425d27a1dd4945746cc75a5f3'
@@ -15,15 +17,9 @@ UNAVAILABLE = '秘境规则资料无法核对；旧雾色、规则、原区域�
 FOGS = ('红雾', '蓝雾', '绿雾', '金雾', '橙雾', '紫雾')
 
 
-def _same(left, right):
-    if type(left) is not type(right): return False
-    if type(left) is dict:
-        return left.keys() == right.keys() and all(_same(left[k], right[k]) for k in left)
-    if type(left) in (list, tuple):
-        return len(left) == len(right) and all(_same(a, b) for a, b in zip(left, right))
-    return left == right
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = version._file(MANIFEST).read_bytes()

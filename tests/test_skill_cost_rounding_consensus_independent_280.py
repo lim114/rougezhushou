@@ -3,6 +3,7 @@
 Golden values are explicit binary32 neighbors/ties, not a call to the candidate
 core as an oracle. RC pairs are conditional alternatives, never probabilities.
 """
+from rouge.data_ref.knowledge_store import source_validation
 import argparse
 import hashlib
 import importlib.util
@@ -381,6 +382,7 @@ class IndependentConsensusTests(unittest.TestCase):
         with self.assertRaises((ValueError, TypeError)):
             self.subject.skill_cost_rounding_consensus(attempted)
 
+    @source_validation()
     def test_source_byte_mutation_blocks_all_numeric_references(self):
         original = Path(self.subject.SOURCE_DIRECTORY)
         names = ('source-proof.json', 'source_manifest.json', *json.loads((original / 'source_manifest.json').read_bytes())['support_files_sha256'])
@@ -400,6 +402,7 @@ class IndependentConsensusTests(unittest.TestCase):
                     self.assert_invalid_source_has_no_references()
         self.assertEqual(before, {name: hashlib.sha256((original / name).read_bytes()).hexdigest() for name in names})
 
+    @source_validation()
     def test_missing_source_files_block_all_numeric_references(self):
         original = Path(self.subject.SOURCE_DIRECTORY)
         names = ('source-proof.json', 'source_manifest.json', *json.loads((original / 'source_manifest.json').read_bytes())['support_files_sha256'])

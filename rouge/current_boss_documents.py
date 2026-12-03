@@ -3,6 +3,7 @@
 This is a qualified documentary migration, not a new numeric/phase model. The
 legacy readers retain their genuine old identities and complete source guards.
 """
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import json
 from . import current_battle_reference as battle
@@ -52,6 +53,7 @@ def _legacy(family):
     raise ValueError('Unsupported documentary family')
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     expected = {PACK + '/' + n for n in ('qualified-current-records.json', 'source-notes.json', 'web-check-record.json')}
     expected.update(n for pair in SOURCE_FILES.values() for n in pair)

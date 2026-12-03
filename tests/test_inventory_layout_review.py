@@ -1,4 +1,5 @@
 """Compact inventory keeps its source limits, selected reading and held evidence."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -24,6 +25,7 @@ class InventoryLayoutReview(unittest.TestCase):
   with patch('rouge.player_inventory.reference.packet',return_value=None):p.refresh()
   self.assertFalse(p.status.isVisible());self.assertIn('暂无收藏品资料',p.summary.text());self.assertFalse(p.reader.isVisible());self.assertEqual(p.entries.count(),0)
   p.refresh();self.assertGreater(p.entries.count(),0);self.assertIsNone(p.entries.currentItem());self.assertFalse(p.source_button.isVisible())
+ @source_validation()
  def test_reused_catalog_checks_current_bytes_even_when_file_size_matches(self):
   panel,_ = self.panel()
   original = panel.catalog_rows

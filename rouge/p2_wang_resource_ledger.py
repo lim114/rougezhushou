@@ -3,10 +3,8 @@
 Only explicit receipts change a pool. Reference parameters do not schedule a
 cast, manufacture an extra projectile, discard overflow or invent a refund.
 """
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 
 from .catalog import catalog, operator_attributes
 from .summons import token_attributes
@@ -22,10 +20,9 @@ LIMITS = {'stock': 100, 'manual_active': 100, 'extra_active': 100,
           'currency': 9999, 'sp': 9999}
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def source_data():
-    return json.loads((Path(__file__).parent / 'data' / 'p2-wang-resource-source.json')
-                      .read_text(encoding='utf-8'))
+    return data_json('p2-wang-resource-source')
 
 
 def _amount(value, label, maximum, *, unknown=True):

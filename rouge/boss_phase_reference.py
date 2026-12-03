@@ -1,10 +1,12 @@
 """Fixed documentary boss forms; never actual phase state or a numeric model."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import json
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-boss-phase-309'
 DATA = 'rouge/data/boss-phase-reference.json'
 MANIFEST = PACK + '/source-manifest.json'
@@ -71,6 +73,31 @@ def _reference(player, mode_cards):
 
 
 def _packet():
+    fixed = _fixed_packet()
+    if fixed is None:
+        return None
+    try:
+        data, selected = fixed
+        from .battle_preview import battle_data
+        from .enemy_skills import skill_data
+        battle, skills = battle_data(), skill_data()
+        stage = battle['stages'][TARGET[0]]
+        enemies = [row for row in stage['enemies'] if row['id'] == TARGET[1]
+                   and type(row['level']) is int and row['level'] == TARGET[2]]
+        if (len(enemies) != 1 or not _same(battle['source'], data['complete_battle_source'])
+                or not _same(stage, selected['canonical_stage_complete'])
+                or not _same(enemies[0], selected['canonical_enemy_complete'])
+                or not _same(skills['source'], data['complete_skill_source'])
+                or not _same(skills['definitions'][TARGET[1]], selected['current_skill_definition_complete'])
+                or not _same(skills['bindings'][TARGET[0]][TARGET[1] + '@0'], selected['current_skill_binding_complete'])):
+            return None
+        return deepcopy(data)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, StopIteration, IndexError, RecursionError):
+        return None
+
+
+@compiled(MANIFEST_SHA256)
+def _fixed_packet():
     """Fresh small authorities; entire selected mutable legacy objects are compared."""
     try:
         raw = _file(MANIFEST).read_bytes()
@@ -98,20 +125,7 @@ def _packet():
                 or not _same(data['selected_originals'], selected)
                 or not _same(data['actual_and_mutation_fields'], _unknown())):
             return None
-        from .battle_preview import battle_data
-        from .enemy_skills import skill_data
-        battle, skills = battle_data(), skill_data()
-        stage = battle['stages'][TARGET[0]]
-        enemies = [row for row in stage['enemies'] if row['id'] == TARGET[1]
-                   and type(row['level']) is int and row['level'] == TARGET[2]]
-        if (len(enemies) != 1 or not _same(battle['source'], data['complete_battle_source'])
-                or not _same(stage, selected['canonical_stage_complete'])
-                or not _same(enemies[0], selected['canonical_enemy_complete'])
-                or not _same(skills['source'], data['complete_skill_source'])
-                or not _same(skills['definitions'][TARGET[1]], selected['current_skill_definition_complete'])
-                or not _same(skills['bindings'][TARGET[0]][TARGET[1] + '@0'], selected['current_skill_binding_complete'])):
-            return None
-        return deepcopy(data)
+        return data, selected
     except (OSError,ValueError,TypeError,KeyError,AttributeError,StopIteration,IndexError,RecursionError):
         return None
 

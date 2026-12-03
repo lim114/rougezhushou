@@ -1,15 +1,14 @@
 """Source-conditioned movement subtotal, never an actual movement/arrival clock."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
 import json,math
-from pathlib import Path
 from .deployment import _single,_fp,_fp_product,_Q32
 
 EVIDENCE='research/p3-enemy-native-movement-current/receipt.json'
 
-@lru_cache(maxsize=1)
+@cached_table
 def movement_rules():
-    return json.loads((Path(__file__).with_name('data')/'enemy-movement-source.json').read_text(encoding='utf-8'))
+    return data_json('enemy-movement-source')
 
 def _as_single(raw):
     return _single(_single(raw)*_single(1/_Q32))

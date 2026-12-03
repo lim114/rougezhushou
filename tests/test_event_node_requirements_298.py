@@ -1,4 +1,5 @@
 """Literal source restrictions and scope/unknown/freshness boundaries."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import hashlib
 import inspect
@@ -163,6 +164,7 @@ class EventNodeRequirementsTests(unittest.TestCase):
         self.assertTrue(again['source_reference']['event_dom_bindings'][0]['complete_group']['children'])
         self.assertTrue(model.source_data()['main_node_groups'][0]['paragraphs'])
 
+    @source_validation()
     def test_mutated_internal_cached_full_event_fails_closed(self):
         self.assertEqual(self.query()['status'],'documented_reference')
         model._parsed_packet[2]['expected_events']['community_group_024']['scenes'][0]['description']='污染'
@@ -170,6 +172,7 @@ class EventNodeRequirementsTests(unittest.TestCase):
         self.assertEqual(failed['status'],'source_unavailable');self.assertIsNone(failed['check'])
         self.assertIsNone(failed['documented_floor_match']);self.assertEqual(failed['qualification_status_reference'],'unknown')
 
+    @source_validation()
     def test_warm_manifest_failure_discards_old_exclusion_and_restoration_is_source_only(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);self.clone(root)
@@ -183,6 +186,7 @@ class EventNodeRequirementsTests(unittest.TestCase):
                 self.assertIsNone(failed['documented_floor_match']);self.assertIsNone(model.source_data())
                 path.write_bytes(original);self.assertFalse(self.query(floor=6,entry_mode='natural')['documented_floor_match'])
 
+    @source_validation()
     def test_all_bound_files_are_rehashed_after_a_warm_query(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);manifest=self.clone(root)
@@ -195,6 +199,7 @@ class EventNodeRequirementsTests(unittest.TestCase):
                         self.assertEqual(failed['status'],'source_unavailable');self.assertIsNone(failed['documented_floor_match'])
                         path.write_bytes(original)
 
+    @source_validation()
     def test_changed_catalog_identity_does_not_reuse_current_parsed_reference(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);self.clone(root)
@@ -206,6 +211,7 @@ class EventNodeRequirementsTests(unittest.TestCase):
                 self.assertEqual(self.query()['status'],'source_unavailable')
         self.assertFalse(model._same_json([1],[True]));self.assertFalse(model._same_json(1,1.0))
 
+    @source_validation()
     def test_no_catalog_import_no_evaluator_or_data_override_and_no_large_table_runtime_read(self):
         source=Path(model.__file__).read_text(encoding='utf8')
         self.assertNotIn('import node_catalog',source);self.assertNotIn('from .node_catalog',source)

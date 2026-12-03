@@ -137,7 +137,9 @@ class IndependentSpAttributeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if cls.subject is None:
-            cls.subject, cls.package_name = load_module(MODULE_FILE)
+            from tests.knowledge_history import historical_subject
+            path = historical_subject(cls, MODULE_FILE, 'research/p2-sp-recovery-attributes-282/source_manifest.json', 'files_sha256', ('research/p2-sp-recovery-attributes-282/source-proof.json',))
+            cls.subject, cls.package_name = load_module(path)
 
     def evaluate(self, value, subject=None):
         out = (subject or self.subject).sp_recovery_attribute_reference(value)

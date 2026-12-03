@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from hashlib import sha256
 from tempfile import TemporaryDirectory
@@ -44,6 +45,7 @@ class CurrentStageDirectory317Tests(unittest.TestCase):
         with self.assertRaises(AssertionError):parse(text+text)
         for floor,kind in [('floor7',None),(None,'madeup')]:
             with self.assertRaises(ValueError):model.rows(floor,kind)
+    @source_validation()
     def test_actual_public_source_corruption_and_wrong_manifest_rejected(self):
         manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
         with TemporaryDirectory()as folder:

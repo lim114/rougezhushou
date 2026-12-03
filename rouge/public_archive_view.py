@@ -1,4 +1,5 @@
 """Player-facing public pool and event reader, no personal data requests."""
+from .data_ref.knowledge_store import public_bytes
 from pathlib import Path
 from threading import Thread
 from datetime import datetime,timezone,timedelta
@@ -45,7 +46,7 @@ class ArchivePanel(QWidget):
     def reload_local(self):
         path=self.cache if self.cache.is_file()else self.loaded_path
         try:
-            raw=path.read_bytes();signature=(str(path),sha256(raw).hexdigest())
+            raw=public_bytes(path);signature=(str(path),sha256(raw).hexdigest())
             if signature==self.source_signature:return True
             self.data=model.decode(raw);self.loaded_path=path;self.source_signature=signature
         except(OSError,ValueError,KeyError,TypeError,AttributeError):self.data=None;self.source_signature=None

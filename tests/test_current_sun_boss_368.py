@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 import copy
 import unittest
 from unittest.mock import patch
@@ -99,6 +100,7 @@ class CurrentSunBoss368Tests(unittest.TestCase):
             with patch.object(maps, 'stage_reference_with_image', return_value=(fixed | {'stage_id': 'ro6_b_7_b'}, None)): self.assertIsNone(model.map_reference(result))
             with patch.object(maps, 'stage_reference_with_image', return_value=(None, None)): self.assertIsNone(model.map_reference(result))
 
+    @source_validation()
     def test_current_database_and_stage_change_invalidate_reading(self):
         base = model.battle.packet(); changed = copy.deepcopy(base)
         changed['inputs']['enemy_definitions']['enemy_2157_shadvr'][0]['enemyData']['talentBlackboard'][0]['value'] += 1
@@ -106,6 +108,7 @@ class CurrentSunBoss368Tests(unittest.TestCase):
         changed = copy.deepcopy(base); changed['version']['current']['details']['stages']['ro6_b_7_b']['name'] = 'other'
         with patch.object(model.battle, 'packet', return_value=changed): self.assertIsNone(model.packet())
 
+    @source_validation()
     def test_bad_manifest_clears_source(self):
         read = model.battle.version._file
         class Damaged:

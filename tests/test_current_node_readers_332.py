@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -30,6 +31,7 @@ class CurrentNodeReaders332Tests(unittest.TestCase):
         row=model.packet()['data']['bindings']['community_group_016'];old=deepcopy(model.node_catalog._event(row['legacy_event_id']))
         with patch('rouge.current_lake.reference',return_value=None):self.assertIsNone(model.binding_for(row['expected_summary']));self.assertEqual(model.node_catalog._event(row['legacy_event_id']),old)
         binding=model.binding_for(row['expected_summary']);binding['reader']='shop';self.assertIsNone(model.recheck(binding))
+    @source_validation()
     def test_every_bridge_file_damage_fails_closed_and_recovery(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes());summary=model.packet()['data']['bindings']['community_group_000']['expected_summary']

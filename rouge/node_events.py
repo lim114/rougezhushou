@@ -1,16 +1,15 @@
 """Visible content identities are separate from node-type generation budgets."""
+from .data_ref.knowledge_store import cached_table, data_json
 import copy
 import json
 import re
-from functools import lru_cache
-from pathlib import Path
 import cv2
 import numpy as np
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def event_data():
-    return json.loads((Path(__file__).with_name('data')/'node-events.json').read_text(encoding='utf-8'))
+    return data_json('node-events')
 
 
 def normalized(text):

@@ -1,4 +1,5 @@
 """Public node entry and reading continuity for the exact red-moss choices."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -96,6 +97,7 @@ class FutureRegionIntegration300Tests(unittest.TestCase):
         self.assertIs(self.node.future_region_window, d)
         self.assertEqual(states, [reading(self.node.detail),reading(d.source_text)])
         self.assertEqual(choice, d.choice.currentData()); self.assertIs(d.reading_tabs.currentWidget(), d.source_text)
+    @source_validation()
     def test_source_failure_clears_old_effects_and_recovery_does_not_reselect(self):
         d = self.open(); self.choose(d); old = d.player_text.toPlainText()
         with patch.object(model, 'MANIFEST', 'research/missing-future-region-300.json'):
@@ -104,6 +106,7 @@ class FutureRegionIntegration300Tests(unittest.TestCase):
             self.assertNotEqual(old, d.player_text.toPlainText()); self.assertNotIn('+30%',d.player_text.toPlainText())
         self.node.refresh(); self.qt.processEvents()
         self.assertTrue(self.node.future_region_button.isEnabled()); self.assertIsNone(d.choice.currentData())
+    @source_validation()
     def test_stale_enabled_button_rechecks_source_before_open(self):
         self.assertIsNone(self.node.future_region_window)
         with patch.object(model, 'MANIFEST', 'research/missing-future-region-300.json'):

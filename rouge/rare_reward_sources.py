@@ -3,16 +3,14 @@
 A reference is not an observed kill, selected random member or received relic.
 The community quantity is never substituted for an unverified actual total.
 """
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 from .battle_preview import battle_data, route_reference
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def rare_reward_data():
-    return json.loads((Path(__file__).with_name('data') / 'rare-reward-sources.json').read_text(encoding='utf-8'))
+    return data_json('rare-reward-sources')
 
 
 def documented_reward_rule(entity_id, refs):

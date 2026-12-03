@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -39,6 +40,7 @@ class CurrentSandView325Tests(unittest.TestCase):
         for reader in(p.player,p.technical):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(15,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));before=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.choice_id,p.result['context'])
             self.assertTrue(p.refresh_reference());self.qt.processEvents();c=reader.textCursor();self.assertEqual(before,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.choice_id,p.result['context']));self.assertTrue(child.isVisible())
+    @source_validation()
     def test_actual_corruption_clears_and_recovery_manual_no_private_reset(self):
         p=self.panel();p.open_related();child=p.related_dialog
         with TemporaryDirectory()as folder:

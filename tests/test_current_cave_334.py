@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -45,6 +46,7 @@ class CurrentCave334Tests(unittest.TestCase):
  def test_catalogue_binding46links_strict_full_record_warm_drift_and_forgery(self):
   row=next(x for x in node_catalog.all_events(include_indirect=True)['rows']if x['id']=='community_group_017');b=bridge.binding_for(row);self.assertEqual(len(b['exact_scene_links']),46);self.assertIsNotNone(bridge.recheck(b));bad=deepcopy(b);bad['reader']='invented';self.assertIsNone(bridge.recheck(bad));warm=deepcopy(node_catalog._event(row['id']));warm['scenes'][0]['description']+='drift'
   with patch.object(node_catalog,'_event',return_value=warm):self.assertIsNone(bridge.binding_for(row))
+ @source_validation()
  def test_each_manifest_file_and_full_current_record_drift_fails_closed(self):
   with TemporaryDirectory()as folder:
    root=Path(folder);clone(root);m=json.loads((ROOT/model.MANIFEST).read_bytes())

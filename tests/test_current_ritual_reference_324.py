@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -45,6 +46,7 @@ class CurrentRitualReference324Tests(unittest.TestCase):
         for cat,key in(('choices','choice_ro6_end3_999'),('choices','choice_ro6_sacrifice2_21'),('scenes','scene_ro6_end2_enter'),('relics','rogue_6_relic_final_7'),('stages','ro6_b_6')):self.assertIsNone(model.locate(cat,key))
         self.assertIsNone(model.reference('unknown'));self.assertIsNone(model.choice_reference(model.reference(),'scene_ro6_end3_enter','choice_ro6_end3_3'))
 
+    @source_validation()
     def test_each_public_file_corruption_and_primary_drift_fail_closed(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes())

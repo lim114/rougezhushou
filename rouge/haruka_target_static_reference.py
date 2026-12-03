@@ -1,8 +1,6 @@
 """Explicit current Haruka BLS-Y selector arithmetic, never actual acquisition."""
-import json
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-from pathlib import Path
 from .catalog import catalog
 
 FLAG = 'haruka_module_target_static_reference'
@@ -10,9 +8,9 @@ MODULE = 'uniequip_002_haruka'
 OP = 'char_4202_haruka'
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def rule():
-    return json.loads((Path(__file__).parent/'data'/'haruka-targets-native-reference.json').read_text(encoding='utf-8'))
+    return data_json('haruka-targets-native-reference')
 
 
 def qualification(scenario):

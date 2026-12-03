@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -39,6 +40,7 @@ class CurrentVineEventsView333Tests(unittest.TestCase):
    if hasattr(r,'gold'):self.assertEqual(r.gold.value(),-1)
    else:self.assertIsNone(r.controller.currentData());self.assertEqual(r.seeds.value(),-1)
    p.refresh();self.assertTrue(d.isVisible());p.close();self.assertFalse(d.isVisible());p.show()
+ @source_validation()
  def test_actual_source_damage_clears_old_reading_manual_recovery_and_catalogue_isolated(self):
   d=self.dialog('呼吸的红苔');p=d.panel;self.pick(p,'choice_ro6_normal3_1')
   with TemporaryDirectory()as folder:

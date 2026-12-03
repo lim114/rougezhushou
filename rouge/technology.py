@@ -1,15 +1,13 @@
 """Topic 6 technology display references; no account unlock or numeric effects."""
+from .data_ref.knowledge_store import cached_table, data_json
 from collections import Counter
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 import re
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def _data():
-    return json.loads((Path(__file__).with_name('data')/'technology-reference.json').read_text(encoding='utf-8'))
+    return data_json('technology-reference')
 
 
 def technology_nodes(query=''):

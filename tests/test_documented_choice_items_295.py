@@ -1,4 +1,5 @@
 """Exact documented item identities, actual unknowns and fresh source guards."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import inspect
 import json
@@ -87,6 +88,7 @@ class DocumentedChoiceItemsTests(unittest.TestCase):
                 with self.subTest(scene=scene,choice=choice,item=item),self.assertRaises(ValueError):
                     model.item_details(model.EVENT,scene,choice,item)
 
+    @source_validation()
     def test_every_bound_file_is_rehashed_after_a_warm_call_and_tamper_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);self.clone(root)
@@ -103,6 +105,7 @@ class DocumentedChoiceItemsTests(unittest.TestCase):
                         path.write_bytes(raw)
                         self.assertEqual(self.refs()['status'],'documented_reference')
 
+    @source_validation()
     def test_missing_bound_files_never_keep_old_details_or_icon(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);self.clone(root)
@@ -127,6 +130,7 @@ class DocumentedChoiceItemsTests(unittest.TestCase):
         data=model.source_data();before=deepcopy(data);data['reference'].clear();data['expected_event']['scenes'].clear()
         self.assertEqual(model.source_data(),before)
 
+    @source_validation()
     def test_parser_cache_never_caches_source_authenticity_or_reads_full_game_table(self):
         self.refs();manifest=json.loads((model.ROOT/model.MANIFEST).read_text(encoding='utf-8'))
         expected={model.ROOT/relative for relative in [model.MANIFEST,*manifest['files']]}

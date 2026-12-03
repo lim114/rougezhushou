@@ -1,23 +1,23 @@
 """Local pictures and evidence-backed groups; never changes calculation inputs."""
+from .data_ref.knowledge_store import cached_table, data_json
+from .core.resources import DATA
 import json
 from collections import Counter
 from functools import lru_cache
-from pathlib import Path
 from .stage_context import context_data
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel
 
-DATA=Path(__file__).with_name('data')
 PROFESSIONS={'pioneer':'先锋','warrior':'近卫','tank':'重装','sniper':'狙击',
              'caster':'术师','medic':'医疗','support':'辅助','special':'特种'}
 ENEMY_TIERS={'NORMAL':'普通','ELITE':'精英','BOSS':'领袖'}
 STAGE_GROUPS=('floor_1','floor_2','floor_3','floor_4','floor_5','hidden','unconfirmed')
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def view_catalog():
-    return json.loads((DATA/'view-catalog.json').read_text(encoding='utf-8'))
+    return data_json('view-catalog')
 
 
 def portrait_record(kind,identity):
@@ -76,18 +76,18 @@ def relic_icon(identity):
     return QIcon()
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def skill_catalog():
-    return json.loads((DATA/'skill-icons.json').read_text(encoding='utf-8'))
+    return data_json('skill-icons')
 
 
 def skill_icon(identity):
     return portrait_icon('skill',identity)
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def profession_catalog():
-    return json.loads((DATA/'profession-icons.json').read_text(encoding='utf-8'))
+    return data_json('profession-icons')
 
 
 def profession_icon(identity):

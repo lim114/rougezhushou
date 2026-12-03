@@ -1,5 +1,5 @@
 """Known tactical-tool possession and fixed effects; no use/activation action."""
-from pathlib import Path
+from .core.resources import DATA
 from . import expansion_reference
 from .record_flags import active_record
 
@@ -40,7 +40,7 @@ class ToolsPanel(QWidget):
         self.key=key;current=self.entries.currentItem();old=current.data(Qt.ItemDataRole.UserRole)if current else None;offset=self.entries.verticalScrollBar().value();self.rows={r['id']:r for r in rows or[]}
         self.entries.blockSignals(True);self.entries.clear()
         for row in rows or[]:
-            path=Path(__file__).with_name('data')/'relic-icons'/((row['icon']or'')+'.png')
+            path=DATA/'relic-icons'/((row['icon']or'')+'.png')
             item=QListWidgetItem(QIcon(str(path))if path.is_file()else QIcon(),row['name'])
             item.setData(Qt.ItemDataRole.UserRole,row['id']);item.setData(Qt.ItemDataRole.UserRole+2,row['usage']);self.entries.addItem(item)
             if row['id']==old:self.entries.setCurrentItem(item)

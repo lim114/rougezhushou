@@ -1,10 +1,12 @@
 """Fixed two-actor documentary cycle reading, without combat-state prediction."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import json
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-boss-cycle-310'
 DATA = 'rouge/data/boss-cycle-reference.json'
 MANIFEST = PACK + '/source-manifest.json'
@@ -54,6 +56,33 @@ def _file(name):
 
 
 def _packet():
+    fixed = _fixed_packet()
+    if fixed is None:
+        return None
+    try:
+        data, selected = fixed
+        from .battle_preview import battle_data
+        from .enemy_skills import skill_data
+        battle, skills = battle_data(), skill_data()
+        stage = battle['stages']['ro6_b_5']
+        if (not _same(battle['source'], data['complete_battle_source'])
+                or not _same(stage, selected['complete_canonical_stage'])
+                or not _same(skills['source'], data['complete_skill_source'])):
+            return None
+        for enemy in RELATED_ENEMIES:
+            current = [row for row in stage['enemies'] if row['id'] == enemy
+                       and type(row['level']) is int and row['level'] == 0]
+            if (len(current) != 1
+                    or not _same(skills['definitions'][enemy], selected['complete_skill_definitions'][enemy])
+                    or not _same(skills['bindings']['ro6_b_5'][enemy + '@0'], selected['complete_skill_bindings'][enemy])):
+                return None
+        return deepcopy(data)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, StopIteration, IndexError, RecursionError):
+        return None
+
+
+@compiled(MANIFEST_SHA256)
+def _fixed_packet():
     try:
         raw = _file(MANIFEST).read_bytes()
         if sha256(raw).hexdigest() != MANIFEST_SHA256:
@@ -77,22 +106,7 @@ def _packet():
                 or not _same(data['actual_and_mutation_fields'], _unknown())
                 or not _same(data['targets'], [list(target) for target in TARGETS])):
             return None
-        from .battle_preview import battle_data
-        from .enemy_skills import skill_data
-        battle, skills = battle_data(), skill_data()
-        stage = battle['stages']['ro6_b_5']
-        if (not _same(battle['source'], data['complete_battle_source'])
-                or not _same(stage, selected['complete_canonical_stage'])
-                or not _same(skills['source'], data['complete_skill_source'])):
-            return None
-        for enemy in RELATED_ENEMIES:
-            current = [row for row in stage['enemies'] if row['id'] == enemy
-                       and type(row['level']) is int and row['level'] == 0]
-            if (len(current) != 1
-                    or not _same(skills['definitions'][enemy], selected['complete_skill_definitions'][enemy])
-                    or not _same(skills['bindings']['ro6_b_5'][enemy + '@0'], selected['complete_skill_bindings'][enemy])):
-                return None
-        return deepcopy(data)
+        return data, selected
     except (OSError,ValueError,TypeError,KeyError,AttributeError,StopIteration,IndexError,RecursionError):
         return None
 

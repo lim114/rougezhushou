@@ -1,4 +1,6 @@
 """Complete original predefines, distinct instances and cards, no activation."""
+from .core.json_eq import same
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 import json,re
@@ -12,11 +14,7 @@ LINKS=((None,'全部启用记录情况'),('linked','有直接启用记录'),('un
 DIRECTIONS={'UP':'向上','DOWN':'向下','LEFT':'向左','RIGHT':'向右','NONE':'未指定方向'}
 NOTICE='阅读本关资料中预先声明的物件与可用卡片；它们可能需要条件才出现或启用。预置声明、隐藏标记、启用记录和已经生效分别看待。'
 UNAVAILABLE='本关物件与机关资料无法核对，旧说明、启用记录和地图资料已清除；资料恢复后请重新选择。'
-def same(a,b):
-    if type(a)is not type(b):return False
-    if type(a)is dict:return a.keys()==b.keys()and all(same(a[k],b[k])for k in a)
-    if type(a)in(list,tuple):return len(a)==len(b)and all(same(x,y)for x,y in zip(a,b))
-    return a==b
+@compiled(MANIFEST_SHA256)
 def packet():
     try:raw=battle.version._file(MANIFEST).read_bytes()
     except(OSError,ValueError):return None

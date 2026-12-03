@@ -1,10 +1,12 @@
 """Fixed ritual choices and boss-weakening documents; no execution or run writes."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path, PurePosixPath
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 DATA = 'rouge/data/ritual-weakening.json'
 MANIFEST = 'research/runtime-reference-loaders-20261031/ritual/source-manifest.json'
 SELECTED_AUTHORITY = 'research/p3-ritual-weakening-302/selected-authority-records.json'
@@ -72,6 +74,20 @@ def _valid_packet(packet, authority, current):
 
 
 def _verified_packet():
+    fixed = _fixed_packet()
+    if fixed is None:
+        return None
+    try:
+        from . import node_catalog
+        if not _same_json(node_catalog._event(EVENT_ID), fixed['expected_event']):
+            return None
+        return fixed
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, StopIteration, RecursionError):
+        return None
+
+
+@compiled(MANIFEST_SHA256)
+def _fixed_packet():
     # Fresh small complete records are decoded on each call. There is deliberately
     # no module snapshot cache whose expected object could be altered alongside it.
     try:
@@ -97,8 +113,6 @@ def _verified_packet():
         if not _valid_packet(packet, authority, current): return None
         # Legacy callers can hold a warm catalog. Compare the complete typed event
         # to the independently byte-pinned fresh records, including descriptions.
-        from . import node_catalog
-        if not _same_json(node_catalog._event(EVENT_ID), current): return None
         return deepcopy(packet)
     except (OSError,ValueError,TypeError,KeyError,AttributeError,IndexError,StopIteration,RecursionError):
         return None

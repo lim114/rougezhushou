@@ -1,18 +1,17 @@
 """Read-only declared 藏果地 flow; never infer observations or mutate a run."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
 import json
 import re
-from pathlib import Path
 
 MARKERS = {'fruit': '藏果地', 'civilization': '文明之烬', 'none': '无标记（声明）', 'unknown': '未知'}
 STATUSES = {'matched': '声明满足来源条件', 'excluded': '声明不满足该条件', 'unknown': '条件未知', 'conflict': '声明与来源冲突'}
 NODE_TYPES = ('其它节点', '失与得', '曲折密道')
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def marker_reference():
-    return json.loads((Path(__file__).parent / 'data' / 'fruit-marker-reference.json').read_text(encoding='utf-8'))
+    return data_json('fruit-marker-reference')
 
 
 def _id(value, label, *, optional=False):

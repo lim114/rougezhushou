@@ -1,4 +1,7 @@
 """Exact current shop boss/vault references, never combat or reward execution."""
+from .core.resources import PROJECT
+from .core.json_eq import same
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
@@ -7,7 +10,7 @@ import json
 from . import current_battle_reference as battle
 from . import current_reward_reference as rewards
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-current-cannot-367'
 DATA = 'rouge/data/current-cannot-reference.json'
 DOCS = PACK + '/complete-document-extract.json'
@@ -27,14 +30,6 @@ NOTICE = '只读当前固定关卡与文献。保险柜拾取、坎诺特回收�
 UNAVAILABLE = '坎诺特与保险柜资料无法核对，旧说明及关联入口已清除；资料恢复后请重新选择。'
 
 
-def same(a, b):
-    if type(a) is not type(b):
-        return False
-    if type(a) is dict:
-        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
-    if type(a) in (list, tuple):
-        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
-    return a == b
 
 
 def _file(name):
@@ -67,6 +62,7 @@ def selected_originals(current, selected):
             'vault_skill': deepcopy(selected['skills']['sktok_shchst'])}
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = _file(MANIFEST).read_bytes()

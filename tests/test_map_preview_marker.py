@@ -102,7 +102,7 @@ class MapPreviewMarkerTests(unittest.TestCase):
 class MapPreviewQueueTests(unittest.TestCase):
     def test_unreadable_pending_crop_does_not_schedule_a_map(self):
         from PySide6.QtWidgets import QApplication
-        from rouge.frame_buffer import FrameBuffer
+        from rouge.core.frame_buffer import FrameBuffer
         qt = QApplication.instance() or QApplication([])
         reader = CurrentMapPreview(None)
         buffer = FrameBuffer()

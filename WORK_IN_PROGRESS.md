@@ -1,6 +1,8 @@
-## 架构 v2 · Phase 0 已收尾，Phase 1 已启动
+## 架构 v2 Phase 1 · 只读知识库、中文检索与历史来源核验
 
-短期分支 `refactor/structure`。基线 2,803 项通过、2 项单列。三项客串首领资料已共用严格类型比对，定向测试 33 项通过。下一步编译只读知识包并验证来源、只读挂载及损坏撤下。[维护回执](verification/maintenance/architecture-v2-20261202/phase0.json)。
+短期分支 `refactor/structure`。知识包可重复构建，269 组可用，86 个资料入口在独立安装包中验证。云端指定用例 2,803 项通过，缺私人截图和历史停用各 1 项单列。[维护回执](verification/maintenance/architecture-v2-20261202/phase1.json)。
+
+下一步按 v2 进入 Phase 2。面板最终值和技力回复属性继续停用，恢复前需核实当前计算与历史依据是否等价。
 
 ## 图像识别专项 · 长行卷积局部量化、通道校正与双流首显对照
 

@@ -6,6 +6,7 @@ runtime hotfix/virtual identities from a base-method name.
 """
 from __future__ import annotations
 
+from rouge.data_ref.knowledge_store import store, validating_sources
 from copy import deepcopy
 import hashlib
 import json
@@ -46,6 +47,8 @@ def source_data():
     """Load only the pinned public proof/manifest; callers cannot override source validity."""
     result = {'valid': False, 'status': 'source_unavailable', 'proof_sha256': None,
               'method_count': None, 'byte_span_count': None}
+    if not validating_sources():
+        return store().packet('skill_sp_cost_reference', MANIFEST_SHA256) or result
     try:
         manifest_raw = (SOURCE_DIRECTORY / 'source_manifest.json').read_bytes()
         proof_raw = (SOURCE_DIRECTORY / 'source-proof.json').read_bytes()

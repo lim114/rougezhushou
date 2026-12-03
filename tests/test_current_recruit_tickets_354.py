@@ -1,4 +1,5 @@
 """Candidate354 tests: not executed or counted as validation during preparation."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -95,6 +96,7 @@ class CurrentRecruitTickets354Tests(unittest.TestCase):
             self.assertIsNone(link['actual_inventory']);self.assertIsNone(link['actual_eligible'])
         self.assertIsNone(model.destination('scene_ro6_final1_enter'));self.assertIsNone(model.destination(True))
 
+    @source_validation()
     def test_real_manifest_member_damage_clears_after_success_then_recovers(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root)
@@ -104,6 +106,7 @@ class CurrentRecruitTickets354Tests(unittest.TestCase):
                     path.write_bytes(raw+b'x');self.assertIsNone(model.packet(),name)
                     path.write_bytes(raw);self.assertIsNotNone(model.packet())
 
+    @source_validation()
     def test_underlying_provider_loss_is_not_hidden_by_directory_copy(self):
         from rouge import current_exit,current_rest_travel
         for provider in (current_exit,current_rest_travel):

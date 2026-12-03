@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -18,6 +19,7 @@ class NamedRewardPacketBoundaryTests(unittest.TestCase):
         with patch.object(model.version,'packet',side_effect=ValueError('internal provider defect')):
             with self.assertRaisesRegex(ValueError,'internal provider'):model.packet()
 
+    @source_validation()
     def test_file_read_failure_remains_unavailable(self):
         with patch.object(Path,'read_bytes',side_effect=OSError('unreadable')):
             self.assertIsNone(model.packet())

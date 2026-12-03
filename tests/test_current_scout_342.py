@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -50,12 +51,14 @@ class CurrentScout342Tests(unittest.TestCase):
         self.assertEqual(count,8)
         for cat,key in [('choices','尝试探索树的内部'),('scenes','scene_ro6_scout_3x'),('relics','rogue_6_relic_final_3'),(True,1)]:self.assertIsNone(model.locate(cat,key))
         self.assertIsNone(model.reference(True));self.assertIsNone(model.reference('other'));self.assertIsNone(model.choice_reference(r,True,1))
+    @source_validation()
     def test_all_source_files_fail_closed_and_manual_restore_works(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root)
             with patch.object(model,'ROOT',root):
                 for name in(model.MANIFEST,*json.loads((root/model.MANIFEST).read_bytes())['files']):
                     f=root/name;raw=f.read_bytes();self.assertIsNotNone(model.reference());f.write_bytes(raw+b' ');self.assertIsNone(model.reference(),name);f.write_bytes(raw);self.assertIsNotNone(model.reference())
+    @source_validation()
     def test_bad_return_image_keeps_verified_text_and_rest_never_shows_it(self):
         r=model.reference();self.assertIsNotNone(model.icon_bytes());self.assertTrue(model.shows_return_item(r,'scene_ro6_scout_enter','choice_ro6_scout_3'));self.assertTrue(model.shows_return_item(r,'scene_ro6_scout_3','choice_ro6_scout_4'))
         self.assertFalse(model.shows_return_item(r,'scene_ro6_scout_enter','choice_ro6_scout_2'));self.assertFalse(model.shows_return_item(r,'scene_ro6_scout_enter',None))

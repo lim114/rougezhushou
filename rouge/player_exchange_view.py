@@ -1,3 +1,4 @@
+from .core.resources import DATA
 from pathlib import Path
 from PySide6.QtCore import Qt,QSize,Signal
 from PySide6.QtGui import QIcon
@@ -43,7 +44,7 @@ class ExchangePanel(QWidget):
             icon=row.get('icon');picture=QIcon()
             if isinstance(icon,str)and Path(icon).name==icon and '/'not in icon and '\\'not in icon:
                 for folder in('relic-icons','part-icons'):
-                    path=Path(__file__).with_name('data')/folder/(icon+'.png')
+                    path=DATA/folder/(icon+'.png')
                     if path.is_file():picture=QIcon(str(path));break
             entry=QListWidgetItem(picture,row['name']+(' · 图片待补'if picture.isNull()else''));entry.setData(Qt.ItemDataRole.UserRole,row['id']);self.entries.addItem(entry)
             if row['id']==identity:self.entries.setCurrentItem(entry)

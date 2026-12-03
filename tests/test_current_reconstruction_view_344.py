@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -46,12 +47,14 @@ class CurrentReconstructionView344Tests(unittest.TestCase):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));old=(c.anchor(),c.position(),bar.value(),p.scene_id,p.choice_id,p.tabs.currentIndex(),p.naturals.value());self.assertTrue(p.refresh_reference());c=reader.textCursor();self.assertEqual(old,(c.anchor(),c.position(),bar.value(),p.scene_id,p.choice_id,p.tabs.currentIndex(),p.naturals.value()))
     def test_owned_offer_directory_state_survives_refresh_and_switch_closes_it(self):
         p=self.dialog().panel;self.choose(p,'doc-choice:2');self.assertTrue(p.open_catalogue());child=p.catalogue_dialog;op=child.panel;op.offer.setCurrentIndex(op.offer.findData(False));op.search.setText('焚毁');op.items.setCurrentRow(0);self.qt.processEvents();selected=op.item_id;self.assertIsNotNone(selected);self.assertTrue(p.refresh_reference());self.assertIs(p.catalogue_dialog,child);self.assertEqual((op.item_id,op.search.text(),op.offer.currentData()),(selected,'焚毁',False));self.choose(p,'doc-choice:6');self.assertFalse(child.isVisible())
+    @source_validation()
     def test_optional_offer_source_loss_closes_only_child_not_verified_event(self):
         p=self.dialog().panel;self.choose(p,'doc-choice:2');self.assertTrue(p.open_catalogue());child=p.catalogue_dialog;text=p.player.toPlainText()
         with TemporaryDirectory()as folder:
             root=Path(folder);clone_offers(root);f=root/offers.DATA;f.write_bytes(f.read_bytes()+b' ')
             with patch.object(offers,'ROOT',root):self.assertTrue(p.refresh_reference());self.assertFalse(child.isVisible());self.assertTrue(p.catalogue_button.isHidden());self.assertEqual(p.player.toPlainText(),text);self.assertFalse(p.open_catalogue())
         self.assertTrue(p.refresh_reference());self.assertTrue(p.catalogue_button.isVisible());self.assertIsNone(p.catalogue_dialog)
+    @source_validation()
     def test_bad_reward_picture_keeps_text_whole_source_loss_clears_and_recovers_manually(self):
         p=self.dialog().panel;self.choose(p,'doc-choice:12')
         with TemporaryDirectory()as folder:

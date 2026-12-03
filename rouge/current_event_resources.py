@@ -1,10 +1,12 @@
 """Find explicit documented resource changes without computing a whole-run result."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 import json, re
 from . import current_event_directory as directory
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/runtime-event-resources-20261031'; DATA = PACK + '/data.json'
 NOTES = PACK + '/source-notes.json'; MANIFEST = PACK + '/runtime-manifest.json'; MANIFEST_SHA256 = '6d86944e356acf53ca9d3ed9d265b5d80e30b86c9322f9bfff5356a7c7b4ed60'
 RESOURCES = (('gold', '源石锭'), ('hope', '希望'), ('life', '目标生命值'), ('max_life', '目标生命值上限'),
@@ -58,6 +60,7 @@ def derive(reference):
             'complete_reward_pool_known': False, 'actual_net_change': None, 'run_updated': False}
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = (ROOT / MANIFEST).read_bytes()

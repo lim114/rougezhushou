@@ -1,4 +1,5 @@
 """Current exact Sun-boss form references, without battle-state prediction."""
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import json
 import re
@@ -17,6 +18,7 @@ NOTICE = ('这是同一首领的三种形态资料，不是三名同时出场的
 UNAVAILABLE = '熄日首领资料无法核对，旧形态、招式、图片和地形入口已清除；恢复后请重新选择。'
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     expected = {PACK + '/' + name for name in ('reference-data.json', 'source-materials.json',
         'source-notes.json', 'related-id-absence-proof.json', 'sun-boss-complete.html',

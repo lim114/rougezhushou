@@ -3,6 +3,7 @@
 No live game state or DLL execution is involved. Unknown values and unknown
 control flow are deliberately separate, and no cost/array alias is inherited.
 """
+from rouge.data_ref.knowledge_store import source_validation
 import argparse
 import hashlib
 import importlib.util
@@ -578,6 +579,7 @@ class IndependentIncrementTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             self.subject.skill_sp_increment_reference(payload(sp_init()), data={'valid': True})
 
+    @source_validation()
     def test_source_one_byte_mutation_blocks_helpers_and_all_four_kinds(self):
         original = Path(self.subject.SOURCE_DIRECTORY)
         names = ('source-proof.json', 'source_manifest.json', *json.loads((original / 'source_manifest.json').read_bytes())['support_files_sha256'])
@@ -597,6 +599,7 @@ class IndependentIncrementTests(unittest.TestCase):
                     self.assert_invalid_source_blocks_every_reference()
         self.assertEqual(before, {name: hashlib.sha256((original / name).read_bytes()).hexdigest() for name in names})
 
+    @source_validation()
     def test_missing_source_files_block_helpers_and_all_four_kinds(self):
         original = Path(self.subject.SOURCE_DIRECTORY)
         names = ('source-proof.json', 'source_manifest.json', *json.loads((original / 'source_manifest.json').read_bytes())['support_files_sha256'])

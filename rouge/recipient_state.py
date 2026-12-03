@@ -1,16 +1,14 @@
 """Retain positive buffs and invalidate only outdated negative evidence."""
-import json
-from functools import lru_cache
-from pathlib import Path
+from .data_ref.knowledge_store import cached_table, data_json
 
 from .catalog import operator_profiles
 from .relics import mechanics
 from .record_flags import active_record,metadata_mask,RECIPIENT_KEYS
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def lifecycle_rules():
-    return json.loads((Path(__file__).with_name('data')/'recipient-lifecycle.json').read_text(encoding='utf-8'))['rules']
+    return data_json('recipient-lifecycle')['rules']
 
 
 def compatible_buffs(operator_id):

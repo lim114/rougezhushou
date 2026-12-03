@@ -9,7 +9,7 @@ from rouge.run_state import RunState
 from rouge.account_cache import AccountCache
 from rouge.catalog import catalog,operator_profiles
 from rouge.observation_timeline import ObservationTimeline,memory_model
-from rouge.frame_buffer import FrameBuffer
+from rouge.core.frame_buffer import FrameBuffer
 import numpy as np
 
 

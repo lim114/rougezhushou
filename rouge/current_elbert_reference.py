@@ -1,11 +1,13 @@
 """Exact current Elbert/Firebrand documentary workflow; no effective damage or timing."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import current_battle_reference as battle
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 PACK='research/p3-current-elbert-366'
 DATA='rouge/data/current-elbert-reference.json'
 MANIFEST=PACK+'/runtime-manifest.json'
@@ -84,6 +86,7 @@ def _read_public(name,*,root=None):
     return path.read_bytes()
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         root=ROOT.resolve()

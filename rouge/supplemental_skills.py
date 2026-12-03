@@ -1,8 +1,7 @@
 """Pinned skill parameters, qualified talents and manually counted outputs."""
+from .data_ref.knowledge_store import cached_table, data_json
 import json
 from copy import deepcopy
-from functools import lru_cache
-from pathlib import Path
 from .catalog import operator_profiles, _attribute_level, _attribute_values, CultivationInputError
 from .healing_budget import AmountInputError, _amount
 
@@ -11,9 +10,9 @@ class MissingHpExceedsMaximum(ValueError):
     """The declared self-healing deficit exceeds this calculation's max HP."""
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def supplemental_profiles():
-    return json.loads((Path(__file__).parent/'data/supplemental-skills.json').read_text(encoding='utf-8'))
+    return data_json('supplemental-skills')
 
 
 def defaults(operator='char_208_melan'):

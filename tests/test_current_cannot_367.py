@@ -1,4 +1,5 @@
 """Source and role boundaries; prepared, not executed in the cache task."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -93,6 +94,7 @@ class CurrentCannot367Tests(unittest.TestCase):
         self.assertIsNone(model.qualify_link(stage,{'kind':'choice','key':'choice_ro6_shop'}))
         self.assertTrue(any(r['target'].get('reward_id')=='$.predefines.tokenInsts[0]'for r in model.links(stage)))
 
+    @source_validation()
     def test_every_source_member_mutation_and_dependency_failure_closes(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root)
@@ -104,6 +106,7 @@ class CurrentCannot367Tests(unittest.TestCase):
                     path.write_bytes(body);self.assertIsNotNone(model.packet(),name)
         with patch.object(model.rewards,'packet',return_value=None):self.assertIsNone(model.packet())
 
+    @source_validation()
     def test_selected_original_stage_and_device_changes_are_rejected(self):
         actual=model.rewards.packet()
         for mutation in ('enemy_level','device_grade','handbook','skill'):

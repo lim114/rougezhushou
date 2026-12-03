@@ -1,13 +1,16 @@
 """Lake reference stages and separately inspected documented random outcomes."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-unattended-shop-330';DATA='rouge/data/current-unattended-shop.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-unattended-shop-330';DATA='rouge/data/current-unattended-shop.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='7b213a9f5c632426b597b1fdfda62108d10e7ce6f362faae002000fa2692ba47'
 UNAVAILABLE='无人商店资料暂时无法核对，旧对话、选项和后续入口已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

@@ -1,4 +1,5 @@
 """Candidate357 public-source tests; not executed during candidate preparation."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -92,6 +93,7 @@ class CurrentRealDomain357Tests(unittest.TestCase):
         self.assertEqual(model.reference('rogue_6_weather_9_a')['related_origins'],[])
         self.assertIsNone(model.locate('relics','rogue_6_relic_artifact_5'));self.assertIsNone(model.destination(True))
 
+    @source_validation()
     def test_every_manifest_member_real_damage_and_underlying_provider_loss(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root)

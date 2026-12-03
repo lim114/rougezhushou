@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -29,6 +30,7 @@ class BossMapMarkersView348Tests(unittest.TestCase):
         for reader in(p.player,p.technical):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));old=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.selected);self.assertTrue(d.panel.refresh_reference());c=reader.textCursor();self.assertEqual(old,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.selected))
         self.assertIsNotNone(p.original.point_center());d.close();self.assertFalse(child.isVisible())
+    @source_validation()
     def test_new_source_loss_clears_map_and_selection_then_manual_recovery(self):
         p=self.dialog().panel;p.select_cell(6,0)
         with TemporaryDirectory()as f:

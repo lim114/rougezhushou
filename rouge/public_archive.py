@@ -1,5 +1,6 @@
 """Licensed public aggregate/reference data. Fixed GETs; never accepts private uploads."""
-from pathlib import Path
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import public_bytes
 from datetime import datetime,timezone
 from hashlib import sha256
 from copy import deepcopy
@@ -7,7 +8,7 @@ import json,urllib.request,math
 from .expansion_reference import _plain
 SITE='https://www.lubiao.wiki'
 URLS={'archive':SITE+'/data/archives/blackstream.json','events':SITE+'/data/foundation-floors-rogue_6.json'}
-DEFAULT=Path(__file__).resolve().parents[1]/'research/public-reference-391/snapshot.json'
+DEFAULT=PROJECT/'research/public-reference-391/snapshot.json'
 
 def normalize(archive,events,provenance):
     if archive.get('schemaVersion')!=2 or archive.get('archive',{}).get('topicId')!='rogue_6':raise ValueError('藏品资料包与主题不符。')
@@ -62,7 +63,7 @@ def decode(raw):
 
 
 def load(path=DEFAULT):
-    return decode(Path(path).read_text('utf8'))
+    return decode(public_bytes(path).decode('utf8'))
 
 def pool_rows(data,version,query=''):
     from .public_compendium import resolve,item

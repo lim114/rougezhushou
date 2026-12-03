@@ -1,4 +1,7 @@
 """Exact current enemy-reference -> stage lookup; no spawn or stat prediction."""
+from .core.resources import PROJECT
+from .core.json_eq import same
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
@@ -7,7 +10,7 @@ import json
 from . import current_battle_reference as battle
 from . import current_stage_directory as directory
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-current-enemy-stage-index-370'
 DATA = 'rouge/data/current-enemy-stage-index.json'
 NOTES = PACK + '/source-notes.json'
@@ -20,14 +23,6 @@ NOTICE = '按敌人中文名查找关联关卡。这里列的是关卡资料中�
 UNAVAILABLE = '敌人与关卡的对应资料无法核对；旧结果和关联窗口已清除。资料恢复后请重新选择。'
 
 
-def same(a, b):
-    if type(a) is not type(b):
-        return False
-    if type(a) is dict:
-        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
-    if type(a) in (list, tuple):
-        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
-    return a == b
 
 
 def digest(value):
@@ -100,6 +95,7 @@ def derive(current, stage_directory):
             'actual_spawn_list': None, 'actual_enemy_count': None, 'actual_server_verified': False}
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = _file(MANIFEST).read_bytes()

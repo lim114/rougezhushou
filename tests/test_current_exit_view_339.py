@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -43,6 +44,7 @@ class CurrentExitView339Tests(unittest.TestCase):
             for key in keys:
                 p.entries.setCurrentRow(next(i for i in range(p.entries.count())if p.entries.item(i).data(Qt.ItemDataRole.UserRole)==key));self.assertTrue(p.open_documented_flow());self.assertEqual(p.flow_dialog.panel.source_request,{'category':cat,'key':key})
         old=p.flow_dialog;self.assertTrue(p.open_documented_flow());self.assertFalse(old.isVisible());p._unavailable();self.assertFalse(p.flow_dialog.isVisible())
+    @source_validation()
     def test_actual_source_loss_clears_old_followup_and_manual_recovery(self):
         p=self.dialog().panel;self.select(p,'help')
         with TemporaryDirectory()as folder:

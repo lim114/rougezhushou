@@ -5,10 +5,8 @@ coordinates explain that selection; they do not prove account unlock, equipment
 attachment, event timing or actual field conditions. Calculation inputs and
 reports are never modified by this presentation helper.
 """
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 
 TARGET_OPERATORS = ('char_2025_shu', 'char_298_susuro', 'char_1048_orchd2',
                     'char_4087_ines', 'char_437_mizuki', 'char_1044_hsgma2')
@@ -22,10 +20,9 @@ _SOURCE_LABELS = {'run_confirmed': '本局确认', 'account_reference': '账号�
                   'preview_unconfirmed': '来源缺失，采用预览', 'simulated_override': '手动等级预览'}
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def _source_data():
-    return json.loads((Path(__file__).parent / 'data' / 'condition-cultivation-source.json')
-                      .read_text(encoding='utf-8'))
+    return data_json('condition-cultivation-source')
 
 
 def _eligible(candidate, profile, scenario):

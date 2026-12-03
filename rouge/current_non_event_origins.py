@@ -1,4 +1,6 @@
 """Exact non-event named-item sources; not an inventory, actual grant or reward pool."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
@@ -6,7 +8,7 @@ import json
 
 from . import expansion_reference as version
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-current-non-event-origins-363'
 DATA = 'rouge/data/current-non-event-origins.json'
 MANIFEST = PACK + '/runtime-manifest.json'
@@ -77,6 +79,7 @@ def _read_public(name):
     return path.read_bytes()
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = _read_public(MANIFEST)

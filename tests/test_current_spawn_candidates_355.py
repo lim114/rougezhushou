@@ -1,4 +1,5 @@
 """Exact current queue scopes, original coverage, and fresh navigation guards."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -162,6 +163,7 @@ class CurrentSpawnCandidates355Tests(unittest.TestCase):
             with self.subTest(field=field), patch.object(battle, 'stage_reference', return_value=changed):
                 self.assertIsNone(model.stage_reference('ro6_n_1_1'))
 
+    @source_validation()
     def test_own_manifest_bad_source_fails_closed_without_writing_original_files(self):
         original_file = battle.version._file
         with tempfile.TemporaryDirectory() as folder:

@@ -1,10 +1,12 @@
 """Source-bound gold/flight documentation; no live combat or numerical model."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import json
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-gold-boss-312'
 DATA = 'rouge/data/gold-boss-reference.json'
 MANIFEST = PACK + '/source-manifest.json'
@@ -57,6 +59,34 @@ def _file(name):
 
 
 def _packet():
+    fixed = _fixed_packet()
+    if fixed is None:
+        return None
+    try:
+        data, selected = fixed
+        from .battle_preview import battle_data
+        from .enemy_skills import skill_data
+        battle, skills = battle_data(), skill_data()
+        if (not _same(battle['source'], selected['complete_battle_source'])
+                or not _same(skills['source'], selected['complete_skill_source'])):
+            return None
+        for stage_id in REFERENCE_STAGES:
+            stage = battle['stages'][stage_id]
+            if not _same(stage, selected['complete_canonical_stages'][stage_id]):
+                return None
+            for key, expected in selected['complete_skill_bindings'][stage_id].items():
+                if not _same(skills['bindings'][stage_id][key], expected):
+                    return None
+        for enemy in RELATED_ENEMIES:
+            if not _same(skills['definitions'][enemy], selected['complete_skill_definitions'][enemy]):
+                return None
+        return deepcopy(data)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, StopIteration, IndexError, RecursionError):
+        return None
+
+
+@compiled(MANIFEST_SHA256)
+def _fixed_packet():
     try:
         raw = _file(MANIFEST).read_bytes()
         if sha256(raw).hexdigest() != MANIFEST_SHA256:
@@ -80,23 +110,7 @@ def _packet():
                 or not _same(data['actual_and_mutation_fields'], _unknown())
                 or not _same(data['targets'], [list(target) for target in TARGETS])):
             return None
-        from .battle_preview import battle_data
-        from .enemy_skills import skill_data
-        battle, skills = battle_data(), skill_data()
-        if (not _same(battle['source'], selected['complete_battle_source'])
-                or not _same(skills['source'], selected['complete_skill_source'])):
-            return None
-        for stage_id in REFERENCE_STAGES:
-            stage = battle['stages'][stage_id]
-            if not _same(stage, selected['complete_canonical_stages'][stage_id]):
-                return None
-            for key, expected in selected['complete_skill_bindings'][stage_id].items():
-                if not _same(skills['bindings'][stage_id][key], expected):
-                    return None
-        for enemy in RELATED_ENEMIES:
-            if not _same(skills['definitions'][enemy], selected['complete_skill_definitions'][enemy]):
-                return None
-        return deepcopy(data)
+        return data, selected
     except (OSError,ValueError,TypeError,KeyError,AttributeError,StopIteration,IndexError,RecursionError):
         return None
 

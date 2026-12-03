@@ -1,21 +1,19 @@
 """Pinned original motions, explicitly selected as offline timing references."""
-from functools import lru_cache
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-import json
-from pathlib import Path
 import re
 import math
 import struct
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def references():
-    return json.loads((Path(__file__).with_name('data')/'original-animation-references.json').read_text(encoding='utf-8'))
+    return data_json('original-animation-references')
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def static_bindings():
-    return json.loads((Path(__file__).with_name('data')/'native-static-action-bindings.json').read_text(encoding='utf-8'))
+    return data_json('native-static-action-bindings')
 
 
 def _valid_three_part(match, records):

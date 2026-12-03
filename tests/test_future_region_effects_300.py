@@ -1,4 +1,5 @@
 """Public fixed-source/conditional API contracts; no game, state, Qt or network."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 import importlib
@@ -185,6 +186,7 @@ class FutureRegionEffectsTests(unittest.TestCase):
         with patch.object(node_catalog,'_event',return_value=poisoned):
             self.assertFalse(self.query()['source_valid'])
 
+    @source_validation()
     def test_warm_internal_choice_and_source_snapshot_corruption_fails_closed(self):
         for mutate in (
                 lambda p:p['choices'][0].update(choice_title='wrong'),
@@ -198,6 +200,7 @@ class FutureRegionEffectsTests(unittest.TestCase):
             self.assertEqual(result['choices'],[])
             self.assertIsNone(result['source'])
 
+    @source_validation()
     def test_internal_expected_event_plus_legacy_co_tamper_is_rejected(self):
         from rouge import node_catalog
         self.assertTrue(self.query()['source_valid'])
@@ -207,6 +210,7 @@ class FutureRegionEffectsTests(unittest.TestCase):
         with patch.object(node_catalog,'_event',return_value=poisoned):
             self.assertFalse(self.query()['source_valid'])
 
+    @source_validation()
     def test_every_runtime_bound_file_byte_mutation_is_rejected_after_valid_clone(self):
         with tempfile.TemporaryDirectory(prefix='rouge-future300-') as temporary:
             root=Path(temporary)
@@ -227,6 +231,7 @@ class FutureRegionEffectsTests(unittest.TestCase):
                         file.write_bytes(original)
                         self.assertTrue(self.query()['source_valid'])
 
+    @source_validation()
     def test_every_runtime_bound_missing_file_is_rejected_and_restored_without_stale_result(self):
         with tempfile.TemporaryDirectory(prefix='rouge-future300-') as temporary:
             root=Path(temporary)
@@ -279,6 +284,7 @@ class FutureRegionEffectsTests(unittest.TestCase):
         self.assertEqual(receipt['data_sha256'],self.subject.DATA_SHA256)
         self.assertEqual(receipt['manifest_sha256'],self.subject.MANIFEST_SHA256)
 
+    @source_validation()
     def test_runtime_does_not_read_build_only_whole_table_or_HTML(self):
         manifest=json.loads((self.subject.ROOT/self.subject.MANIFEST).read_bytes())
         runtime=set(manifest['runtime_files'])
@@ -297,6 +303,7 @@ class FutureRegionEffectsTests(unittest.TestCase):
             self.assertTrue(self.query(mode='NORMAL',difficulty=12)['source_valid'])
         self.assertEqual(set(observed),runtime|{self.subject.MANIFEST})
 
+    @source_validation()
     def test_build_original_mutation_is_detected_by_rebuild_not_claimed_by_runtime(self):
         with tempfile.TemporaryDirectory(prefix='rouge-future300-') as temporary:
             root=Path(temporary)

@@ -1,13 +1,16 @@
 """Documentary reconstruction phases are not hidden server transitions."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-reconstruction-344';DATA='rouge/data/current-reconstruction.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-reconstruction-344';DATA='rouge/data/current-reconstruction.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='9213c6351845a0fa0f929e5de9414f74a2d632fd674aaf3c24fe8aebd8e32432'
 UNAVAILABLE='回滚文明的完整资料暂时无法核对，旧对话、交换/领取入口与图片已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

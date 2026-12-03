@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 import copy
 import io
 import unittest
@@ -123,6 +124,7 @@ class CurrentLegacy361Tests(unittest.TestCase):
                 self.assertIsNone(model.resolve_link(self.result, next(r for r in links if r['kind'] == 'startup'), legacy_id=key))
             self.assertIn('两局', model.player_text(model.reference(), model.HIDDEN))
 
+    @source_validation()
     def test_corrupt_manifest_and_current_source_drift_fail_closed(self):
         original_file = model.version._file
         class Damaged:

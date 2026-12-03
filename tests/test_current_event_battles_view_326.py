@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -64,6 +65,7 @@ class CurrentEventBattlesView326Tests(unittest.TestCase):
             reader.setFixedHeight(reader.fontMetrics().lineSpacing() * 2)
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(15,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));before=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.choice_id,p.stages.currentData());self.assertTrue(p.refresh_reference());self.qt.processEvents();c=reader.textCursor();self.assertEqual(before,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.choice_id,p.stages.currentData()));self.assertTrue(child.isVisible());self.assertTrue(grandchild.isVisible())
         self.select(p,'choice_ro6_bat3_5');self.assertFalse(child.isVisible());self.assertFalse(grandchild.isVisible())
+    @source_validation()
     def test_actual_source_damage_clear_all_old_children_recovery_manual(self):
         p=self.panel('黑诞','choice_ro6_normal2_2');p.stages.setCurrentIndex(1);p.open_battle();child=p.battle_dialog;child.panel.open_event_origins();grandchild=child.panel.event_origins_dialog
         with TemporaryDirectory()as folder:

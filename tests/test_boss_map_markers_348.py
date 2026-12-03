@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -30,6 +31,7 @@ class BossMapMarkers348Tests(unittest.TestCase):
             for point in row['points']:
                 self.assertEqual(point['kind'],'visible_map_symbol');self.assertFalse(point['tile_center_measured']);self.assertFalse(point['absolute_accuracy_verified']);self.assertIsNone(point['actual_spawn_position']);x0,y0,x1,y1=point['marker_bbox'];self.assertTrue(x0<=point['pixel'][0]<x1 and y0<=point['pixel'][1]<y1);self.assertGreater(point['color_pixel_count'],0)
         p=next(p for p in model.packet()['data']['bindings']['ro6_b_4']['points']if p['row']==6);self.assertEqual(p['manual_symbol_estimate'],[69,173]);self.assertEqual(p['minimum_red_channel'],90);self.assertEqual(p['color_pixel_count'],64);self.assertAlmostEqual(p['color_centroid'][1],172.34375);self.assertFalse(model.packet()['data']['new_external_ground_truth_claimed'])
+    @source_validation()
     def test_every_manifest_member_damage_fails_new_scope_only_and_recovers(self):
         with TemporaryDirectory()as f:
             root=Path(f);clone(root)

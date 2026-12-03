@@ -1,4 +1,6 @@
 """Current exact reward declarations and conditional quantities; no grants."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from pathlib import Path,PurePosixPath
 from hashlib import sha256
 from copy import deepcopy
@@ -6,7 +8,7 @@ import json
 from . import current_battle_reference as battle
 from . import moving_reward_reference as moving
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 PACK='research/p3-current-rewards-315'
 MANIFEST = 'research/runtime-reference-loaders-20261031/current-rewards/source-manifest.json'
 MANIFEST_SHA256 = '7da66825f98c9834a566040f04568e1851dadf385ea4c5194042b6f0134b6b58'
@@ -16,6 +18,7 @@ UNAVAILABLE='本版本的奖励资料无法核对，旧奖励与入口已清除�
 NOTICE='这里列出可能的奖励来源和达成条件，不保证出现，也不表示已经领取。不同候选、装置和派生实体不能相加为本关实际总奖励。'
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

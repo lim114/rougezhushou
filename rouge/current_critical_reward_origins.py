@@ -1,4 +1,6 @@
 """Three explicit current ending-item grants with separately checked conditions."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
@@ -8,7 +10,7 @@ from . import ending_event_reference as conditions
 from . import documented_event_flows as flows
 from . import current_exit as exit_flow
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-critical-reward-origins-349'
 DATA = 'rouge/data/current-critical-reward-origins.json'
 MANIFEST = PACK + '/runtime-manifest.json'
@@ -69,6 +71,7 @@ def source_rows(current, condition_packet, flow_packet, exit_packet):
     return rows
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = (ROOT / MANIFEST).read_bytes()

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -49,6 +50,7 @@ class DocumentedEventFlowView321Tests(unittest.TestCase):
         self.assertEqual(old.panel.stage_id,'ro6_s_1');self.assertTrue(old.isVisible());self.assertTrue(p.open_battle());self.assertFalse(old.isVisible());old=p.battle_dialog
         self.assertTrue(p.go_start());self.assertFalse(old.isVisible());p.scene.setCurrentIndex(p.scene.findData('scene_ro6_end4_1'));self.select(p,'choice_ro6_end4_3');p.open_battle();old=p.battle_dialog;p.close();self.assertFalse(old.isVisible())
 
+    @source_validation()
     def test_real_public_file_damage_clears_scene_choice_readers_and_battle_then_manual_recovery(self):
         p=self.panel('button','scene_ro6_end4_1');self.select(p,'choice_ro6_end4_3');p.open_battle();old=p.battle_dialog
         with TemporaryDirectory()as folder:

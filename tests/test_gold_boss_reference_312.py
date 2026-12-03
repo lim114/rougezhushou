@@ -1,4 +1,5 @@
 """Exact identity, complete source, version and unknown-state contracts."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -123,6 +124,7 @@ class GoldBossReference312Tests(unittest.TestCase):
         self.assertTrue(any(s['prefabKey'] == 'Boom' for s in skills))
         self.assertNotIn('Boom', [s['name'] for s in self.result()['reference']['skills']])
 
+    @source_validation()
     def test_every_actual_runtime_member_is_required_even_after_a_warm_read(self):
         root, manifest = self.clone()
         with patch.object(model, 'ROOT', root):
@@ -140,6 +142,7 @@ class GoldBossReference312Tests(unittest.TestCase):
                         path.write_bytes(raw)
                     self.assertTrue(self.result()['source_valid'])
 
+    @source_validation()
     def test_stale_caller_packet_and_return_mutation_cannot_authorize_old_text(self):
         original = self.result()
         altered = deepcopy(original)
@@ -168,6 +171,7 @@ class GoldBossReference312Tests(unittest.TestCase):
             with patch.object(battle_preview, 'battle_data', return_value=battle), patch.object(enemy_skills, 'skill_data', return_value=skills):
                 self.assertFalse(self.result()['source_valid'], kind)
 
+    @source_validation()
     def test_runtime_never_opens_full_database_or_unrelated_files(self):
         original = model._file
         opened = []

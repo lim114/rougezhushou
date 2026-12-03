@@ -1,4 +1,6 @@
 """Every fixed route, in original checkpoint order, without runtime selection."""
+from .core.json_eq import same
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -11,11 +13,7 @@ SCOPES=((None,'总览（全部原路线）'),('base','基础路线'),('extra','�
 TYPES={'START':'出生声明','END':'终点声明','MOVE':'移动目标','WAIT_FOR_SECONDS':'停留等待','WAIT_CURRENT_FRAGMENT_TIME':'本组计时等待','DISAPPEAR':'消失','APPEAR_AT_POS':'再出现'}
 NOTICE='逐条阅读固定路线的完整先后顺序，不拼接成实际敌人路径。条件分支究竟采用基础还是额外路线尚未确认；对应关系未证的出怪记录单独列出。'
 UNAVAILABLE='本关完整路线资料无法核对；旧行程、出怪跳转及地图已清除，资料恢复后请重新选择。'
-def same(a,b):
-    if type(a)is not type(b):return False
-    if type(a)is dict:return a.keys()==b.keys()and all(same(a[k],b[k])for k in a)
-    if type(a)in(list,tuple):return len(a)==len(b)and all(same(x,y)for x,y in zip(a,b))
-    return a==b
+@compiled(MANIFEST_SHA256)
 def packet():
     try:raw=battle.version._file(MANIFEST).read_bytes()
     except(OSError,ValueError):return None

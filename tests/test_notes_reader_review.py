@@ -1,4 +1,5 @@
 """Real run identity, same-note external updates and coalesced local search."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from copy import deepcopy
@@ -84,6 +85,7 @@ class CatalogueSourceReviewTests(unittest.TestCase):
         with patch.object(model.stages,'packet',return_value=None):
             rows=model.catalogue_snapshot();self.assertEqual(rows['unavailable'],['关卡分类']);self.assertEqual(rows['rows'],[r for r in complete['rows']if r['context']['kind']=='reference-scene'])
         with patch.object(model.model,'packet',return_value=None):self.assertEqual(model.catalogue_snapshot(),{'rows':[],'unavailable':['固定资料']})
+    @source_validation()
     def test_unrelated_program_source_is_not_runtime_data_but_corrupted_data_still_refuses(self):
         from rouge import current_event_directory as model
         from tests.test_current_event_directory_372 import clone

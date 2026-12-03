@@ -1,12 +1,11 @@
 """Compiled EnemyDatabase SP-field replacement, separate from runtime skill clocks."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
 import json,math
-from pathlib import Path
 
-@lru_cache(maxsize=1)
+@cached_table
 def inheritance_rules():
-    return json.loads((Path(__file__).with_name('data')/'enemy-sp-inheritance-reference.json').read_text(encoding='utf8'))
+    return data_json('enemy-sp-inheritance-reference')
 
 def compiled_sp_reference(reference):
     rules=inheritance_rules()

@@ -1,4 +1,7 @@
 """Current pinned level references, kept separate from legacy predictions."""
+from .core.formatting import number
+from .core.json_eq import same as same_record
+from .data_ref.knowledge_store import compiled, validating_sources
 from copy import deepcopy
 from hashlib import sha256
 import json,math,re
@@ -17,15 +20,6 @@ def plain(value):
     return re.sub(r'<\$[^>]+>','',version._plain(value))
 
 
-def same_record(left, right):
-    """Compare source rows without equating booleans, integers or sequence types."""
-    if type(left) is not type(right):
-        return False
-    if type(left) is dict:
-        return left.keys() == right.keys() and all(same_record(left[k], right[k]) for k in left)
-    if type(left) in (list, tuple):
-        return len(left) == len(right) and all(same_record(a, b) for a, b in zip(left, right))
-    return left == right
 
 
 def document_files(manifest_name, digest, schema, expected):
@@ -64,6 +58,18 @@ def original_rows_match(originals, stages, inputs):
 
 
 def packet(*, prepared_version=...):
+    if prepared_version is None:
+        return None
+    if prepared_version is not ... and validating_sources():
+        return _snapshot(prepared_version=prepared_version)
+    result = _snapshot()
+    if result is not None and prepared_version is not ...:
+        result = {**result, 'version': prepared_version}
+    return result
+
+
+@compiled(MANIFEST_SHA256)
+def _snapshot(*, prepared_version=...):
     try:
         manifest_raw=(ROOT/MANIFEST).read_bytes()
         if sha256(manifest_raw).hexdigest()!=MANIFEST_SHA256:return None
@@ -169,8 +175,6 @@ def stage_reference(stage_id, *, prepared_packet=...):
         'difficulty_source':deepcopy(next(row for row in ref['version']['source']['records']if row.get('role')=='current'))}
 
 
-def number(value):
-    return format(value,'g')if type(value)in(int,float)and math.isfinite(value)else'未知'
 
 
 def summary_text(result):

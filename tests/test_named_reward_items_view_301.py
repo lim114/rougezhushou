@@ -1,4 +1,5 @@
 """Public direct-dialog checks, without MainWindow, sampling, chat or run state."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -249,6 +250,7 @@ class NamedRewardItemsViewTests(unittest.TestCase):
         self.panel.refresh_reference()
         self.assertEqual(self.panel.choice.currentIndex(), -1)
 
+    @source_validation()
     def test_real_warm_public_data_and_unrelated_icon_tamper_clear_then_restore_unselected(self):
         with TemporaryDirectory(prefix='rouge301-public-view-') as temp:
             clone = Path(temp)

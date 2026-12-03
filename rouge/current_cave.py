@@ -1,13 +1,16 @@
 """Lake reference stages and separately inspected documented random outcomes."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-cave-334';DATA='rouge/data/current-cave.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-cave-334';DATA='rouge/data/current-cave.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='fbf906e36958485bcb89321ebc0981af8e6eca30026f8e84bf74e3cad4d7237d'
 UNAVAILABLE='洞中宝的分支资料暂时无法核对，旧对话和结果入口已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

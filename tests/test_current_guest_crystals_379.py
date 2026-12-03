@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 import copy,json,unittest
 from unittest.mock import patch
 from rouge import current_guest_crystals as model
@@ -65,6 +66,7 @@ class GuestBoss379Tests(unittest.TestCase):
  def test_mutable_result_does_not_poison_next_reference(self):
   first=model.reference(model.STAGES[0]);first['rows'][0]['raw_binding']['id']='foreign'
   fresh=model.reference(model.STAGES[0]);self.assertNotEqual(first['rows'][0]['raw_binding'],fresh['rows'][0]['raw_binding'])
+ @source_validation()
  def test_manifest_and_each_actual_member_corruption_fails_closed(self):
   real=model.battle.version._file
   manifest=json.loads(real(model.MANIFEST).read_bytes())
@@ -73,6 +75,7 @@ class GuestBoss379Tests(unittest.TestCase):
   for damaged in(model.MANIFEST,*manifest['files']):
    with self.subTest(damaged=damaged),patch.object(model.battle.version,'_file',side_effect=lambda name:Bad()if name==damaged else real(name)):
     self.assertIsNone(model.packet())
+ @source_validation()
  def test_changed_original_level_database_and_handbook_are_rejected(self):
   current=model.battle.packet()
   for table in('levels','enemy_definitions','handbook'):

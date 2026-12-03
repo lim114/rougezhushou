@@ -1,15 +1,18 @@
 """Documented sand events, local condition comparison, no live eligibility claim."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-sand-325';DATA='rouge/data/current-sand-reference.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-sand-325';DATA='rouge/data/current-sand-reference.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='30ee5abd60d71a7ebb02ef2176efe7ab220dbede58bd30a8ba966549172a85ff'
 UNAVAILABLE='线人与好奇心与死的资料暂时无法核对，旧选项和关联入口已清除；恢复后请重新选择。'
 LABELS={'scene_ro6_bomb1_enter':'最初对话 · 线人','scene_ro6_bomb1_1':'说明梅兰德身份后的对话','scene_ro6_bomb1_2':'独立探险家的对话','scene_ro6_bomb1_3':'联合政府身份的对话','scene_ro6_end1_enter':'最初对话 · 好奇心与死','scene_ro6_end1_1':'花费源石锭修正位置后的对话','scene_ro6_end1_2':'查看戏法后的对话'}
 DEFAULT_CONTEXT={'scope':'current','floor':None,'node_type':'unknown','cleared_reboot':None,'has_alpha':None,'has_beta':None,'target_marked':None,'gold':None}
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

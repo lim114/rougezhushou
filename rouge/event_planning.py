@@ -3,24 +3,23 @@
 Three-state checks concern documented rules in declared conditions. They never
 promote a match into actual server eligibility or infer entry scripts from NEXT.
 """
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
 import json,re
-from pathlib import Path
 from . import node_catalog as catalog
 from . import choice_held_requirements
 from . import choice_recruitment_results
 from . import peace_guardian_results
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def reference_data():
-    return json.loads((Path(__file__).with_name('data')/'event-planning-reference.json').read_text(encoding='utf-8'))
+    return data_json('event-planning-reference')
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def current_observation():
-    return json.loads((Path(__file__).with_name('data')/'event-current-observation.json').read_text(encoding='utf-8'))
+    return data_json('event-current-observation')
 
 
 def _reference():

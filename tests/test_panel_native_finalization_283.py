@@ -120,7 +120,9 @@ class IndependentPanelParentTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if cls.subject is None:
-            cls.subject, cls.package_name = load_module(MODULE_FILE)
+            from tests.knowledge_history import historical_subject
+            path = historical_subject(cls, MODULE_FILE, 'research/p2-panel-native-finalization-283/source-manifest.json', 'files')
+            cls.subject, cls.package_name = load_module(path)
         if cls.subject.source_data() is None:
             raise AssertionError('default or explicit candidate source binding must be valid')
 

@@ -1,11 +1,13 @@
 """Exact fixed-battle to documented event-choice reading, never actual entry."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
 from . import event_planning
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 DATA='rouge/data/battle-event-references.json'
 MANIFEST = 'research/runtime-reference-loaders-20261031/battle-events/source-manifest.json'
 MANIFEST_SHA256 = '7ab65640b749ab6a8665a90bc79b8b0bf88a295fd5e2018b93e0f46f405fd017'
@@ -27,6 +29,7 @@ def _reference_id(edge):
  identity={key:edge[key]for key in('stage_id','event_id','scene_key','choice_key','stage_record','stage_page','level_source')}
  return'battle-event:'+_sha(json.dumps(identity,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode())
 
+@compiled(MANIFEST_SHA256)
 def _packet():
  """Every call hashes current bytes; only immutable parsed snapshots are cached."""
  try:

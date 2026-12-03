@@ -1,4 +1,6 @@
 """Current cross-exploration references and separate failure/start declarations."""
+from .core.json_eq import same as _same
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -16,13 +18,9 @@ GROUPS = (('all', '总览'), ('cat', '襁褓中的猫'), ('dog', '襁褓中的�
           ('cerberus', '襁褓三头犬'), ('feather', '襁褓羽蛇'), ('hidden', '开局助力'))
 
 
-def _same(a, b):
-    if type(a) is not type(b): return False
-    if type(a) is dict: return a.keys() == b.keys() and all(_same(a[k], b[k]) for k in a)
-    if type(a) in (tuple, list): return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
-    return a == b
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = version._file(MANIFEST).read_bytes()

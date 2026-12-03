@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -36,6 +37,7 @@ class CurrentNamedRewardOriginsView347Tests(unittest.TestCase):
         self.assertIs(p.event_dialog,child);self.assertTrue(child.isVisible());self.assertEqual(child.panel.scene_id,'source-next')
     def test_repeat_open_switch_and_parent_close_closes_owned_event(self):
         p=self.dialog().panel;p.entries.setCurrentRow(0);p.open_event();old=p.event_dialog;p.open_event();self.assertFalse(old.isVisible());old=p.event_dialog;p.entries.setCurrentRow(-1);self.assertFalse(old.isVisible());p.entries.setCurrentRow(0);p.open_event();old=p.event_dialog;p.close();self.assertFalse(old.isVisible())
+    @source_validation()
     def test_real_addon_source_damage_clears_tree_and_manual_reselection(self):
         p=self.dialog().panel;p.entries.setCurrentRow(0);p.open_event();old=p.event_dialog
         with TemporaryDirectory()as f:

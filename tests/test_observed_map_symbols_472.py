@@ -1,4 +1,5 @@
 """Source-qualified first-floor symbols, with base-map fallback on data loss."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -37,6 +38,7 @@ class FloorMapSymbolTests(unittest.TestCase):
             x0,y0,x1,y1=o['manual_roi'];self.assertTrue(x0<=o['pixel'][0]<x1 and y0<=o['pixel'][1]<y1)
             r=model.stage_reference(o['stage']);point=next(p for p in r['points']if(p['row'],p['col'])==(o['row'],o['col']));self.assertEqual(point['pixel'],o['pixel'])
 
+    @source_validation()
     def test_corrupt_or_missing_supplement_removes_points_keeps_qualified_bitmap(self):
         original=model.stage_reference(extra.STAGES[0]);self.assertTrue(original['points'])
         with TemporaryDirectory()as folder:

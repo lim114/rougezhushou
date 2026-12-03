@@ -3,10 +3,8 @@
 No host-to-token level selection, interpolation, hidden talent or skill phase
 is inferred. The caller selects the token's source phase and endpoint.
 """
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 
 from .catalog import operator_attributes
 
@@ -20,10 +18,9 @@ LABELS = {'hp': '生命', 'attack': '攻击', 'defense': '防御', 'resistance':
           'base_interval': '基础间隔参数', 'block': '阻挡参数'}
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def source_data():
-    return json.loads((Path(__file__).parent / 'data' / 'p2-supplemental-token-module-source.json')
-                      .read_text(encoding='utf-8'))
+    return data_json('p2-supplemental-token-module-source')
 
 
 def supported_operators():

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -43,6 +44,7 @@ class CurrentCaveView334Tests(unittest.TestCase):
    p.entries.setCurrentRow(next(i for i in range(p.entries.count())if p.entries.item(i).data(Qt.ItemDataRole.UserRole)==key));self.assertTrue(p.flow_button.isVisible());self.assertTrue(p.open_documented_flow());self.assertEqual(p.flow_dialog.panel.source_request,{'category':'choices','key':key})
   old=p.flow_dialog;p.open_documented_flow();self.assertFalse(old.isVisible());p._unavailable();self.assertFalse(p.flow_dialog.isVisible())
   n=NodeCatalogPanel();n.show();self.addCleanup(n.close);n.list.setCurrentRow(next(i for i,e in enumerate(n.entries)if e['key']=='event:community_group_017'));self.assertTrue(n.open_current_event_reference());d=n.current_reference_window;r=d.panel;self.assertIsNone(r.source_request);self.assertIsNone(r.choice_id);self.assertFalse(any(hasattr(r,k)for k in('gold','controller','seeds','fossil')));n.refresh();self.assertTrue(d.isVisible());n.close();self.assertFalse(d.isVisible())
+ @source_validation()
  def test_actual_source_damage_clears_old_source_and_manual_recovery(self):
   p=self.dialog(model.locate('choices','choice_ro6_bat6_3')).panel
   with TemporaryDirectory()as folder:

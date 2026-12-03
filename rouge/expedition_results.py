@@ -3,12 +3,14 @@
 Only the fixed 未涉足之树 group is covered. Every public target query rehashes
 all source bytes. Reused parsed objects are additionally checked for mutation.
 """
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 EVENT = 'community_group_024'
 SCENE = EVENT + ':scene:0'
 CHOICES = tuple(SCENE + ':choice:' + str(index) for index in range(3))
@@ -93,6 +95,7 @@ def _valid_schema(packet, current):
         and packet['source_reference']['original_return_item_pointer'] == ITEM)
 
 
+@compiled(MANIFEST_SHA256)
 def _verified_packet():
     global _parsed_packet
     try:

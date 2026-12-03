@@ -1,14 +1,13 @@
 """Declared duel rewards and complete fixed-catalogue membership comparisons."""
+from .data_ref.knowledge_store import cached_table, data_json
+from .core.resources import DATA
 from copy import deepcopy
-from functools import lru_cache
 from hashlib import sha256
 import json
-from pathlib import Path
 import re
 from . import event_planning
 from .stage_context import stage_context
 
-DATA = Path(__file__).with_name('data')
 GRADE_NAMES = {0: '低稀有度', 1: '中稀有度', 2: '高稀有度'}
 MEMBERSHIP_NAMES = {'documented_class_match': '已列档次条件相符',
     'named_exception': '文档具名例外', 'special_acquisition_unbound': '特殊来源资格待证',
@@ -16,9 +15,9 @@ MEMBERSHIP_NAMES = {'documented_class_match': '已列档次条件相符',
 QUALIFICATIONS = {'matched': '已列条件相符', 'unknown': '资格未确认', 'excluded': '已列条件不符'}
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def reference_data():
-    return json.loads((DATA/'duel-reward-reference.json').read_text(encoding='utf8'))
+    return data_json('duel-reward-reference')
 
 
 def _data():

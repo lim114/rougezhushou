@@ -5,9 +5,7 @@ user-selected offline simulation input; it never changes account/run records,
 fills a missing run fact or truncates mastery to a common skill rank. Original
 training requirements are not reinterpreted as current-use restrictions.
 """
-from functools import lru_cache
-import json
-from pathlib import Path
+from .data_ref.knowledge_store import cached_table, data_json
 
 
 _SOURCE_LABELS = {
@@ -19,10 +17,9 @@ _SOURCE_LABELS = {
 }
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def _source_data():
-    return json.loads((Path(__file__).parent / 'data' / 'skill-cultivation-reference.json')
-                      .read_text(encoding='utf-8'))
+    return data_json('skill-cultivation-reference')
 
 
 def _rank(record, skill):

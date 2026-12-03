@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from hashlib import sha256
 from urllib.parse import urlsplit
@@ -53,6 +54,7 @@ class CurrentMapPosition319Tests(unittest.TestCase):
     def test_image_identity_change_blocks_even_when_grid_and_id_same(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);self.clone(root);p=root/'research/p3-expansion-313/map-images.json';data=json.loads(p.read_bytes());data['images']['ro6_n_6_2']['sha256']='0'*64;p.write_text(json.dumps(data),encoding='utf8');built=json.loads(build(root)[0]);self.assertNotIn('ro6_n_6_2',built['compatible_stages'])
+    @source_validation()
     def test_actual_source_corruption_and_image_loss_clear_warm_reference(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);self.clone(root);p=root/model.PACK/'old-selected-complete-geometries.json';raw=p.read_bytes()

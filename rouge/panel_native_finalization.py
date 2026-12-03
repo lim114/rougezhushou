@@ -3,6 +3,7 @@
 Nominal snapshots are not protected decoder reads or observed game state.
 The ordinary recomputation and manager finalizer are distinct source pipelines.
 """
+from rouge.data_ref.knowledge_store import store, validating_sources
 from copy import deepcopy
 from fractions import Fraction
 from pathlib import Path
@@ -37,6 +38,8 @@ LIMITATIONS = [
 def source_data():
     """Fresh file guards, including dependencies whose own loaders may cache."""
     root = Path(__file__).resolve().parents[1]
+    if not validating_sources():
+        return store().packet('panel_native_finalization', SOURCE_SHA256)
     try:
         raw = (root / SOURCE).read_bytes()
         if hashlib.sha256(raw).hexdigest() != SOURCE_SHA256:

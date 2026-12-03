@@ -153,7 +153,7 @@ def build(root,output):
  outputs[PACK+'/source-manifest.json']=jb(manifest)
  template_path=pack/'backend-template.py';template=template_path.read_text(encoding='utf8')
  module=template.replace('__DATA_SHA__',sha256(outputs[DATA]).hexdigest()).replace('__MANIFEST_SHA__',sha256(outputs[PACK+'/source-manifest.json']).hexdigest()).replace('__ITEM_IDS__',' '.join(items)).replace('__CHOICE_KEYS__',' '.join(row['choice_key']for row in choice_rows))
- outputs['rouge/relic_exchange_flow.py']=module.encode('utf8')
+ outputs['research/knowledge-source-originals/relic_exchange_flow.py.txt']=module.encode('utf8')
  for name,raw in outputs.items():target=output/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
  result={'kind':'actual_source_build_not_product_acceptance','items':272,'true_flags':251,'false_flags':21,'negative_flags_crosschecked_in_complete_current_index':len(cross),'event_scenes':11,'choice_rows':19,'new_documented_results':2,'original_result_candidates_each':4,'source_original_entry_restored':False,'outputs':{name:pin(raw)for name,raw in outputs.items()}}
  (pack/'build-receipt.json').write_bytes(jb(result));return result

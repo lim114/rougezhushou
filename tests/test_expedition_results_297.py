@@ -1,4 +1,5 @@
 """Exact documented phase separation, identities and fresh fail-closed guards."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import hashlib
 import inspect
@@ -189,6 +190,7 @@ class ExpeditionResultsTests(unittest.TestCase):
         self.assertEqual(self.root_choice()['documented_return_item']['name'], '怦然信标')
         self.assertEqual(self.item()['item']['usage'], '所有敌人的生命+20%，我方单位的生命-40%，让探索开启不同的方向')
 
+    @source_validation()
     def test_cached_full_object_mutation_fails_closed_instead_of_reusing_mutation(self):
         self.assertEqual(self.event()['status'], 'documented_reference')
         model._parsed_packet[2]['expected_event']['scenes'][0]['choices'][0]['sort_id'] = 1
@@ -196,6 +198,7 @@ class ExpeditionResultsTests(unittest.TestCase):
         self.assertEqual(self.event()['status'], 'source_unavailable')
         self.assertIsNone(self.item()['icon_reference'])
 
+    @source_validation()
     def test_warm_manifest_failure_clears_every_public_target_and_recovers_without_old_data(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); self.clone(root)
@@ -212,6 +215,7 @@ class ExpeditionResultsTests(unittest.TestCase):
                 path.write_bytes(original)
                 self.assertEqual(self.event()['status'], 'documented_reference')
 
+    @source_validation()
     def test_warm_each_bound_source_file_is_rechecked_even_when_parsing_is_cached(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); manifest = self.clone(root)
@@ -226,6 +230,7 @@ class ExpeditionResultsTests(unittest.TestCase):
                         path.write_bytes(original)
                 self.assertEqual(self.event()['status'], 'documented_reference')
 
+    @source_validation()
     def test_catalog_typed_mutation_is_not_accepted_after_warm_read(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); self.clone(root)
@@ -238,6 +243,7 @@ class ExpeditionResultsTests(unittest.TestCase):
                 self.assertEqual(self.event()['status'], 'source_unavailable')
         self.assertFalse(model._same_json(True,1)); self.assertFalse(model._same_json([True],[1]))
 
+    @source_validation()
     def test_runtime_does_not_read_large_primary_table_or_accept_override_evaluators(self):
         self.event()
         accessed = []

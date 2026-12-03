@@ -1,7 +1,6 @@
 """Resolve an explicit stage enemy; never infer enemy identity from a boss stage."""
+from .data_ref.knowledge_store import cached_table, data_json
 import json,math
-from pathlib import Path
-from functools import lru_cache
 from .catalog import catalog,stage_previews
 from .run_config import config_data
 
@@ -9,9 +8,9 @@ class EnemyReferenceError(ValueError):
     """The declared enemy, region or fixed source cannot support this reference."""
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def difficulty_rules():
-    return json.loads((Path(__file__).with_name('data')/'enemy-difficulty-rules.json').read_text(encoding='utf-8'))
+    return data_json('enemy-difficulty-rules')
 
 def damage_factor(scenario,dtype):
     return scenario.get('_run_damage_factor',1)*scenario.get('_enemy_type_factors',{}).get(dtype,1)

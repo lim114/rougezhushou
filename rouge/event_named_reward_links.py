@@ -1,10 +1,11 @@
 """Strict supplemental document links; never a grant or source-scene script."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import hashlib
 import json
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 TARGET = 'community_group_007'
 DATA = 'rouge/data/event-named-reward-links.json'
 MANIFEST = 'research/runtime-reference-loaders-20261031/event-named-links/source-manifest.json'
@@ -12,6 +13,7 @@ MANIFEST_SHA256 = 'c2fe240798dba132f2cc097aedf909ea65ea192f255510f206c46a2cf3f33
 _CACHE = {}
 
 
+@compiled(MANIFEST_SHA256)
 def _validated_packet():
     """Check every byte on each applicable call; only unchanged JSON is reused."""
     try:

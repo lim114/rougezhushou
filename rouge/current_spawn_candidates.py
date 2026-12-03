@@ -1,13 +1,14 @@
 """Current fixed queue membership, never RNG decisions or actual occurrences."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from collections import defaultdict
 from copy import deepcopy
 from hashlib import sha256
 import json
-from pathlib import Path
 
 from . import current_battle_reference as battle
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-current-spawn-candidates-355'
 MANIFEST = PACK + '/runtime-manifest.json'
 MANIFEST_SHA256 = 'f79e2541cb510934db8a3087ed58f34871e3c9c4276af5fd7d0ebb04517fff78'
@@ -28,6 +29,7 @@ def _same(left, right):
     return left == right
 
 
+@compiled(MANIFEST_SHA256)
 def _packet():
     try:
         manifest_raw = battle.version._file(MANIFEST).read_bytes()

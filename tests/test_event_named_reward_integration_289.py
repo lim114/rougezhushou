@@ -1,4 +1,5 @@
 """Content-linked scrap rewards, separate costs, and unchanged source identity."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -42,6 +43,7 @@ def entry(**extra):
 
 
 class EventRewardIntegration289Tests(unittest.TestCase):
+    @source_validation()
     def test_warm_source_failure_is_visible_in_both_pages_without_losing_original_prose(self):
         from rouge import event_named_reward_links as model
         manifest = json.loads((ROOT / model.MANIFEST).read_text(encoding='utf8'))

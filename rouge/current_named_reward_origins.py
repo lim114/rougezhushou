@@ -1,10 +1,12 @@
 """Explicitly named acquisitions from existing complete event readers, never a pool."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from pathlib import Path,PurePosixPath
 from hashlib import sha256
 from copy import deepcopy
 import importlib,json,re
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-named-rewards-347';DATA='rouge/data/current-named-reward-origins.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-named-rewards-347';DATA='rouge/data/current-named-reward-origins.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='51cb261cae8d2911d8d9d2e106195c10c6b1201c539a5ab776081baf05818f2c'
 PROVIDER_MODULES={'resources':'current_resource_events','encounters':'current_encounters','peace':'current_peace','ritual':'current_ritual_reference','reconstruction':'current_reconstruction','resting':'current_resting','shadow':'current_shadow'}
 SELECTIONS=(('resources','choice_ro6_relic1_1','rogue_6_relic_fight_11'),('resources','choice_ro6_relic1_2','rogue_6_relic_legacy_142'),('resources','choice_ro6_relic1_3','rogue_6_relic_legacy_141'),('resources','choice_ro6_relic2_1','rogue_6_relic_fight_18'),('resources','choice_ro6_relic2_2','rogue_6_relic_fight_19'),('encounters','choice_ro6_normal2_1','rogue_6_relic_cargo_12'),('peace','choice_ro6_task1_1','rogue_6_relic_cargo_11'),('ritual','choice_ro6_chimera2_1','rogue_6_relic_final_4'),('reconstruction','choice_ro6_sacrifice2_21','rogue_6_relic_final_6'),('resting','choice_ro6_surprise_1','rogue_6_relic_cargo_13'),('shadow','choice_ro6_normal4_26','rogue_6_relic_artifact_4'))
@@ -39,6 +41,7 @@ def source_rows(packets,current,modules):
         rows.append({'key':'named347:'+cid,'reader':'named347','reader_key':reader,'event_title':event['title'],'event_id':event['id'],'scene_id':target.get('scene_id','source-choice'),'choice_id':cid,'item_id':iid,'item':deepcopy(item),'choice':deepcopy(original),'target':deepcopy(target),'binding_basis':basis,'original_item_pointer':pointer,'actual_quantity':None,'actual_received':None,'actual_eligible':None,'reader_source_identity':deepcopy(identities[reader])})
     if len(rows)!=11 or len({r['item_id']for r in rows})!=11:raise ValueError('Keep11 distinct newly linked named acquisitions')
     return rows
+@compiled(MANIFEST_SHA256)
 def packet():
     mods=providers()
     try:

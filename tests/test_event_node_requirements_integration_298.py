@@ -1,4 +1,5 @@
 """Real candidate, eligibility and player consumers of the literal source rules."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -148,6 +149,7 @@ class EventNodeRequirementsIntegrationTests(unittest.TestCase):
    q=planning.event_eligibility(identity,{'floor':3,'entry_mode':'natural','technology_active':{tech:False}})
    self.assertTrue(check(q)['matches']);self.assertEqual(q['status'],'unknown')
 
+ @source_validation()
  def test_warm_source_failure_returns_unknown_and_restoration_never_writes_inventory(self):
   identity='community_group_024';context={'floor':6,'entry_mode':'natural'}
   self.assertEqual(planning.event_eligibility(identity,context)['status'],'excluded')

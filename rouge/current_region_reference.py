@@ -1,4 +1,6 @@
 """Current exact-region entry grants and conditional exhaustion references."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from html import unescape
@@ -8,7 +10,7 @@ import re
 
 from . import expansion_reference as version
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-current-regions-359'
 DATA = 'rouge/data/current-region-reference.json'
 MANIFEST = PACK + '/runtime-manifest.json'
@@ -177,6 +179,7 @@ def derive_data(current, excerpts, receipt):
             'actual_gameplay_verified': False, 'run_updated': False}
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = _file(MANIFEST).read_bytes()

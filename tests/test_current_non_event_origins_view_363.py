@@ -1,4 +1,5 @@
 """Prepared363 widget cases; no native acceptance has been performed."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -58,6 +59,7 @@ class CurrentNonEventOriginsView363Tests(unittest.TestCase):
         self.assertEqual(child.panel.entries.count(),47);self.assertEqual(child.panel.result['selected']['stars'],[6])
         self.assertIsNone(child.panel.result['actual_recruited'])
 
+    @source_validation()
     def test_bad_source_clears_both_readers_and_target_closes_child_then_recovers_for_manual_choice(self):
         panel=self.dialog(model.locate('squads','rogue_6_band_27')).panel
         self.assertTrue(panel.open_original('source'));child=panel.original_dialog

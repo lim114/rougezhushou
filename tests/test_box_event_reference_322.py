@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -48,6 +49,7 @@ class BoxEventReference322Tests(unittest.TestCase):
         for cid in r['choices']:
             text=model.player_text(r,r['choices'][cid]['scene_id'],cid);self.assertNotIn('二结局转变弹窗',text);self.assertNotIn('二结局激活2',text)
 
+    @source_validation()
     def test_each_real_pinned_input_damage_clears_and_restores(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);manifest=json.loads((root/model.MANIFEST).read_bytes())

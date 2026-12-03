@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,6 +9,7 @@ from rouge import current_stage_objects as objects,current_route_itinerary as it
 
 
 class BattleReaderBoundaryTests(TestCase):
+    @source_validation()
     def test_object_and_itinerary_pinned_members_reject_corruption(self):
         root=Path(__file__).resolve().parents[1]
         for model in (objects,itinerary):

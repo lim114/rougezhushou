@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -30,6 +31,7 @@ class CurrentLoneDogView335Tests(unittest.TestCase):
    for key in r['data']['originals'][category]:
     p.entries.setCurrentRow(next(i for i in range(p.entries.count())if p.entries.item(i).data(Qt.ItemDataRole.UserRole)==key));self.assertTrue(p.open_documented_flow());t=model.locate(category,key);self.assertEqual((p.flow_dialog.panel.scene_id,p.flow_dialog.panel.choice_id),(t['scene_id'],t['choice_id']))
   old=p.flow_dialog;p.open_documented_flow();self.assertFalse(old.isVisible());p._unavailable();self.assertFalse(p.flow_dialog.isVisible());n=NodeCatalogPanel();n.show();self.addCleanup(n.close);n.list.setCurrentRow(next(i for i,e in enumerate(n.entries)if e['key']=='event:community_group_020'));self.assertTrue(n.open_current_event_reference());d=n.current_reference_window;self.assertIsNone(d.panel.choice_id);self.assertIsNone(d.panel.result['actual_eligible']);n.refresh();self.assertTrue(d.isVisible());n.close();self.assertFalse(d.isVisible())
+ @source_validation()
  def test_real_source_damage_clears_and_manual_recovery_does_not_restore_choice(self):
   p=self.dialog('scene_ro6_task2_1','choice_ro6_task2_4').panel
   with TemporaryDirectory()as folder:

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest.mock import patch
@@ -37,6 +38,7 @@ class EndingEventView316Tests(unittest.TestCase):
         p=self.panel();self.assertFalse(p.open_battle());p.choices.select_value('button');p.battle_combo.setCurrentIndex(1);self.assertTrue(p.open_battle());old=p.battle_dialog;self.assertTrue(old.isVisible());self.assertEqual(old.panel.stage_id,'ro6_s_1');self.assertTrue(p.open_battle());self.assertFalse(old.isVisible())
         with patch.object(model,'packet',return_value=None):self.assertFalse(p.open_battle());self.assertFalse(p.battle_dialog.isVisible());self.assertIsNone(p.result);self.assertEqual(p.battle_combo.count(),0)
         self.assertTrue(p.refresh_reference());self.assertIsNone(p.combo.currentData());self.assertFalse(p.battle_button.isEnabled())
+    @source_validation()
     def test_actual_corrupted_file_clears_all_then_manual_recovery(self):
         p=self.panel();p.choices.select_value('button');manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
         with TemporaryDirectory()as folder:

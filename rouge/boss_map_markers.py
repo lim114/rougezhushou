@@ -1,12 +1,14 @@
 """Exact boss configuration bindings to directly observed visible map symbols."""
-from pathlib import Path
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from hashlib import sha256
 from copy import deepcopy
 import json
 from .expansion_reference import NEW_COMMIT
 from .marker_packet import load_marker_packet
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-boss-map-markers-348';DATA='rouge/data/boss-map-markers.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='9d906683f8dce973ec3317624e5b1ec4cf2776c1b035814a5293d1468c7406ca'
+ROOT=PROJECT;PACK='research/p3-boss-map-markers-348';DATA='rouge/data/boss-map-markers.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='9d906683f8dce973ec3317624e5b1ec4cf2776c1b035814a5293d1468c7406ca'
 STAGES=('ro6_b_1','ro6_b_1_dlc1','ro6_b_1_b','ro6_b_1_b_dlc1','ro6_b_2','ro6_b_2_dlc1','ro6_b_2_b','ro6_b_2_b_dlc1','ro6_b_3','ro6_b_3_dlc1','ro6_b_3_b','ro6_b_3_b_dlc1','ro6_b_4','ro6_b_4_b','ro6_b_5','ro6_b_5_b')
+@compiled(MANIFEST_SHA256)
 def packet():
     expected={DATA,PACK+'/observations.json',PACK+'/source-notes.json','research/p3-expansion-313/current-topic.json','research/p3-expansion-313/map-images.json','research/p3-current-battle-314/source-inputs.json',*[f'rouge/data/battle-maps/{sid}.png'for sid in('ro6_b_1','ro6_b_1_b','ro6_b_2','ro6_b_2_b','ro6_b_3','ro6_b_3_b','ro6_b_4','ro6_b_4_b','ro6_b_5')],'rouge/data/expansion-maps/8de6a9b7a7cdc0b1e69ddaad4b96c36067d9afd1.png'}
     return load_marker_packet(ROOT,MANIFEST,MANIFEST_SHA256,DATA,expected,

@@ -1,13 +1,11 @@
 """Exact documented ownership clauses, independent of source-scene recovery."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 from . import node_catalog as catalog
 
-@lru_cache(maxsize=1)
+@cached_table
 def reference_data():
-    return json.loads((Path(__file__).with_name('data')/'choice-held-reference.json').read_text(encoding='utf8'))
+    return data_json('choice-held-reference')
 
 def _data():
     data=reference_data()

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -33,6 +34,7 @@ class CurrentStageDirectoryView317Tests(unittest.TestCase):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(2);c.setPosition(12,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(5,bar.maximum()));before=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.stage_floor.currentData(),p.stage_kind.currentData(),p.result['row']['id']);self.assertTrue(p.refresh_reference());self.qt.processEvents();c=reader.textCursor();self.assertEqual(before,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.stage_floor.currentData(),p.stage_kind.currentData(),p.result['row']['id']))
     def test_other_categories_hide_filters_keep_prior_choice_on_return_without_auto_selection(self):
         p=self.panel();p.stage_floor.setCurrentIndex(p.stage_floor.findData('floor6'));p.category.setCurrentIndex(p.category.findData('choices'));self.qt.processEvents();self.assertFalse(p.stage_filters.isVisible());self.assertFalse(p.tabs.isTabVisible(2));p.category.setCurrentIndex(p.category.findData('stages'));self.assertEqual(p.stage_floor.currentData(),'floor6');self.assertEqual(p.entries.count(),11);self.assertIsNone(p.result)
+    @source_validation()
     def test_actual_classification_source_loss_closes_old_preview_and_manual_recovery(self):
         p=self.panel();self.select(p,'ro6_s_1');self.assertTrue(p.open_current_battle());dialog=p.current_battle_dialog;manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
         with TemporaryDirectory()as folder:

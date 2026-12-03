@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -38,6 +39,7 @@ class CurrentSettlementReference318Tests(unittest.TestCase):
         for entry,region in [('x','catalog'),('map','floor7')]:
             with self.assertRaises(ValueError):model.stage_reference('ro6_t_1',entry,region)
         self.assertIsNone(model.stage_reference('made-up'))
+    @source_validation()
     def test_actual_pinned_source_bytes_corruption_invalidates_warm_reference(self):
         manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
         with TemporaryDirectory()as folder:

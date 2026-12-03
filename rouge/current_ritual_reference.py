@@ -1,17 +1,20 @@
 """Current documented ritual and material sources; never applies combat effects."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import json
 from . import expansion_reference as version
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 PACK='research/p3-current-ritual-324'; DATA='rouge/data/current-ritual-reference.json'; MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='fc672ee514b62fa43dc57475652801898dc52230a684e30386b1bc622bb13534'
 UNAVAILABLE='调谐仪式与材料来源暂时无法核对，旧对话和关联入口已清除；恢复后请重新选择。'
 MATERIALS=('rogue_6_relic_final_4','rogue_6_relic_final_6','rogue_6_relic_final_5','rogue_6_relic_cargo_13')
 LABELS={'scene_ro6_end3_enter':'最初对话 · 调谐仪式','scene_ro6_end3_1':'第一步 · 保护危朽（高台部署地块）','scene_ro6_end3_2':'不依靠外物后的对话','scene_ro6_end3_3':'第二步 · 避免待部署区被封锁','scene_ro6_end3_4':'第三步 · 降低灾厄之口伤害','scene_ro6_end3_5':'仪式结束后的对话','scene_ro6_chimera2_enter':'最初对话 · 泪之聚落','scene_ro6_chimera2_1':'倾囊资助后的对话','scene_ro6_chimera2_2':'婉拒后的对话'}
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

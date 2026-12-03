@@ -1,4 +1,5 @@
 """Choice-specific fixed documents; no Qt, network, live game or run writes."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import importlib
 import importlib.util
@@ -257,6 +258,7 @@ class CuriosityNodeRulesTests(unittest.TestCase):
         self.catalog._data.cache_clear()
         self.assertTrue(self.subject.event_reference('community_group_030')['source_valid'])
 
+    @source_validation()
     def test_every_runtime_file_byte_change_fails_closed_after_warm_valid_clone(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder); manifest = self.clone(root)
@@ -270,6 +272,7 @@ class CuriosityNodeRulesTests(unittest.TestCase):
                         finally: target.write_bytes(original)
                         self.assertTrue(self.subject.event_reference('community_group_031')['source_valid'])
 
+    @source_validation()
     def test_every_runtime_file_missing_fails_closed_and_exact_restore_recovers(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder); manifest = self.clone(root)
@@ -282,6 +285,7 @@ class CuriosityNodeRulesTests(unittest.TestCase):
                         finally: target.write_bytes(original)
                         self.assertTrue(self.subject.event_reference('community_group_030')['source_valid'])
 
+    @source_validation()
     def test_manifest_byte_change_and_missing_are_not_hidden_by_a_warm_result(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder); self.clone(root)
@@ -294,6 +298,7 @@ class CuriosityNodeRulesTests(unittest.TestCase):
                 target.write_bytes(original)
                 self.assertIsNotNone(self.subject.source_data())
 
+    @source_validation()
     def test_hot_query_reads_all_runtime_members_but_not_large_build_only_sources(self):
         manifest = json.loads((self.subject.ROOT / self.subject.MANIFEST).read_bytes())
         reads = []; original = self.subject._source_path

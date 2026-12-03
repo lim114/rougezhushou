@@ -1,10 +1,11 @@
 """Exact one-hop future-scene cards; never eligibility, actual rewards or pools."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import hashlib
 import json
-from pathlib import Path
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 EVENT='community_group_023'
 DATA='rouge/data/resting-corner-results.json'
 MANIFEST = 'research/runtime-reference-loaders-20261031/resting-corner/source-manifest.json'
@@ -51,6 +52,7 @@ def _valid_schema(data):
     return len(all_branch_ids)==len(set(all_branch_ids))==9
 
 
+@compiled(MANIFEST_SHA256)
 def _validated_packet():
     """Hash every pinned public file on every call; only parsing may be reused."""
     try:

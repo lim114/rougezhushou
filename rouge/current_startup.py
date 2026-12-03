@@ -1,14 +1,17 @@
 """Current action support pool, with explicit inherited sources kept separate."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from pathlib import Path, PurePosixPath
 from hashlib import sha256
 from copy import deepcopy
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 PACK='research/p3-current-startup-350';DATA='rouge/data/current-startup.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='a51932ca6907a2b5c089822f09d22f83a4f7af496bf7728c459ba5c38ce1e164';SCENE='scene_ro6_startbuff_enter'
 UNAVAILABLE='行动奖励的当前资料暂时无法核对，旧选项与图片已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

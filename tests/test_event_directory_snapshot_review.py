@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
@@ -5,6 +6,7 @@ from rouge import current_event_directory as model
 
 
 class EventDirectorySnapshotTests(TestCase):
+    @source_validation()
     def test_each_source_read_once_per_load_and_refreshed_next_load(self):
         original = Path.read_bytes
         reads = []
@@ -20,6 +22,7 @@ class EventDirectorySnapshotTests(TestCase):
             self.assertIsNotNone(model.packet())
             self.assertEqual(reads, first)
 
+    @source_validation()
     def test_changed_notes_rejected_on_next_load(self):
         original = Path.read_bytes
         changed = False

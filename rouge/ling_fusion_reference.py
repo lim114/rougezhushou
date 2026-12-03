@@ -1,8 +1,6 @@
 """Ling S3 documented form arithmetic, separate from actual fusion/cast clocks."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 
 from .p2_supplemental_token_modules import compare_supplemental_token_modules, LABELS
 
@@ -11,10 +9,9 @@ FORM_FIELDS = ('hp', 'attack', 'defense', 'resistance', 'attack_speed',
 FORM_LABELS = {**LABELS, 'deployment_slots': '文档部署位占用', 'damage_type': '普攻伤害类型'}
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def fusion_source():
-    return json.loads((Path(__file__).parent / 'data' / 'ling-fusion-source.json')
-                      .read_text(encoding='utf-8'))
+    return data_json('ling-fusion-source')
 
 
 def documented_form_values(base, skill_rank, form, active, qualified):

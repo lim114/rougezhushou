@@ -3,12 +3,12 @@
 This widget owns only editable copies. It never loads run state, sends a chat,
 captures a game, or promotes a declaration into native verification.
 """
+from .data_ref.knowledge_store import data_json
 from copy import deepcopy
 import html
 import json
 import math
 import struct
-from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
@@ -175,7 +175,7 @@ VALUE_NAMES.update({'arrival_chain_unresolved_or_blocked':'到达依赖链未知
 
 
 def exploration_examples():
-    return json.loads((Path(__file__).with_name('data')/'exploration-examples.json').read_text(encoding='utf8'))
+    return data_json('exploration-examples')
 
 
 def exploration_presets(command):

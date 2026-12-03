@@ -1,4 +1,5 @@
 """Exact public node-to-reward reading; no game, calculation toggle or run state."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
@@ -61,6 +62,7 @@ class NamedRewardIntegration301Tests(unittest.TestCase):
             for row in rows:
                 self.choose(dialog,row);selected.append(dialog.choice.currentData())
             self.assertEqual(len(set(selected)),expected)
+    @source_validation()
     def test_source_failure_clears_image_and_text_then_recovers_without_selecting(self):
         dialog=self.open();self.choose(dialog,model.event_reference(EVENTS[0])['choices'][0])
         old=dialog.player_text.toPlainText()
@@ -71,6 +73,7 @@ class NamedRewardIntegration301Tests(unittest.TestCase):
             self.assertNotEqual(old,dialog.player_text.toPlainText())
         self.node.refresh();self.qt.processEvents()
         self.assertTrue(self.node.named_reward_button.isEnabled());self.assertIsNone(dialog.choice.currentData())
+    @source_validation()
     def test_stale_entry_rechecks_sources_before_constructing_reader(self):
         self.assertIsNone(self.node.named_reward_window)
         with patch.object(model,'MANIFEST','research/missing-named-reward-301.json'):

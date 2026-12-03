@@ -1,13 +1,11 @@
 """30 Hz event scheduling. Unknown animation bindings stay explicitly unknown."""
-from functools import lru_cache
-import json
+from .data_ref.knowledge_store import cached_table, data_json
 import math
 from .condition_inputs import TimingInputError, read_continuous_attacks
-from pathlib import Path
 
 from .attribute_limits import effective_attack_speed
 
-FPS=30
+from .core.constants import FPS
 
 def finite(value,label,maximum=108000):
     if isinstance(value,bool):raise TimingInputError(label+'不能是布尔值。')
@@ -88,16 +86,14 @@ def periodic_charge_seconds(scenario,required,increment,interval,speed,offset=0,
         return start/FPS if start is not None else None
     return ready/FPS
 
-@lru_cache(maxsize=1)
+@cached_table
 def profiles():
-    path=Path(__file__).with_name('data')/'timing-profiles.json'
-    return json.loads(path.read_text(encoding='utf-8'))
+    return data_json('timing-profiles')
 
-@lru_cache(maxsize=1)
+@cached_table
 def impact_delays():
     """Documented projectile delays, separate from unverified animation bindings."""
-    path=Path(__file__).with_name('data')/'skill-impact-delays.json'
-    return json.loads(path.read_text(encoding='utf-8'))
+    return data_json('skill-impact-delays')
 
 def charge_seconds(scenario,required,increment,interval,speed,offset=0,initial=False,resume=0,wait_next_attack=False,attribute_speed=None):
     if has_periodic_sp(scenario):

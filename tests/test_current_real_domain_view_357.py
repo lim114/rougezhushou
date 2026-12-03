@@ -1,4 +1,5 @@
 """Candidate357 view tests; preparation is not claimed native validation."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -62,6 +63,7 @@ class CurrentRealDomainView357Tests(unittest.TestCase):
         self.assertTrue(panel.open_origin());self.assertEqual(panel.event_dialog.panel.source_request,{'category':'scenes','key':'scene_ro6_surprise_enter'})
         self.assertIsNone(panel.event_dialog.panel.choice_id)
 
+    @source_validation()
     def test_source_loss_closes_owned_event_clears_readers_then_manual_recovery(self):
         panel=self.dialog().panel;self.select(panel,'rogue_6_weather_8_a');panel.origins.setCurrentIndex(panel.origins.findData('red_seed'));self.assertTrue(panel.open_origin());child=panel.event_dialog
         with TemporaryDirectory()as folder:

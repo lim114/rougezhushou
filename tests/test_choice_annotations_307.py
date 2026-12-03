@@ -1,4 +1,5 @@
 """Necessary semantic/legacy boundaries, without game or private state."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -63,6 +64,7 @@ class ChoiceAnnotation307Tests(unittest.TestCase):
                 qualified['unparsed_condition_text']=prior['choice_eligibility']['unparsed_condition_text']
         self.assertEqual(result,old)
 
+    @source_validation()
     def test_04_every_runtime_source_failure_clears_role_and_preserves_original_text_then_recovers(self):
         manifest=json.loads((model.ROOT/model.MANIFEST).read_text(encoding='utf-8'))
         with tempfile.TemporaryDirectory()as temporary:

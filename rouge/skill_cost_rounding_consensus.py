@@ -1,5 +1,6 @@
 """All-RC cost integer consensus under conditional ordinary hardware completion."""
 from __future__ import annotations
+from rouge.data_ref.knowledge_store import store, validating_sources
 from copy import deepcopy
 from fractions import Fraction
 import hashlib
@@ -20,6 +21,8 @@ ACTION_KEYS = {'id', 'kind', 'ordinary_native_path', 'modifier_read', 'cost_deco
 def source_data():
     result = {'valid': False, 'status': 'source_unavailable', 'proof_sha256': None,
               'method_count': None, 'byte_span_count': None}
+    if not validating_sources():
+        return store().packet('skill_cost_rounding_consensus', MANIFEST_SHA256) or result
     try:
         manifest_raw = (SOURCE_DIRECTORY / 'source_manifest.json').read_bytes()
         proof_raw = (SOURCE_DIRECTORY / 'source-proof.json').read_bytes()

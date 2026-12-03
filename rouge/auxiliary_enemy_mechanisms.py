@@ -1,11 +1,10 @@
 """Supplemental auxiliary-unit source references, never effective damage/timing."""
+from .data_ref.knowledge_store import cached_table, data_json
 import copy,json
-from functools import lru_cache
-from pathlib import Path
 
-@lru_cache(maxsize=1)
+@cached_table
 def reference_data():
-    return json.loads((Path(__file__).with_name('data')/'auxiliary-enemy-mechanisms.json').read_text(encoding='utf8'))
+    return data_json('auxiliary-enemy-mechanisms')
 
 def reference_for(stage_id,enemy_id,level,panel_reference=None):
     if not isinstance(stage_id,str) or not isinstance(enemy_id,str) or type(level) is not int or level!=0:return None

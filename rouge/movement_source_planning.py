@@ -1,21 +1,20 @@
 """Movement-part shopping lists reviewed against declared map source opportunities."""
+from .data_ref.knowledge_store import cached_table, data_json
+from .core.resources import DATA
 from copy import deepcopy
-from functools import lru_cache
 from hashlib import sha256
 import json
-from pathlib import Path
 from . import duel_reward_planning as parts, event_planning
 
-DATA = Path(__file__).with_name('data')
 SOURCE_LABELS = {'explicit_source_flag': '条目明确来源标志', 'documented_shop_scope': '商店一般文档范围',
     'documented_not_sold': '文档明确不在两商店出售', 'seed_class_mismatch': '种子已列类别不符',
     'source_flag_absent_unknown': '本来源未列·资格待证'}
 STATUS = {'matched': '已列条件相符', 'unknown': '条件待证', 'excluded': '已列条件不符', 'history_only': '历史类型参考'}
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def reference_data():
-    return json.loads((DATA/'movement-source-reference.json').read_text(encoding='utf8'))
+    return data_json('movement-source-reference')
 
 
 def _data():

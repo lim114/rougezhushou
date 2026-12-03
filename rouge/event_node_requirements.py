@@ -3,12 +3,14 @@
 No catalog import or mutation. Fresh file guards and cached object integrity
 follow the independent source-reference pattern used by sections 295–297.
 """
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 DATA='rouge/data/event-node-requirements.json'
 MANIFEST='research/p3-event-node-requirements-298/source-manifest.json'
 DATA_SHA256='f11c6d83a048ffdea14cbccdd1506ff02c3ef35a1cf94f107e30845b2d1deab3'
@@ -63,6 +65,7 @@ def _valid_schema(packet,current):
     return True
 
 
+@compiled(MANIFEST_SHA256)
 def _verified_packet():
     global _parsed_packet
     try:

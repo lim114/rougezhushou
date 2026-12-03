@@ -1,12 +1,12 @@
 """Offline public encounter observations; neither estimated weights nor run odds."""
+from .core.resources import DATA
 from collections import Counter
 from functools import lru_cache
-from pathlib import Path
 import json
 from . import node_catalog
 from .node_catalog_view import map_conditions
 
-DEFAULT=Path(__file__).with_name('data')/'public-event-samples.json'
+DEFAULT=DATA/'public-event-samples.json'
 
 
 @lru_cache(maxsize=1)

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -41,6 +42,7 @@ class CurrentPortalView341Tests(unittest.TestCase):
             else:
                 if key.endswith('_6'):self.assertTrue(p.part_controls.isHidden())
                 self.assertTrue(p.follow_scene());self.assertEqual(p.scene_id,'source-next');self.assertEqual(p.choices.count(),0)
+    @source_validation()
     def test_source_damage_clears_and_manual_recovery_does_not_reselect(self):
         p=self.dialog().panel;self.choose(p,'fog:绿雾','leave:1')
         with TemporaryDirectory()as folder:

@@ -1,10 +1,12 @@
 """Fixed-body relic offering and complete documentary exchange flow; no grant API."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path, PurePosixPath
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 PACK='research/p3-relic-exchange-305'
 DATA='rouge/data/relic-exchange-flow.json'
 MANIFEST=PACK+'/source-manifest.json'
@@ -34,6 +36,20 @@ def _file(name):
  return target
 
 def _packet():
+    fixed = _fixed_packet()
+    if fixed is None:
+        return None
+    try:
+        from . import node_catalog
+        if not _same(node_catalog._event(EVENT_ID), fixed['expected_event']):
+            return None
+        return fixed
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, StopIteration, IndexError, RecursionError):
+        return None
+
+
+@compiled(MANIFEST_SHA256)
+def _fixed_packet():
  try:
   raw=_file(MANIFEST).read_bytes()
   if sha256(raw).hexdigest()!=MANIFEST_SHA256:return None
@@ -65,8 +81,6 @@ def _packet():
     or row['related_stage_reference']is not None or row['source_scene_link_verified']is not False):return None
   if any(d.get(k)is not None for k in ACTUAL_FIELDS)or any(d.get(k)is not False for k in('inventory_updated','calculation_applied','run_state_updated','current_server_verified','original_entry_restored')):return None
   # Recheck the complete public target object against legacy mutable cache too.
-  from . import node_catalog
-  if not _same(node_catalog._event(EVENT_ID),e):return None
   return deepcopy(d)
  except(OSError,ValueError,TypeError,KeyError,AttributeError,StopIteration,IndexError,RecursionError):return None
 

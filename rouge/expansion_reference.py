@@ -1,11 +1,13 @@
 """Version-separated current CN reference. Never mutates the baseline calculator."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled, store, validating_sources
 from copy import deepcopy
 from collections import Counter
 from hashlib import sha256,sha1
 from pathlib import Path,PurePosixPath
 import json,re
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 PACK='research/p3-expansion-313'
 MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='490e70a7576411df0474812ad449a7e7910cbb3e93d095f0bf633c1e67e135e2'
@@ -36,6 +38,17 @@ PACKET_UNCHANGED = object()
 
 
 def packet(*, if_changed_since=None):
+    if if_changed_since == MANIFEST_SHA256:
+        if validating_sources():
+            return _snapshot(if_changed_since=if_changed_since)
+        if store().refresh_reference('expansion_reference', MANIFEST_SHA256) is None:
+            return None
+        return PACKET_UNCHANGED
+    return _snapshot()
+
+
+@compiled(MANIFEST_SHA256)
+def _snapshot(*, if_changed_since=None):
     """Read the pinned bundle, or acknowledge a previously read identity after checking every file."""
     try:
         raw=_file(MANIFEST).read_bytes()

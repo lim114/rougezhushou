@@ -26,7 +26,7 @@ from PySide6.QtWidgets import QApplication
 
 import rouge.app as app_module
 from rouge.app import MainWindow
-from rouge.frame_buffer import FrameBuffer
+from rouge.core.frame_buffer import FrameBuffer
 
 
 FILES = [
@@ -69,7 +69,7 @@ def summarize(observation):
 
 
 def verify():
-    source_paths = [ROOT / 'rouge/frame_buffer.py', ROOT / 'rouge/recognition.py',
+    source_paths = [ROOT / 'rouge/core/frame_buffer.py', ROOT / 'rouge/recognition.py',
                     ROOT / 'rouge/run_state.py', ROOT / 'rouge/app.py', Path(__file__)]
     source_hashes = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                      for path in source_paths}

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -76,6 +77,7 @@ class CurrentBank356Tests(unittest.TestCase):
             self.assertIsNone(model.item_reference('bank_reward_4'))
             self.assertIsNone(model.icon_bytes())
 
+    @source_validation()
     def test_each_pinned_file_mutation_and_recovery(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

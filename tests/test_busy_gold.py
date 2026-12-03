@@ -9,7 +9,7 @@ from PySide6.QtCore import QCoreApplication, QObject
 from PySide6.QtWidgets import QApplication
 
 from rouge.busy_gold import BusyGold, GoldReference
-from rouge.frame_buffer import FrameBuffer
+from rouge.core.frame_buffer import FrameBuffer
 
 
 class BusyGoldTests(unittest.TestCase):

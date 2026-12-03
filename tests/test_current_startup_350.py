@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -33,6 +34,7 @@ class CurrentStartup350Tests(unittest.TestCase):
         for gold,want in[(None,None),(5,False),(6,True),(7,True)]:
             r=m.reference(previous_regions=2,mode='NORMAL',gold=gold);row=m.choice_reference(r,m.SCENE,'choice_ro6_startbuff_3');self.assertIs(row['listed_condition_match'],want);self.assertIsNone(row['actual_received'])
         r=m.reference();self.assertIn('不是当前生命值',m.player_text(r,m.SCENE,'choice_ro6_startbuff_4'));self.assertIn('不在开局提前计入库存',m.player_text(r,m.SCENE,'choice_ro6_startbuff_12'));self.assertIn('不新增攻击或生命的计算假设',m.player_text(r,m.SCENE,'choice_ro6_startbuff_10'))
+    @source_validation()
     def test_every_manifest_member_loss_fails_after_success_then_recovers(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root)

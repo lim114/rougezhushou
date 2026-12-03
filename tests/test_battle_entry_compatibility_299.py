@@ -1,4 +1,5 @@
 """Current code binding restores the unchanged documented fixed-stage links."""
+from rouge.data_ref.knowledge_store import source_validation
 import ast
 from copy import deepcopy
 from hashlib import sha256
@@ -42,13 +43,14 @@ class BattleEntryCompatibility299Tests(unittest.TestCase):
    result.body=[n for n in result.body if not(isinstance(n,ast.Assign)and any(
      isinstance(k,ast.Name)and k.id in ('MANIFEST','MANIFEST_SHA256')for k in n.targets))]
    return ast.dump(result,include_attributes=False)
-  self.assertEqual(tree(old),tree(ROOT/'rouge/battle_event_references.py'))
+  self.assertEqual(tree(old),tree(ROOT/'research/knowledge-source-originals/battle_event_references.py.txt'))
   runtime=load(model.MANIFEST)
   self.assertEqual(runtime['historical_recipe_manifest'],{'path':NEW,'sha256':NEW_SHA,'bytes':(ROOT/NEW).stat().st_size})
   self.assertEqual(runtime['files'],{n:v for n,v in load(NEW)['files'].items()if not n.endswith('.py')})
   self.assertEqual(model.MANIFEST,'research/runtime-reference-loaders-20261031/battle-events/source-manifest.json')
   self.assertEqual(sha256((ROOT/model.MANIFEST).read_bytes()).hexdigest(),model.MANIFEST_SHA256)
 
+ @source_validation()
  def test_old_byte_binding_still_rejects_current_files_and_new_binding_restores_exact_counts(self):
   with patch.object(model,'MANIFEST',OLD),patch.object(model,'MANIFEST_SHA256',OLD_SHA),patch.object(model,'_CACHE',{}):
    self.assertIsNone(model._packet())
@@ -62,6 +64,7 @@ class BattleEntryCompatibility299Tests(unittest.TestCase):
   self.assertEqual(sum(len(r['excluded_rows'])for r in rows),3)
   self.assertTrue(all(r['actual_entered']is None and r['current_server_verified']is False for r in rows))
 
+ @source_validation()
  def legacy_results(self):
   """Replay old bound public bytes with the unchanged current forward API.
 

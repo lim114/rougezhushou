@@ -1,4 +1,5 @@
 """Real source-backed299 dialog contracts; prepared without executing Qt/tests."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -103,6 +104,7 @@ class SpawnCandidatesView299Tests(unittest.TestCase):
   self.panel.set_reference('ro6_n_2_1',scope_key='different-public299');self.assertTrue(signals)
   self.assertEqual(self.panel.relation.currentIndex(),-1);self.assertEqual(self.panel.member.currentIndex(),-1);self.assertIsNone(self.panel._manual_identity)
   self.assertTrue(self.panel.picture.isHidden());self.panel.set_reference(None);self.cleared()
+ @source_validation()
  def test_real_warm_manifest_and_level_failures_clear_both_readers_and_restore_unselected(self):
   self.select('ro6_n_2_1','w1.f4.a8');packet=deepcopy(self.panel.packet);manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
   with tempfile.TemporaryDirectory(prefix='rouge299-public-source-')as directory:

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -36,6 +37,7 @@ class CurrentRestTravelView331Tests(unittest.TestCase):
         p=self.panel('三重身','choice_ro6_evacuate3_3')
         for reader in(p.player,p.technical):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));before=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.scene_id,p.choice_id,p.source_request);self.assertTrue(p.refresh_reference());self.qt.processEvents();c=reader.textCursor();self.assertEqual(before,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.scene_id,p.choice_id,p.source_request))
+    @source_validation()
     def test_actual_public_damage_clears_source_and_requires_manual_recovery(self):
         p=self.panel('金色凝滞','choice_ro6_rest_7')
         with TemporaryDirectory()as folder:

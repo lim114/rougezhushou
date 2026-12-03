@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 import json
 from unittest.mock import patch
 import unittest
@@ -10,6 +11,7 @@ class ElbertPacketBoundaryTests(unittest.TestCase):
             with self.subTest(error=error.__name__), patch.object(model.battle, 'packet', side_effect=error('internal')):
                 with self.assertRaises(error): model.packet()
 
+    @source_validation()
     def test_explicit_source_rejections_remain_unavailable(self):
         for error in (OSError, ValueError):
             with patch.object(model, '_read_public', side_effect=error('invalid')):

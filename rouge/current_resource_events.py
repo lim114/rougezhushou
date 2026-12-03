@@ -1,13 +1,16 @@
 """Whole documented encounters, no inventory writes or assumed variant."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-resource-events-329';DATA='rouge/data/current-resource-events.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-resource-events-329';DATA='rouge/data/current-resource-events.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='95ff122d570ee7ec57f27c1d22cf9242f3b405c3f7b2c205742a56c8f779d792'
 UNAVAILABLE='遭遇事件完整对话暂时无法核对，旧对话和选项已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

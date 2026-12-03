@@ -1,10 +1,11 @@
 """CACHE CANDIDATE: a documented one-way result, never actual run completion."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from .choice_annotations import choice_document_files, same_choice_json
 import json
-from pathlib import Path
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 EVENT='community_group_019'
 SCENE=EVENT+':scene:1'
 CHOICE=SCENE+':choice:0'
@@ -14,6 +15,7 @@ MANIFEST_SHA256 = 'ce6bafd319577204481b485aaace6c8440d61b02c4f836242e0b36aa47df0
 _CACHE={}
 
 
+@compiled(MANIFEST_SHA256)
 def _validated_packet():
     try:
         files = choice_document_files(ROOT, MANIFEST, MANIFEST_SHA256, (DATA,))

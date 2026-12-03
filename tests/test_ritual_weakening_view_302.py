@@ -1,4 +1,5 @@
 """Public direct-dialog checks for ritual reading and independent battle browsing."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -285,6 +286,7 @@ class RitualWeakeningViewTests(unittest.TestCase):
         self.panel.set_reference(EVENT, scope_key=SCOPE)
         self.assertEqual(self.panel.choice.currentIndex(), -1)
 
+    @source_validation()
     def test_real_warm_public_data_failure_clears_and_restores_without_stale_effect(self):
         with TemporaryDirectory(prefix='rouge302-public-view-') as temp:
             clone = Path(temp)

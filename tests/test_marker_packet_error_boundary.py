@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from unittest.mock import patch
 import unittest
@@ -14,6 +15,7 @@ class MarkerPacketErrorBoundaryTests(unittest.TestCase):
             with self.subTest(model=model.__name__), self.assertRaises(KeyError):
                 model.mapping_for(model.STAGES[0], {})
 
+    @source_validation()
     def test_file_failure_and_unavailable_source(self):
         for model in (current_map_markers, boss_map_markers):
             with patch.object(Path, 'read_bytes', side_effect=OSError('read')):

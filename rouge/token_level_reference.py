@@ -3,12 +3,10 @@
 The current installation candidate establishes the arithmetic, not the actual
 KeepLowerValue instance, token cultivation or current-server table equivalence.
 """
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
 from itertools import product
 import math
-from pathlib import Path
 import struct
 
 from .p2_supplemental_token_modules import (compare_supplemental_token_modules,
@@ -17,10 +15,9 @@ from .p2_supplemental_token_modules import (compare_supplemental_token_modules,
 INTEGER_FIELDS = frozenset(('hp', 'attack', 'defense', 'deployment_cost', 'block'))
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def native_source():
-    return json.loads((Path(__file__).parent / 'data/token-level-native-source.json')
-                      .read_text(encoding='utf8'))
+    return data_json('token-level-native-source')
 
 
 def single(value):

@@ -3,6 +3,8 @@
 This is a structural relation. It never chooses a random member, executes a
 branch, decides a database level, or converts waits to a global clock.
 """
+from .core.json_eq import same as _same
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from . import current_battle_reference as battle
 
@@ -11,6 +13,7 @@ UNAVAILABLE='敌人与出怪条目的对应资料无法核对，旧内容和跳�
 PACK='research/p3-current-enemy-spawns-371'
 MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='0536025c7c3e37d498f3fca43461378bdd561b4d6ea7fc2db8277b91f20f4332'
+@compiled(MANIFEST_SHA256)
 def evidence():
     import json
     from hashlib import sha256
@@ -31,11 +34,6 @@ def evidence():
 
 KINDS=((None,'总览（全部对应条目）'),('main','主波次'),('branch','条件分支'))
 
-def _same(a,b):
-    if type(a)is not type(b):return False
-    if type(a)is dict:return a.keys()==b.keys() and all(_same(a[k],b[k])for k in a)
-    if type(a)in(list,tuple):return len(a)==len(b)and all(_same(x,y)for x,y in zip(a,b))
-    return a==b
 
 def _derive(current,enemy_key):
     enemy=next((e for e in current['enemies']if e['key']==enemy_key),None)

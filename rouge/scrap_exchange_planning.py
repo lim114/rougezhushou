@@ -1,19 +1,17 @@
 """Finite documented zero-part exchange pools over explicit offline declarations."""
+from .data_ref.knowledge_store import cached_table, data_json
+from .core.resources import DATA
 from copy import deepcopy
-from functools import lru_cache
 from hashlib import sha256
-import json
-from pathlib import Path
 from . import duel_reward_planning as parts, event_planning, node_catalog
 
-DATA = Path(__file__).with_name('data')
 MEMBERSHIP = {'same_grade': '文档同档候选', 'high_only_exception': '高档交换具名例外',
     'forbidden_reward': '文档不可交换得到', 'grade_mismatch': '文档档次不符'}
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def reference_data():
-    return json.loads((DATA/'scrap-exchange-reference.json').read_text(encoding='utf8'))
+    return data_json('scrap-exchange-reference')
 
 
 def _data():

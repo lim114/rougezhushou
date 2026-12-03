@@ -1,13 +1,16 @@
 """Source-checked agency choices; declared reading conditions never update a run."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-agency-340';DATA='rouge/data/current-agency.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-agency-340';DATA='rouge/data/current-agency.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='391b90aa19dcd1eacd965b9b8b089418aa55508e0b56a7eb003f12afda661cd1'
 UNAVAILABLE='临时中介所的完整资料暂时无法核对，旧对话和结果入口已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

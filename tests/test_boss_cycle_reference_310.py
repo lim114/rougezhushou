@@ -1,4 +1,5 @@
 """Two-entry documentary condition flow; no Qt/game/chat or actual combat state."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
@@ -203,6 +204,7 @@ class BossCycle310Tests(unittest.TestCase):
         self.assertNotEqual(second['reference']['skills'][0]['text'], '污染')
         self.assertEqual(second['source_identity']['data_sha256'], model.DATA_SHA256)
 
+    @source_validation()
     def test18_each_runtime_member_tamper_delete_and_recovery_is_fresh(self):
         root, manifest = self.clone()
         with patch.object(model, 'ROOT', root):
@@ -226,6 +228,7 @@ class BossCycle310Tests(unittest.TestCase):
                         path.write_bytes(old)
                     self.assertTrue(self.result()['source_valid'], (name, mode))
 
+    @source_validation()
     def test19_manifest_cannot_be_replaced_to_authorize_changed_data(self):
         root, manifest = self.clone()
         with patch.object(model, 'ROOT', root):

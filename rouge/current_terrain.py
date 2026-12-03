@@ -4,17 +4,19 @@ Names and parameter meanings are bound to the public evidence recorded in
 research/p3-current-terrain-353/source-notes.json.  This pure decoder does not
 read another tile, use a stage default, pair passages, or apply an effect.
 """
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from decimal import Decimal
 from math import isfinite
-from pathlib import Path
 from hashlib import sha256
 import json
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 MANIFEST='research/p3-current-terrain-353/runtime-manifest.json'
 MANIFEST_SHA256='afcf5b6c0d1669d01e83f4819887aa4fa2aaadef644e3e83b7e03402ada3ada4'
 
 
+@compiled(MANIFEST_SHA256)
 def evidence_identity():
     """Fail closed on actual evidence loss, including after a warm read."""
     try:

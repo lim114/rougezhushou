@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -24,6 +25,7 @@ class CurrentSettlementView318Tests(unittest.TestCase):
         p=self.panel();p.entry.setCurrentIndex(p.entry.findData('map'));p.region.setCurrentIndex(p.region.findData('portal'));p.resize(850,300)
         for reader in(p.player,p.technical):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(2);c.setPosition(12,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(5,bar.maximum()));before=(c.anchor(),c.position(),bar.value(),p.entry.currentData(),p.region.currentData(),p.tabs.currentIndex());self.assertTrue(p.refresh_reference());self.qt.processEvents();c=reader.textCursor();self.assertEqual(before,(c.anchor(),c.position(),bar.value(),p.entry.currentData(),p.region.currentData(),p.tabs.currentIndex()))
+    @source_validation()
     def test_actual_source_damage_clears_numeric_and_historical_reference_manual_recheck(self):
         p=self.panel();p.entry.setCurrentIndex(p.entry.findData('map'));manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
         with TemporaryDirectory()as folder:
@@ -38,6 +40,7 @@ class CurrentSettlementView318Tests(unittest.TestCase):
         self.assertEqual([p.rewards.sections.tabText(i)for i in range(2)],['可能获得','通关收入'])
         self.assertIs(p.rewards.sections.widget(1),p.settlement)
         p.settlement.entry.setCurrentIndex(p.settlement.entry.findData('map'));p._clear();self.assertIsNone(p.settlement.result);self.assertEqual(p.settlement.technical.toPlainText(),'')
+    @source_validation()
     def test_only_base_source_failure_does_not_claim_other_evidence_failed(self):
         p=CurrentBattlePanel('ro6_n_1_2');self.addCleanup(p.close)
         with patch.object(model,'packet',return_value=None):self.assertTrue(p.refresh_reference());self.assertIsNone(p.settlement.result);self.assertIsNotNone(p.result);self.assertIsNotNone(p.rewards.result);self.assertFalse(p.map_image.pixmap().isNull())

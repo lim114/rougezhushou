@@ -3,11 +3,11 @@
 These tools explain existing arithmetic and compare declared evidence. They never
 operate a game, mutate run memory, or certify an unobserved native action clock.
 """
+from .data_ref.knowledge_store import data_json
 from copy import deepcopy
 from hashlib import sha256
 import json
 import math
-from pathlib import Path
 from .catalog import catalog, operator_attributes
 from .damage import calculate_damage, _prepare_damage, _calculate_prepared
 
@@ -370,7 +370,7 @@ def animation_events(scenario, orientation=None, animation_contains=None):
     s=_scenario(scenario);_cultivated(s)
     if orientation is not None and orientation not in ('Front','Back'):raise ValueError('orientation为Front或Back。')
     if animation_contains is not None and not isinstance(animation_contains,str):raise ValueError('animation_contains需要文本。')
-    data=json.loads((Path(__file__).parent/'data/original-animation-references.json').read_text(encoding='utf-8'))
+    data=data_json('original-animation-references')
     profile=data['operators'].get(s['operator'])
     if profile is None:raise ValueError('当前干员缺原动画资料。')
     records=[deepcopy(r) for r in profile['records'] if (orientation is None or r['orientation']==orientation)

@@ -1,8 +1,7 @@
 """Seven low-star references using proven runes and stable battle attributes."""
+from .data_ref.knowledge_store import cached_table, data_json
 import json
 from copy import deepcopy
-from functools import lru_cache
-from pathlib import Path
 from .condition_inputs import RunConditionError
 from .catalog import operator_profiles
 from .supplemental_skills import (_cultivated_stats,_skill_reference,
@@ -23,9 +22,9 @@ ORDINARY_SOURCES={
 }
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def selectors():
-    return json.loads((Path(__file__).parent/'data/supplemental-run-selectors.json').read_text(encoding='utf-8'))
+    return data_json('supplemental-run-selectors')
 
 
 def run_skill_reference(preview,environment,*,target_enemy=None):

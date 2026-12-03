@@ -1,4 +1,5 @@
 """Necessary source/association checks; prepare only until formal integration."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -125,6 +126,7 @@ class CurrentInitialRecruit364Tests(unittest.TestCase):
         for kind, scope, query in ((True, 'all', ''), ('initial', True, ''), ('group', 'all', [])):
             self.assertIsNone(model.catalog(kind, scope, query))
 
+    @source_validation()
     def test_each_pinned_source_mutation_fails_closed_then_recovers(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

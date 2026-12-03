@@ -1,17 +1,16 @@
 """Current-run settings from observed labels, never from menu choices or presets."""
+from .data_ref.knowledge_store import cached_table, data_json
 import json,re
 from copy import deepcopy
-from pathlib import Path
-from functools import lru_cache
 from .operator_recognition import center
 from .anchors import units
 
 # Fixed current CN topic bee3f83: NORMAL has grades 0 through 16. Recognition
 # eligibility is separate from an individual calculator's versioned profiles.
 NORMAL_GRADES=range(17)
-@lru_cache(maxsize=1)
+@cached_table
 def config_data():
-    return json.loads((Path(__file__).with_name('data')/'run-config.json').read_text(encoding='utf-8'))
+    return data_json('run-config')
 
 def difficulty_value(record):
     if not isinstance(record,dict) or any(record.get(field,'NORMAL')!='NORMAL'

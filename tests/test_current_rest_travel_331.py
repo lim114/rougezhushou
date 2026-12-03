@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -42,6 +43,7 @@ class CurrentRestTravel331Tests(unittest.TestCase):
                 if cat=='scenes':self.assertIn(key,r['scenes'][t['scene_id']]['original_scene_ids'])
                 else:self.assertIn(key,r['choices'][t['choice_id']]['variant_ids'])
         self.assertEqual(count,36);self.assertIsNone(model.locate('choices','choice_ro6_wish_1'));self.assertIsNone(model.reference('三重身',{'category':'choices','key':'choice_ro6_rest_1'}));self.assertIsNone(model.reference('三重身',{'category':'choices','key':'invented'}))
+    @source_validation()
     def test_each_file_damage_and_full_current_display_drift_fail_closed(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes())

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from unittest.mock import patch
 import unittest
@@ -17,6 +18,7 @@ class MapPacketErrorBoundaryTests(unittest.TestCase):
             with self.subTest(entry=name), patch.object(owner, name, return_value=None):
                 self.assertIsNone(model.packet())
 
+    @source_validation()
     def test_own_file_failure_remains_unavailable(self):
         with patch.object(terrain, 'evidence_identity', return_value='verified'), patch.object(Path, 'read_bytes', side_effect=OSError('read')):
             self.assertIsNone(model.packet())

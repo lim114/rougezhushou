@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
@@ -50,6 +51,7 @@ class CurrentEventResourcesViewTests(TestCase):
         p = CurrentEventResourcesPanel(); row = find(p.result, '沉重的契约'); select(p.entries, row['id']); p.open_event(); child = p.event_dialog
         p.resource.setCurrentIndex(p.resource.findData('shield')); self.assertIsNone(p.selected_key); self.assertFalse(child.isVisible()); self.assertIsNone(child.panel.result)
 
+    @source_validation()
     def test_damaged_source_clear_and_recovery_unselected(self):
         p = CurrentEventResourcesPanel(); row = p.result['rows'][0]; select(p.entries, row['id']); p.open_event(); child = p.event_dialog
         with TemporaryDirectory() as folder:

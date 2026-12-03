@@ -1,11 +1,13 @@
 """Manual exact-choice item references; never a grant, eligibility or run update."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import store, validating_sources
 from copy import deepcopy
 from .choice_annotations import same_choice_json
 import hashlib
 import json
 from pathlib import Path,PurePosixPath
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 DATA='rouge/data/named-reward-items.json'
 MANIFEST = 'research/runtime-reference-loaders-20261031/named-items/source-manifest.json'
 SELECTED_AUTHORITY='research/p3-named-reward-items-301/selected-authority-records.json'
@@ -68,6 +70,24 @@ def _valid_packet(packet,authority,current_catalog,current_rewards):
 
 
 def _verified_packet(event_id):
+    if validating_sources():
+        packet = _source_packet()
+    else:
+        if event_id not in EVENT_IDS:
+            return None
+        packet = store().packet('named_reward_items', MANIFEST_SHA256)
+    if packet is None:
+        return None
+    try:
+        from . import node_catalog,node_rewards
+        if not same_choice_json(packet['expected_events'][event_id], node_catalog._event(event_id)):return None
+        if not same_choice_json(packet['expected_original_rewards'], node_rewards._reference()['event_rewards']):return None
+        if not same_choice_json(packet['expected_reward_queries'][event_id], node_catalog.event_reward_options(event_id)):return None
+        return packet
+    except(OSError,ValueError,TypeError,KeyError,AttributeError,IndexError,StopIteration,RecursionError):return None
+
+
+def _source_packet():
     global _parsed_packet
     try:
         raw_manifest=_source_path(MANIFEST).read_bytes()
@@ -95,10 +115,6 @@ def _verified_packet(event_id):
         else:
             _, parsed_hash, packet = _parsed_packet
             if _sha(_canonical(packet))!=parsed_hash or not _valid_packet(packet,authority,catalog,reward_data):return None
-        from . import node_catalog,node_rewards
-        if not same_choice_json(packet['expected_events'][event_id], node_catalog._event(event_id)):return None
-        if not same_choice_json(packet['expected_original_rewards'], node_rewards._reference()['event_rewards']):return None
-        if not same_choice_json(packet['expected_reward_queries'][event_id], node_catalog.event_reward_options(event_id)):return None
         return deepcopy(packet)
     except(OSError,ValueError,TypeError,KeyError,AttributeError,IndexError,StopIteration,RecursionError):return None
 

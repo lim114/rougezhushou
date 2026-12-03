@@ -1,4 +1,5 @@
 """Entry navigation selects source text and leaves battle calculations untouched."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from types import SimpleNamespace
 import unittest
@@ -87,6 +88,7 @@ class BattleEntryIntegration296Tests(unittest.TestCase):
         self.assertEqual((dialog.event_choice.currentData(),reading(reader)),before);self.assertEqual(self.state(),battle)
         self.assertIs(dialog.reading_tabs.currentWidget(),reader)
 
+    @source_validation()
     def test_source_failure_clears_child_and_disables_main_button_without_changing_battle(self):
         self.battle.set_stage('ro6_t_1');self.battle.open_entry_references();dialog=self.battle.entry_reference_window
         dialog.event_choice.setCurrentIndex(0);before=self.state()

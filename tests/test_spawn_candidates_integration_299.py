@@ -4,6 +4,7 @@ Prepared from pinned complete stage/action identities. These tests must be run
 by the root task after assembling the reviewed backend, view and parent panel.
 The preparation step does not execute Qt or claim runtime/native acceptance.
 """
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
@@ -278,6 +279,7 @@ class SpawnCandidatesParentIntegration299Tests(unittest.TestCase):
         self.assertEqual(emergency['token']['stage_id'], EMERGENCY)
         self.assertNotEqual(emergency['token'], member['token'])
 
+    @source_validation()
     def test_source_failure_clears_reader_and_child_and_recovery_does_not_reselect(self):
         member = self.open_other_candidate()
         dialog = self.panel.spawn_candidates_window

@@ -109,7 +109,7 @@ def build(root,output):
   'all_members_required_for_each_target_query':True,'row_count':8,'actual_state_or_modifiers_applied':False,'source':source}
  outputs[PACK+'/source-manifest.json']=encoded(manifest)
  template=(output/PACK/'backend-template.py').read_text(encoding='utf8')
- outputs['rouge/enemy_form_reference.py']=template.replace('__DATA_SHA__',sha256(outputs[DATA]).hexdigest()).replace('__MANIFEST_SHA__',sha256(outputs[PACK+'/source-manifest.json']).hexdigest()).encode('utf8')
+ outputs['research/knowledge-source-originals/enemy_form_reference.py.txt']=template.replace('__DATA_SHA__',sha256(outputs[DATA]).hexdigest()).replace('__MANIFEST_SHA__',sha256(outputs[PACK+'/source-manifest.json']).hexdigest()).encode('utf8')
  for name,raw in outputs.items():
   path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
  receipt={'kind':'source_build_only_not_product_acceptance','rows':8,'stages':2,'aliases':4,'complete_community_pages':2,'complete_glossary_pages':1,'runtime_source_members':6,'outputs':{k:pin(v)for k,v in outputs.items()}}

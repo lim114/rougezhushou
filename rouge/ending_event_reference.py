@@ -1,13 +1,16 @@
 """Declared event conditions, not live eligibility or route recommendations."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from pathlib import Path,PurePosixPath
 from hashlib import sha256
 from copy import deepcopy
 import json
 from . import current_battle_reference as battle
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-ending-events-316';DATA='rouge/data/ending-events-reference.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='bc8803e08c6983bd470460d9b0b13dd20444b311be4f252007895d61f5a58527'
+ROOT=PROJECT;PACK='research/p3-ending-events-316';DATA='rouge/data/ending-events-reference.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='bc8803e08c6983bd470460d9b0b13dd20444b311be4f252007895d61f5a58527'
 BOOL_FIELDS=('post_update_clear','has_prayer','has_covenant','adventurer_alive','next_unmarked_after_first_down','rescue_used')
 DEFAULT_CONTEXT={'scope':'current','floor':None,'region':'unknown','node_type':'unknown','gold':None,**{k:None for k in BOOL_FIELDS}}
 
+@compiled(MANIFEST_SHA256)
 def packet():
  try:
   raw=(ROOT/MANIFEST).read_bytes()

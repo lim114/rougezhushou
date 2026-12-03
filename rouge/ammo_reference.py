@@ -1,13 +1,12 @@
 """Two verified refill ratios, not a general client fixed-point emulator."""
+from .data_ref.knowledge_store import cached_table, data_json
 import json,math,struct
 from copy import deepcopy
-from functools import lru_cache
-from pathlib import Path
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def refill_source():
-    return json.loads((Path(__file__).with_name('data')/'ammo-refill-reference.json').read_text(encoding='utf-8'))
+    return data_json('ammo-refill-reference')
 
 
 def partial_packet_reference(operator_id,skill,cost):

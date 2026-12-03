@@ -1,4 +1,5 @@
 """UNEXECUTED formal draft: canonical public source helper; no GUI or private state."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import importlib.util
 from rouge import peace_guardian_results as model
@@ -191,6 +192,7 @@ class PeaceGuardianCandidateTests(unittest.TestCase):
         packet['expected_choice']['conditional']='changed'
         self.assertEqual(model.source_data()['expected_choice']['conditional'],self.move['conditional'])
 
+    @source_validation()
     def test_warm_calls_recheck_every_cached_public_file(self):
         for relative in self.manifest['files']:
             with self.subTest(relative=relative),tempfile.TemporaryDirectory(prefix='rouge-291-cache-') as directory:
@@ -207,6 +209,7 @@ class PeaceGuardianCandidateTests(unittest.TestCase):
                     self.assertIsNone(result['completion_exception_reference'])
                     self.assertIsNone(model.source_data())
 
+    @source_validation()
     def test_missing_cached_source_or_invalid_manifest_rejects_warm_parse(self):
         for failure in ('missing_original','invalid_manifest'):
             with tempfile.TemporaryDirectory(prefix='rouge-291-cache-') as directory:

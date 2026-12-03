@@ -1,13 +1,22 @@
 """Optional exact-ID public image recovery; no enemy-data or numeric substitution."""
-from pathlib import Path
+from .core.resources import PROJECT as ROOT
+from .data_ref.knowledge_store import store, validating_sources
 from hashlib import sha256
 import json
-ROOT=Path(__file__).resolve().parents[1]
 BOOK='rouge/data/enemy-portrait-supplement-433.json'
 BOOK_SHA256='58c5db7d71244e3321327c0e73e9d7c7213391c9a04c2c38d154af43f53a834b'
 
 def portrait(enemy):
     if not isinstance(enemy,dict):return None
+    if not validating_sources():
+        reader = store()
+        for field in ('prefab_key', 'id'):
+            identity = enemy.get(field)
+            if isinstance(identity, str):
+                row = reader.record('portrait', identity, bundle=BOOK, digest=BOOK_SHA256)
+                if row is not None:
+                    return row
+        return None
     from . import expansion_reference as source
     try:
         raw=source._file(BOOK).read_bytes()

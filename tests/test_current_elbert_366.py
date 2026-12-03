@@ -1,4 +1,5 @@
 """Prepared tests; run only after installing the complete candidate."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import json
 import unittest
@@ -105,6 +106,7 @@ class CurrentElbert366Tests(unittest.TestCase):
         self.assertIsNone(self.reference('ro6_b_3','1','staff'));self.assertIsNone(self.reference('ro6_b_3','0','configuration'))
         self.assertIsNone(model.view_result(self.reference('ro6_b_3'),'1','blink'))
 
+    @source_validation()
     def test_bad_public_source_or_battle_packet_cannot_retain_stale_document(self):
         original=model._read_public
         def broken(name,**kwargs):

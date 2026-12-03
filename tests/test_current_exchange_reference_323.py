@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -49,6 +50,7 @@ class CurrentExchangeReference323Tests(unittest.TestCase):
         for key in r['data']['related_scenes']:self.assertEqual(model.target_entry('scenes',key),{'tab':'document','item_id':None,'group_id':None})
         for cat,key in(('choices','choice_leave'),('choices','choice_ro6_sacrifice2_unknown'),('stages','ro6_b_6'),('scenes','scene_ro6_end2_enter'),('relics','rogue_6_end_2_change')):self.assertIsNone(model.target_entry(cat,key))
 
+    @source_validation()
     def test_each_actual_public_input_damage_clears_and_restores(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes())
@@ -56,6 +58,7 @@ class CurrentExchangeReference323Tests(unittest.TestCase):
                 for name in(model.MANIFEST,*m['files']):
                     f=root/name;raw=f.read_bytes();f.write_bytes(raw+b' ');self.assertIsNone(model.packet(),name);f.write_bytes(raw);self.assertIsNotNone(model.packet())
 
+    @source_validation()
     def test_primary_live_record_drift_does_not_keep_stale_offer_status(self):
         r=deepcopy(model.version.packet());r['current']['details']['items']['rogue_6_relic_final_8']['canSacrifice']=True
         with patch.object(model.version,'packet',return_value=r):self.assertIsNone(model.packet())

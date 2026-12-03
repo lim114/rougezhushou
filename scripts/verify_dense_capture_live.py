@@ -13,7 +13,7 @@ from rouge.recognition import ScreenReader
 capture=GameCapture()
 receipt={'version':'0.23.0','game_input_actions':0,'chat_requests':0,'sampling_seconds':6,
          'source_hashes':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()
-             for p in ('rouge/capture.py','rouge/frame_buffer.py','rouge/recognition.py')}}
+             for p in ('rouge/capture.py','rouge/core/frame_buffer.py','rouge/recognition.py')}}
 try:
     targets=list_game_windows()
     if len(targets)!=1 or targets[0]['minimized']:

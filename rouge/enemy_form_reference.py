@@ -1,10 +1,12 @@
 """Stage-specific documentary body/disguise links; never combat state or effects."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path,PurePosixPath
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 PACK='research/p3-enemy-form-306'
 DATA='rouge/data/enemy-form-reference.json'
 AUTHORITY=PACK+'/selected-authority-records.json'
@@ -39,6 +41,24 @@ def _file(name):
  return f
 
 def _packet():
+    fixed = _fixed_packet()
+    if fixed is None:
+        return None
+    try:
+        from .battle_preview import battle_data
+        data, source, stages = fixed
+        legacy = battle_data()
+        if not _same(legacy['source'], source):
+            return None
+        if any(not _same(stages[sid], legacy['stages'][sid]) for sid in STAGES):
+            return None
+        return deepcopy(data)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, StopIteration, IndexError, RecursionError):
+        return None
+
+
+@compiled(MANIFEST_SHA256)
+def _fixed_packet():
  try:
   raw=_file(MANIFEST).read_bytes()
   if sha256(raw).hexdigest()!=MANIFEST_SHA256:return None
@@ -59,12 +79,8 @@ def _packet():
   if not _same(pages,a['complete_community_pages']):return None
   originals=[x for x in level['enemyDbRefs']if x['id']in ALIASES]
   if not _same(originals,a['complete_original_level_refs']):return None
-  from .battle_preview import battle_data
-  legacy=battle_data()
-  if not _same(legacy['source'],battle['source']):return None
   for sid in STAGES:
-   selected=a['complete_selected_stages'][sid]
-   if not _same(selected,battle['stages'][sid])or not _same(selected,legacy['stages'][sid]):return None
+   if not _same(a['complete_selected_stages'][sid],battle['stages'][sid]):return None
   seen=[]
   for row in d['rows']:
    sid,eid,lv=row['stage_id'],row['enemy_id'],row['level'];seen.append((sid,eid,lv))
@@ -78,7 +94,7 @@ def _packet():
     or row['declared_summon_level']is not None or row['current_server_verified']is not False
     or row['original_runtime_callback_verified']is not False):return None
   if seen!=[(sid,eid,0)for sid in STAGES for eid in ALIASES]:return None
-  return deepcopy(d)
+  return d, battle['source'], a['complete_selected_stages']
  except(OSError,ValueError,TypeError,KeyError,AttributeError,StopIteration,IndexError,RecursionError):return None
 
 def source_data():return _packet()

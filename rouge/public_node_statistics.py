@@ -1,5 +1,6 @@
 """Read public aggregate counts only. No account, run, image or upload input exists."""
-from pathlib import Path
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import public_bytes
 from datetime import datetime,timezone
 from hashlib import sha256
 import json,re,urllib.request
@@ -7,7 +8,7 @@ from copy import deepcopy
 SITE='https://www.lubiao.wiki'
 PAGE=SITE+'/tools/blackstream-route'
 LABELS={'combat':'作战','emergency-combat':'紧急作战','danger-enemy':'险路恶敌','rogue-trader':'诡意行商','secret-trader':'秘境行商','encounter':'不期而遇','wish':'得偿所愿','settlement':'“居民”据点','forest-clearing':'林间空地','empty':'林间空地','start':'起点','end':'险路尽头','safe-house':'安全的角落','recruit':'应急助力','duel':'狭路相逢','safe-corner':'安全的角落','gain-loss':'失与得','first-step':'先行一步','narrow-meet':'狭路相逢','emergency-aid':'应急助力','fate-choice':'命运所指','danger-end':'险路尽头','danger-path':'险路小径','overlook':'羽瞰点','winding-path':'曲折密道','wrong-turn':'误入奇境','resident-mark':'居民标记'}
-DEFAULT=Path(__file__).resolve().parents[1]/'research/public-statistics-388/nodes.json'
+DEFAULT=PROJECT/'research/public-statistics-388/nodes.json'
 
 def _object(text,start):
     depth=0;quote=None;escaped=False
@@ -80,7 +81,7 @@ def fetch():
     if not route:raise ValueError('公开节点统计入口已变化。')
     url=SITE+'/_nuxt/'+route[1];return parse_counts(get(url),url)
 
-def load(path=DEFAULT):return validate(json.loads(Path(path).read_text('utf8')))
+def load(path=DEFAULT):return validate(json.loads(public_bytes(path).decode('utf8')))
 
 def _selection(floor,distance):
     if floor not in ('0','1','2','3','4','remembrance')or type(distance)is not int or not 0<=distance<=100:raise ValueError('请选择资料覆盖的楼层和距入口步数。')

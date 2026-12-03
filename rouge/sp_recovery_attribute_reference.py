@@ -1,5 +1,6 @@
 """Source-bound SP14/30 reads, initial raw14 and dirty-to-timer references."""
 from __future__ import annotations
+from rouge.data_ref.knowledge_store import store, validating_sources
 from copy import deepcopy
 from pathlib import Path
 import hashlib, importlib.util, json
@@ -19,6 +20,9 @@ _MODULES={}
 def _sha(raw):return hashlib.sha256(raw).hexdigest()
 def source_data():
     out={'valid':False,'status':'source_unavailable','proof_sha256':None,'method_count':None,'byte_span_count':None}
+    if not validating_sources():
+        source = store().packet('sp_recovery_attribute_reference', MANIFEST_SHA256)
+        return source if source is not None else out | {'status': 'bound_file_sha_mismatch'}
     try:
         raw=(SOURCE_DIRECTORY/'source_manifest.json').read_bytes()
         if _sha(raw)!=MANIFEST_SHA256:return out|{'status':'manifest_sha_mismatch'}
@@ -306,4 +310,5 @@ def _invalid_result(p):
             'events_scheduled':False,'hotfix_equivalence_proven':False,'scope':'Source binding unavailable.'}
 
 def public_example():
-    return json.loads((SOURCE_DIRECTORY/'public-example.json').read_text(encoding='utf8'))
+    from rouge.data_ref.knowledge_store import public_bytes
+    return json.loads(public_bytes(SOURCE_DIRECTORY/'public-example.json'))

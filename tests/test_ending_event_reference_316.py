@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -38,6 +39,7 @@ class EndingEventReference316Tests(unittest.TestCase):
     def test_all_records_chinese_unknown_and_no_actual_state_or_probability(self):
         for record in model.packet()['data']['records']:
             r=model.evaluate(record['id']);text=model.player_text(r);self.assertIn(record['title'],text);self.assertIn('未知',text);self.assertIsNone(r['probability']);self.assertIsNone(r['actual_event_eligible']);self.assertFalse(r['memory_updated'])
+    @source_validation()
     def test_actual_excerpt_corruption_invalidates_packet(self):
         manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
         with TemporaryDirectory()as folder:

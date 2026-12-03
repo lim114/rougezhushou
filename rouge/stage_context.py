@@ -1,13 +1,11 @@
 """Exact fixed-stage entry references, separate from server or forced-entry rules."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def context_data():
-    return json.loads((Path(__file__).with_name('data')/'stage-context-reference.json').read_text(encoding='utf8'))
+    return data_json('stage-context-reference')
 
 
 def stage_context(stage_id,*,node_type=None,floor=None,special_region=False,difficulty=None,entry_mode=None):

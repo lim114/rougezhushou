@@ -1,4 +1,5 @@
 """Actual node entry, delayed-result rendering and unchanged legacy outputs."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -47,6 +48,7 @@ class ExpeditionPublicIntegration297Tests(unittest.TestCase):
         self.assertIn('不是另一个可点击的选择',note);self.assertIn('物资的具体内容、数量，以及是否进阶：尚未确认',text)
         self.assertIn('特殊区域是否相同仍未确认',text);self.assertEqual(entry,before)
 
+    @source_validation()
     def test_invalid_source_keeps_original_text_and_marks_phase_unknown(self):
         with patch.object(results,'MANIFEST','research/missing-expedition-297.json'):
             text=node_information_text(event_entry(results.EVENT))
@@ -106,6 +108,7 @@ class ExpeditionNodeEntry297Tests(unittest.TestCase):
         self.assertEqual((reading(reader),dialog.choice.currentData(),dialog.item_text.toPlainText()),before)
         self.assertIs(dialog.reading_tabs.currentWidget(),reader);self.assertFalse(dialog.icon.pixmap().isNull())
 
+    @source_validation()
     def test_source_failure_clears_opened_item_and_recovery_does_not_reselect(self):
         self.node.expedition_button.click();dialog=self.node.expedition_window
         row=results.event_reference(results.EVENT)['rows'][1];dialog.choice.setCurrentIndex(dialog.choice.findData(row['reference_id']))

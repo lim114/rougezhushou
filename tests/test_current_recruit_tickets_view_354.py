@@ -1,4 +1,5 @@
 """Candidate354 view cases; preparation only, not a claimed native acceptance."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -61,6 +62,7 @@ class CurrentRecruitTicketsView354Tests(unittest.TestCase):
         self.assertFalse(panel.open_event('unknown'));self.assertTrue(child.isVisible())
         panel.close_children();self.assertFalse(child.isVisible());self.assertIsNone(panel.event_dialog)
 
+    @source_validation()
     def test_bad_source_closes_child_clears_both_readers_and_recovers_manually(self):
         panel=self.dialog().panel;self.select(panel,'rogue_6_recruit_ticket_pioneer');self.assertTrue(panel.open_event('exit'));child=panel.event_dialog
         with TemporaryDirectory()as folder:

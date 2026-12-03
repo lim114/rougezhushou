@@ -17,6 +17,10 @@ import unittest
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in (HERE, *HERE.parents) if (p / 'rouge/app.py').is_file())
 sys.path.insert(0, str(ROOT))
+from rouge.data_ref.knowledge_store import source_validation
+from types import ModuleType
+
+ORIGINALS = Path('research/knowledge-source-originals')
 MODULE_FILE = ROOT / 'rouge/skill_data_cost_consensus_reference.py'
 LEGACY_SHA = '7cd8eee14c217c46419b5ac70bbcfe14f63e67a5687b7974d8718ae60618077a'
 CONSENSUS_SHA = '86853e05e770e17d8cdbaabe14d4fb9f13e576efea378333b5470a39ec78aa77'
@@ -109,8 +113,11 @@ class IndependentWorkflowConsensusTests(unittest.TestCase):
             cls.subject = load_module(MODULE_FILE, 'independent_281_subject')
         if cls.legacy is None:
             path = Path(cls.subject.__file__).resolve().parent / 'skill_data_cost_reference.py'
-            assert hashlib.sha256(path.read_bytes()).hexdigest() == LEGACY_SHA
-            cls.legacy = load_module(path, 'independent_281_legacy_comparison')
+            raw = (ROOT / ORIGINALS / (path.name + '.txt')).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == LEGACY_SHA
+            cls.legacy = ModuleType('independent_281_legacy_comparison')
+            cls.legacy.__file__ = str(path)
+            exec(compile(raw, str(path), 'exec'), cls.legacy.__dict__)
 
     def run_action(self, item):
         value = self.subject.skill_data_cost_consensus_reference(payload(item))
@@ -343,6 +350,7 @@ class IndependentWorkflowConsensusTests(unittest.TestCase):
 
     def test_original278_default_public_result_and_core_bytes_unchanged(self):
         path = Path(self.subject.__file__).resolve().parent / 'skill_data_cost_reference.py'
+        path = ROOT / ORIGINALS / (path.name + '.txt')
         before_bytes = path.read_bytes()
         original_input = self.legacy.public_example()
         before = json.dumps(self.legacy.skill_data_cost_reference(original_input), sort_keys=True)
@@ -403,12 +411,17 @@ class IndependentWorkflowConsensusTests(unittest.TestCase):
             names += [Path('research') / component['source_directory'] / name for name in component['source_files_sha256']]
         self.assertEqual(len(names), 25)
         self.assertEqual(len(set(names)), 25)
+        names.extend(ORIGINALS / (filename + '.txt') for filename, _ in self.subject.DEPENDENCY_CORES.values())
         return root, names
 
     def clone_public_dependency_tree(self, original, target):
         (target / 'rouge').mkdir()
         for filename in ['skill_data_cost_consensus_reference.py', 'skill_data_cost_reference.py', 'skill_cost_rounding_consensus.py']:
             shutil.copyfile(original / 'rouge' / filename, target / 'rouge' / filename)
+        (target / ORIGINALS).mkdir(parents=True)
+        for filename, _ in self.subject.DEPENDENCY_CORES.values():
+            name = ORIGINALS / (filename + '.txt')
+            shutil.copyfile(original / name, target / name)
         for name in ['p2-skill-data-cost-278', 'p2-cost-rounding-consensus-280', 'p2-skill-data-cost-consensus-281']:
             source = original / 'research' / name
             destination = target / 'research' / name
@@ -433,7 +446,8 @@ class IndependentWorkflowConsensusTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             subject.skill_data_cost_consensus_reference(payload(single_action()), source={'valid': True})
 
-    def test_each_of25_dependency_and_source_pins_one_byte_change_blocks_results(self):
+    @source_validation()
+    def test_each_of27_dependency_and_source_pins_one_byte_change_blocks_results(self):
         original, names = self.pinned_relative_files()
         before = {str(name): hashlib.sha256((original / name).read_bytes()).hexdigest() for name in names}
         for changed in names:
@@ -448,7 +462,8 @@ class IndependentWorkflowConsensusTests(unittest.TestCase):
                 self.assert_invalid_source_blocks_all_five_kinds(subject)
         self.assertEqual(before, {str(name): hashlib.sha256((original / name).read_bytes()).hexdigest() for name in names})
 
-    def test_each_of25_missing_dependency_and_source_pins_blocks_results(self):
+    @source_validation()
+    def test_each_of27_missing_dependency_and_source_pins_blocks_results(self):
         original, names = self.pinned_relative_files()
         before = {str(name): hashlib.sha256((original / name).read_bytes()).hexdigest() for name in names}
         for missing in names:

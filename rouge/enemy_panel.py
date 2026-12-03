@@ -1,12 +1,11 @@
 """Complete fixed enemy source fields, independent of hidden runtime mechanisms."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
 import json
-from pathlib import Path
 
-@lru_cache(maxsize=1)
+@cached_table
 def panel_data():
-    return json.loads((Path(__file__).with_name('data')/'enemy-panel-reference.json').read_text(encoding='utf8'))
+    return data_json('enemy-panel-reference')
 
 def enemy_panel_reference(stage_id,enemy_id,level):
     if type(level) is not int or level<0:raise ValueError('敌人引用等级需要非负整数。')

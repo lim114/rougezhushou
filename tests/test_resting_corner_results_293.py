@@ -1,4 +1,5 @@
 """Exact source cards and manual scene reading, with no Qt or real-run state."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -144,6 +145,7 @@ class RestingCornerResultTests(unittest.TestCase):
         data['cards'].clear();data['scenes'].clear();data['expected_event']['title']='changed'
         self.assertEqual(model.source_data(),before)
 
+    @source_validation()
     def test_warm_call_rehashes_every_pinned_file_and_rejects_mutation(self):
         with tempfile.TemporaryDirectory() as directory:
             target=Path(directory);self.clone(target)
@@ -157,6 +159,7 @@ class RestingCornerResultTests(unittest.TestCase):
                         self.assertEqual(scene['status'],'unknown');self.assertIsNone(scene['scene'])
                         path.write_bytes(before);self.assertEqual(self.cards()['status'],'documented_reference')
 
+    @source_validation()
     def test_missing_current_catalog_does_not_reuse_a_warm_packet(self):
         with tempfile.TemporaryDirectory() as directory:
             target=Path(directory);self.clone(target)
@@ -166,6 +169,7 @@ class RestingCornerResultTests(unittest.TestCase):
                 self.assertIsNone(model.source_data())
                 self.assertEqual(self.cards()['status'],'unknown')
 
+    @source_validation()
     def test_manifest_tamper_cannot_replace_the_fixed_packet_authority(self):
         with tempfile.TemporaryDirectory() as directory:
             target=Path(directory);self.clone(target)
@@ -175,6 +179,7 @@ class RestingCornerResultTests(unittest.TestCase):
                 manifest['files'].pop('rouge/data/node-catalog.json');path.write_text(json.dumps(manifest),encoding='utf-8')
                 self.assertEqual(self.cards()['status'],'unknown')
 
+    @source_validation()
     def test_runtime_does_not_read_full_game_table_or_write_any_file(self):
         read=Path.read_bytes;reads=[]
         def observed(path):reads.append(str(path));return read(path)

@@ -1,4 +1,5 @@
 """Actual Panel contracts for298; cache draft, root executes after promotion only."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -89,6 +90,7 @@ class EventNodeRequirementsView298Tests(unittest.TestCase):
   self.assertTrue(row['history_read']);self.assertEqual(self.checks(row),[])
   self.assertEqual(self.panel._event_context(row['record'])['reference_context_scope'],'historical_title_reference_only')
   self.assertIn('历史已读内容',self.panel.player_detail.toPlainText());self.assertEqual(graph,before)
+ @source_validation()
  def test_warm_actual_public_source_failure_clears_specific_rule_and_restores_only_same_reference(self):
   self.directory('community_group_024',1);key=self.panel.list.selected_key()
   manifest=json.loads((ROOT/model.MANIFEST).read_bytes())

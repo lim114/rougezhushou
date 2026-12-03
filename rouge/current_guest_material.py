@@ -1,4 +1,5 @@
 """Exact guest-boss documentary conditions; no live/numeric battle model."""
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -12,6 +13,7 @@ STAGES = ('ro6_n_5_2', 'ro6_n_5_2_dlc1', 'ro6_e_5_2', 'ro6_e_5_2_dlc1')
 TITLE = '“物欲拮抗者” · 指令、屏障与斯第奇'
 NOTICE = '查看这份关卡中准确首领的招式、条件与形态。文献与固定配置分别保留；不认定本局已触发、实际时刻或最终面板。'
 UNAVAILABLE = '首领条件资料无法核对，旧选择、原文、图片与入口已清除；恢复后请手动重新选择。'
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=battle.version._file(MANIFEST).read_bytes()

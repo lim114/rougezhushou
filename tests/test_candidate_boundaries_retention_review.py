@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,6 +12,7 @@ from rouge.current_spawn_candidates_view import CurrentSpawnCandidatesPanel
 
 
 class CandidateBoundaryRetentionTests(TestCase):
+    @source_validation()
     def test_each_pinned_file_corruption_rejected(self):
         root=Path(__file__).resolve().parents[1]
         names=[model.MANIFEST,*json.loads((root/model.MANIFEST).read_bytes())['files']]

@@ -1,4 +1,5 @@
 """Prepared360 functional cases; not executed during cache-only preparation."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -84,6 +85,7 @@ class CurrentUpgradeTickets360Tests(unittest.TestCase):
                 self.assertIn(phrase,text)
         self.assertIn('不能把新典训的1张或1人套到这里',model.player_text(model.reference('rogue_6_upgrade_ticket_all')))
 
+    @source_validation()
     def test_real_source_member_loss_clears_packet_then_restores_and_provider_loss_propagates(self):
         from rouge import current_rest_travel as rest
         with TemporaryDirectory() as folder:

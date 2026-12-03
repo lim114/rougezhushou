@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -41,6 +42,7 @@ class RewardRenderSelectionTests(unittest.TestCase):
                         self.assertEqual(panel.open_button.isEnabled(), key is not None)
                         self.assertEqual(panel.player.toPlainText(), expected[key])
 
+    @source_validation()
     def test_packet_parses_the_data_bytes_it_has_already_verified(self):
         read_bytes = Path.read_bytes
         for module in (model, named):

@@ -1,4 +1,5 @@
 """Player item reading must remain separate from rewards and preserve context."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 import ast
@@ -117,6 +118,7 @@ class DocumentedItemIntegration295Tests(unittest.TestCase):
             self.assertEqual(parent.reading_tabs.currentWidget(),reader);self.assertEqual(dialog.reading_tabs.currentWidget(),sub)
         finally:self.close_parent(parent)
 
+    @source_validation()
     def test_parent_source_failure_clears_open_child_and_recovery_stays_manual(self):
         parent=self.parent()
         try:

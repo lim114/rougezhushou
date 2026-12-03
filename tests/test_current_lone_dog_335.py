@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from copy import deepcopy
@@ -30,6 +31,7 @@ class CurrentLoneDog335Tests(unittest.TestCase):
  def test_named_relic_usage_scope_not_all_team_or_claimed_quantity_and_catalogue3links(self):
   r=model.reference();c=r['choices']['choice_ro6_task2_1'];self.assertIsNone(c['quantity_reference']);text=model.player_text(r,c['scene_id'],c['id']);self.assertIn('同行者',text);self.assertIn('不扩大到所有招募或全队',text);self.assertIn('不补成1件',text);row=next(x for x in node_catalog.all_events(include_indirect=True)['rows']if x['id']=='community_group_020');b=bridge.binding_for(row);self.assertEqual(len(b['exact_scene_links']),3);self.assertIsNotNone(bridge.recheck(b));warm=deepcopy(node_catalog._event(row['id']));warm['scenes'][1]['description']+='changed'
   with patch.object(node_catalog,'_event',return_value=warm):self.assertIsNone(bridge.binding_for(row))
+ @source_validation()
  def test_each_source_file_damage_complete_current_drift_and_builder_bad_action(self):
   with TemporaryDirectory()as folder:
    root=Path(folder);clone(root);m=json.loads((ROOT/model.MANIFEST).read_bytes())

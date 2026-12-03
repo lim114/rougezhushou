@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -32,6 +33,7 @@ class CurrentRewardView315Tests(unittest.TestCase):
         for widget in(p.player,p.technical):
             p.tabs.setCurrentWidget(widget);self.app.processEvents();cursor=widget.textCursor();cursor.setPosition(2);cursor.setPosition(12,QTextCursor.MoveMode.KeepAnchor);widget.setTextCursor(cursor);bar=widget.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(7,bar.maximum()));before=(cursor.anchor(),cursor.position(),bar.value(),p.choices.branch.currentData(),p.combo.currentData(),p.source_combo.currentData(),p.tabs.currentIndex())
             self.assertTrue(p.refresh_reference());self.app.processEvents();cursor=widget.textCursor();self.assertEqual(before,(cursor.anchor(),cursor.position(),bar.value(),p.choices.branch.currentData(),p.combo.currentData(),p.source_combo.currentData(),p.tabs.currentIndex()))
+    @source_validation()
     def test_actual_public_file_damage_removes_old_quantities_and_links_manual_recovery(self):
         p=self.panel();p.choices.select_value(p.result['rows'][0]['id']);p.source_combo.setCurrentIndex(1);manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
         with TemporaryDirectory()as folder:

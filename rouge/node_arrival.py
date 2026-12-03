@@ -1,13 +1,11 @@
 """First-arrival LIGHT references admitted only by explicit temporary declarations."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def arrival_data():
-    return json.loads((Path(__file__).with_name('data')/'node-arrival-reference.json').read_text(encoding='utf8'))
+    return data_json('node-arrival-reference')
 
 
 def arrival_source():return arrival_data()['source']

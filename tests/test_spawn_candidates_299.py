@@ -1,4 +1,5 @@
 """Public source/identity contract; candidate requires explicit --module-file."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -195,6 +196,7 @@ class SpawnCandidatesTests(unittest.TestCase):
         with patch.object(self.subject.battle_preview, 'battle_data', return_value=actual):
             self.assertFalse(self.subject.stage_reference('ro6_n_2_1')['source_valid'])
 
+    @source_validation()
     def test_18_full_valid_clone_then_each_used_source_tamper_and_missing(self):
         base = self.subject.ROOT
         manifest = json.loads((base / self.subject.MANIFEST).read_bytes())
@@ -249,6 +251,7 @@ class SpawnCandidatesTests(unittest.TestCase):
         self.assertEqual(receipt['counts'], {'stages': 69, 'original_levels': 38, 'groups': 285, 'packages': 215})
         self.assertEqual(before, {str(p): sha256(p.read_bytes()).hexdigest() for p in files})
 
+    @source_validation()
     def test_22_warm_member_group_and_unexpected_token_mutation_fail_closed(self):
         for mutation in ('member', 'group', 'token', 'bool_for_int', 'non_json_type', 'nan'):
             with self.subTest(mutation=mutation):
@@ -271,6 +274,7 @@ class SpawnCandidatesTests(unittest.TestCase):
                     self.subject._CACHE.clear()
         self.assertTrue(self.action()['source_valid'])
 
+    @source_validation()
     def test_23_expected_stage_and_legacy_together_cannot_detach_from_data(self):
         self.subject._CACHE.clear()
         original = self.action(); token = original['groups'][0]['members'][0]['token']
@@ -286,6 +290,7 @@ class SpawnCandidatesTests(unittest.TestCase):
             self.subject._CACHE.clear()
         self.assertEqual(self.action()['groups'][0]['members'][0]['declared_count'], 1)
 
+    @source_validation()
     def test_24_cached_source_or_manifest_identity_cannot_replace_fresh_source(self):
         for mutation in ('manifest_identity', 'global_source_with_matching_legacy'):
             with self.subTest(mutation=mutation):

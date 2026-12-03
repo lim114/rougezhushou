@@ -1,14 +1,17 @@
 """Conditional current base rewards, separated by entrance and source region."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from pathlib import Path,PurePosixPath
 from hashlib import sha256
 from copy import deepcopy
 import json
 from . import current_stage_directory as directory
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-settlement-318';DATA='rouge/data/current-settlement-reference.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='022db302ff6b150e2c2fae2ce4c3e5138685c4b29dc04e56b5117bbaa86a139d'
+ROOT=PROJECT;PACK='research/p3-current-settlement-318';DATA='rouge/data/current-settlement-reference.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='022db302ff6b150e2c2fae2ce4c3e5138685c4b29dc04e56b5117bbaa86a139d'
 ENTRIES=[('unknown','实际入口尚未确认'),('map','地图上的作战'),('event','事件、商店或居民等特殊入口'),('pursuit','通常追猎'),('boss_pursuit','险路恶敌追猎')]
 REGIONS=[('catalog','资料所列区域'),('portal','当前在秘境'),('side_path','当前在熄日余径')]
 UNAVAILABLE='基础奖励来源暂时无法核对，旧数值已清除；恢复后请重新核对。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -41,6 +42,7 @@ class CurrentEventBattles326Tests(unittest.TestCase):
         for key,s in d['originals']['scenes'].items():
             target=model.locate('scenes',key);self.assertEqual(target['event_id'],s['title']);self.assertIsNone(target['choice_id']);self.assertEqual(target['source_scene_id'],key)
         self.assertIsNone(model.reference(stage_id='ro6_b_6'));self.assertFalse(model.stage_has_reference('ro6_b_6'));self.assertIsNone(model.reference('黑诞','ro6_t_13'));self.assertIsNone(model.locate('choices','choice_ro6_normal2_999'))
+    @source_validation()
     def test_every_file_actual_corruption_restoration_and_complete_primary_drift(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes())

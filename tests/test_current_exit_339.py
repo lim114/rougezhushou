@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -73,12 +74,14 @@ class CurrentExit339Tests(unittest.TestCase):
         for field,value in [('gold',True),('gold',-1),('action_points',1.5),('difficulty',True),('difficulty',17),('difficulty',-1)]:self.assertIsNone(self.result(**{field:value}))
         for cat,key in [('relics','谒日之祈'),('choices','说服同伴'),('scrap','rogue_6_relic_final_7'),('scenes','scene_ro6_final1_enter_2')]:self.assertIsNone(model.locate(cat,key))
         self.assertIsNone(self.result(source_request={'category':'choices','key':'missing'}));self.assertIsNone(self.result(source_request={'category':'choices','key':'choice_ro6_final1_1','extra':True}))
+    @source_validation()
     def test_all_source_members_fail_closed_and_recover_with_same_query(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root)
             with patch.object(model,'ROOT',root):
                 for name in (model.MANIFEST,*json.loads((root/model.MANIFEST).read_bytes())['files']):
                     p=root/name;raw=p.read_bytes();self.assertIsNotNone(self.result());p.write_bytes(raw+b' ');self.assertIsNone(self.result(),name);p.write_bytes(raw)
+    @source_validation()
     def test_current_difficulty_disagreement_rejects_old_reference(self):
         p=model.version.packet();forged=deepcopy(p);forged['current']['details']['difficulties']=[v for v in forged['current']['details']['difficulties']if v['grade']!=16]
         with patch.object(model.version,'packet',return_value=forged):self.assertIsNone(self.result())

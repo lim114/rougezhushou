@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -55,12 +56,14 @@ class CurrentAgency340Tests(unittest.TestCase):
         self.assertIsNone(model.reference(event_id='other'));self.assertIsNone(model.reference(event_id=True));r=model.reference();self.assertIsNone(model.choice_reference(r,1,True))
     def test_results_are_isolated_not_shared_mutable_state(self):
         r=model.reference();r['choices'].clear();r['data']['profession_icons'].clear();self.assertEqual(len(model.reference()['choices']),6);self.assertEqual(len(model.reference()['data']['profession_icons']),8)
+    @source_validation()
     def test_every_source_member_fails_closed_after_success_then_recovers(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root)
             with patch.object(model,'ROOT',root):
                 for name in(model.MANIFEST,*json.loads((root/model.MANIFEST).read_bytes())['files']):
                     f=root/name;raw=f.read_bytes();self.assertIsNotNone(model.reference());f.write_bytes(raw+b' ');self.assertIsNone(model.reference(),name);f.write_bytes(raw)
+    @source_validation()
     def test_all_eight_icons_exact_bytes_and_bad_ornament_keeps_event_text(self):
         for label in model.packet()['data']['profession_icons']:self.assertIsNotNone(model.icon_bytes(label))
         self.assertIsNone(model.icon_bytes('all'));self.assertIsNone(model.icon_bytes(True))

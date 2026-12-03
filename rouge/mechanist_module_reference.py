@@ -3,10 +3,8 @@
 The declaration is an offline reference. It does not sample a blocker, create
 an attack, locate a collision, or assert current hotfix equivalence.
 """
-import json
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-from pathlib import Path
 
 from .catalog import catalog
 from .enemy_environment import damage_factor
@@ -17,10 +15,9 @@ MODULE = 'uniequip_002_mcnist'
 BLOCKERS = ('self', 'own_token', 'other', 'none', 'unknown')
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def rule():
-    return json.loads((Path(__file__).parent / 'data' /
-                       'mechanist-module-native-reference.json').read_text(encoding='utf-8'))
+    return data_json('mechanist-module-native-reference')
 
 
 def qualification(scenario):

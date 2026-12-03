@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -48,6 +49,7 @@ class CurrentBattleView314Tests(unittest.TestCase):
             self.assertGreater(bar.maximum(),0);bar.setValue(min(5,bar.maximum()));prior=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.enemy_combo.currentData(),p.action_key,p.queue_kind.currentData())
             self.assertTrue(p.refresh_reference());self.app.processEvents();c=widget.textCursor()
             self.assertEqual(prior,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.enemy_combo.currentData(),p.action_key,p.queue_kind.currentData()))
+    @source_validation()
     def test_real_source_corruption_clears_all_stale_readers_images_and_choices(self):
         p=self.panel();p.enemy_choices.select_value(p.result['enemies'][0]['key']);p.actions.setCurrentRow(0)
         manifest=json.loads((ROOT/model.MANIFEST).read_bytes())

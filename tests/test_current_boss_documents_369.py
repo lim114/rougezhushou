@@ -1,4 +1,5 @@
 """Necessary exact-current qualification checks. Prepared, not executed by subagent."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -83,12 +84,14 @@ class CurrentBossDocuments369Tests(unittest.TestCase):
         self.assertIn('无法核对', model.player_text(result, '0', 'invented'))
         self.assertEqual(model.player_text(result, '0', True), model.UNAVAILABLE)
 
+    @source_validation()
     def test_current_database_complete_record_mutation_blocks_all_documents(self):
         broken = deepcopy(self.packet['current'])
         broken['inputs']['enemy_definitions']['enemy_2150_shchmr'][0]['enemyData']['name']['m_value'] = 'changed'
         with patch.object(model.battle, 'packet', return_value=broken):
             self.assertIsNone(model.packet())
 
+    @source_validation()
     def test_level_and_stage_mutations_block_including_new_runes(self):
         mutators = [
             lambda p: p['inputs']['levels']['levels/obt/roguelike/ro6/level_rogue6_b-2-b.json'].__setitem__('runes', []),
@@ -111,6 +114,7 @@ class CurrentBossDocuments369Tests(unittest.TestCase):
         result = deepcopy(self.references['ro6_b_6']); result['expected_stats'] = {'atk': 999}
         self.assertEqual(model.player_text(result, '0'), model.UNAVAILABLE)
 
+    @source_validation()
     def test_bad_manifest_cannot_keep_prior_source(self):
         with TemporaryDirectory() as temp:
             bad = Path(temp) / 'bad.json'; bad.write_text('{}', encoding='utf-8')

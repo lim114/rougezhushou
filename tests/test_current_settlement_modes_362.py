@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -99,6 +100,7 @@ class CurrentSettlementModes362Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_html(html.replace('显示满级生命游戏加成', '无法区分的按钮', 1), stages)
 
+    @source_validation()
     def test_pinned_source_mutations_clear_and_recover(self):
         manifest = json.loads((model.ROOT / model.MANIFEST).read_bytes())
         with TemporaryDirectory() as folder:
@@ -118,6 +120,7 @@ class CurrentSettlementModes362Tests(unittest.TestCase):
                     path.write_bytes(raw)
                     self.assertIsNotNone(model.packet(), name)
 
+    @source_validation()
     def test_invalid_context_exact_identity_and_defensive_results(self):
         with patch.object(model, 'packet', return_value=self.source):
             for stage in ('not-real', '晶矿惊蝗', True, None):

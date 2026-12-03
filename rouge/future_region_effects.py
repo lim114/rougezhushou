@@ -3,12 +3,14 @@
 This module reads fixed public sources. It never changes a run or evaluates an
 actual weather modifier, eligibility, a random reward, or a combat statistic.
 """
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 DATA = 'rouge/data/future-region-effects.json'
 MANIFEST = 'research/p3-future-region-effects-300/source-manifest.json'
 DATA_SHA256 = 'ef6d699cb48318f9bab1895fa84d8bc78dcb64439a51a9da6b14f9c34ac7a367'
@@ -70,6 +72,20 @@ def _valid_schema(packet, current):
 
 
 def _verified_packet():
+    fixed = _fixed_packet()
+    if fixed is None:
+        return None
+    try:
+        from . import node_catalog
+        if not _same_json(node_catalog._event(EVENT_ID), fixed['expected_event']):
+            return None
+        return fixed
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, StopIteration, RecursionError):
+        return None
+
+
+@compiled(MANIFEST_SHA256)
+def _fixed_packet():
     global _parsed_packet
     try:
         manifest_raw = _source_path(MANIFEST).read_bytes()
@@ -104,8 +120,6 @@ def _verified_packet():
         if not all(_same_json(packet[k], authority[k]) for k in ('expected_event','source','source_reference')): return None
         # A warm legacy catalog is a separate read; compare the complete object,
         # including descriptions, attributes, absent original IDs and all scenes.
-        from . import node_catalog
-        if not _same_json(node_catalog._event(EVENT_ID), packet['expected_event']): return None
         return deepcopy(packet)
     except (OSError,ValueError,TypeError,KeyError,AttributeError,IndexError,StopIteration,RecursionError):
         return None

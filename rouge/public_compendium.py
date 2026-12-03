@@ -1,11 +1,12 @@
 """Version-scoped public descriptions, joined only by exact name AND icon."""
-from pathlib import Path
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import public_bytes
 from hashlib import sha256
 from copy import deepcopy
 import json
 from . import expansion_reference as reference
 
-SUPPLEMENT = Path(__file__).resolve().parents[1]/'research/public-compendium-413/dlc1.json'
+SUPPLEMENT = PROJECT/'research/public-compendium-413/dlc1.json'
 # The archived source is licensed for local reading, caching and redistribution.
 ARCHIVE_SHA = 'ba789272b3d7368ba1ede2ba9d4e77eb3d9ea0955a72cd4a136289ff0def489b'
 SUPPLEMENT_SHA = '7b2a1409a9854931e02245145c0165882f79c9a54cdc2c83c3ee2a08687a5c1e'  # Pinned when the extracted public source is installed.
@@ -33,7 +34,7 @@ def complete(data):
         validate(data['versioned_collectibles']);return data
     if data.get('provenance',{}).get('archive',{}).get('sha256')!=ARCHIVE_SHA:return data
     try:
-        raw=SUPPLEMENT.read_bytes()
+        raw=public_bytes(SUPPLEMENT)
         if sha256(raw).hexdigest()!=SUPPLEMENT_SHA:return data
         pack=json.loads(raw)
         if pack['archive']['sha256']!=ARCHIVE_SHA:return data

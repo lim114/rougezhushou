@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -6,6 +7,7 @@ from rouge import current_critical_reward_origins as model
 
 
 class CriticalRewardSourceReuseTests(unittest.TestCase):
+    @source_validation()
     def test_data_file_is_read_once(self):
         original = Path.read_bytes
         reads = []

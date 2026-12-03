@@ -1,10 +1,11 @@
 """Documented named-item reading, separate from typed grant and actual state."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from .choice_annotations import same_choice_json, choice_document_files
 import json
-from pathlib import Path
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 EVENT='community_group_021'
 SCENE=EVENT+':scene:0'
 CHOICE=SCENE+':choice:0'
@@ -39,6 +40,7 @@ def _valid_schema(data):
         and ref['icon_reference']['file']=='rouge/data/relic-icons/'+ITEM+'.png')
 
 
+@compiled(MANIFEST_SHA256)
 def _validated_packet():
     """Rehash all bound bytes every time; only unchanged parsing is cached."""
     try:

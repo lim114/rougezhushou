@@ -1,11 +1,9 @@
 """Fixed-bitmap ground-plane references, gated by image and grid identity."""
+from .data_ref.knowledge_store import cached_table, data_json
 import hashlib,json,math
 from dataclasses import dataclass
-from functools import lru_cache
 from numbers import Real
-from pathlib import Path
 
-DATA=Path(__file__).parent/'data'
 
 
 def grid_digest(stage):
@@ -18,9 +16,9 @@ def grid_digest(stage):
     return hashlib.sha256(json.dumps(grid,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def projection_data():
-    return json.loads((DATA/'battle-map-projections.json').read_text(encoding='utf-8'))
+    return data_json('battle-map-projections')
 
 
 def finite_coordinate(value):

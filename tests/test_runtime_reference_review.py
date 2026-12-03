@@ -1,4 +1,5 @@
 """Public reference semantics and data guards survive code-provenance separation."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from contextlib import ExitStack
@@ -34,20 +35,30 @@ def clone(root,model,manifest_name):
     manifest=json.loads((ROOT/manifest_name).read_bytes())
     for name in (manifest_name,*manifest.get('runtime_files',manifest['files'])):
         source=ROOT/name
-        if name=='rouge/node_catalog.py':source=ROOT/'research/runtime-reference-loaders-20261031/baseline/historical-299'/name
+        if name=='rouge/event_named_reward_links.py':
+            source=ROOT/'research/remaining-runtime-guards-20261031/baseline/event_named_reward_links.py'
+        if name in ('rouge/node_catalog.py','rouge/event_planning.py'):source=ROOT/'research/runtime-reference-loaders-20261031/baseline/historical-299'/name
         target=root/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(source.read_bytes())
     return manifest
 
 
 class RuntimeReferenceReviewTests(unittest.TestCase):
-    def test_existing_loaders_only_change_the_two_manifest_binding_assignments(self):
+    def test_archived_loaders_only_change_the_two_manifest_binding_assignments(self):
         for model,tag,_ in RECIPES:
             def tree(raw):
                 tree=ast.parse(raw);tree.body=[n for n in tree.body if not(isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id in ('MANIFEST','MANIFEST_SHA256')for t in n.targets))];return ast.dump(tree,include_attributes=False)
             name=Path(model.__file__).name
-            self.assertEqual(tree((ROOT/'research/runtime-reference-loaders-20261031/baseline/rouge'/name).read_bytes()),tree(Path(model.__file__).read_bytes()))
+            self.assertEqual(tree((ROOT/'research/runtime-reference-loaders-20261031/baseline/rouge'/name).read_bytes()),tree((ROOT/'research/knowledge-source-originals'/(name+'.txt')).read_bytes()))
             manifest=json.loads((ROOT/model.MANIFEST).read_bytes());runtime=manifest.get('runtime_files',manifest['files']);self.assertFalse(any(p.endswith('.py')for p in runtime))
 
+    def test_pack_matches_checked_sources(self):
+        for model, tag, _ in RECIPES:
+            with self.subTest(source=tag):
+                current = outputs(model)
+                with source_validation():
+                    self.assertEqual(current, outputs(model))
+
+    @source_validation()
     def test_current_references_equal_legacy_public_guard_replay_except_manifest_identity(self):
         for model,tag,recipe in RECIPES:
             old_digest=sha256((ROOT/recipe).read_bytes()).hexdigest();new_digest=model.MANIFEST_SHA256
@@ -60,6 +71,7 @@ class RuntimeReferenceReviewTests(unittest.TestCase):
             normalize=lambda v:json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(',',':')).replace(new_digest,old_digest)
             self.assertEqual(normalize(current),normalize(legacy),tag)
 
+    @source_validation()
     def test_unrelated_program_bytes_do_not_hide_unchanged_public_data(self):
         for model,_,_ in RECIPES:
             with TemporaryDirectory()as folder,ExitStack()as stack:

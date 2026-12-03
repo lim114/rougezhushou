@@ -1,10 +1,12 @@
 """Exact named item prerequisites and offerings, never automatic consumption."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 import json
 from . import current_event_directory as directory, expansion_reference as version
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/runtime-event-item-uses-20261031'; DATA = PACK + '/data.json'
 NOTES = PACK + '/source-notes.json'; MANIFEST = PACK + '/runtime-manifest.json'; MANIFEST_SHA256 = '46198dfa9d8a31323f9546e0ccae8920d84ac1c5bcd2a1d1d0c0ec8868b9994b'
 ROLES = (('held', '持有条件'), ('offered', '原文要求交出'), ('consumed', '原文明确消耗'))
@@ -35,6 +37,7 @@ def derive(reference, current):
             'actual_complete_use_directory': None, 'actual_inventory': None, 'run_updated': False}
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = (ROOT / MANIFEST).read_bytes()

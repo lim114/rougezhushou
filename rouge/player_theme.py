@@ -3,13 +3,13 @@
 Upstream MIT attribution and exact generated files: data/player-theme/source.json.
 Only owned opaque readers use this; the transparent toolbar/game overlay does not.
 """
+from .core.resources import DATA as PACKAGE_DATA
 from functools import lru_cache
-from pathlib import Path
 import json
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPalette,QColor,QFont
 
-DATA=Path(__file__).with_name('data')/'player-theme'
+DATA=PACKAGE_DATA/'player-theme'
 
 @lru_cache(maxsize=3)
 def assets(theme):

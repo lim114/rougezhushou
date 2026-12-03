@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -55,6 +56,7 @@ class CurrentRestingView345Tests(unittest.TestCase):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));old=(c.anchor(),c.position(),bar.value(),p.scene_id,p.choice_id,p.tabs.currentIndex());self.assertTrue(p.refresh_reference());c=reader.textCursor();self.assertEqual(old,(c.anchor(),c.position(),bar.value(),p.scene_id,p.choice_id,p.tabs.currentIndex()))
     def test_owned_comparison_keeps_view_on_refresh_reopen_and_choice_switch_close(self):
         p=self.dialog().panel;self.choose(p,'reward:gold99');self.assertTrue(p.open_original());child=p.original_dialog;self.assertTrue(child.panel.follow_scene());self.assertTrue(p.refresh_reference());self.assertIs(p.original_dialog,child);self.assertEqual(child.panel.scene_id,'source-next');self.assertTrue(p.open_original());self.assertFalse(child.isVisible());child=p.original_dialog;self.choose(p,'reward:observe');self.assertFalse(child.isVisible())
+    @source_validation()
     def test_bad_picture_keeps_text_source_damage_clears_recovery_manual(self):
         p=self.dialog().panel;self.choose(p,'option:enter')
         with TemporaryDirectory()as folder:

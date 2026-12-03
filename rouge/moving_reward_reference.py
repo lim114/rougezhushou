@@ -3,18 +3,20 @@
 No reference is a spawn, kill or grant. The original fixed reward data remains
 independent; invalid current-document qualifications never borrow grade zero.
 """
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import hashlib
 import json
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 MANIFEST = 'research/runtime-reference-loaders-20261031/moving-rewards/source-manifest.json'
 MANIFEST_SHA256 = '5b23e8f5dbcbe30e537f57825c3c40abb7f140a843d7e45564ed327b94452383'
 DATA = 'rouge/data/moving-reward-current-reference.json'
 ENTITY = 'enemy_2152_shezlc'
 
 
+@compiled(MANIFEST_SHA256)
 def source_data():
     """Freshly verify fixed public files, even after an earlier valid call."""
     try:

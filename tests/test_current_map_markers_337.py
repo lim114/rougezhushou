@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -36,6 +37,7 @@ class CurrentMapMarkers337Tests(unittest.TestCase):
             for field in builder.GEOMETRY:
                 changed=deepcopy(current);changed['inputs']['levels'][row['current_level_key']][field]={'unverified_new_value':True};self.assertIsNone(symbols.mapping_for(sid,changed),field)
             changed=deepcopy(current);changed['version']['images']['images'][sid]['sha256']='0'*64;self.assertIsNone(symbols.mapping_for(sid,changed));changed=deepcopy(current);changed['version']['current']['details']['stages'][sid]['description']='same-name changed source';self.assertIsNone(symbols.mapping_for(sid,changed))
+    @source_validation()
     def test_each_member_damage_and_image_deletion_clear_new_scope_only(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((ROOT/symbols.MANIFEST).read_bytes())

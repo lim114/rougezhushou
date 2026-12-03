@@ -1,17 +1,14 @@
 """Only independently read bitmap ground centers; no plane, inverse, or path."""
-import json
+from .data_ref.knowledge_store import cached_table, data_json
 import math
 from dataclasses import dataclass
-from functools import lru_cache
-from pathlib import Path
 from .map_projection import finite_coordinate as finite, matches_ground_source
 
-DATA = Path(__file__).parent / 'data'
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def landmark_data():
-    return json.loads((DATA / 'fixed-landmark-references.json').read_text(encoding='utf-8'))
+    return data_json('fixed-landmark-references')
 
 
 @dataclass(frozen=True)

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -68,12 +69,14 @@ class CurrentResting345Tests(unittest.TestCase):
     def test_bad_targets_unknown_ids_and_extra_fields_rejected(self):
         for target in(True,[],{}, {'category':'choices','key':1},{'category':'items','key':'rogue_6_relic_cargo_13'},{'category':'scenes','key':'scene_ro6_surprise_1x'},{'category':'choices','key':'choice_ro6_surprise_1','extra':True}):self.assertIsNone(model.reference(source_request=target))
         self.assertIsNone(model.reference(True));self.assertIsNone(model.locate('choices','四处看看'));self.assertIsNone(model.locate(True,1))
+    @source_validation()
     def test_all_source_members_fail_closed_after_success_and_restore(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root)
             with patch.object(model,'ROOT',root):
                 for name in(model.MANIFEST,*json.loads((root/model.MANIFEST).read_bytes())['files']):
                     f=root/name;raw=f.read_bytes();self.assertIsNotNone(model.reference());f.write_bytes(raw+b' ');self.assertIsNone(model.reference(),name);f.write_bytes(raw);self.assertIsNotNone(model.reference())
+    @source_validation()
     def test_picture_failure_only_fallback_and_mutable_results_isolated(self):
         r=model.reference();self.assertIsNotNone(model.icon_bytes())
         with TemporaryDirectory()as folder:

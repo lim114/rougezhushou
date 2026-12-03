@@ -4,6 +4,7 @@ No native DLL is executed and no candidate arithmetic implementation is copied.
 Expected values are exact, manually listed source-domain controls. This file may
 be run against an isolated cache module using --module-file before promotion.
 """
+from rouge.data_ref.knowledge_store import source_validation
 import argparse
 import copy
 import hashlib
@@ -529,6 +530,7 @@ class IndependentCostTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             self.subject.skill_data_cost_reference(payload(scale_action()), data={'valid': True})
 
+    @source_validation()
     def test_source_one_byte_proof_or_manifest_tamper_blocks_all_references(self):
         original = Path(self.subject.SOURCE_DIRECTORY)
         names = ('source-proof.json', 'source_manifest.json')
@@ -546,6 +548,7 @@ class IndependentCostTests(unittest.TestCase):
                     self.assert_invalid_source_has_no_references()
         self.assertEqual(before, {name: hashlib.sha256((original / name).read_bytes()).hexdigest() for name in names})
 
+    @source_validation()
     def test_source_missing_proof_or_manifest_blocks_all_references(self):
         original = Path(self.subject.SOURCE_DIRECTORY)
         names = ('source-proof.json', 'source_manifest.json')

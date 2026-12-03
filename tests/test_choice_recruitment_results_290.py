@@ -1,4 +1,5 @@
 """One source-bound result annotation must not become an eligibility rule."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import importlib.util
 import json
@@ -200,6 +201,7 @@ class ChoiceRecruitmentResultTests(unittest.TestCase):
         self.assertEqual(model.source_data()['expected_event']['title'],'临时中介所')
         self.assertEqual(len(self.call()['variants']),4)
 
+    @source_validation()
     def test_every_manifest_file_is_freshly_checked_after_warm_call(self):
         for relative in self.manifest['files']:
             with self.subTest(relative=relative),tempfile.TemporaryDirectory(prefix='rouge-290-public-') as tmp:
@@ -216,6 +218,7 @@ class ChoiceRecruitmentResultTests(unittest.TestCase):
                     self.assertEqual(result['variants'],[])
                     self.assertIsNone(model.source_data())
 
+    @source_validation()
     def test_missing_original_source_does_not_reuse_warm_parse(self):
         with tempfile.TemporaryDirectory(prefix='rouge-290-public-') as tmp:
             clone=Path(tmp)
@@ -227,6 +230,7 @@ class ChoiceRecruitmentResultTests(unittest.TestCase):
                 self.assertEqual(result['reason_codes'],['fixed_source_unverified'])
                 self.assertEqual(result['variants'],[])
 
+    @source_validation()
     def test_invalid_manifest_after_valid_read_is_unknown(self):
         with tempfile.TemporaryDirectory(prefix='rouge-290-public-') as tmp:
             clone=Path(tmp)

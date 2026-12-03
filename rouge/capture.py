@@ -9,7 +9,7 @@ import win32con
 import ctypes
 from ctypes import wintypes
 from functools import lru_cache
-from .frame_buffer import FrameBuffer
+from .core.frame_buffer import FrameBuffer
 from .windows_dpi import physical_pixels, thread_dpi_api
 
 def process_names():

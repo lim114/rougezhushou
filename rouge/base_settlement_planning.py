@@ -1,15 +1,13 @@
 """Conditional base experience/gold over declared battles, never run resources."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 from . import node_catalog
 
 ENTRY_CONTEXTS=('unknown','map_battle','event_battle','pursuit')
 
-@lru_cache(maxsize=1)
+@cached_table
 def reference_data():
-    return json.loads((Path(__file__).with_name('data')/'base-settlement-reference.json').read_text(encoding='utf8'))
+    return data_json('base-settlement-reference')
 
 def _data():
     data=reference_data()

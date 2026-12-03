@@ -1,4 +1,5 @@
 """Update-reader selection, real image loading and refresh behavior."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -53,6 +54,7 @@ class ExpansionView313Tests(unittest.TestCase):
             self.assertTrue(p.refresh_reference());self.app.processEvents();cursor=reader.textCursor()
             after=(cursor.anchor(),cursor.position(),cursor.selectedText(),bar.value(),p.tabs.currentIndex(),p.search.text(),p.scope.currentData(),p.result['row']['id'])
             self.assertEqual(before,after)
+    @source_validation()
     def test_real_source_loss_clears_text_picture_link_and_selection_recovery_is_manual(self):
         p=self.panel();self.select(p,'choices','choice_ro6_final1_8')
         manifest=json.loads((ROOT/model.MANIFEST).read_bytes())

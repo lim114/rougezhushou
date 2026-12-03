@@ -1,12 +1,11 @@
 """Fixed enemy skill/blackboard construction, separate from live controllers."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
 import json,math
-from pathlib import Path
 
-@lru_cache(maxsize=1)
+@cached_table
 def construction_rules():
-    return json.loads((Path(__file__).with_name('data')/'enemy-configuration-construction.json').read_text(encoding='utf8'))
+    return data_json('enemy-configuration-construction')
 
 def _board(value):
     if value is None:return True

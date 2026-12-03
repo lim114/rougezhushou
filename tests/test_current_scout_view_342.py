@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -31,6 +32,7 @@ class CurrentScoutView342Tests(unittest.TestCase):
         d=self.dialog('scene_ro6_scout_enter','choice_ro6_scout_3');d.resize(850,440);p=d.panel
         for reader in(p.player,p.technical):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));old=(c.anchor(),c.position(),bar.value(),p.scene_id,p.choice_id,p.tabs.currentIndex());self.assertTrue(p.refresh_reference());c=reader.textCursor();self.assertEqual(old,(c.anchor(),c.position(),bar.value(),p.scene_id,p.choice_id,p.tabs.currentIndex()))
+    @source_validation()
     def test_bad_image_only_fallback_source_failure_clears_and_manual_recovery(self):
         p=self.dialog('scene_ro6_scout_enter','choice_ro6_scout_3').panel
         with TemporaryDirectory()as folder:

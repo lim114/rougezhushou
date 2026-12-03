@@ -1,4 +1,6 @@
 """Documented base/full-technology reward modes with explicit entry context."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
@@ -6,7 +8,7 @@ import json
 
 from . import current_settlement_reference as prior
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-current-settlement-modes-362'
 DATA = 'rouge/data/current-settlement-modes-reference.json'
 HTML = 'research/p3-current-recruit-tickets-354/topic-page.html'
@@ -37,6 +39,7 @@ def _file(name):
     return path
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = _file(MANIFEST).read_bytes()

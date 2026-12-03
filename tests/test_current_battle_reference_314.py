@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from hashlib import sha256
 from tempfile import TemporaryDirectory
@@ -98,6 +99,7 @@ class CurrentBattleReference314Tests(unittest.TestCase):
         for a in r['actions']:
             if a['queue']['kind']=='branch':self.assertIn('条件分支'+str(branches[a['queue']['branch']]),model.action_label(a))
 
+    @source_validation()
     def test_actual_bytes_damage_after_warm_read_invalidates_packet_and_recovery(self):
         manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
         with TemporaryDirectory()as folder:

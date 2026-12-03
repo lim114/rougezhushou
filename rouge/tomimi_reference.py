@@ -1,14 +1,12 @@
 """Public stage selection for Tomimi; no run or account fields enter the URL."""
 import base64
-from functools import lru_cache
-import json
-from pathlib import Path
+from .data_ref.knowledge_store import cached_table, data_json
 from urllib.parse import quote
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def stage_links():
-    return json.loads((Path(__file__).parent/'data/tomimi-stage-links.json').read_bytes())['levels']
+    return data_json('tomimi-stage-links')['levels']
 
 
 def target(reference):

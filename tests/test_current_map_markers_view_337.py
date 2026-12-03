@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -27,6 +28,7 @@ class CurrentMapMarkersView337Tests(unittest.TestCase):
         d=self.dialog();d.resize(850,440);p=d.panel;p.select_cell(7,6);p.player.setFixedHeight(52);p.technical.setFixedHeight(52);self.qt.processEvents()
         for reader in(p.player,p.technical):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));prior=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.selected);self.assertTrue(p.refresh_reference());c=reader.textCursor();self.assertEqual(prior,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.selected))
+    @source_validation()
     def test_source_failure_clears_grid_and_symbol_then_manual_recovery_and_action_reader(self):
         p=self.dialog().panel;p.select_cell(7,6)
         with TemporaryDirectory()as folder:

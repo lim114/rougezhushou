@@ -13,7 +13,8 @@ dependencies = ["mistune==3.4.0", "msgspec==0.19.0", "pynput==1.8.1; sys_platfor
 include = ["rouge*", "third_party.qframelesswindow*"]
 
 [tool.setuptools.package-data]
-rouge = ["data/*.json","data/*.txt","data/ui-icons/*.png","data/relic-icons/*.png","data/run-badges/*.webp","data/battle-maps/*.png","data/portraits/*.png","data/skill-icons/*.png","data/profession-icons/*.png","data/page-features/*.json","data/page-features/*.npz","data/page-features/*.png","data/visual-anchors/*.json","data/visual-anchors/*.png","data/player-theme/*.qss","data/player-theme/*.json","data/player-theme/*.txt","data/player-theme/icons/*.svg"]
+"rouge.data_ref" = ["knowledge.sha256"]
+rouge = ["data/knowledge.sqlite","data/map-art/*.png","data/map-art/*.json","data/map-event-art/*.png","data/map-event-art/*.json","data/part-icons/*.png","data/relic-display-icons/*.png","data/expansion-maps/*.png","data/current-enemies/*.png","data/*.json","data/*.txt","data/ui-icons/*.png","data/relic-icons/*.png","data/run-badges/*.webp","data/battle-maps/*.png","data/portraits/*.png","data/skill-icons/*.png","data/profession-icons/*.png","data/page-features/*.json","data/page-features/*.npz","data/page-features/*.png","data/visual-anchors/*.json","data/visual-anchors/*.png","data/player-theme/*.qss","data/player-theme/*.json","data/player-theme/*.txt","data/player-theme/icons/*.svg"]
 "rouge.bridge" = ["*.cjs"]
 
 "third_party.qframelesswindow" = ["LICENSE", "COPYING", "NOTICE.md", "_rc/*.qrc", "_rc/title_bar/*.svg"]

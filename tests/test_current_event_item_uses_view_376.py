@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
@@ -62,6 +63,7 @@ class CurrentEventItemUsesViewTests(TestCase):
         p = CurrentEventItemUsesPanel(); row = p.result['rows'][0]; select(p.entries, row['id']); p.open_event(); event = p.event_dialog; p.open_origins(); source = p.origins_dialog
         p.query.setText('祭日之契'); self.assertIsNone(p.selected_key); self.assertIsNone(event.panel.result); self.assertIsNone(source.panel.result)
 
+    @source_validation()
     def test_bad_source_and_recovery_clear_then_manual_select(self):
         p = CurrentEventItemUsesPanel(); row = p.result['rows'][0]; select(p.entries, row['id']); p.open_event(); child = p.event_dialog
         with TemporaryDirectory() as folder:
@@ -97,6 +99,7 @@ class CurrentEventItemUsesViewTests(TestCase):
         self.assertEqual(child.panel.entries.count(), 4); self.assertIsNone(child.panel.selected_key)
         p.close_children(); self.assertIsNone(child.panel.result)
 
+    @source_validation()
     def test_actual_ordinary_parent_recheck_restores_failed_entry(self):
         from rouge.expansion_view import ExpansionUpdatePanel
         p = ExpansionUpdatePanel(categories=('scenes', 'choices', 'regions', 'endings'), full_catalog=True); p.show(); _APP.processEvents()

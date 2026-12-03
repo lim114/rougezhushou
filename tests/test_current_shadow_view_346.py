@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -35,6 +36,7 @@ class CurrentShadowView346Tests(unittest.TestCase):
         d=self.dialog();d.resize(850,440);p=d.panel;self.choose(p,'node-17:option:0')
         for reader in(p.player,p.technical):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));old=(c.anchor(),c.position(),bar.value(),p.scene_id,p.choice_id,p.tabs.currentIndex());self.assertTrue(p.refresh_reference());c=reader.textCursor();self.assertEqual(old,(c.anchor(),c.position(),bar.value(),p.scene_id,p.choice_id,p.tabs.currentIndex()))
+    @source_validation()
     def test_bad_picture_keeps_text_broken_source_clears_manual_recovery(self):
         p=self.dialog(model.locate('relics','rogue_6_relic_artifact_4')).panel;self.assertTrue(p.reward_card.isVisible())
         with TemporaryDirectory()as f:

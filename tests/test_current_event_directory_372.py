@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -82,6 +83,7 @@ class CurrentEventDirectoryTests(TestCase):
         self.assertIn('完整出现前置', model.player_text(model.reference('flows321:button')))
         self.assertIn('不是本局可能出现的完整清单', model.player_text(model.reference()))
 
+    @source_validation()
     def test_damaged_new_source_and_manual_recovery(self):
         with TemporaryDirectory() as folder:
             root = clone(folder); path = root / model.DATA; raw = path.read_bytes()
@@ -89,6 +91,7 @@ class CurrentEventDirectoryTests(TestCase):
                 path.write_bytes(raw + b'x'); self.assertIsNone(model.packet())
                 path.write_bytes(raw); self.assertIsNotNone(model.reference())
 
+    @source_validation()
     def test_damaged_existing_reader_source_refuses_directory(self):
         provider = model.providers()['resources']
         with TemporaryDirectory() as folder:

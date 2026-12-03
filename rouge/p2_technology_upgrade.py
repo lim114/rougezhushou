@@ -1,17 +1,15 @@
 """Source-supported automatic technology gates and explicitly declared budgets."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
 from collections import Counter
-from functools import lru_cache
-import json
-from pathlib import Path
 
 
 STATUSES = ('unknown', 'locked', 'unlocked')
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def source_data():
-    return json.loads((Path(__file__).parent / 'data/p2-technology-upgrade-source.json').read_text(encoding='utf-8'))
+    return data_json('p2-technology-upgrade-source')
 
 
 def _labels():

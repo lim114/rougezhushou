@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -72,6 +73,7 @@ class CurrentEventItemUsesTests(TestCase):
         row = model.reference()['rows'][0]; result = model.reference(row['id']); result['selected']['role'] = 'consumed'
         self.assertIsNone(model.destination(result)); self.assertIsNone(model.acquisition_target(result))
 
+    @source_validation()
     def test_damaged_own_or_current_item_source_refuses(self):
         with TemporaryDirectory() as folder:
             root = clone(folder); path = root / model.DATA; raw = path.read_bytes()

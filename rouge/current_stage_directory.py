@@ -1,14 +1,17 @@
 """Complete pinned stage directory, not an eligible generation pool."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from pathlib import Path,PurePosixPath
 from hashlib import sha256
 from copy import deepcopy
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-stage-directory-317';DATA='rouge/data/current-stage-directory.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='bc1203a00ba98a270c2df42c125c57609357e5d8a65b00b36b469a904866f2a6'
+ROOT=PROJECT;PACK='research/p3-current-stage-directory-317';DATA='rouge/data/current-stage-directory.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='bc1203a00ba98a270c2df42c125c57609357e5d8a65b00b36b469a904866f2a6'
 FLOORS=[(None,'全部层数')]+[('floor'+str(n),'第'+str(n)+'层')for n in range(1,7)]+[('unknown','层数未确认')]
 KINDS=[(None,'全部作战来源'),('normal','普通作战'),('emergency','紧急作战'),('boss','险路恶敌'),('pursuit','追猎'),('duck','鸭爵与雇员'),('duel','狭路相逢'),('challenge','特殊挑战'),('resident','流窜居民与据点'),('shop','坎诺特的挑战'),('unknown','来源分类未确认')]
 NOTICE='按固定资料中的层数和来源查找作战。目录保留所有同名配置，不表示这些配置都会在本局出现；未知层数不会被强行归类。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

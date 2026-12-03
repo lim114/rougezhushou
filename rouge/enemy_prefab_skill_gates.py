@@ -1,7 +1,6 @@
 """Conditional gates from an exact fixed prefab, never actual controller state."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-from pathlib import Path
 import json,math
 from .deployment import _fp,_Q32
 from .enemy_skill_resources import _as_float
@@ -9,8 +8,8 @@ from .enemy_skill_resources import _as_float
 SOURCE='research/p3-enemy-prefab-skill-gates-current/receipt.json'
 SCOPE='gated_baseline_skill_starts'
 
-@lru_cache(maxsize=1)
-def prefab_data():return json.loads((Path(__file__).with_name('data')/'enemy-prefab-skill-gates.json').read_text(encoding='utf-8'))
+@cached_table
+def prefab_data():return data_json('enemy-prefab-skill-gates')
 
 def _int32(value):return type(value) is int and -(1<<31)<=value<(1<<31)
 def _normalized(value):

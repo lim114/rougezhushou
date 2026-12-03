@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from unittest.mock import patch
 import unittest
@@ -5,12 +6,14 @@ from rouge import current_terrain as model
 
 
 class TerrainBoundaryReviewTests(unittest.TestCase):
+    @source_validation()
     def test_internal_manifest_errors_propagate(self):
         for error in (ValueError('internal'), TypeError('internal'), KeyError('internal')):
             with self.subTest(error=type(error).__name__), patch.object(model.json, 'loads', side_effect=error):
                 with self.assertRaises(type(error)):
                     model.evidence_identity()
 
+    @source_validation()
     def test_io_failure_and_root_once(self):
         with patch.object(Path, 'read_bytes', side_effect=OSError('read')):
             self.assertIsNone(model.evidence_identity())

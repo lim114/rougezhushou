@@ -1,11 +1,14 @@
 """Read-only current static grid and source-qualified observed centers."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from pathlib import Path,PurePosixPath
 from hashlib import sha256
 from copy import deepcopy
 import json
 from . import current_battle_reference as battle
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-map-position-319';DATA='rouge/data/current-map-position.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='c84bd87d6b0825e5e5e296d4d32f0d2626d4b252122e54772cf3d9f46cb54b67'
+ROOT=PROJECT;PACK='research/p3-current-map-position-319';DATA='rouge/data/current-map-position.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='c84bd87d6b0825e5e5e296d4d32f0d2626d4b252122e54772cf3d9f46cb54b67'
 UNAVAILABLE='本版本地图位置资料无法核对，旧格子、原图与标记已清除；恢复后请重新选择。'
+@compiled(MANIFEST_SHA256)
 def packet():
     from .current_terrain import evidence_identity
     terrain_identity=evidence_identity()

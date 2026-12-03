@@ -1,4 +1,5 @@
 """Documented recruitment results are alternatives, never eligibility or grants."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -183,6 +184,7 @@ class RecruitmentIntegration290Tests(unittest.TestCase):
         self.assertEqual(row()['recruitment_result_reference']['variants'][0]['profession_pair'],PAIRS[0])
         self.assertEqual(catalog._scene(EVENT,SCENE)['choices'][1]['game_choice_ids'],[])
 
+    @source_validation()
     def test_valid_then_tampered_source_restores_unknown_and_original_annotation(self):
         from rouge import choice_recruitment_results as model
         manifest=json.loads((ROOT/model.MANIFEST).read_text(encoding='utf8'))

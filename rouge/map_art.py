@@ -1,9 +1,9 @@
 """Packaged, source-bound map artwork shared by the view and recognition."""
+from .core.resources import DATA
 from functools import lru_cache
 import json
-from pathlib import Path
 
-ART = Path(__file__).with_name('data') / 'map-art'
+ART = DATA / 'map-art'
 
 
 @lru_cache(maxsize=1)

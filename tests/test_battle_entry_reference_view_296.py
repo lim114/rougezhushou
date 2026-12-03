@@ -1,4 +1,5 @@
 """Manual entry reading keeps source bounds and reading state separate."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
@@ -63,6 +64,7 @@ class BattleEntryReferenceView296Tests(unittest.TestCase):
         for reader in (self.panel.reference_text,self.panel.source_text):
             self.assertIn('已清除',reader.toPlainText());self.assertNotIn('community_group_',reader.toPlainText())
 
+    @source_validation()
     def test_source_failure_clears_old_event_token_and_recovery_stays_unselected(self):
         self.panel.set_stage('ro6_t_1');self.panel.event_choice.setCurrentIndex(0)
         with patch.object(events,'MANIFEST','research/nonexistent-296.json'):
@@ -91,6 +93,7 @@ class BattleEntryReferenceView296Tests(unittest.TestCase):
         self.assertNotIn('zone_4_1',text);self.assertNotIn('FEATURE',text);self.assertNotIn('limit',text)
         self.panel.open_selected_event();self.assertEqual(selected,[])
 
+    @source_validation()
     def test_autopsy_source_failure_cannot_keep_old_configuration_or_related_item_text(self):
         self.panel.set_stage('ro6_t_12');self.assertIn('光明之末',self.panel.reference_text.toPlainText())
         with patch.object(configuration,'MANIFEST','research/nonexistent-autopsy-296.json'):

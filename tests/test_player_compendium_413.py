@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 import json,unittest
 from copy import deepcopy
 from tempfile import TemporaryDirectory
@@ -30,6 +31,7 @@ class Compendium(unittest.TestCase):
     def test_other_source_never_borrows_supplement(self):
         data=json.loads(archive.DEFAULT.read_bytes());data['provenance']['archive']['sha256']='different'
         self.assertNotIn('versioned_collectibles',catalog.complete(data));self.assertEqual(catalog.resolve(data,'dlc1'),{})
+    @source_validation()
     def test_missing_or_tampered_supplement_not_used(self):
         data=json.loads(archive.DEFAULT.read_bytes())
         with patch.object(catalog,'SUPPLEMENT_SHA','wrong'):self.assertNotIn('versioned_collectibles',catalog.complete(data))

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 import copy
 import unittest
 from unittest.mock import patch
@@ -91,6 +92,7 @@ class CurrentHanko365Tests(unittest.TestCase):
             modified = copy.deepcopy(result); modified['stage_name'] = 'foreign'
             self.assertIsNone(model.resolve_related(modified, source, request))
 
+    @source_validation()
     def test_current_whole_level_and_database_changes_invalidate_source(self):
         base = model.battle.packet(); changed = copy.deepcopy(base)
         key = self.packet['data']['bindings']['ro6_b_1']['level_key']
@@ -100,6 +102,7 @@ class CurrentHanko365Tests(unittest.TestCase):
         changed['inputs']['enemy_definitions']['enemy_2156_shsmok'][0]['enemyData']['talentBlackboard'][1]['value'] = 200.0
         with patch.object(model.battle, 'packet', return_value=changed): self.assertIsNone(model.packet())
 
+    @source_validation()
     def test_corrupt_manifest_fails_closed(self):
         read = model.battle.version._file
         class Damaged:

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -72,6 +73,7 @@ class CriticalReward349Tests(unittest.TestCase):
                 p[1]['data']['originals']['choices'][cid] = deepcopy(c['choices'][cid])
             with self.assertRaises(ValueError): model.source_rows(c, *p)
 
+    @source_validation()
     def test_every_manifest_file_loss_after_success_closes_new_only_and_recovers(self):
         with TemporaryDirectory() as folder:
             root = Path(folder); clone(root)
@@ -83,6 +85,7 @@ class CriticalReward349Tests(unittest.TestCase):
                     self.assertIsNotNone(unified.reference('relics', 'rogue_6_relic_cargo_13'))
                     path.write_bytes(raw); self.assertIsNotNone(model.packet())
 
+    @source_validation()
     def test_upstream_loss_unknown_quantities_types_and_mutable_isolation(self):
         for provider in model.PROVIDERS:
             with patch.object(provider, 'packet', return_value=None): self.assertIsNone(model.packet())

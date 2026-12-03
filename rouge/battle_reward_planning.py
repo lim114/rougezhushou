@@ -1,8 +1,7 @@
 """Conditional reward references from fixed declarations, never actual grants."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
 import json
-from pathlib import Path
 from .battle_preview import battle_data, display_cell
 from .base_settlement_planning import stage_base_rewards,stage_reward_text
 from .rare_reward_sources import rare_stage_reward_sources
@@ -10,9 +9,9 @@ from .moving_reward_reference import moving_reward_rule
 
 MOVING='enemy_2152_shezlc'
 
-@lru_cache(maxsize=1)
+@cached_table
 def reward_data():
-    return json.loads((Path(__file__).with_name('data')/'battle-reward-reference.json').read_text(encoding='utf8'))
+    return data_json('battle-reward-reference')
 
 def _rule(entity,level):
     if entity==MOVING:

@@ -1,4 +1,5 @@
 """Source-faithful hunt reader checks. No Qt, game, chat or production writes."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from copy import deepcopy
 from hashlib import sha256
@@ -137,6 +138,7 @@ class BossHunt311Tests(unittest.TestCase):
   fresh=self.result();self.assertNotEqual(fresh['reference']['topics'][0]['paragraphs'][0],'注入的玩家文字')
   fresh['reference']['reviewed_complete_documentation'].clear()
   self.assertTrue(self.result()['reference']['reviewed_complete_documentation'])
+ @source_validation()
  def test15_all_runtime_files_missing_or_tampered_fail_all_three_entries_and_recover(self):
   root,manifest=self.clone()
   with patch.object(model,'ROOT',root):
@@ -151,6 +153,7 @@ class BossHunt311Tests(unittest.TestCase):
        self.assertIsNone(result['reference']);self.assertIsNone(result['source_identity']);self.assertUnknown(result)
      finally:path.write_bytes(original)
      self.assertTrue(self.result()['source_valid'],(name,action))
+ @source_validation()
  def test16_data_plus_changed_manifest_never_authorize_new_payload(self):
   root,manifest=self.clone()
   with patch.object(model,'ROOT',root):
@@ -159,6 +162,7 @@ class BossHunt311Tests(unittest.TestCase):
    manifest['data_sha256']=manifest['runtime_files'][model.DATA]['sha256']
    (root/model.MANIFEST).write_text(json.dumps(manifest),encoding='utf8')
    self.assertFalse(self.result()['source_valid'])
+ @source_validation()
  def test17_held_valid_result_does_not_render_after_source_fault_or_selection_change(self):
   result=self.result();root,_=self.clone()
   with patch.object(model,'ROOT',root):

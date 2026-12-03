@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -41,6 +42,7 @@ class CurrentLakeView328Tests(unittest.TestCase):
         p=self.panel(9);p.resize(850,360);self.assertTrue(p.open_battle());child=p.battle_dialog;child.panel.stages.setCurrentIndex(child.panel.stages.findData('ro6_e_t_5'));self.assertTrue(child.panel.open_battle());battle=child.panel.battle_dialog
         for reader in(p.player,p.technical):
             reader.setFixedHeight(40);p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));before=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.scene_id,p.choice_id,child.panel.stages.currentData());self.assertTrue(p.refresh_reference());self.qt.processEvents();c=reader.textCursor();self.assertEqual(before,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.scene_id,p.choice_id,child.panel.stages.currentData()));self.assertTrue(child.isVisible());self.assertTrue(battle.isVisible())
+    @source_validation()
     def test_optional_map_loss_core_damage_and_manual_recovery_close_children(self):
         p=self.panel(5);p.open_battle();child=p.battle_dialog
         with patch('rouge.current_event_battles.locate',return_value=None):self.assertTrue(p.refresh_reference());self.assertIsNotNone(p.result);self.assertFalse(p.battle_button.isEnabled());self.assertFalse(child.isVisible());self.assertFalse(p.open_battle())

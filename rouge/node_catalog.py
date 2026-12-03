@@ -1,7 +1,6 @@
 """Fixed public source queries, never server eligibility or game operations."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-from pathlib import Path
 from .stage_context import stage_context
 from . import event_node_requirements as natural_requirements
 import json,re
@@ -11,15 +10,15 @@ class NodeQueryError(ValueError):
     """An invalid map or query supplied to the node directory."""
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def _data():
-    return json.loads((Path(__file__).with_name('data')/'node-catalog.json').read_text(encoding='utf-8'))
-@lru_cache(maxsize=1)
+    return data_json('node-catalog')
+@cached_table
 def _original():
-    return json.loads((Path(__file__).with_name('data')/'node-events.json').read_text(encoding='utf-8'))
-@lru_cache(maxsize=1)
+    return data_json('node-events')
+@cached_table
 def _original_entries():
-    return json.loads((Path(__file__).with_name('data')/'original-entry-reference.json').read_text(encoding='utf-8'))
+    return data_json('original-entry-reference')
 def _text(value,label,optional=False):
     if optional and value is None:return
     if not isinstance(value,str) or not value.strip():raise NodeQueryError(label+'需要非空文字。')
@@ -257,9 +256,9 @@ def event_reward_options(event_id):
     return _result(rows,event=_summary(e),inventory_updated=False,
                    named_grant_only=True,full_reward_pool_known=False,**extra)
 COMMANDS['rewards']=event_reward_options
-@lru_cache(maxsize=1)
+@cached_table
 def _battle_pools():
-    return json.loads((Path(__file__).with_name('data')/'battle-node-pools.json').read_text(encoding='utf-8'))
+    return data_json('battle-node-pools')
 def _difficulty(difficulty):
     if difficulty is not None and (type(difficulty) is not int or difficulty not in _data()['valid_difficulties']):
         raise NodeQueryError('保密等级需要固定资料中的普通模式整数或留空。')
@@ -287,7 +286,7 @@ def battle_candidates(node_type=None,floor=None,context='natural',special_region
     reference = next((row for row in pool['node_functions'] if row['node_type'] == natural_type), None)
     checks = _node_requirement_checks(natural_type, floor, difficulty, special_region, reference)
     if node_type is not None and node_type not in _all_node_types():raise NodeQueryError('节点类型不在已证目录中。')
-    meta=json.loads((Path(__file__).with_name('data')/'view-catalog.json').read_text(encoding='utf-8'))['stages']
+    meta=data_json('view-catalog')['stages']
     stage_catalog = catalog()
     sources = None
     for sid,p in pool['stages'].items():

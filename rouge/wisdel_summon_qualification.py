@@ -1,14 +1,11 @@
 """Two pinned original summon routes; qualification data never places a token."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def _source():
-    return json.loads((Path(__file__).with_name('data') /
-                       'wisdel-summon-qualification-reference.json').read_text(encoding='utf-8'))
+    return data_json('wisdel-summon-qualification-reference')
 
 
 def reference(profile, scenario):

@@ -1,5 +1,6 @@
 """Complete cost prefixes with fixed integer-consensus dependency, no actual cost/SP."""
 from __future__ import annotations
+from rouge.data_ref.knowledge_store import store, validating_sources
 from copy import deepcopy
 import hashlib
 import importlib.util
@@ -13,6 +14,7 @@ DEPENDENCY_CORES = {
     'legacy': ('skill_data_cost_reference.py', '7cd8eee14c217c46419b5ac70bbcfe14f63e67a5687b7974d8718ae60618077a'),
     'consensus': ('skill_cost_rounding_consensus.py', '86853e05e770e17d8cdbaabe14d4fb9f13e576efea378333b5470a39ec78aa77'),
 }
+MIGRATED_CORES = {'legacy': 'e86fca072e65dd53d80aa8433ba7aea82cb8badebb851658ddbb35d7f6c47be3', 'consensus': '42241145a359e41c4f65348c0cabf6ceb3d77fd4fcc560b734f2f2f8b9134232'}
 _BOUND_MODULES = {}
 UNKNOWNS = ('actual_cost_after', 'actual_sp_after', 'complete_cycle')
 SINGLE_KINDS = ('rune_add', 'rune_mul', 'relic_mul')
@@ -46,6 +48,12 @@ EXTRA = {**{kind: set(SINGLE_POINTERS + SINGLE_FLAGS) | {'modifier_read', 'cost_
 def _binding():
     result = {'valid': False, 'status': 'source_unavailable', 'proof_sha256': None,
               'method_count': None, 'byte_span_count': None, 'components': {}}
+    if not validating_sources():
+        from rouge import skill_data_cost_reference, skill_cost_rounding_consensus
+        source = store().packet('skill_data_cost_consensus_reference', MANIFEST_SHA256)
+        if source is None:
+            return result, None
+        return source, {'legacy': skill_data_cost_reference, 'consensus': skill_cost_rounding_consensus}
     try:
         manifest_raw = (SOURCE_DIRECTORY / 'source_manifest.json').read_bytes()
         links_raw = (SOURCE_DIRECTORY / 'source-links.json').read_bytes()
@@ -62,8 +70,11 @@ def _binding():
         modules = {}
         for key, (filename, expected) in DEPENDENCY_CORES.items():
             path = Path(__file__).resolve().parent / filename
-            raw = path.read_bytes()
+            original = path.parents[1] / 'research/knowledge-source-originals' / (filename + '.txt')
+            raw = original.read_bytes()
             if hashlib.sha256(raw).hexdigest() != expected or links['components'][key]['core_sha256'] != expected:
+                return {**result, 'status': key + '_core_sha_mismatch'}, None
+            if hashlib.sha256(path.read_bytes()).hexdigest() != MIGRATED_CORES[key]:
                 return {**result, 'status': key + '_core_sha_mismatch'}, None
             cache_key = (str(path), expected)
             if cache_key not in _BOUND_MODULES:

@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from contextlib import ExitStack
 from pathlib import Path
@@ -80,6 +81,7 @@ class CurrentRewardOrigins338Tests(unittest.TestCase):
         r = model.reference(*ITEMS[0][:2]); r['rows'][0]['choice']['title'] = 'forged'; r['item']['name'] = 'forged'
         fresh = model.reference(*ITEMS[0][:2]); self.assertEqual(fresh['item']['name'], '追忆'); self.assertNotEqual(fresh['rows'][0]['choice']['title'], 'forged')
 
+    @source_validation()
     def test_every_manifest_member_damage_fails_closed_after_prior_success(self):
         with TemporaryDirectory() as folder:
             root = Path(folder); clone(root)
@@ -90,6 +92,7 @@ class CurrentRewardOrigins338Tests(unittest.TestCase):
                     self.assertIsNotNone(model.reference(*ITEMS[0][:2])); p.write_bytes(raw + b' ')
                     self.assertIsNone(model.reference(*ITEMS[0][:2]), name); p.write_bytes(raw)
 
+    @source_validation()
     def test_underlying_document_loss_cannot_reuse_cached_provider_result(self):
         with TemporaryDirectory() as folder, ExitStack() as stack:
             root = Path(folder); clone(root); stack.enter_context(patch.object(model, 'ROOT', root))

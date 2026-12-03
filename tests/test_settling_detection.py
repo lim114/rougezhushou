@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from rouge.frame_buffer import FrameBuffer
+from rouge.core.frame_buffer import FrameBuffer
 from rouge.page_detection import SettlingDetection, detect_boxes
 
 

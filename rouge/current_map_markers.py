@@ -1,14 +1,16 @@
 """Direct visible map symbols; no arbitrary-cell or combat-foot projection."""
-from pathlib import Path
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from hashlib import sha256
 from copy import deepcopy
 import json
 from .expansion_reference import NEW_COMMIT
 from .marker_packet import load_marker_packet
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 PACK='research/p3-current-map-markers-337';DATA='rouge/data/current-map-markers.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='79761c515532707a7701fde9ab5a2b4b2a9ecd4a77b822ba1ac6fbd1077030e9'
 STAGES=('ro6_b_7','ro6_b_7_b')
+@compiled(MANIFEST_SHA256)
 def packet():
     expected={DATA,PACK+'/observations.json',PACK+'/source-notes.json','research/p3-expansion-313/current-topic.json','research/p3-expansion-313/map-images.json','research/p3-current-battle-314/source-inputs.json','rouge/data/expansion-maps/4101637d58ee19ad807bebb36de0b7eecc480a2b.png'}
     return load_marker_packet(ROOT,MANIFEST,MANIFEST_SHA256,DATA,expected,

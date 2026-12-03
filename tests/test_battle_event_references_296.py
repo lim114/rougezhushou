@@ -1,4 +1,5 @@
 """Necessary exact identity, source freshness and manual-token boundaries."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 import inspect
@@ -159,6 +160,7 @@ class BattleEventReferencesTests(unittest.TestCase):
   for key in('reference_id','event_id','scene_key','choice_key','scene_number','choice_number'):token[key]=excluded[key]
   self.assertIsNone(model.resolve_stage_event_reference('ro6_t_3',token))
 
+ @source_validation()
  def test_non_exact_targets_do_not_read_sources_or_forward_queries(self):
   class Text(str):pass
   with patch.object(Path,'read_bytes',side_effect=AssertionError('must not read'))as reads:
@@ -213,6 +215,7 @@ class BattleEventReferencesTests(unittest.TestCase):
   with patch.object(model.event_planning,'event_battle_links',wraps=original)as query:
    self.reference();query.assert_called_once_with('community_group_014')
 
+ @source_validation()
  def test_every_bound_file_tamper_and_missing_is_rejected_after_warm_call(self):
   token=self.reference()['rows'][0]['token']
   for name in self.original_pins:

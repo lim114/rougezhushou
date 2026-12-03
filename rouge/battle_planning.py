@@ -1,9 +1,8 @@
 """Public fixed-stage planning queries, never live gameplay or RNG simulation."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
-from functools import lru_cache
 import json
-from pathlib import Path
 from .battle_preview import battle_data, display_cell, enemy_preview
 from .spawn_reference import local_sequence
 
@@ -152,9 +151,9 @@ def enemy_entry_sources(stage_id,enemy_id,level):
         entry_sources=sources,actual_enemy_count=None,
         limits=list(LIMITS)+['动作key不包含等级；多个引用等级时不得据此猜有效等级。'])
 
-@lru_cache(maxsize=1)
+@cached_table
 def _branch_data():
-    return json.loads((Path(__file__).with_name('data')/'battle-branches.json').read_text(encoding='utf-8'))
+    return data_json('battle-branches')
 
 def branch_phase_catalog(stage_id,branch_id=None):
     """Complete original phases, including empty phases and non-SPAWN actions."""

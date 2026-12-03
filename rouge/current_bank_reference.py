@@ -1,4 +1,6 @@
 """Five source-bound investment thresholds; no account or inventory mutation."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled, store, validating_sources
 from copy import deepcopy
 from hashlib import sha256
 from html.parser import HTMLParser
@@ -8,7 +10,7 @@ import re
 
 from . import expansion_reference as version
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-current-bank-356'
 DATA = 'rouge/data/current-bank-reference.json'
 MANIFEST = PACK + '/runtime-manifest.json'
@@ -145,6 +147,7 @@ def derive_data(details, fragment, receipt):
     }
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = _file(MANIFEST).read_bytes()
@@ -238,7 +241,12 @@ def icon_bytes():
     if source is None:
         return None
     try:
-        manifest = json.loads(_file(MANIFEST).read_bytes())
+        if validating_sources():
+            manifest = json.loads(_file(MANIFEST).read_bytes())
+        else:
+            manifest = store().provenance('current_bank_reference', MANIFEST_SHA256)
+            if manifest is None:
+                return None
         raw = _file(ICON).read_bytes()
         pin = manifest['files'][ICON]
         return raw if len(raw) == pin['bytes'] and sha256(raw).hexdigest() == pin['sha256'] else None

@@ -1,19 +1,18 @@
 """Literal nextSceneId references, separate from origin and execution claims."""
+from .data_ref.knowledge_store import cached_table, data_json
+from .core.resources import DATA
 from copy import deepcopy
-from functools import lru_cache
 from hashlib import sha256
 import json
 import re
-from pathlib import Path
 from . import node_catalog as catalog, event_planning as planning
 from . import choice_annotations
 
-DATA = Path(__file__).with_name('data')
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def _data():
-    return json.loads((DATA/'original-destinations.json').read_text(encoding='utf-8'))
+    return data_json('original-destinations')
 
 
 def _fingerprint(value):

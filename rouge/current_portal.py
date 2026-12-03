@@ -1,13 +1,16 @@
 """Source-checked portal choices; declared reading conditions never update a run."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-portal-341';DATA='rouge/data/current-portal.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-portal-341';DATA='rouge/data/current-portal.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='fc2af323976b78d9cc5cef04de48f6957809f97f88b5d3c444bf1cac8b7c27f5'
 UNAVAILABLE='溯源的完整资料暂时无法核对，旧对话和结果入口已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

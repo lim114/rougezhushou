@@ -1,12 +1,13 @@
 """Exact, source-covered acquisition choices, never an exhaustive loot pool."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
-from pathlib import Path
 import json
 from . import expansion_reference as version
 from . import current_memory_tree as memory, current_lone_dog as dog, current_vine_events as vine
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 DATA = 'rouge/data/current-reward-origins.json'
 MANIFEST = 'research/p3-current-reward-origins-338/runtime-manifest.json'
 MANIFEST_SHA256 = '2039483b9665ca4c025c96622a3b85d2b43d4f65e666580ae9ffb67fb6d21b8a'
@@ -41,6 +42,7 @@ def source_rows(packets):
     return rows
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = (ROOT / MANIFEST).read_bytes()

@@ -1,4 +1,6 @@
 """Exact current initial-configuration/recruitment-group associations."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from html import unescape
@@ -8,7 +10,7 @@ import re
 
 from . import expansion_reference as version
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-current-initial-recruit-364'
 TOPIC = 'research/p3-expansion-313/current-topic.json'
 TOPIC_HTML = 'research/p3-current-recruit-tickets-354/topic-page.html'
@@ -175,6 +177,7 @@ def _file(name):
     return path
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = _file(MANIFEST).read_bytes()

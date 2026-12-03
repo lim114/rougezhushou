@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from hashlib import sha256
@@ -72,6 +73,7 @@ class CurrentRewardReference315Tests(unittest.TestCase):
             for change in({'level':True},{'level':3},{'overwrittenData':{}},{'useDb':False}):self.assertIsNone(model.enemy_rule(eid,[{**valid,**change}],ref)['outcomes'][0]['minimum'])
         self.assertEqual(ref['documentation_scope']['successful_new_HTML_downloads'],0)
         self.assertIn('Pinned prior',ref['documentation_scope']['reuse_scope'])
+    @source_validation()
     def test_real_source_damage_clears_warm_model_and_recovers_exact_original(self):
         manifest=json.loads((ROOT/model.MANIFEST).read_bytes())
         with TemporaryDirectory()as folder:

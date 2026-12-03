@@ -1,13 +1,16 @@
 """Current rest/travel references; original text aliases preserve provenance only."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-rest-travel-331';DATA='rouge/data/current-rest-travel.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-rest-travel-331';DATA='rouge/data/current-rest-travel.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='d87bd2056a8d76227b7e88b6c22e66461888e242d98216263274a2fd04f71be6'
 UNAVAILABLE='休憩与换区资料暂时无法核对，旧对话、选项及后续入口已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

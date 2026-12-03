@@ -1,20 +1,18 @@
 """Source-checked links from the fixed node catalogue to current event readers."""
+from .core.resources import PROJECT
+from .core.json_eq import same
+from .data_ref.knowledge_store import compiled
 from pathlib import Path,PurePosixPath
 from hashlib import sha256
 from copy import deepcopy
 import importlib,json
 from . import node_catalog,expansion_reference
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-node-readers-332';DATA='rouge/data/current-node-readers.json';LEGACY='rouge/data/node-catalog.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='348ccd495b3a80e987a70c79f4ab24c54651948b61343305b57372c829e13e35'
+ROOT=PROJECT;PACK='research/p3-current-node-readers-332';DATA='rouge/data/current-node-readers.json';LEGACY='rouge/data/node-catalog.json';MANIFEST=PACK+'/runtime-manifest.json';MANIFEST_SHA256='348ccd495b3a80e987a70c79f4ab24c54651948b61343305b57372c829e13e35'
 PROVIDERS={'rest':'current_rest_travel','shop':'current_unattended_shop','resources':'current_resource_events','lake':'current_lake','encounters':'current_encounters','sand':'current_sand_reference','ritual':'current_ritual_reference','box':'box_event_reference'}
 NOTICE='当前固定版本事件资料。请核对实际游戏版本及选项；不代表本局已出现、已选择、已领取或已生效。'
 
-def same(a,b):
-    if type(a)is not type(b):return False
-    if type(b)is dict:return a.keys()==b.keys()and all(type(k)is str and same(a[k],b[k])for k in a)
-    if type(b)is list:return len(a)==len(b)and all(same(x,y)for x,y in zip(a,b))
-    if type(b)is tuple:return len(a)==len(b)and all(same(x,y)for x,y in zip(a,b))
-    return a==b
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

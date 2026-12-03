@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -44,6 +45,7 @@ class CurrentUnattendedShop330Tests(unittest.TestCase):
         for key in r['data']['originals']['choices']:
             t=model.locate('choices',key);self.assertEqual(t['original_choice_id'],key);self.assertIn(key,r['choices'][t['choice_id']]['variant_ids']);fresh=model.reference(requested_original_id=key);self.assertEqual(fresh['requested_original_id'],key);self.assertIsNone(fresh['actual_variant'])
         self.assertIsNone(model.locate('choices','choice_ro6_wish_12'));self.assertIsNone(model.locate('scenes','scene_ro6_bat5_enter'))
+    @source_validation()
     def test_each_file_damage_and_complete_source_drift_fail_closed(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes())

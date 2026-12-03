@@ -1,10 +1,13 @@
 """Current documented event catalogue, separate from live node eligibility."""
+from .core.resources import PROJECT
+from .core.json_eq import same
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import importlib, json, re
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/runtime-event-directory-20261031'
 DATA = 'rouge/data/current-event-directory.json'
 NOTES = PACK + '/source-notes.json'
@@ -33,11 +36,6 @@ def providers():
     return {key: importlib.import_module('.' + value, __package__) for key, value in PROVIDERS.items()}
 
 
-def same(a, b):
-    if type(a) is not type(b): return False
-    if type(a) is dict: return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
-    if type(a) in (list, tuple): return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
-    return a == b
 
 
 def _file(name):
@@ -143,6 +141,7 @@ def derive(catalogue, bindings, modules):
             'actual_complete_generation_pool': None, 'actual_eligible': None, 'run_updated': False}
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     from . import expansion_reference as version
     try:

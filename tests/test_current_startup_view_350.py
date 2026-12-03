@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -42,6 +43,7 @@ class CurrentStartupView350Tests(unittest.TestCase):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();cursor=reader.textCursor();cursor.setPosition(3);cursor.setPosition(15,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(cursor);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(3,bar.maximum()));old=(cursor.anchor(),cursor.position(),bar.value(),p.tabs.currentIndex(),p.choice_id)
             self.assertTrue(p.refresh_reference());self.qt.processEvents();cursor=reader.textCursor();self.assertEqual(old,(cursor.anchor(),cursor.position(),bar.value(),p.tabs.currentIndex(),p.choice_id))
         self.assertEqual(p.gold.value(),5);self.assertEqual(p.previous.value(),2)
+    @source_validation()
     def test_bad_source_clears_selection_text_and_image_then_manual_recovery(self):
         p=self.dialog('choice_ro6_startbuff_7').panel
         with TemporaryDirectory()as folder:

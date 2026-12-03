@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -42,6 +43,7 @@ class CurrentRitualView324Tests(unittest.TestCase):
         for reader in(p.player,p.technical):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));before=(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.scene_id,p.choice_id,child.panel.scene_id,child.panel.choice_id)
             self.assertTrue(p.refresh_reference());self.qt.processEvents();c=reader.textCursor();self.assertEqual(before,(c.anchor(),c.position(),bar.value(),p.tabs.currentIndex(),p.scene_id,p.choice_id,child.panel.scene_id,child.panel.choice_id));self.assertTrue(child.isVisible())
+    @source_validation()
     def test_actual_source_loss_clears_two_children_recovery_manual(self):
         p=self.panel(sid='scene_ro6_end3_4',cid='choice_ro6_end3_9');p.open_material();p.open_related();a=p.material_dialog;b=p.battle_dialog
         with TemporaryDirectory()as folder:

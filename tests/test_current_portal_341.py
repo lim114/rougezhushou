@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -58,6 +59,7 @@ class CurrentPortal341Tests(unittest.TestCase):
         for v in(True,-1,1.2,'1'):self.assertIsNone(m.reference(processed_parts=v))
         for cat,key in [('scenes','溯源'),('choices','成功了'),('relics','choice_ro6_portal1a_1'),('choices','choice_ro6_portal1a_1extra'),(True,'choice_ro6_portal1a_1')]:self.assertIsNone(m.locate(cat,key))
         self.assertIsNone(m.reference(source_request={'category':'choices','key':'missing'}));self.assertIsNone(m.reference(source_request={'category':'choices','key':'choice_ro6_portal1a_1','extra':True}))
+    @source_validation()
     def test_each_manifest_member_damage_fails_closed_after_success(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root)

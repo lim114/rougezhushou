@@ -1,4 +1,5 @@
 """Fixed public ritual documents only; isolated source negatives, no Qt or run."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256
 import importlib
@@ -220,6 +221,7 @@ class RitualWeakeningTests(unittest.TestCase):
         self.catalog._event('community_group_032')['scenes'][2]['choices'][0]['server_option_availability_verified'] = 0
         self.assert_failed()
 
+    @source_validation()
     def test_current_event_and_expected_co_mutation_cannot_override_pinned_disk(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -233,6 +235,7 @@ class RitualWeakeningTests(unittest.TestCase):
                 self.catalog._event('community_group_032')['title'] = 'co-mutated'
                 self.assert_failed()
 
+    @source_validation()
     def test_every_runtime_member_is_fresh_and_failure_is_package_wide(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -248,6 +251,7 @@ class RitualWeakeningTests(unittest.TestCase):
                         target.write_bytes(original)
                         self.assertTrue(self.event()['source_valid'])
 
+    @source_validation()
     def test_manifest_changed_or_missing_never_reuses_previous_packet(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -263,6 +267,7 @@ class RitualWeakeningTests(unittest.TestCase):
                 path.write_bytes(original)
                 self.assertTrue(self.event()['source_valid'])
 
+    @source_validation()
     def test_missing_selected_record_is_unknown_after_warm_success(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -272,6 +277,7 @@ class RitualWeakeningTests(unittest.TestCase):
                 (root / self.subject.SELECTED_AUTHORITY).unlink()
                 self.assert_failed()
 
+    @source_validation()
     def test_runtime_does_not_read_complete_build_only_originals(self):
         manifest = json.loads((self.subject.ROOT / self.subject.MANIFEST).read_bytes())
         original = self.subject._source_path

@@ -1,17 +1,14 @@
 """Separate nominal upper surfaces; never ground, footpoints or spawn positions."""
+from .data_ref.knowledge_store import cached_table, data_json
 from dataclasses import dataclass
-from functools import lru_cache
-import json
 import math
-from pathlib import Path
 
 from .map_projection import grid_digest
 
-DATA = Path(__file__).parent / "data"
 
-@lru_cache(maxsize=1)
+@cached_table
 def highland_top_data():
-    return json.loads((DATA / "highland-top-references.json").read_text(encoding="utf-8"))
+    return data_json('highland-top-references')
 
 
 def _pixel(value):

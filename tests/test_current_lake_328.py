@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -42,6 +43,7 @@ class CurrentLake328Tests(unittest.TestCase):
         for n,s in((5,3),(9,7)):self.assertEqual(model.battle_target(r,sid(s),cid(n))['choice_id'],cid(n))
         self.assertIsNone(model.battle_target(r,sid(6),cid(8)))
         with patch('rouge.current_event_battles.locate',return_value=None):self.assertIsNotNone(model.reference());self.assertIsNone(model.battle_target(r,sid(3),cid(5)))
+    @source_validation()
     def test_each_file_damage_and_full_current_record_drift_fail_closed(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes())

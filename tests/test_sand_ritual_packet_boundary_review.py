@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -23,6 +24,7 @@ class SandRitualPacketBoundaryTests(unittest.TestCase):
             with self.subTest(module=model.__name__), patch.object(model.version, 'packet', return_value=None):
                 self.assertIsNone(model.packet())
 
+    @source_validation()
     def test_file_failure_remains_unavailable(self):
         for model in (current_sand_reference, current_ritual_reference):
             with self.subTest(module=model.__name__), patch.object(Path, 'read_bytes', side_effect=OSError('unreadable')):

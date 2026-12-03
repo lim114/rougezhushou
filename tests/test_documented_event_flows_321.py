@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -58,6 +59,7 @@ class DocumentedEventFlows321Tests(unittest.TestCase):
         for sid in ('scene_ro6_end5_3',):self.assertIn('不补入',model.player_text(r,sid))
         self.assertNotIn('choice_ro6_',text);self.assertNotIn('scene_ro6_',text)
 
+    @source_validation()
     def test_every_pinned_public_input_damage_fails_closed_and_restores(self):
         with TemporaryDirectory() as folder:
             root=Path(folder);clone(root);manifest=json.loads((root/model.MANIFEST).read_bytes())

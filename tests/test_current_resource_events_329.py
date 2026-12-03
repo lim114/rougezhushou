@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -54,6 +55,7 @@ class CurrentResourceEvents329Tests(unittest.TestCase):
     def test_half_life_no_copied_one_hp_floor_all_gold_not_fixed_or_zero_eligibility(self):
         r=model.reference('沉重的契约');c=by_original(r,'choice_ro6_res4_2');text=model.player_text(r,c['scene_id'],c['id']);self.assertTrue(c['half_life_cost_reference']);self.assertIsNone(c['gold_cost_reference']);self.assertIn('不能从其它事件搬用保留1点',text);self.assertIn('奇数时的取整',text)
         r=model.reference('泪之聚落');c=by_original(r,'choice_ro6_chimera2_1');self.assertTrue(c['all_gold_cost_reference']);self.assertIsNone(c['gold_cost_reference']);self.assertIn('零源石锭时是否出现或可选',model.player_text(r,c['scene_id'],c['id']))
+    @source_validation()
     def test_each_manifest_file_damage_and_complete_current_drift_fail_closed(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes())

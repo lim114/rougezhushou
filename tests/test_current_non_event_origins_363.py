@@ -1,4 +1,5 @@
 """Prepared363 checks; not executed or counted as native validation."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -88,6 +89,7 @@ class CurrentNonEventOrigins363Tests(unittest.TestCase):
         for args in(('relics','rogue_6_relic_assign_1'),('relics','rogue_6_legacy_10'),('squads','rogue_6_band_4'),('items','pool_scrap_18')):
             self.assertIsNone(model.locate(*args))
 
+    @source_validation()
     def test_source_loss_real_file_bytes_and_underlying_reader_loss_fail_closed_then_recover(self):
         from rouge import current_recruit_tickets as recruits
         with TemporaryDirectory()as folder:

@@ -1,7 +1,5 @@
-import json
+from .data_ref.knowledge_store import cached_table, data_json
 import math
-from functools import lru_cache
-from pathlib import Path
 
 
 POTENTIAL_FIELDS = {
@@ -20,24 +18,24 @@ class CultivationInputError(ValueError):
     """Cultivation or equipment selection is outside the supported input range."""
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def catalog():
-    return json.loads((Path(__file__).parent / 'data' / 'catalog.json').read_text(encoding='utf-8'))
+    return data_json('catalog')
 
-@lru_cache(maxsize=1)
+@cached_table
 def tactical_tools():
-    return json.loads((Path(__file__).parent/'data/inventory-items.json').read_text(encoding='utf-8'))['active_tools']
+    return data_json('inventory-items')['active_tools']
 
-@lru_cache(maxsize=1)
+@cached_table
 def operator_profiles():
-    profiles=json.loads((Path(__file__).parent/'data/operator-profiles.json').read_text(encoding='utf-8'))['operators']
+    profiles=data_json('operator-profiles')['operators']
     for key,profile in catalog()['operators'].items():
         profiles[key]={**profiles[key],**profile}
     return profiles
 
-@lru_cache(maxsize=1)
+@cached_table
 def stage_previews():
-    return json.loads((Path(__file__).parent / 'data' / 'previews.json').read_text(encoding='utf-8'))['stages']
+    return data_json('previews')['stages']
 
 def talent_candidate_eligible(candidate, elite, level, potential_rank):
     condition = candidate.get('unlockCondition')

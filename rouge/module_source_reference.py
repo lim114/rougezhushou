@@ -5,10 +5,9 @@ projection retains metadata, ownership and ordered attribute/token blackboards
 that the numerical catalog does not retain. Qualification annotations describe
 supplied cultivation only, never actual activation or native attachment.
 """
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
 import json
-from pathlib import Path
 
 
 REFERENCE_KEY = 'selected_module_source_reference'
@@ -16,10 +15,9 @@ SECTION_ID = 'selected_module_source'
 TECHNICAL_HEADING = '【所选模组原件追溯】'
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def _reference_data():
-    return json.loads((Path(__file__).parent / 'data' /
-                       'module-source-reference.json').read_text(encoding='utf-8'))
+    return data_json('module-source-reference')
 
 
 def _candidate_qualification(candidate, training, module_gate):

@@ -1,11 +1,12 @@
 """Four fixed recruitment results, separate from eligibility and actual grants."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from .choice_annotations import choice_document_files, same_choice_json
 import json
-from pathlib import Path
 from . import node_catalog as catalog
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 EVENT='community_group_018'
 SCENE=EVENT+':scene:0'
 CHOICE=SCENE+':choice:1'
@@ -15,6 +16,7 @@ MANIFEST_SHA256 = 'c50017cce26f0800a642b6a875a5a60213a4eb57ad5c0b74fd0453774b25b
 _CACHE={}
 
 
+@compiled(MANIFEST_SHA256)
 def _validated_packet():
     try:
         files = choice_document_files(ROOT, MANIFEST, MANIFEST_SHA256, (DATA,))

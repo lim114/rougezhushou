@@ -1,11 +1,13 @@
 """Exact fixed main-queue member reading, never RNG or live game selection."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import store, validating_sources
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 import json
 from . import battle_preview
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 DATA = 'rouge/data/spawn-candidates.json'
 MANIFEST = 'research/p3-spawn-candidates-299/source-manifest.json'
 MANIFEST_SHA256 = '7cba1db922459fea7eddd86a12ad37998bf93e5616ac63e46aa83fc6b6fab08c'
@@ -58,6 +60,21 @@ def _bound(name, pins):
     return raw
 
 def _packet(stage_id):
+    if validating_sources():
+        packet = _source_packet(stage_id)
+    else:
+        packet = store().record('spawn', stage_id, bundle='spawn_candidates', digest=MANIFEST_SHA256)
+    if packet is None:
+        return None
+    try:
+        actual = battle_preview.battle_data()
+        if (not _same(actual['source'], packet['battle']['source'])
+                or not _same(actual['stages'][stage_id], packet['expected_stage'])): return None
+        return packet
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, RecursionError):
+        return None
+
+def _source_packet(stage_id):
     """Fresh file guards per query; full selected legacy stage is also checked."""
     try:
         manifest_raw = _path(MANIFEST).read_bytes()
@@ -98,9 +115,6 @@ def _packet(stage_id):
             _CACHE_DIGESTS[key] = _snapshot_digest(_CACHE[key])
         packet = _CACHE[key]
         if _snapshot_digest(packet) != _CACHE_DIGESTS.get(key): return None
-        actual = battle_preview.battle_data()
-        if (not _same(actual['source'], packet['battle']['source'])
-                or not _same(actual['stages'][stage_id], packet['expected_stage'])): return None
         return packet
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, RecursionError):
         return None

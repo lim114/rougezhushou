@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -44,6 +45,7 @@ class CurrentMemoryTree336Tests(unittest.TestCase):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);p=root/builder.LEGACY;l=json.loads(p.read_bytes());next(x for x in l['events']if x['id']==row['id'])['scenes'][1]['description']+='different';p.write_bytes(builder.encoded(l))
             with self.assertRaises(ValueError):builder.build(root)
+    @source_validation()
     def test_each_runtime_member_and_complete_current_record_damage_is_rejected_and_recovers(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((ROOT/model.MANIFEST).read_bytes())

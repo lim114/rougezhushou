@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -45,12 +46,14 @@ class CurrentNamedRewardOrigins347Tests(unittest.TestCase):
         r=model.reference('relics','rogue_6_relic_final_6');self.assertIsNone(r['actual_quantity']);self.assertFalse(r['run_updated']);self.assertFalse(r['complete_acquisition_pool']);self.assertIsNone(r['actual_received']);self.assertIsNone(r['actual_eligible']);text=model.player_text(r,r['rows'][0]['key']);self.assertIn('不能在本项再扣一次',text);self.assertIn('不补成1件',text)
         for iid in('rogue_6_relic_cargo_13','rogue_6_relic_cargo_11','rogue_6_relic_final_4','rogue_6_relic_artifact_4'):
             r=model.reference('relics',iid);t=model.player_text(r,r['rows'][0]['key']);self.assertIn('仍未知',t);self.assertIsNone(r['rows'][0]['actual_quantity'])
+    @source_validation()
     def test_each_manifest_member_damage_fails_closed_after_success_and_restores(self):
         with TemporaryDirectory()as f:
             root=Path(f);clone(root)
             with patch.object(model,'ROOT',root):
                 for name in(model.MANIFEST,*json.loads((root/model.MANIFEST).read_bytes())['files']):
                     p=root/name;raw=p.read_bytes();self.assertIsNotNone(model.packet());p.write_bytes(raw+b'x');self.assertIsNone(model.packet(),name);p.write_bytes(raw)
+    @source_validation()
     def test_each_upstream_provider_unavailable_closes_new_sources_not_old338(self):
         for key,provider in model.providers().items():
             with patch.object(provider,'packet',return_value=None):self.assertIsNone(model.packet(),key);self.assertIsNotNone(unified.reference('relics','rogue_6_relic_artifact_5'))

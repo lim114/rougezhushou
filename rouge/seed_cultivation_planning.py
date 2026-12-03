@@ -1,21 +1,20 @@
 """Seed candidates preserve immediate scraps, future yellow gifts and original aliases."""
+from .data_ref.knowledge_store import cached_table, data_json
+from .core.resources import DATA
 from copy import deepcopy
-from functools import lru_cache
 from hashlib import sha256
 import json
-from pathlib import Path
 import re
 from . import duel_reward_planning as parts, event_planning
 
-DATA = Path(__file__).with_name('data')
 MEMBERSHIP = {'explicit_seed_marker': '明确种子来源标志', 'documented_class_match': '文档类别候选',
     'special_acquisition_unbound': '特殊来源资格待证', 'documented_class_mismatch': '已列类别不符',
     'documented_yellow_id': '文档明确黄色襁褓', 'original_yellow_group_variant': '原同组变体·种子资格待证'}
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def reference_data():
-    return json.loads((DATA/'seed-cultivation-reference.json').read_text(encoding='utf8'))
+    return data_json('seed-cultivation-reference')
 
 
 def _data():

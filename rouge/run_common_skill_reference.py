@@ -4,15 +4,13 @@ The native UI shares mainSkillLvl across skills. A projection is still an
 offline reference for a skill not directly read; it never fills saved facts,
 propagates a mastery, or derives a recruitment compensation from upper bounds.
 """
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def source():
-    return json.loads((Path(__file__).parent/'data/run-common-skill-rules.json').read_text(encoding='utf-8'))
+    return data_json('run-common-skill-rules')
 
 
 def _original(profile):

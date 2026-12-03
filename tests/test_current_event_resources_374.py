@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -82,6 +83,7 @@ class CurrentEventResourcesTests(TestCase):
         row = model.reference()['rows'][0]; result = model.reference(row['id']); result['selected']['entry']['choice_id'] = 'foreign'
         self.assertIsNone(model.destination(result))
 
+    @source_validation()
     def test_damaged_new_and_old_sources_refuse_then_recover(self):
         with TemporaryDirectory() as folder:
             root = clone(folder); path = root / model.DATA; raw = path.read_bytes()

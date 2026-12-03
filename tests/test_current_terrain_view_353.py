@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -38,6 +39,7 @@ class CurrentTerrainView353Tests(unittest.TestCase):
             p.tabs.setCurrentWidget(widget);self.app.processEvents();cursor=widget.textCursor();cursor.setPosition(2);cursor.setPosition(10,QTextCursor.MoveMode.KeepAnchor);widget.setTextCursor(cursor);self.assertGreater(widget.verticalScrollBar().maximum(),0);widget.verticalScrollBar().setValue(2)
             before=(p.terrain_kind.currentData(),p.selected,widget.textCursor().selectedText(),widget.verticalScrollBar().value(),p.tabs.currentIndex())
             self.assertTrue(p.refresh_reference());self.app.processEvents();self.assertEqual(before,(p.terrain_kind.currentData(),p.selected,widget.textCursor().selectedText(),widget.verticalScrollBar().value(),p.tabs.currentIndex()))
+    @source_validation()
     def test_evidence_bytes_fail_after_warm_read_clear_and_recover_without_selection(self):
         p=self.panel();p.terrain_kind.setCurrentIndex(p.terrain_kind.findData('tile_healing'));p.terrain_cells.setCurrentIndex(1)
         with TemporaryDirectory()as folder:

@@ -1,4 +1,5 @@
 """Necessary public-source/qualification controls for current reward overlay."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 import hashlib
 import importlib.util
@@ -138,6 +139,7 @@ class MovingRewardReference287Tests(unittest.TestCase):
         data['documented_outcomes_by_level']['1']['defeated'] = 999
         self.assertEqual(model.moving_reward_rule([ref(1)])['outcomes'][0]['quantity'], 10)
 
+    @source_validation()
     def test_every_source_pin_and_manifest_fail_closed_after_valid_warm_call(self):
         original = (ROOT / model.MANIFEST).read_bytes()
         manifest = json.loads(original)

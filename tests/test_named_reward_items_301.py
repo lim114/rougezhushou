@@ -1,4 +1,5 @@
 """Exact fixed public item reading only; no Qt, game, account or run state."""
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from hashlib import sha256,sha1
 import importlib
@@ -180,6 +181,7 @@ class NamedRewardItemsTests(unittest.TestCase):
         with patch.object(node_catalog,'event_reward_options',return_value=changed):
             self.assertFalse(self.event()['source_valid'])
 
+    @source_validation()
     def test_warm_cache_choice_icon_source_and_expected_snapshots_are_guarded(self):
         for mutate in(lambda p:p['choices'][0].update(name='wrong'),
                 lambda p:p['icons']['rogue_6_relic_fight_11'].update(file='wrong.png'),
@@ -189,6 +191,7 @@ class NamedRewardItemsTests(unittest.TestCase):
             mutate(self.subject._parsed_packet[2])
             result=self.event();self.assertFalse(result['source_valid']);self.assertEqual(result['choices'],[])
 
+    @source_validation()
     def test_coordinated_cached_expected_event_and_legacy_mutation_cannot_self_validate(self):
         from rouge import node_catalog
         self.assertTrue(self.event()['source_valid'])
@@ -198,6 +201,7 @@ class NamedRewardItemsTests(unittest.TestCase):
         with patch.object(node_catalog,'_event',return_value=changed):
             self.assertFalse(self.event()['source_valid'])
 
+    @source_validation()
     def test_every_runtime_file_mutation_fails_closed_after_valid_full_clone(self):
         with tempfile.TemporaryDirectory(prefix='rouge-named301-')as directory:
             root=Path(directory);manifest=self.clone(root)
@@ -209,6 +213,7 @@ class NamedRewardItemsTests(unittest.TestCase):
                         self.assertFalse(self.event()['source_valid']);self.assertIsNone(self.detail()['item'])
                         file.write_bytes(original);self.assertTrue(self.event()['source_valid'])
 
+    @source_validation()
     def test_every_runtime_missing_file_fails_closed_and_recovers_without_old_contents(self):
         with tempfile.TemporaryDirectory(prefix='rouge-named301-')as directory:
             root=Path(directory);manifest=self.clone(root)
@@ -221,6 +226,7 @@ class NamedRewardItemsTests(unittest.TestCase):
                         for key in('reference','item','relic','icon_reference','source','source_reference','unlock_notice'):self.assertIsNone(result[key])
                         file.write_bytes(original);self.assertTrue(self.event()['source_valid'])
 
+    @source_validation()
     def test_each_of_thirteen_icons_invalidates_whole_package_not_just_one_event(self):
         with tempfile.TemporaryDirectory(prefix='rouge-named301-')as directory:
             root=Path(directory);self.clone(root)
@@ -232,6 +238,7 @@ class NamedRewardItemsTests(unittest.TestCase):
                     for event in self.subject.EVENT_IDS:self.assertFalse(self.event(event)['source_valid'])
                     file.write_bytes(raw);self.assertTrue(self.event()['source_valid'])
 
+    @source_validation()
     def test_runtime_never_reads_complete_primary_or_build_only_authorities(self):
         manifest=json.loads((self.subject.ROOT/self.subject.MANIFEST).read_bytes());seen=[];original=self.subject._source_path
         def tracked(name):
@@ -251,6 +258,7 @@ class NamedRewardItemsTests(unittest.TestCase):
         after={event:node_catalog.event_reward_options(event)for event in baseline['queries']}
         self.assertEqual(before,baseline['queries']);self.assertEqual(after,before)
 
+    @source_validation()
     def test_cold_and_warm_reads_validate_packet_once_each(self):
         self.subject._parsed_packet = None
         with patch.object(self.subject, '_valid_packet', wraps=self.subject._valid_packet) as validate:

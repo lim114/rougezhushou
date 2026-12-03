@@ -3,18 +3,16 @@
 Only a documented token/module pair is handled. Verified module multipliers
 share the ordinary talent layer, after relic/squad runes and their integer write.
 """
-import json
+from .data_ref.knowledge_store import cached_table, data_json
 import math
-from functools import lru_cache
-from pathlib import Path
 from .catalog import resolve_cultivation
 
 
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def _duration_rules():
-    return json.loads((Path(__file__).with_name('data')/'token-duration-reference.json').read_text(encoding='utf-8'))
+    return data_json('token-duration-reference')
 
 
 def duration_reference(profile,scenario,token_id,*,cultivation=None):
@@ -79,9 +77,9 @@ def finish_duration_references(scenario,result):
     if references:result['token_duration_references']=references
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def module_rules():
-    return json.loads((Path(__file__).with_name('data')/'summon-module-rules.json').read_text(encoding='utf-8'))
+    return data_json('summon-module-rules')
 
 
 def module_reference(profile,scenario,token_id,*,cultivation=None):
@@ -101,9 +99,9 @@ def module_reference(profile,scenario,token_id,*,cultivation=None):
             'source_url':rule['source_url']}
 
 
-@lru_cache(maxsize=1)
+@cached_table
 def _token_cost_rules():
-    return json.loads((Path(__file__).with_name('data')/'token-module-cost-reference.json').read_text(encoding='utf-8'))
+    return data_json('token-module-cost-reference')
 
 
 def token_cost_reference(profile,scenario,token_id,*,cultivation=None):

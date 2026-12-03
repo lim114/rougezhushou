@@ -1,4 +1,5 @@
 """Read exact ritual references through the public node page, without a run."""
+from rouge.data_ref.knowledge_store import source_validation
 import unittest
 from unittest.mock import patch
 from PySide6.QtGui import QTextCursor
@@ -73,6 +74,7 @@ class RitualWeakeningIntegration302Tests(unittest.TestCase):
         self.assertIsNone(dialog.battle_window)
         self.select(EVENT);self.assertIsNone(dialog.choice.currentData())
         self.assertFalse(dialog.open_stage_button.isEnabled())
+    @source_validation()
     def test_failed_sources_clear_related_window_and_recover_without_selection(self):
         dialog=self.open();self.choose(dialog,4,1);dialog.open_stage_button.click();self.qt.processEvents()
         with patch.object(model,'MANIFEST','research/missing-ritual-302.json'):
@@ -83,6 +85,7 @@ class RitualWeakeningIntegration302Tests(unittest.TestCase):
         self.node.refresh();self.qt.processEvents()
         self.assertTrue(self.node.ritual_weakening_button.isEnabled())
         self.assertIsNone(dialog.choice.currentData());self.assertFalse(dialog.open_stage_button.isEnabled())
+    @source_validation()
     def test_stale_entry_checks_sources_before_constructing_reader(self):
         self.assertIsNone(self.node.ritual_weakening_window)
         with patch.object(model,'MANIFEST','research/missing-ritual-302.json'):

@@ -1,11 +1,9 @@
 """Exact source path for fixed EnemyDataDbReference; never assumes missing modes."""
+from .data_ref.knowledge_store import cached_table, data_json
 from copy import deepcopy
-from functools import lru_cache
-import json
-from pathlib import Path
-@lru_cache(maxsize=1)
+@cached_table
 def construction_data():
-    return json.loads((Path(__file__).with_name('data')/'enemy-reference-construction.json').read_text(encoding='utf-8'))
+    return data_json('enemy-reference-construction')
 def source_path(binding,exact):
     mode=binding.get('use_db')
     result={'mode':None,'state':'unknown_reference_mode','compiled_result_available':False,

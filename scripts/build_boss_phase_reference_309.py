@@ -195,7 +195,7 @@ def build(root=ROOT, output_root=None, *, enemy_database=None):
                 'build_scope': 'Full pinned database, level, battle catalogue, skill table and complete documentary sources are checked at rebuild; local cached database can be supplied explicitly with --enemy-database using the same exact SHA.',
                 'actual_state_or_numeric_model_added': False}
     outputs[MANIFEST] = encoded(manifest)
-    outputs['rouge/boss_phase_reference.py'] = template.decode('utf8').replace('__DATA_SHA__', sha256(outputs[DATA]).hexdigest()).replace('__MANIFEST_SHA__', sha256(outputs[MANIFEST]).hexdigest()).encode('utf8')
+    outputs['research/knowledge-source-originals/boss_phase_reference.py.txt'] = template.decode('utf8').replace('__DATA_SHA__', sha256(outputs[DATA]).hexdigest()).replace('__MANIFEST_SHA__', sha256(outputs[MANIFEST]).hexdigest()).encode('utf8')
     for name, raw in outputs.items():
         path = output / name
         path.parent.mkdir(parents=True, exist_ok=True)

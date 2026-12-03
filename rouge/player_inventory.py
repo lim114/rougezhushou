@@ -1,4 +1,5 @@
 """Read-only picture inventory, with held facts distinct from source descriptions."""
+from .data_ref.knowledge_store import public_bytes, store
 import json
 from pathlib import Path
 from PySide6.QtCore import Qt,QSize,Signal,QTimer,QEvent
@@ -140,13 +141,18 @@ class InventoryPanel(QWidget):
         elif self.public_cache is not None and self.public_cache.is_file():path=self.public_cache
         self.source_path=path
         try:
-            stat=path.stat();stamp=(str(path),stat.st_mtime_ns,stat.st_size)
+            if path == public_archive.DEFAULT:
+                knowledge = store()
+                knowledge.refresh_reference()
+                stamp = (str(path), knowledge.identity)
+            else:
+                stat=path.stat();stamp=(str(path),stat.st_mtime_ns,stat.st_size)
         except OSError:stamp=('unavailable',str(path))
         if stamp==self.source_stamp:return
         self.source_stamp=stamp;self.hover_card.dismiss();self.source_index=None;self.source_signature=None
         try:
             from hashlib import sha256
-            raw = path.read_bytes()
+            raw = public_bytes(path)
             self.source_index = ItemSourceIndex(json.loads(raw))
             data = self.source_index.data
             self.source_signature = sha256(raw).hexdigest()

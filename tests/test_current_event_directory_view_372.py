@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
@@ -78,6 +79,7 @@ class CurrentEventDirectoryViewTests(TestCase):
         p.query.setText('制图桌'); self.assertFalse(old.isVisible()); self.assertIsNone(old.panel.result)
         self.assertIsNone(p.event_id); self.assertIsNone(p.entry_key); self.assertEqual(p.entries.count(), 0)
 
+    @source_validation()
     def test_bad_source_parent_clears_real_child_and_recovery_unselected(self):
         p = CurrentEventDirectoryPanel(); select(p.events, 'flows321:button'); p.open_event(); old = p.event_dialog
         with TemporaryDirectory() as folder:

@@ -27,7 +27,7 @@ def main():
     recorder.event('runtime', python=sys.version.split()[0],
                    sources={name:sha256((ROOT/name).read_bytes()).hexdigest() for name in (
                        'rouge/app.py','rouge/session_recording.py','rouge/player_game_map.py',
-                       'rouge/capture.py','rouge/frame_buffer.py','rouge/recognition.py')})
+                       'rouge/capture.py','rouge/core/frame_buffer.py','rouge/recognition.py')})
     app = QApplication([])
     window = MainWindow(session_recorder=recorder)
     window.show_compact()

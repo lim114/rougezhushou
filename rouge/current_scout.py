@@ -1,14 +1,17 @@
 """Current scout reading: no actual departure, return, resource or run mutation."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-scout-342';DATA='rouge/data/current-scout.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-scout-342';DATA='rouge/data/current-scout.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='bc6ef7f9eee129bd77625b3c79cce0652568b8213c82a0220d806880f3876103'
 RETURN_FILES={'rouge/data/expedition-results.json','research/p3-expedition-results-297/source-manifest.json','research/p3-expedition-results-297/prts-events-427904.html','research/p3-expedition-results-297/prts-events-440271.html','research/p3-expedition-results-297/prts-main-433770.html','research/p3-expedition-results-297/original-records.json','research/p3-expedition-results-297/dom-bindings.json'}
 UNAVAILABLE='未涉足之树的完整资料暂时无法核对，旧对话、归来说明和图片已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()

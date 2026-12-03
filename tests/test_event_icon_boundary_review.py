@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
@@ -19,6 +20,7 @@ class EventIconBoundaryTests(unittest.TestCase):
                     with self.assertRaises(error):
                         model.icon_bytes()
 
+    @source_validation()
     def test_file_failure_keeps_text_available(self):
         for model in (current_peace, current_resting):
             record = model.packet()
@@ -26,6 +28,7 @@ class EventIconBoundaryTests(unittest.TestCase):
                 self.assertIsNone(model.icon_bytes())
                 self.assertIsNotNone(model.reference())
 
+    @source_validation()
     def test_wrong_image_bytes_are_not_returned(self):
         for model in (current_peace, current_resting):
             record = model.packet()

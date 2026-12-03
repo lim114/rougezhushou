@@ -5,13 +5,15 @@ bytes anew; parsed copies may be reused only after that verification succeeds.
 """
 from __future__ import annotations
 
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
 STAGE_ID = 'ro6_t_12'
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 DATA = 'rouge/data/stage-entry-configuration-reference.json'
 MANIFEST = 'research/runtime-reference-loaders-20261031/stage-entry/source-manifest.json'
 DATA_SHA256 = 'd30165125724bad4d520bd84506666f7c4eba151080a4b231bda8721d8761bcf'
@@ -30,6 +32,7 @@ def _source_path(relative):
     return ROOT.joinpath(*rel.parts)
 
 
+@compiled(MANIFEST_SHA256)
 def _verified_packet():
     global _parsed_packet
     try:

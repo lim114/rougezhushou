@@ -1,10 +1,12 @@
 """Source-bound annotation roles; never evaluate eligibility or call battle links."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path,PurePosixPath
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=PROJECT
 DATA='rouge/data/choice-annotations.json'
 AUTHORITY='research/p3-choice-annotations-307/selected-authority-records.json'
 MANIFEST='research/p3-choice-annotations-307/source-manifest.json'
@@ -61,6 +63,20 @@ def _file(name):
  return f
 
 def _packet():
+    fixed = _fixed_packet()
+    if fixed is None:
+        return None
+    try:
+        from . import node_catalog
+        if any(not same_choice_json(value, node_catalog._event(key)) for key, value in fixed['expected_events'].items()):
+            return None
+        return fixed
+    except (OSError, ValueError, KeyError, TypeError, StopIteration, AttributeError, IndexError, RecursionError):
+        return None
+
+
+@compiled(MANIFEST_SHA256)
+def _fixed_packet():
  try:
   raw=_file(MANIFEST).read_bytes()
   if sha256(raw).hexdigest()!=MANIFEST_SHA256:return None
@@ -76,10 +92,9 @@ def _packet():
   d=json.loads(blobs[DATA]);a=json.loads(blobs[AUTHORITY]);catalog=json.loads(blobs[CATALOG])
   if(d['schema']!='choice_annotation_roles_v1'or a['schema']!='choice_annotation_selected_authority_v1'
    or not same_choice_json(d['rows'],a['rows'])or not same_choice_json(d['expected_events'],a['complete_expected_events'])):return None
-  from . import node_catalog
   for eid,expected in d['expected_events'].items():
    current=next(e for e in catalog['events']if e['id']==eid)
-   if not same_choice_json(expected,current)or not same_choice_json(expected,node_catalog._event(eid)):return None
+   if not same_choice_json(expected,current):return None
   if tuple((r['event_id'],r['scene_key'],r['choice_key'])for r in d['rows'])!=IDENTITIES:return None
   if sum(r['role']=='preselection_requirement'for r in d['rows'])!=4:return None
   if sum(r['role']=='selection_result'for r in d['rows'])!=12:return None

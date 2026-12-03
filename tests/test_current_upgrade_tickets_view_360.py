@@ -1,4 +1,5 @@
 """Prepared360 actual-widget cases; not executed in cache-only preparation."""
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -73,6 +74,7 @@ class CurrentUpgradeTicketsView360Tests(unittest.TestCase):
         self.assertTrue(panel.open_recruit()); self.assertFalse(source.isVisible()); recruit=panel.recruit_dialog
         dialog.close(); self.qt.processEvents(); self.assertFalse(recruit.isVisible())
 
+    @source_validation()
     def test_real_bad_source_closes_child_clears_all_old_content_then_restores_manually(self):
         panel=self.dialog().panel; self.select(panel,'rogue_6_upgrade_ticket_all'); self.assertTrue(panel.open_source()); child=panel.source_dialog
         with TemporaryDirectory() as folder:

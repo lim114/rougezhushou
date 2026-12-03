@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -47,6 +48,7 @@ class CurrentVineEvents333Tests(unittest.TestCase):
   for key in model.CATALOGUE_IDS:
    row=next(x for x in node_catalog.all_events(include_indirect=True)['rows']if x['id']==key);b=bridge.binding_for(row);self.assertEqual(len(b['exact_scene_links']),4);self.assertIsNotNone(bridge.recheck(b));self.assertFalse(b['actual_node_version_confirmed']);bad=deepcopy(row);bad['title']='same title from another version';self.assertIsNone(bridge.binding_for(bad));bad=deepcopy(node_catalog._event(key));bad['scenes'][0]['description']+='drift'
    with patch.object(node_catalog,'_event',return_value=bad):self.assertIsNone(bridge.binding_for(row))
+ @source_validation()
  def test_every_source_file_damage_and_current_full_record_drift_fails_closed(self):
   with TemporaryDirectory()as folder:
    root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes())

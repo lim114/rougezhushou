@@ -1,6 +1,6 @@
 """Local map reference queries; historical frequencies are never conditional odds."""
+from .core.resources import DATA, PROJECT
 from functools import lru_cache
-from pathlib import Path
 import json
 from . import public_node_statistics as statistics
 
@@ -45,7 +45,7 @@ def overlay_rows(graph,kind,frequencies=None):
 
 @lru_cache(maxsize=1)
 def event_art_manifest():
-    return json.loads((Path(__file__).with_name('data')/'map-event-art/sources.json').read_text('utf8'))
+    return json.loads((DATA/'map-event-art/sources.json').read_text('utf8'))
 
 def event_picture(event_id):
     from .node_catalog import _event
@@ -59,7 +59,7 @@ def event_picture(event_id):
     if len(keys)!=1:return None
     key=keys.pop();source=manifest['sources'].get(key)
     if not source:return None
-    path=Path(__file__).resolve().parents[1]/source['file']
+    path=PROJECT/source['file']
     return path if path.is_file()else None
 
 def node_dossier(graph,node_id,config):

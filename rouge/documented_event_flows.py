@@ -1,11 +1,13 @@
 """Current documented event choices; never infer server parents or eligibility."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import json
 from . import expansion_reference as version
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT
 PACK = 'research/p3-document-flows-321'
 DATA = 'rouge/data/documented-event-flows.json'
 MANIFEST = PACK + '/runtime-manifest.json'
@@ -13,6 +15,7 @@ MANIFEST_SHA256 = '235fc375dfc1bcb8900a4aabcafa686ca69be7c0cde4ce1f6f2a85582a59a
 UNAVAILABLE = '这份事件流程暂时无法核对，旧情景、选项和作战入口已清除；恢复后请重新选择。'
 
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw = (ROOT/MANIFEST).read_bytes()

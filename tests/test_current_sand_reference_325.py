@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -58,6 +59,7 @@ class CurrentSandReference325Tests(unittest.TestCase):
     def test_invalid_context_types_rejected_before_partial_condition_pass(self):
         for v in({'gold':True},{'gold':-1},{'has_alpha':1},{'floor':True},{'floor':7},{'scope':'future'},{'node_type':'作战'},{'other':True}):
             with self.assertRaises(ValueError):model.context(v)
+    @source_validation()
     def test_every_actual_public_source_corruption_and_complete_record_drift_closed(self):
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);m=json.loads((root/model.MANIFEST).read_bytes())

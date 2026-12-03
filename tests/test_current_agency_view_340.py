@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -36,12 +37,14 @@ class CurrentAgencyView340Tests(unittest.TestCase):
         d=self.dialog('scene_ro6_hire1_enter','choice_ro6_hire1_4');d.resize(850,440);p=d.panel;p.offer.setCurrentIndex(p.offer.findData('重装或辅助'))
         for reader in(p.player,p.technical):
             p.tabs.setCurrentWidget(reader);self.qt.processEvents();c=reader.textCursor();c.setPosition(3);c.setPosition(16,QTextCursor.MoveMode.KeepAnchor);reader.setTextCursor(c);bar=reader.verticalScrollBar();self.assertGreater(bar.maximum(),0);bar.setValue(min(4,bar.maximum()));old=(c.anchor(),c.position(),bar.value(),p.scene_id,p.choice_id,p.tabs.currentIndex(),p.offer.currentData());self.assertTrue(p.refresh_reference());c=reader.textCursor();self.assertEqual(old,(c.anchor(),c.position(),bar.value(),p.scene_id,p.choice_id,p.tabs.currentIndex(),p.offer.currentData()))
+    @source_validation()
     def test_bad_icon_shows_profession_name_keeps_text_and_other_icon(self):
         p=self.dialog('scene_ro6_hire1_enter','choice_ro6_hire1_1').panel;before=p.player.toPlainText()
         with TemporaryDirectory()as folder:
             root=Path(folder);clone(root);file=root/'rouge/data/profession-icons/pioneer.png';file.write_bytes(file.read_bytes()+b'x')
             with patch.object(model,'ROOT',root):
                 self.assertTrue(p.refresh_reference());self.assertEqual(p.player.toPlainText(),before);self.assertIn('图标暂缺',p.pair_icons[0].text());self.assertFalse(p.pair_icons[1].pixmap().isNull())
+    @source_validation()
     def test_real_source_loss_clears_reading_and_icons_recovery_is_manual(self):
         p=self.dialog('scene_ro6_hire1_enter','choice_ro6_hire1_1').panel
         with TemporaryDirectory()as folder:

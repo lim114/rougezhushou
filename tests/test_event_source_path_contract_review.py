@@ -1,3 +1,4 @@
+from rouge.data_ref.knowledge_store import source_validation
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -13,6 +14,7 @@ class EventSourcePathContractTests(TestCase):
                     model._file(value)
                 parse.assert_not_called()
 
+    @source_validation()
     def test_canonical_file_and_invalid_paths(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -24,6 +26,7 @@ class EventSourcePathContractTests(TestCase):
                     with self.subTest(name=name), self.assertRaises(ValueError):
                         model._file(name)
 
+    @source_validation()
     def test_file_and_parent_link_rejection(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

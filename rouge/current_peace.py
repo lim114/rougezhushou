@@ -1,14 +1,17 @@
 """Peace guardian references: no inverse from a one-way movement condition."""
+from .core.resources import PROJECT
+from .data_ref.knowledge_store import compiled
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path,PurePosixPath
 import json
 from . import expansion_reference as version
-ROOT=Path(__file__).resolve().parents[1];PACK='research/p3-current-peace-343';DATA='rouge/data/current-peace.json';MANIFEST=PACK+'/runtime-manifest.json'
+ROOT=PROJECT;PACK='research/p3-current-peace-343';DATA='rouge/data/current-peace.json';MANIFEST=PACK+'/runtime-manifest.json'
 MANIFEST_SHA256='1e8e1b2368d3b58f0ae3d236263b158806be8e0a2ce935aad794e6ae23598633'
 EXCEPTION_FILES={'rouge/data/peace-guardian-results.json','research/p3-peace-guardian-results-291/prts-events-427904.html','research/p3-peace-guardian-results-291/prts-events-440271.html','research/p3-peace-guardian-results-291/original-records.json'}
 UNAVAILABLE='和平守卫者的完整资料暂时无法核对，旧对话、移动说明及图片已清除；恢复后请重新选择。'
 
+@compiled(MANIFEST_SHA256)
 def packet():
     try:
         raw=(ROOT/MANIFEST).read_bytes()
