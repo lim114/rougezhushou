@@ -6,6 +6,33 @@ from PySide6.QtWidgets import (QDialog,QWidget,QVBoxLayout,QHBoxLayout,QGridLayo
     QLabel,QPushButton,QToolButton,QScrollArea,QSizePolicy)
 from rouge.ui import player_map_reference as model
 
+def candidate_events(graph, node_id, config, fixed):
+    from rouge.data_ref.node_catalog import NodeQueryError
+    from rouge.data_ref import public_event_samples
+    if fixed:
+        graph = dict(graph, nodes=[dict(n, template_type=fixed[0]) if n['id']==node_id else n
+                                   for n in graph['nodes']])
+    try:
+        dossier = model.node_dossier(graph, node_id, config)
+    except NodeQueryError:
+        return {}
+    rows = (dossier or {}).get('rows', [])
+    samples = public_event_samples.references(graph) if rows else {}
+    buttons = {}
+    for row in rows:
+        identity = row['id']
+        artwork = model.event_picture(identity)
+        sample = samples.get(identity)
+        button = NodeEntryButton(row['title'], artwork, QIcon(str(artwork)) if artwork else QIcon(), sample=sample)
+        tip = '候选事件 · 打开本地资料'
+        if sample:
+            tip += '\n' + public_event_samples.explanation(sample)
+        button.setToolTip(tip)
+        button.setAccessibleDescription(tip)
+        buttons[identity] = button
+    return buttons
+
+
 class NodeEntryButton(QToolButton):
     """Keep Qt button input/accessibility; draw the reference image with its caption."""
     def __init__(self,title,artwork,icon,parent=None,*,sample=None):

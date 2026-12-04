@@ -78,6 +78,57 @@ class ControllerTests(unittest.TestCase):
         self.window.worker.update_pixels()
         self.overlay.set_enabled(True)
 
+    def test_hover_timing_passthrough_event_and_leave(self):
+        overlay=self.overlay
+        overlay.hover_timer.stop()
+        graph=overlay.current['graph']
+        node=next(n for n in graph['nodes'] if not n['template_type'])
+        points={k:QPoint(round(x),round(y)) for k,x,y in overlay.current['points']}
+        point=points[node['id']]
+        overlay.dwell(point,0,False)
+        overlay.dwell(point,.249,False)
+        self.assertIsNone(overlay.card_node)
+        overlay.dwell(point,.27,False)
+        self.qt.processEvents()
+        self.assertEqual(overlay.card_node,node['id'])
+        for center in points.values():self.assertFalse(overlay.interaction.mask().contains(center))
+        card=overlay.card
+        self.assertTrue(card.events_scroll.isVisible())
+        self.assertTrue(any(not b.artwork.isNull() for b in card.events.values()))
+        overlay.dwell(card.geometry().center(),.5,False)
+        card.events['community_group_000'].click()
+        self.qt.processEvents()
+        self.assertTrue(self.c.reference_window.isVisible())
+        self.assertIn('桑尼',self.c.reference_window.pages.currentWidget().windowTitle())
+        overlay.dwell(QPoint(-1,-1),1,False)
+        overlay.dwell(QPoint(-1,-1),1.2,False)
+        self.assertTrue(card.isVisible())
+        overlay.dwell(QPoint(-1,-1),1.26,False)
+        self.assertFalse(card.isVisible())
+        overlay.dwell(point,2,True)
+        overlay.dwell(point,3,False)
+        self.assertIsNone(overlay.card_node)
+
+    def test_seed_requires_exact_position_and_evidence(self):
+        from rouge.data_ref.map_seeds import VERIFIED,placements
+        graph=self.overlay.current['graph']
+        n=next(n for n in graph['nodes'] if not n['template_type'])
+        key=('demo',graph['zone_id'],graph['template_id'],n['id'],n['row'],n['col'])
+        with patch.dict(VERIFIED,{key:('作战','')}):
+            self.assertFalse(placements('demo',graph))
+            VERIFIED[key]=('作战','隔离样例')
+            self.assertEqual(placements('demo',graph),{n['id']:VERIFIED[key]})
+            self.assertFalse(placements('other',graph))
+            self.assertFalse(placements('demo',dict(graph,template_id='other')))
+            self.assertFalse(placements('demo',dict(graph,nodes=[dict(n,col=-1)])))
+            self.c.open_map()
+            panel=self.c.map_popup.panel
+            panel.seed.setText('demo')
+            self.overlay.open_node(n['id'])
+            self.assertEqual(self.overlay.card.values,{'作战':'种子固定'})
+            panel.seed.clear()
+            self.assertFalse(self.overlay.current['fixed'])
+
     def test_default_entry_visible_without_script_selecting_type_and_toggle(self):
         self.qt.processEvents();self.assertTrue(self.overlay.interaction.isVisible());self.assertIsNone(self.overlay.kind)
         b=self.overlay.interaction.buttons['诡意行商'];QTest.mouseClick(b,Qt.MouseButton.LeftButton)
@@ -173,6 +224,9 @@ class ControllerTests(unittest.TestCase):
         from PySide6.QtGui import QRegion
         expected=QRegion(self.overlay.interaction.strip.geometry())
         for rect in self.overlay.current['label_rects'].values():expected|=QRegion(rect.adjusted(-4,-4,4,4))
+        from PySide6.QtCore import QRect
+        for _,x,y in self.overlay.current['points']:
+            expected-=QRegion(QRect(round(x)-12,round(y)-12,25,25),QRegion.RegionType.Ellipse)
         self.assertEqual(self.overlay.interaction.mask(),expected)
 
     def test_card_refresh_does_not_collapse_rows_or_replace_unchanged_content(self):

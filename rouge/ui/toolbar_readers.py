@@ -85,12 +85,21 @@ def directory_page(bar, title, panel):
     return page
 
 
-def open_event(bar):
+def open_event(bar, candidate=None):
     from rouge.data_ref import current_event_directory as events
     from rouge.ui.current_event_directory_view import make_event_dialog
     from rouge.ui.player_recent_scene import event_candidates
     page = bar.event_directory
-    content = selected_content(bar)
+    overlay = bar._game_overlay
+    if candidate is None and overlay and overlay.card_node:
+        candidate = overlay.card.chosen
+    if candidate is None and overlay and overlay.reading_event and not overlay.card_node:
+        binding,reference,previous=overlay.reading_event
+        frame=bar.owner.map_overlay_reference or {}
+        graph=frame.get('observation',{}).get('map') or {}
+        if frame.get('captured_at')==reference and (bar.owner.run.state['id'],graph.get('zone_id'),graph.get('template_id'))==binding[:3] and graph.get('selected_node') in (None,binding[3]):
+            candidate=previous
+    content = dict(kind='event',title=candidate[1]) if candidate else selected_content(bar)
     if not content or content.get('kind') != 'event':
         return bar.present(page)
     scenes = content.get('scene_candidates') or []
@@ -98,6 +107,8 @@ def open_event(bar):
         return bar.present(page)
     scene = scenes[0] if scenes else content.get('event_id')
     matches = event_candidates(dict(content, event_id=scene)) if scene else event_candidates(content)
+    if candidate:
+        matches = [r for r in matches if any(g['id']==candidate[0] for g in r['catalogue_groups'])]
     if len(matches) == 1:
         row = matches[0]
         target = events.event_target(row, None)

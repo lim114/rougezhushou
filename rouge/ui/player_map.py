@@ -1,4 +1,5 @@
 """Whole-floor player map: game artwork, recorded floors and local node dossiers."""
+from rouge.data_ref.map_seeds import placements
 from rouge.data_ref.map_conditions import map_conditions
 from rouge.data_ref.run_settings import difficulty_value
 from rouge.storage.floor_resources import snapshot_entries, snapshot_text, snapshots
@@ -20,7 +21,7 @@ from rouge.ui.map_view import MapView
 class PreviewMapView(MapView):
     nodeHovered=Signal(str,QPoint)
     def __init__(self):
-        super().__init__();self.background=QImage();self.filter_kind=None;self.overlay={};self.hover_id=None;self.frequencies=None;self.setMinimumSize(0,0)
+        super().__init__();self.seed_marks={};self.background=QImage();self.filter_kind=None;self.overlay={};self.hover_id=None;self.frequencies=None;self.setMinimumSize(0,0)
         self._layout_key=None
         self._art_floor = None
         self._art_worker = QThreadPool(self)
@@ -98,10 +99,12 @@ class PreviewMapView(MapView):
             label=kind or'类型未确认'
             if evidence=='template':label+='·模板'
             if match=='candidate':label='候选·'+self.filter_kind
+            fixed=self.seed_marks.get(node['id'])
+            if fixed:label='种子·'+fixed[0]
             badge=QRectF(point.x()-width/2,point.y()+size/2+2,width,20)
             p.fillRect(badge,QColor(0,0,0,145));p.setPen(QColor('#ffdb9f')if evidence=='history'else QColor('#f4f5f0'))
             p.drawText(badge,Qt.AlignmentFlag.AlignCenter,p.fontMetrics().elidedText(label,Qt.TextElideMode.ElideRight,int(width)-4))
-            if match=='candidate':
+            if not fixed and match=='candidate':
                 row=overlay.get('frequency');label=f"历史 {row['frequency']:.1%}"if row else'历史比例未知'
                 badge.translate(0,20);p.fillRect(badge,QColor(13,42,35,220));p.setPen(QColor('#bef6e3'));p.drawText(badge,Qt.AlignmentFlag.AlignCenter,label)
     def _hit(self,point):
@@ -127,6 +130,10 @@ class MapPanel(QWidget):
         self.finder_toggle=QPushButton('地图工具');self.finder_toggle.setCheckable(True);head.addWidget(self.finder_toggle)
         self.statistics_button=QPushButton('历史统计');self.statistics_button.setVisible(statistics_source is not None);head.addWidget(self.statistics_button);self.statistics_button.clicked.connect(lambda:self.statisticsRequested.emit(self.view.graph,self.view.selected))
         self.finder=QWidget();finder=QVBoxLayout(self.finder);finder.setContentsMargins(0,0,0,0);body.addWidget(self.finder);self.finder.hide();self.finder_toggle.toggled.connect(self.finder.setVisible)
+        seed_row=QHBoxLayout()
+        self.seed=QLineEdit();self.seed.setPlaceholderText('公开地图种子');self.seed.setClearButtonEnabled(True)
+        self.seed_status=QLabel();self.seed_status.setWordWrap(True)
+        seed_row.addWidget(self.seed);seed_row.addWidget(self.seed_status,1);finder.addLayout(seed_row)
         self.latest_position=QPushButton('回到最近已读位置');self.latest_position.clicked.connect(self.focus_latest_position)
         controls=QWidget();tools=FlowLayout(controls);self.scope_toggle=QPushButton('地图说明');self.scope_toggle.setCheckable(True)
         for control in(self.zoom,self.details_toggle,self.latest_position,self.scope_toggle):tools.addWidget(control)
@@ -172,10 +179,25 @@ class MapPanel(QWidget):
         if companion is not None:
             companion.game_overlay.kindChanged.connect(self.set_type_filter)
             self.set_type_filter(companion.game_overlay.kind)
+            self.seed.setText(companion.game_overlay.seed)
+        self.seed.textChanged.connect(self.update_seed)
         self.refresh()
         apply_search=partial(self.update_node_finder,rebuild=False)
         self.node_query.textChanged.connect(apply_search)
         self.read_scope.currentIndexChanged.connect(apply_search)
+    def update_seed(self):
+        code=self.seed.text().strip()
+        marks=placements(code,self.view.graph)
+        self.view.seed_marks=marks
+        self.view.update()
+        sources='、'.join(dict.fromkeys(source for _,source in marks.values()))
+        self.seed_status.setText(('种子固定 · '+sources if marks else '暂无该种子核实记录') if code else '')
+        bar=self.owner.compact_window
+        if bar is not None and bar.game_overlay.seed!=code:
+            bar.game_overlay.seed=code
+            bar.game_overlay.seed_run=self.owner.run.state['id']
+            bar.game_overlay.tick()
+
     def refresh_statistics(self):
         if self.isVisible():self.refresh()
     def set_type_filter(self,kind):
@@ -224,6 +246,7 @@ class MapPanel(QWidget):
         epoch=self.owner.run.state['id'];old_key=self.selected_zone
         if self.statistics_source is not None:self.view.frequencies=self.statistics_source.index
         if epoch!=self.epoch:
+            if self.epoch is not None:self.seed.clear()
             self.pinned_floor = None
             self.close_reference()
             self.floor_selections.clear();self.entry_readings.clear();self.reading_key=None;blocked=self.entry_search.blockSignals(True);self.entry_search.clear();self.entry_search.blockSignals(blocked);old_key=None;self.epoch=epoch;self.selected_zone=None;self.view.set_map(None)
@@ -298,7 +321,7 @@ class MapPanel(QWidget):
             self.resources.refresh(self.owner.run.state);self.resources.setAccessibleName('本局最近已读资源；未读不代表零；不是历史层当时数量')
         self.context_notice.setText(('历史地图 · '+('资源为该图最后一次读取记录，其它未读'if row else'该图当时资源未记录'))if historical and graph else'最近已读地图 · 资源为本局最近读值'if graph else'尚无地图记录；等待后台读取')
         saved=self.floor_selections.get((key,(graph or{}).get('template_id')))
-        self.view.blockSignals(True);self.view.set_map(graph,historical=historical)
+        self.view.blockSignals(True);self.view.set_map(graph,historical=historical);self.update_seed()
         if graph and saved in {n['id']for n in graph['nodes']}:self.view.select_node(saved)
         self.view.blockSignals(False);self.selected(self.view.selected)
         name,_=zone_info(graph);self.status.setText(name+(' · 本局历史记录'if historical else' · 最近读取')if graph else'等待地图读取，随后自动显示。')

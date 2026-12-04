@@ -2,6 +2,8 @@
 from rouge.data_ref.map_prediction import map_data
 from rouge.ui.widgets.map_visuals import node_sprite
 import time
+from PySide6.QtGui import QCursor
+from rouge.data_ref.map_seeds import placements
 from PySide6.QtCore import QObject,QTimer,Qt,QPointF,QPoint,QRect,QSize,QEvent,Signal
 from PySide6.QtGui import QPainter,QColor,QPen,QRegion,QPixmap,QIcon,QFontMetrics
 from PySide6.QtWidgets import QWidget,QApplication,QVBoxLayout,QHBoxLayout,QGridLayout,QLabel,QToolButton,QPushButton,QScrollArea
@@ -53,6 +55,12 @@ class OverlaySurface(QWidget):
         p.drawText(QRect(strip.left()-4,strip.top()-22,strip.width()+8,18),Qt.AlignmentFlag.AlignCenter,'历史频率')
         p.setFont(self.frequency_font);count=0
         for identity,x,y in self.data['points']:
+            fixed=self.data['fixed'].get(identity)
+            if fixed:
+                rect=QRect(round(x)-74,round(y)+24,148,25)
+                p.fillRect(rect,QColor('#203d39'));p.setPen(QColor('#a9ffe2'))
+                p.drawText(rect,Qt.AlignmentFlag.AlignCenter,'种子固定 · '+fixed[0])
+                continue
             row=self.rows.get(identity)
             if not row or row['match']!='candidate' or row['frequency']is None:continue
             size=max(24,min(44,self.height()*.055));icon=node_sprite(self.kind)
@@ -84,6 +92,11 @@ class NodeCard(RoundPanel):
         for i in range(3):self.grid.setColumnStretch(i,1)
         self.types_scroll=QScrollArea();self.types_scroll.setWidgetResizable(True);self.types_scroll.setFrameShape(QScrollArea.Shape.NoFrame);self.types_scroll.setWidget(self.cells)
         self.types_scroll.setStyleSheet('QScrollArea,QWidget{background:transparent;border:0;} QScrollBar:vertical{background:transparent;width:4px;} QScrollBar::handle:vertical{background:#67777c;border-radius:2px;min-height:24px;} QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0;}');self.body.addWidget(self.types_scroll);self.values={}
+        self.chosen=None
+        self.events_title=QLabel();self.body.addWidget(self.events_title)
+        self.events_scroll=QScrollArea();self.events_scroll.setWidgetResizable(True)
+        self.events_scroll.setStyleSheet('QScrollArea,QScrollArea>QWidget>QWidget{background:transparent;border:0;} QScrollBar:vertical{width:6px;}')
+        self.body.addWidget(self.events_scroll)
         self.buttons=QWidget();row=QHBoxLayout(self.buttons);row.setContentsMargins(0,0,0,0);self.enemy=QPushButton('敌方情报');self.map=QPushButton('地图');row.addWidget(self.enemy);row.addWidget(self.map);self.body.addWidget(self.buttons)
         self.enemy.clicked.connect(lambda:controller.open_web('enemy'));self.map.clicked.connect(lambda:controller.open_web('map'))
         self.stage_notice=QLabel();self.body.addWidget(self.stage_notice)
@@ -98,19 +111,32 @@ class NodeCard(RoundPanel):
         self.details.setVisible(value);self.adjustSize();self.controller.place_card();self.controller.record('source_expanded',expanded=value)
     def install(self,binding,graph,node,frequencies):
         from rouge.ui.player_map_reference import candidate_types,type_match
-        types=candidate_types(node);rows={kind:registered_rows(graph,kind,frequencies)[node['id']]for kind in types};targets=battle_targets(node)
-        key=(binding,types,repr(rows),node.get('observed_type'),node.get('template_type'),node.get('remembered_type'),repr(targets),frequencies.identity)
+        fixed=self.controller.current['fixed'].get(node['id'])
+        config=self.controller.owner.run.state.get('config',{})
+        types=(fixed[0],) if fixed else candidate_types(node);rows={kind:registered_rows(graph,kind,frequencies)[node['id']]for kind in types};targets=battle_targets(node)
+        key=(binding,self.parentWidget().height(),types,fixed,repr(config),repr(node.get('content')),repr(graph.get('conditions')),repr(rows),node.get('observed_type'),node.get('template_type'),node.get('remembered_type'),repr(targets),frequencies.identity)
         self.binding=binding
         if key==self.content_key:return
+        from rouge.ui.player_map_hover import candidate_events
+        self.chosen=None
+        self.events=candidate_events(graph,node['id'],config,fixed)
+        self.events_title.setText('候选事件 · 公开样本占比' if self.events else '候选事件 · 暂无资料')
+        body=QWidget();grid=QGridLayout(body);grid.setContentsMargins(0,0,0,0)
+        for i,(identity,button) in enumerate(self.events.items()):
+            grid.addWidget(button,i//2,i%2)
+            button.clicked.connect(lambda checked=False,k=identity:self.read_event(k))
+        self.events_scroll.setWidget(body);self.events_scroll.setVisible(bool(self.events))
+        self.events_scroll.setFixedHeight(min(310,grid.sizeHint().height()+6))
         self.content_key=key;self.values={}
         while self.grid.count():self.grid.takeAt(0).widget().deleteLater()
         evidence='已读类型'if node.get('observed_type')in types else'模板固定'if node.get('template_type')else'候选类型'
         if node.get('remembered_type'):evidence+=' · 原为'+node['remembered_type']
-        self.evidence.setText(evidence)
+        self.evidence.setText('种子固定 · '+fixed[1] if fixed else evidence)
         for i,kind in enumerate(types):
             row=rows[kind];value=frequency_text(row['frequency'])
             if row['match']=='candidate'and not row['position_mapped']:value='暂无资料'
             elif row['match']!='candidate':value='已读'if row['match']=='observed'else'模板固定'if row['match']=='template'else'本局记录'
+            if fixed:value='种子固定'
             cell=QWidget();layout=QVBoxLayout(cell);layout.setContentsMargins(0,0,0,0);layout.setSpacing(6)
             picture=QLabel();picture.setAlignment(Qt.AlignmentFlag.AlignCenter);image=node_sprite(kind)
             if not image.isNull():picture.setPixmap(QPixmap.fromImage(image).scaled(34,34,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
@@ -126,7 +152,21 @@ class NodeCard(RoundPanel):
         tip=''if self.targets else'关卡待确认：请先在游戏中查看该节点详情'
         self.enemy.setToolTip(tip);self.map.setToolTip(tip or('暂无对应地图网页'if'map'not in self.targets else''))
         self.stage_notice.setText('关卡待确认'if battle and not self.targets else'地图暂无资料'if battle and'map'not in self.targets else'');self.stage_notice.setVisible(bool(self.stage_notice.text()))
-        self.setFixedWidth(max(280,min(380,round(self.parentWidget().width()*.205))));self.adjustSize()
+        self.setFixedWidth(398)
+        self.body.activate()
+        excess=self.sizeHint().height()-self.parentWidget().height()+24
+        if excess>0 and self.events:self.events_scroll.setFixedHeight(max(96,self.events_scroll.height()-excess))
+        self.adjustSize()
+
+    def read_event(self,identity):
+        from rouge.ui.toolbar_readers import open_event
+        binding=self.binding
+        self.controller.tick()
+        if self.binding!=binding or identity not in self.events:return
+        self.chosen=identity,self.events[identity].text()
+        self.controller.reading_event=(binding,self.controller.owner.map_overlay_reference['captured_at'],self.chosen)
+        self.controller.selectedNodeChanged.emit()
+        open_event(self.controller.companion,self.chosen)
 
 class InteractionSurface(QWidget):
     def __init__(self,parent,controller):
@@ -151,6 +191,8 @@ class InteractionSurface(QWidget):
         for rect in data['label_rects'].values():region|=QRegion(rect.adjusted(-4,-4,4,4))
         if self.card.isVisible():
             region|=QRegion(self.card.geometry())
+        for _,x,y in data['points']:
+            region-=QRegion(QRect(round(x)-12,round(y)-12,25,25),QRegion.RegionType.Ellipse)
         if self.mask()!=region:self.setMask(region)
         self.show();self.update()
     def mousePressEvent(self,event):
@@ -166,8 +208,15 @@ class GameMapOverlay(QObject):
     selectedNodeChanged=Signal()
     kindChanged=Signal(object)
     mousePressed=Signal(object)
+    wheelRequested=Signal(object)
     def __init__(self,companion,owner,*,statistics_source=None):
         super().__init__(companion);self.companion=companion;self.owner=owner;self.statistics_source=statistics_source;self.enabled=False;self.kind=None;self.current=None;self.pending_paint=None;self.pending_card=None;self.card_node=None;self.view=None
+        self.reading_event=None
+        self.seed='';self.seed_run=owner.run.state['id']
+        self.hover=None;self.blocked=None;self.left_at=None;self.prepared=False
+        self.hover_timer=QTimer(self);self.hover_timer.setInterval(16)
+        self.hover_timer.setTimerType(Qt.TimerType.PreciseTimer);self.hover_timer.timeout.connect(self.track_pointer)
+        self.wheelRequested.connect(self.scroll_card,Qt.ConnectionType.QueuedConnection)
         self.surface=OverlaySurface(companion,self);self.interaction=InteractionSurface(companion,self);self.card=self.interaction.card
         from rouge.ui.player_map_reference import default_frequencies
         self.frequencies=statistics_source.index if statistics_source is not None else default_frequencies();self.surface.frequencies=self.frequencies
@@ -223,6 +272,7 @@ class GameMapOverlay(QObject):
                         points=[(key,x*area.width(),y*area.height()) for key,x,y in proof.points],
                         scope='fresh_pixels_registered_map')
         if not self.current:
+            self.hover_timer.stop();self.hover=self.blocked=None
             self.surface.hide();self.surface.data=None;self.dismiss_card(decision['reason']);self.interaction.hide()
         else:
             self.snapshot=snapshot
@@ -237,6 +287,12 @@ class GameMapOverlay(QObject):
                 if box and node['id']in visible:
                     x=round((min(p[0]for p in box)*w-x0)*area.width()/(x1-x0));y=round((min(p[1]for p in box)*h-y0)*area.height()/(y1-y0))
                     u=round((max(p[0]for p in box)*w-x0)*area.width()/(x1-x0));v=round((max(p[1]for p in box)*h-y0)*area.height()/(y1-y0));labels[node['id']]=QRect(x,y,u-x,v-y)
+            if self.seed_run!=self.owner.run.state['id']:self.seed=''
+            self.current['fixed']=placements(self.seed,graph)
+            if not self.hover_timer.isActive():
+                if QApplication.platformName()=='windows':
+                    import pynput.mouse  # Load the backend before dwell, without installing a listener.
+                self.hover_timer.start()
             self.current['label_rects']=labels;self.surface.data=self.current;self.surface.kind=self.kind
             self.surface.rows=registered_rows(graph,self.kind,self.frequencies)if self.kind else{}
             font = self.surface.font()
@@ -264,29 +320,96 @@ class GameMapOverlay(QObject):
         position=QPoint(round(point.x()),round(point.y()))
         labels=[key for key,rect in self.current['label_rects'].items()if rect.adjusted(-4,-4,4,4).contains(position)]if self.current else[]
         return labels[0]if len(labels)==1 else None
+    def track_pointer(self):
+        point=self.interaction.mapFromGlobal(QCursor.pos())
+        pressed=bool(QApplication.mouseButtons() & Qt.MouseButton.LeftButton)
+        if QApplication.platformName()=='windows':
+            from ctypes import windll
+            pressed=bool(windll.user32.GetAsyncKeyState(1)&0x8000)
+        self.dwell(point,time.monotonic(),pressed)
+
+    def dwell(self,point,now,pressed):
+        if self.card_node and self.card.geometry().contains(point):
+            self.left_at=None;self.hover=None
+            return
+        radius=max(20,self.interaction.height()*.042)
+        identity=next((k for k,x,y in self.current['points']
+                       if (point.x()-x)**2+(point.y()-y)**2<=radius**2),None) or self.hit(point)
+        if identity!=self.blocked:self.blocked=None
+        if pressed and identity:self.blocked=identity
+        if self.card_node and identity!=self.card_node:
+            if self.left_at is None:self.left_at=now
+            elif now-self.left_at>=.24:self.dismiss_card('pointer_left')
+        else:self.left_at=None
+        if not identity or identity in (self.blocked,self.card_node):
+            self.hover=None
+            return
+        graph=self.current['graph']
+        key=(self.owner.run.state['id'],graph['zone_id'],graph['template_id'],identity)
+        if self.hover!=key:
+            self.hover=key;self.entered=now;self.prepared=False
+        elif now-self.entered>=.25:
+            self.open_node(identity)
+        elif not self.prepared and not self.card_node and now-self.entered>=.05:
+            # Decode illustrations during dwell. Keep the card hidden and input unbound.
+            self.prepared=True
+            node=next(n for n in graph['nodes'] if n['id']==identity)
+            self.card.install(key,graph,node,self.frequencies)
+            self.card.binding=None
+
+    def scroll_card(self,reading):
+        binding,local,delta=reading
+        if binding!=self.card.binding:return
+        scroll=self.card.events_scroll if self.card.events and local.y()>=self.card.events_title.y() else self.card.types_scroll
+        bar=scroll.verticalScrollBar()
+        bar.setValue(bar.value()-round(delta*48/120))
+
     def open_node(self,identity):
         started=time.perf_counter();self.tick()
-        if not self.current:return
+        if not self.current or not any(k==identity for k,_,_ in self.current['points']):return
+        self.hover=self.left_at=None
         self.pending_card=started
         graph=self.current['graph'];node=next(n for n in graph['nodes']if n['id']==identity)
         self.card_node=identity;binding=(self.owner.run.state['id'],graph['zone_id'],graph['template_id'],identity)
-        self.card.install(binding,graph,node,self.frequencies);self.card.show();self.place_card();self.interaction.register(self.current)
+        self.card.install(binding,graph,node,self.frequencies);self.card.show();self.place_card()
         if self.mouse_listener is None and QApplication.platformName()=='windows':
             from pynput.mouse import Listener,Button
             def click(x,y,button,pressed,injected):
                 if pressed and button==Button.left and self.card.binding is not None:self.mousePressed.emit((self.card.binding,x,y))
-            self.mouse_listener=Listener(on_click=click,suppress=False);self.mouse_listener.start();self.mouse_listener.wait()
+            def wheel(message,data):
+                if message!=0x020A:return
+                binding,left,top,width,height,scale,holes=self.wheel_bounds
+                x,y=data.pt.x-left,data.pt.y-top
+                if 0<=x<width and 0<=y<height and all((x-hx)**2+(y-hy)**2>(13*scale)**2 for hx,hy in holes):
+                    from ctypes import c_short
+                    self.wheelRequested.emit((binding,QPoint(round(x/scale),round(y/scale)),c_short(data.mouseData>>16).value))
+                    listener.suppress_event()
+            listener=Listener(on_click=click,suppress=False,win32_event_filter=wheel)
+            self.mouse_listener=listener;self.mouse_listener.start();self.mouse_listener.wait()
             self.record('mouse_listener_started',listener_id=id(self.mouse_listener))
         self.selectedNodeChanged.emit()
         self.record('card_shown',node_id=identity,latency_ms=(time.perf_counter()-started)*1000)
     def place_card(self):
         if not self.current or not self.card_node:return
         _,x,y=next(p for p in self.current['points']if p[0]==self.card_node)
-        self.card.move(max(78,min(round(x)+40,self.interaction.width()-self.card.width()-12)),max(12,min(round(y)-80,self.interaction.height()-self.card.height()-12)))
+        right=round(x)+48;left=round(x)-48-self.card.width()
+        top=max(12,min(round(y)-80,self.interaction.height()-self.card.height()-12))
+        limit=self.interaction.width()-self.card.width()-12
+        choices=[max(78,min(limit,v)) for v in (right,left)]
+        def covered(start):
+            rect=QRect(start,top,self.card.width(),self.card.height()).adjusted(-13,-13,13,13)
+            return sum(rect.contains(round(cx),round(cy)) for _,cx,cy in self.current['points'])
+        self.card.move(min(choices,key=covered),top)
+        px,py,w,_=self.snapshot['physical_client'];scale=w/self.interaction.width()
+        self.wheel_bounds=(self.card.binding,px+self.card.x()*scale,py+self.card.y()*scale,
+                           self.card.width()*scale,self.card.height()*scale,scale,
+                           [((x-self.card.x())*scale,(y-self.card.y())*scale) for _,x,y in self.current['points']])
         self.interaction.register(self.current)
     def dismiss_card(self,reason='dismissed'):
         if self.card.isVisible():self.record('card_dismissed',reason=reason,node_id=self.card_node)
         selected=self.card_node is not None
+        if selected:
+            self.blocked=self.card_node;self.left_at=None;self.card.chosen=None
         self.card.hide();self.card_node=None;self.card.binding=None;self.pending_card=None
         if selected:self.selectedNodeChanged.emit()
         if self.mouse_listener is not None:
@@ -345,6 +468,6 @@ class GameMapOverlay(QObject):
                 panel.floors.setCurrentIndex(i);return panel.open_hover_entry(node_id,kind,identity)
         return False
     def close(self):
-        self.timer.stop();self.focus_return_timer.stop();self.current=None;self.dismiss_card('window_closed')
+        self.hover_timer.stop();self.timer.stop();self.focus_return_timer.stop();self.current=None;self.dismiss_card('window_closed')
         QApplication.instance().removeEventFilter(self);self.surface.close();self.interaction.close()
         if self.view:self.more_card.close()
