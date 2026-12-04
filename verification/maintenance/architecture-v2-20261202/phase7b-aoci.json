@@ -1,0 +1,161 @@
+{
+  "phase": "7B",
+  "title": "架构 v2 核心索引收官",
+  "branch": "main",
+  "base": "55951bede",
+  "binding": "enclosing_commit",
+  "acceptance_complete": true,
+  "functional_section": 473,
+  "next_section": 474,
+  "previous": "summary.json",
+  "before": {
+    "index": 2764,
+    "observe": 251,
+    "exclude": 101207,
+    "entries": 2598,
+    "estimated_tokens": 191420
+  },
+  "scope": "生产代码和治理文档逐项维护。测试、脚本、静态资料和许可观察指纹。排除历史归档和本机资产。排除数量随本地文件变化。",
+  "approval_transaction": "f686b618fc1507269f75b826",
+  "after": {
+    "index": 717,
+    "observe": 1734,
+    "exclude": 101792,
+    "entries": 708,
+    "estimated_tokens": 46388,
+    "formal_assets": 3,
+    "empty_packages": [
+      {
+        "code": "code_skipped",
+        "domain": "code",
+        "target": "rouge/engine/__init__.py",
+        "cause": "empty"
+      },
+      {
+        "code": "code_skipped",
+        "domain": "code",
+        "target": "rouge/platform/__init__.py",
+        "cause": "empty"
+      },
+      {
+        "code": "code_skipped",
+        "domain": "code",
+        "target": "rouge/storage/__init__.py",
+        "cause": "empty"
+      },
+      {
+        "code": "code_skipped",
+        "domain": "code",
+        "target": "rouge/ui/chrome/__init__.py",
+        "cause": "empty"
+      },
+      {
+        "code": "code_skipped",
+        "domain": "code",
+        "target": "rouge/ui/widgets/__init__.py",
+        "cause": "empty"
+      },
+      {
+        "code": "code_skipped",
+        "domain": "code",
+        "target": "rouge/vision/__init__.py",
+        "cause": "empty"
+      }
+    ]
+  },
+  "maintenance": {
+    "previous_orphan_removals": 2523,
+    "retained": 75,
+    "candidates": 642,
+    "draft_rebound": 26,
+    "atomic_batches": [
+      40,
+      45,
+      45,
+      46,
+      45,
+      46,
+      47,
+      47,
+      47,
+      46,
+      47,
+      48,
+      47,
+      46
+    ],
+    "handoff_refresh": 3,
+    "relationship_reviews": [
+      7,
+      3,
+      4
+    ],
+    "unresolved_index_references": 0,
+    "status": "applied",
+    "remaining": 0,
+    "aligned": true,
+    "terminal_proof_before_last_four_reference_edits": {
+      "version": "terminal-proof/v1",
+      "aligned": true,
+      "structure_valid": true,
+      "check_passed": true,
+      "guide_complete": true,
+      "guide_next_action": "none",
+      "findings": [],
+      "governance_result": "aligned",
+      "composite_identity": "e2e21f24846dd370d7d8b728c955e30274b04966d6bc707442160325e5ebdd28"
+    }
+  },
+  "final": {
+    "verify_exit": 0,
+    "check_exit": 0,
+    "structure_valid": true,
+    "composite_identity": "b306699f5e220ed5907bde7ea0d3914826b1b5f013603e2328689aa0d295c84c",
+    "e_scale": {
+      "checked": 708,
+      "mismatched": 0,
+      "items": []
+    },
+    "overview": {
+      "semantic_change_count": 0,
+      "semantic_change_threshold": 30,
+      "semantic_change_paths_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "semantic_stale": 0,
+      "actionable_missing": 0,
+      "pending_curation": 0,
+      "format_only": 0,
+      "line_ending_only": 0,
+      "curation_excluded": 0,
+      "technical_skipped": 0,
+      "orphan": 0,
+      "unbaselined": 0,
+      "warnings": 0,
+      "index_self_stale": false,
+      "governance_blocker_count": 0,
+      "governance_aligned": true,
+      "scope_change_required": false,
+      "scope_policy_identity": "fb7814ac64f274727dc88fec21eaef9e09a36f4af4597d5f43ffc5de325e698c",
+      "observed_new": 0,
+      "observed_changed": 0,
+      "observed_removed": 0,
+      "observed_pending_review": 0,
+      "whole_index_tokens": 46388,
+      "budget_mode": "enforce",
+      "budget_status": "healthy",
+      "budget_violation_count": 0
+    },
+    "current_system_cognition_reliable": false,
+    "note": "最后四条由正式优化接口更新，最终身份以复验为准。治理对齐与会话完整记忆认证分开。"
+  },
+  "checks": {
+    "import_contracts_kept": 6,
+    "import_contracts_broken": 0,
+    "knowledge_partitions": 269,
+    "knowledge_bytes": 12267520,
+    "knowledge_sha256": "9ec724ca6d09612c41d59296176ce346c0e25c7d215a7ac3118012dfec71e1a5",
+    "business_diff_from_7a": [],
+    "full_validation_mode": "disabled_by_user",
+    "cloud_gate": "tests/test_cloud_index_sync.py 与同提交的 8 个公开指针逐字节核对",
+    "cloud_test": "首次运行及单项复现均遇临时目录 WinError 5。普通 Windows 权限重跑 33 项通过。"
+  }
+}
