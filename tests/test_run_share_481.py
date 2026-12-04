@@ -102,6 +102,36 @@ def resign(document):
 
 
 class ReplayShareTests(unittest.TestCase):
+    def test_share_limits_apply_in_both_directions_and_hard_links_are_readable(self):
+        state, *_ = fixture()
+        raw = encode_share(state)
+        limit = 4 * 1024 * 1024
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "share.json"
+            link = path.with_name("linked.json")
+            path.write_bytes(raw.ljust(limit))
+            os.link(path, link)
+            self.assertEqual(read_share(link), decode_share(raw))
+            with path.open("ab") as stream:
+                stream.write(b" ")
+            with self.assertRaisesRegex(ValueError, "4 MiB"):
+                read_share(path)
+        with patch("rouge.ui.run_share.MAX_BYTES", len(raw) - 1):
+            with self.assertRaisesRegex(ValueError, "4 MiB"):
+                encode_share(state)
+        document = decode_share(raw)
+        run = document["run"]
+        run["history"] = [run["history"][0]] * 20_000
+        run["summary"]["reading_count"] = 20_000
+        decode_share(resign(document))
+        run["history"].append(run["history"][0])
+        run["summary"]["reading_count"] += 1
+        with self.assertRaisesRegex(ValueError, "2 万"):
+            decode_share(resign(document))
+        with patch("rouge.ui.run_share.MAX_RECORDS", 1):
+            with self.assertRaisesRegex(ValueError, "2 万"):
+                encode_share(state)
+
     def test_same_frame_catalogue_identity_survives_without_raw_text(self):
         state, first, *_ = fixture()
         state["history"].append(

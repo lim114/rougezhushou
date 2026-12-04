@@ -10,21 +10,21 @@ class StatisticsSamplesPage(QWidget):
     archiveRequested=Signal(object)
     def __init__(self,parent=None):
         super().__init__(parent);self.records=[];self.rows=[];self.relic_id=None;self.signature=None;self.source_available=False
-        body=QVBoxLayout(self);self.metric=QComboBox()
-        for key,name in MEASURES.items():self.metric.addItem(name,key)
-        self.metric.addItem('所选收藏品的归档时持有情况','relic');body.addWidget(self.metric)
+        body=QVBoxLayout(self);self.metric_selector=QComboBox()
+        for key,name in MEASURES.items():self.metric_selector.addItem(name,key)
+        self.metric_selector.addItem('所选收藏品的归档时持有情况','relic');body.addWidget(self.metric_selector)
         self.notice=QLabel();self.notice.setWordWrap(True);body.addWidget(self.notice)
         self.table=QTableWidget(0,3);self.table.setHorizontalHeaderLabels(['对局开始时间','本项读到的内容','是否计入本项统计'])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows);self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection);self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch);body.addWidget(self.table,1)
         self.open_button=QPushButton('查看这局的本机归档');self.open_button.setEnabled(False);body.addWidget(self.open_button)
-        self.metric.currentIndexChanged.connect(self.render);self.table.itemSelectionChanged.connect(self.selection_changed);self.open_button.clicked.connect(self.request_archive)
+        self.metric_selector.currentIndexChanged.connect(self.render);self.table.itemSelectionChanged.connect(self.selection_changed);self.open_button.clicked.connect(self.request_archive)
 
     def install(self,records,relic_id):
         self.source_available=records is not None;self.records=[]if records is None else records;self.relic_id=relic_id;self.render()
 
     def render(self,*_):
-        key=self.metric.currentData();rows=sample_rows(self.records,key,self.relic_id);signature=repr((self.source_available,key,self.relic_id,rows))
+        key=self.metric_selector.currentData();rows=sample_rows(self.records,key,self.relic_id);signature=repr((self.source_available,key,self.relic_id,rows))
         if signature==self.signature:return
         old=self.table.item(self.table.currentRow(),0);keep=old.data(Qt.ItemDataRole.UserRole)if old is not None else None
         self.signature=signature;self.rows=rows

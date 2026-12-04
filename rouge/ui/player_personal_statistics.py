@@ -68,7 +68,7 @@ class PersonalStatisticsPage(QWidget):
         relic_id = self.relic.currentData()
         if not self.source_available:
             self.result = None
-            self.card_controls.sync()
+            self.card_controls.sync(None)
             self.detail_key=None
             self.detail.setPlainText('本机历史暂未读到，统计未知；没有用0局或旧结果替代。')
             self.samples.install(None,relic_id)
@@ -79,17 +79,17 @@ class PersonalStatisticsPage(QWidget):
             selected=selected_records(self)
         except InvalidCohortFilter as error:
             self.result=None
-            self.card_controls.sync()
+            self.card_controls.sync(None)
             self.detail_key=None
             self.detail.setPlainText(str(error))
             self.samples.install(None,relic_id)
             return
         self.result = statistics(selected, relic_id)
         self.samples.install(selected,relic_id)
-        self.card_controls.sync()
         from html import escape
         from rouge.ui.player_cohort_ui import filter_text
         scope_text = filter_text(self)
+        self.card_controls.sync(selected, scope_text, relic_id)
         rows=[]
         for row in self.result['measures'].values():
             value=f'{row["mean"]:.2f}'if row['mean']is not None else'未知'

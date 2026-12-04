@@ -30,11 +30,21 @@ class HistoryStatisticsLayoutReview(unittest.TestCase):
   w,p,r,parent=self.panel();self.assertEqual((w.width(),w.height()),(640,650));self.assertIs(p.tabs.currentWidget(),p.archive_page);self.assertFalse(p.statistics.isVisible());self.assertLessEqual(w.minimumSizeHint().height(),650)
  def test_small_statistics_page_scrolls_to_controls_and_keeps_selection(self):
   w,p,r,parent=self.panel();p.tabs.setCurrentWidget(p.statistics);w.resize(550,360);self.qt.processEvents();stats=p.statistics;self.assertTrue(stats.scroll.widgetResizable());self.assertGreater(stats.scroll.verticalScrollBar().maximum(),0);self.assertEqual(stats.scroll.horizontalScrollBar().maximum(),0);stats.relic.setCurrentIndex(1);choice=stats.relic.currentData();stats.scroll.ensureWidgetVisible(stats.reload);self.qt.processEvents();stats.refresh();self.assertEqual(stats.relic.currentData(),choice);self.assertTrue(stats.reload.isVisible());self.assertGreater(stats.scroll.verticalScrollBar().value(),0)
- def test_card_field_options_wrap_using_real_external_qt_flow(self):
-  from rouge.ui.flow_layout import FlowLayout
-  w,p,r,parent=self.panel();stats=p.statistics;p.tabs.setCurrentWidget(stats);controls=stats.card_controls;controls.pages.setCurrentIndex(1);w.resize(550,460);boxes=list(controls.fields.values());font=boxes[0].font();font.setPointSize(18)
-  for box in boxes:box.setFont(font)
-  self.qt.processEvents();self.assertIsInstance(boxes[0].parentWidget().layout().itemAt(0).layout(),FlowLayout);self.assertGreater(len({box.y()for box in boxes}),1);self.assertTrue(all(box.geometry().right()<box.parentWidget().width()for box in boxes));before=deepcopy(stats.result);controls.fields['relic'].setChecked(False);self.assertTrue(controls.generate());self.assertEqual(stats.result,before);self.assertFalse(controls.fields['relic'].isChecked())
+ def test_card_controls_fit_narrow_window_and_keep_main_statistics(self):
+  w,p,r,parent=self.panel()
+  stats=p.statistics;p.tabs.setCurrentWidget(stats);controls=stats.card_controls
+  controls.pages.setCurrentIndex(1);w.resize(550,460);self.qt.processEvents()
+  self.assertEqual(stats.scroll.horizontalScrollBar().maximum(),0)
+  for widget in (controls.nickname,controls.avatar,controls.choose_attention,controls.choose_combination):
+   self.assertTrue(widget.isVisible())
+   self.assertTrue(widget.parentWidget().rect().contains(widget.geometry()))
+  before=deepcopy(stats.result)
+  controls.nickname.setText('本机测试')
+  self.assertTrue(controls.generate())
+  self.assertEqual(stats.result,before)
+  self.assertEqual(controls.card.lines[0],'本机测试')
+  controls.nickname.clear()
+  self.assertIsNone(controls.card)
  def test_summary_shows_values_before_expandable_full_scope_and_keeps_reading(self):
   w,p,r,parent=self.panel();state=deepcopy(r.state);state['id']='public-statistics-summary';state['resources']={'gold':{'value':0}};p.history_store.archive(state);stats=p.statistics;stats.refresh();p.tabs.setCurrentWidget(stats);self.qt.processEvents();text=stats.detail.toPlainText();self.assertIn('归档前最近读值',text);self.assertIn('0.00',text);self.assertIn('不是掉落概率',text);self.assertNotIn('筛选的是归档中已读保密等级',text);stats.toggle_details(None);self.assertIn('筛选的是归档中已读保密等级',stats.detail.toPlainText());self.assertTrue(stats.details_open);stats.detail.verticalScrollBar().setValue(30);position=stats.detail.verticalScrollBar().value();stats.render();self.assertEqual(stats.detail.verticalScrollBar().value(),position);self.assertTrue(stats.details_open);stats.toggle_details(None);self.assertFalse(stats.details_open);self.assertNotIn('筛选的是归档中已读保密等级',stats.detail.toPlainText())
  def test_statistics_heading_does_not_claim_the_selected_archive_is_its_scope(self):

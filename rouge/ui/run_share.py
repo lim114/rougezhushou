@@ -24,6 +24,8 @@ from rouge.storage.floor_resources import snapshots
 
 
 SCHEMA = "rouge-run-share-v1"
+MAX_BYTES = 4 * 1024 * 1024
+MAX_RECORDS = 20_000
 INVENTORY = {
     "relics": (lambda: catalog()["relics"], "held"),
     "tactical_tools": (tactical_tools, "held"),
@@ -208,6 +210,16 @@ def _canonical(data):
     ).encode("ascii")
 
 
+def _check_size(size):
+    if size > MAX_BYTES:
+        raise ValueError("分享文件超过 4 MiB，无法导入或导出。")
+
+
+def _check_records(history):
+    if len(history) > MAX_RECORDS:
+        raise ValueError("分享文件超过 2 万条复盘记录，无法导入或导出。")
+
+
 def encode_share(state):
     zones, templates, labels = _data_sources()
     confirmed = {group: confirmed_ids(state, group) for group in INVENTORY}
@@ -216,6 +228,7 @@ def encode_share(state):
         "history": list(_replay_history(state, zones, templates, labels)),
         "confirmed": confirmed,
     }
+    _check_records(payload["history"])
     raw = (
         _canonical(
             {
@@ -226,6 +239,7 @@ def encode_share(state):
         )
         + b"\n"
     )
+    _check_size(len(raw))
     return raw
 
 
@@ -292,6 +306,7 @@ def _validate_summary(summary, zones):
 
 def _validate_history(history, zones, templates, labels):
     _require(type(history) is list)
+    _check_records(history)
     layouts = {}
     for event in history:
         _require(type(event) is dict and type(event.get("kind")) is str)
@@ -350,6 +365,7 @@ def _validate_history(history, zones, templates, labels):
 
 def decode_share(raw):
     _require(type(raw) is bytes)
+    _check_size(len(raw))
     try:
         document = json.loads(raw.decode("utf8"), object_pairs_hook=_unique_pairs)
     except (UnicodeError, RecursionError) as error:
@@ -393,4 +409,5 @@ def read_share(path):
             )
         )
     _require(stat.S_ISREG(details.st_mode))
-    return decode_share(path.read_bytes())
+    with path.open("rb") as stream:
+        return decode_share(stream.read(MAX_BYTES + 1))

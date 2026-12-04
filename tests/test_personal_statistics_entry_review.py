@@ -71,7 +71,7 @@ class PersonalStatisticsEntryTests(unittest.TestCase):
         page=PersonalStatisticsPage(SimpleNamespace(records=lambda:([],[])));self.addCleanup(page.close)
         page.details_open=True
         with patch.object(page.relic,'currentData',wraps=page.relic.currentData)as relic,patch.object(ui,'filter_text',wraps=ui.filter_text)as scope:
-            page.render();self.assertEqual((relic.call_count,scope.call_count),(1,2))
+            page.render();self.assertEqual((relic.call_count,scope.call_count),(1,1))
         text=page.detail.toPlainText()
         self.assertIn('全部保密等级 · 全部分队类型',text)
         self.assertIn('不表示效果完全相同',text)

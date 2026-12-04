@@ -12,12 +12,12 @@ def check(window,gui,require):
     text='\n'.join(controls.card.lines);require('不是通关场数'in text and '不是掉落概率'in text and '缺失1局'in text,'card_keeps_denominators_and_missing_evidence')
     require(window.run.state['id']not in text,'card_has_no_private_run_identity')
     old=controls.card;page.refresh();gui.processEvents();require(controls.card is old,'same_statistics_reload_preserves_generated_card')
-    controls.fields['parts_count'].setChecked(False);require(controls.card is None and not controls.save.isEnabled(),'changing_fields_invalidates_old_card')
-    controls.build.click();require('零件数'not in'\n'.join(controls.card.lines),'only_selected_statistics_fields_rendered')
+    controls.nickname.setText('本机验收');require(controls.card is None and not controls.save.isEnabled(),'changing_card_nickname_invalidates_old_card')
+    controls.build.click();require(controls.card.lines[0]=='本机验收','generated_card_uses_optional_local_nickname')
     target=store.folder/'owned-local-card.png'
     with patch.object(module.QFileDialog,'getSaveFileName',return_value=(str(target),'PNG图片 (*.png)')):require(controls.export(),'manual_card_export_to_owned_temporary_path')
     image=QImage(str(target));card=controls.card
-    require(not image.isNull()and image.width()==round(card.width()*card.devicePixelRatioF())and image.height()==round(card.height()*card.devicePixelRatioF()),'exported_file_is_real_readable_png_at_actual_screen_scale')
+    require(not image.isNull()and image.width()==2*card.width()and image.height()==2*card.height(),'exported_file_is_real_readable_png_at_twice_logical_resolution')
     require(all(label.geometry().bottom()<card.height()and label.height()>=label.heightForWidth(label.width())for label in card.findChildren(QLabel)),'all_card_explanations_fit_full_exported_image')
     with patch.object(type(store),'records',side_effect=OSError('隔离模拟：历史不可读')):
         page.refresh();require(controls.card is None and page.result is None and not controls.save.isEnabled(),'source_failure_clears_generated_card_and_export')
@@ -39,14 +39,14 @@ def check_presentation(window,gui,require):
     require(page.result['archive_count']==25 and page.result['measures']['gold']['mean']==12,'card447_main_statistics_keeps_all25_real_temporary_archives')
     controls.period.setFocus();QTest.keyClick(controls.period,Qt.Key.Key_Home);QTest.keyClick(controls.period,Qt.Key.Key_Down);gui.processEvents();require(controls.period.currentData()==20,'card447_keyboard_selects_latest20_archives')
     page.scroll.ensureWidgetVisible(controls.build);gui.processEvents();QTest.mouseClick(controls.build,Qt.MouseButton.LeftButton);gui.processEvents();card=controls.card;text='\n'.join(card.lines)
-    require('本机归档样本：20局'in text and '平均：14.50'in text,'card447_latest20_scope_uses_archive_order_and_actual_mean')
+    require('本机归档样本：20局'in text and '平均源石锭：14.50'in text,'card447_latest20_scope_uses_archive_order_and_actual_mean')
     require(page.result==global_result and window.run.state==before,'card447_generation_never_changes_main_statistics_or_current_run')
     require('完整清单20局'in text and '归档时持有率：100.0%'in text,'card447_holding_fraction_keeps_qualified_limited_denominator')
     pictures=[v for v in card.findChildren(QLabel)if v.accessibleName().startswith('统计条目图标：')];require(len(pictures)==1 and not pictures[0].pixmap().isNull(),'card447_exact_selected_relic_artwork_is_visible_in_generated_card')
-    require(len(card.findChildren(QLabel,'cardMetricValue'))==4,'card447_real_metric_widgets_not_empty_vacuous_geometry_check')
+    require(len(card.findChildren(QLabel,'cardMetricValue'))==5,'card447_real_metric_widgets_not_empty_vacuous_geometry_check')
     require(all(v.geometry().bottom()<card.height()and v.height()>=v.heightForWidth(v.width())for v in card.findChildren(QLabel)),'card447_actual_header_metrics_and_limits_fit_export')
-    raw=card.png();image=QImage.fromData(raw,'PNG');require(not image.isNull()and image.pixelColor(5,5).name()=='#1e1e20','card447_actual_png_uses_reference_dark_background')
-    require(image.width()>image.height(),'card447_export_is_landscape_not_old_vertical_prose_card')
+    raw=card.png();image=QImage.fromData(raw,'PNG');require(not image.isNull()and image.pixelColor(image.width()//2,5).name()=='#1e1e20'and image.pixelColor(0,0).alpha()==0,'card447_actual_png_uses_reference_dark_background')
+    require((image.width(),image.height())==(2*card.width(),2*card.height()),'card447_exports_full_card_at_twice_logical_resolution')
     require(controls.preview.accessibleDescription()==text,'card447_scaled_image_retains_canonical_accessible_text')
     require(all(word in text for word in('不是通关场数','不是掉落概率','版本未完整记录','不会自动上传')),'card447_export_keeps_sample_outcome_probability_and_privacy_limits')
     window.player_card447_images={'dark-card':card.grab(),'preview-wide':popup.grab()};sizes=[]
@@ -95,4 +95,3 @@ def check_presentation(window,gui,require):
     require(not controls.generate(),'card447_unknown_source_not_rendered_as_zero_sample_card');page.refresh();require(controls.card is None,'card447_source_recovery_does_not_automatically_reuse_old_card')
     page.scroll.ensureWidgetVisible(controls.build);gui.processEvents();QTest.mouseClick(controls.build,Qt.MouseButton.LeftButton);gui.processEvents();require(controls.card is not None,'card447_explicit_build_after_recovery_works')
     require(window.run.state==before,'card447_entire_read_export_workflow_never_changes_current_run');window.player_card447_images['preview-final']=popup.grab();window.player_validation_target=popup
-

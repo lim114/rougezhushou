@@ -9,10 +9,10 @@ BASE_BATTLE_SETTLEMENTS.md[SB5T]: F:说明声明胜利后指挥经验与源石�
 BATTLE_REWARD_REFERENCES.md[SB5T]: F:说明固定战斗的装置、移动敌人与条件奖励来源。 | R:code:rouge/data_ref/battle_reward_planning.py | A:预览中的条件奖励来源与地图标记 | S:引用次数不能当成实际出现数，分支动作不凭 routeIndex 定位。
 BRANCH_SOURCE_REFERENCES.md[SB5T]: F:说明固定战斗如何呈现分支参数引用、阶段动作与触发依据 | R:code:BATTLE_REWARD_REFERENCES.md | A:分支查看器与固定图资料格 | S:参数等于分支键仅证明引用，激活对象须有唯一 alias 才能定位。
 CHOICE_OWNERSHIP_REQUIREMENTS.md[SB5T]: F:记录具名持有条件和库存完整度的适用范围。 | R:code:rouge/data_ref/event_planning.py | A:choice_eligibility、inventory_complete_item_ids | S:图标条完整度不涵盖零件，数量声明优先于持有布尔值。
-CLOUD_HANDOFF.md[SW7L]: F:提供云端开发续接入口、当前功能范围与回执定位。 | R:code:DEVELOPMENT_CHECKPOINT.json,code:WORK_IN_PROGRESS.md | A:顶部实时索引 | S:顶部随发布更新，历史说明不覆盖当前断点。已编号发布仍可能有待验功能。
+CLOUD_HANDOFF.md[SW7L]: F:从顶部发布索引定位云端续接节、验收范围与下一项工作。 | R:code:DEVELOPMENT_CHECKPOINT.json,code:WORK_IN_PROGRESS.md | A:当前云端续接索引 | S:顶部随发布刷新，历史说明不能覆盖新断点。
 COMMON_OPERATOR_COVERAGE.md[SB5T]: F:说明三十名干员的名单来源、职业档案与技能覆盖。 | R:code:DAMAGE_SPEC.md | A:common-operators.json、逐干员覆盖说明 | S:名单包含玩家样本与指定干员，不能推出全服使用率排名。
 DAMAGE_SPEC.md[SB7T]: F:规定单目标伤害报告的输入、时序、分项与独立验证要求 | R:code:OUTPUT_FORMAT.md,code:ATTRIBUTE_INPUT_AUDIT.md | A:自适应 report、初动、回转和单次技能量 | S:召唤物不继承本体信赖潜能；攻击回复不能用自然回复加速。
-DEVELOPMENT_CHECKPOINT.json[FD8L]: F:记录功能节、维护断点、批次状态和出版证明。 | R:code:WORK_IN_PROGRESS.md,code:CLOUD_HANDOFF.md | A:current_section_save、last_verified_cloud_save、current_batch | S:本节绑定所在提交，上一节才固定远端提交与证明摘要。节号不等于实机验收，慢速全检保持关闭。
+DEVELOPMENT_CHECKPOINT.json[FD8L]: F:绑定功能履历、维护存档、当前批次及上次远端核验。 | R:code:WORK_IN_PROGRESS.md,code:CLOUD_HANDOFF.md | A:current_section_save、last_verified_cloud_save、current_batch | S:本节随所在提交绑定，上一节才写入固定提交号与证明摘要。批次关闭不表示真实体验验收完成，慢速全检保持关闭。
 DEVELOPMENT_PLAN.md[SW4S]: F:归档 0.9 应用已交付范围、分阶段设计与当时未完成目标 | R:code:COMMON_OPERATOR_COVERAGE.md,code:OUTPUT_FORMAT.md | A:版本现状、目标与验证计划 | S:底部目标不能证明当时已实现。
 ENEMY_CONFIGURATION_REFERENCES.md[SB5T]: F:说明精确敌人等级和本关覆盖如何决定属性计算与黑板配置 | R:- | A:enemy_skill_reference、compiled_configuration | S:等级缺失只展示原字段，配置编译不能证明发动时间或完整继承。
 EVENT_HISTORY_CONTEXT.md[SD5T]: F:划分节点历史与本局库存对事件条件的作用。 | R:code:rouge/data_ref/event_planning.py | A:节点绑定、item_presence、item_quantities | S:当前库存不能还原入点前状态，历史标题不能证明已选或完成。
@@ -24,7 +24,7 @@ NODE_ARRIVAL_ROUTE_REFERENCES.md[SB4T]: F:说明羽瞰点的到达行动力返�
 ORIGINAL_ENTRY_QUALIFICATION.md[SB5T]: F:记录从原件指针及雾色原文差分绑定到特殊场景的依据 | R:code:EVENT_QUALIFICATION.md | A:原文来源、候选集合和未知入口 | S:六种同名襁褓羽蛇依原 ID 区分，候选全集不等于当前展示。
 OUTPUT_FORMAT.md[SU6T]: F:约定伤害计算按技能能力生成栏目，区分不适用与缺条件 | R:code:DAMAGE_SPEC.md | A:结构化 report、栏目 ID 与首次部署费 | S:战斗触发藏品只显示资料，短窗口结果不能填充技能总量。
 PROGRAM_REVIEW.md[SQ5M]: F:区分源码清点、逐链路审查、静态研究与真实运行证据 | R:code:PROJECT_PROGRESS.md | A:覆盖表、已核链路和待验缺口 | S:清点文件不能证明运行验证通过。
-PROJECT_PROGRESS.md[SW7S]: F:列出仍缺资料、未接通能力和待复测场景。 | R:code:PROJECT_COMPLETED.md | A:未完成事项 | S:完成范围移出待办，模拟回放不能销掉真实传输或游戏验收缺口。
+PROJECT_PROGRESS.md[SW7S]: F:集中列出资料缺口、未接通能力和真实场景待验事项。 | R:code:PROJECT_COMPLETED.md | A:未完成事项 | S:归档模拟与实窗通过后仍需核对真实战斗连续性和玩家样本。
 PROJECT_REQUIREMENTS.md[SG9M]: F:规定玩家界面、只读采样、局外估算和证据边界。 | R:code:AGENTS.md,code:VIDEO_PARITY.md | A:产品行为与验收约定 | S:首显后预载唯一的本地网页组件，外站和诊断仍按需。档案预览保留本局记录，未知效果单列。
 README.md[SG6M]: F:提供助手用途、启动、测试、数据凭据和既往版本入口 | R:code:CLOUD_HANDOFF.md,code:PROJECT_PROGRESS.md | A:运行与验收说明 | S:旧路线比较只留作显式诊断，现行玩家界面不提供路线推荐。
 RELIC_COVERAGE.md[SB5M]: F:逐件记录藏品原字段、规则覆盖和可参与局外计算的范围 | R:code:RELIC_MECHANICS.md | A:逐件覆盖与缺项表 | S:历史解析件数不代表当前可参与计算的件数。
@@ -37,9 +37,9 @@ SIXTH_FLOOR_BROWSING.md[SB4T]: F:说明通过资料池名称与图标映射五�
 SP_EVENT_MODEL.md[SB4T]: F:归档显式攻击和受击事件触发技力的历史模型。 | R:code:rouge/engine/sp_events.py | A:事件输入与时序输出 | S:自 0.30 起公开伤害入口撤下藏品战斗回调。
 STAGE_ENTRY_CONTEXT.md[SB5T]: F:说明固定战斗目录按直接来源、主层及条件区分特殊入口 | R:code:EVENT_QUALIFICATION.md | A:自然生成、强制内容与精确 ID 预览 | S:强制内容不套自然节点门槛，秘境编号不能替代主层。
 TIMING_MODEL.md[SB6T]: F:说明攻击、供靶、弹药、技力与延迟命中的参考时钟。 | R:code:DAMAGE_SPEC.md | A:帧模式、连续间隔模式、TIMING-DATA-NOTICE.md | S:动画存在不能证明当前客户端绑定相同攻击模板。
-VIDEO_PARITY.md[SU6T]: F:逐项对照原片时间、玩家操作和当前验收状态。 | R:code:PROJECT_PROGRESS.md | A:视频效果验收矩阵 | S:隔离窗口可验证呈现，真实游戏交互仍单列待验。
+VIDEO_PARITY.md[SU6T]: F:按原片时间逐项对照玩家操作、展示效果和验收状态。 | R:code:PROJECT_PROGRESS.md | A:视频效果验收矩阵 | S:隔离呈现与真实交互分开验收。
 WINDOWS_COMPATIBILITY.md[SQ5T]: F:区分 Wine 与原生 Windows 验证，并给出运行时重建与冻结依据 | R:- | A:兼容环境、原生主窗口和检查范围 | S:旧 Wine 结果不能证明新版链接保护或原生采样通过。
-WORK_IN_PROGRESS.md[SW8L]: F:交接最近工作、验收范围和下一步，并保存架构与识别专项记录。 | R:code:DEVELOPMENT_CHECKPOINT.json,code:PROJECT_PROGRESS.md | A:当前节、维护记录 | S:顶部为当前断点，历史专项未自动重启。普通桌面工具回放尚无正式传输。
+WORK_IN_PROGRESS.md[SW8L]: F:交接最近一节的玩家能力、回执及下一步，保留架构和识别专项历史。 | R:code:DEVELOPMENT_CHECKPOINT.json,code:PROJECT_PROGRESS.md | A:顶部功能断点、维护记录 | S:顶部说明当前范围，旧专项未自动重启。统计和通知的实机缺口按各节回执续验。
 pyproject.toml[FV8T]: F:声明安装包、资源、测试发现、静态检查和导入分层。 | R:code:rouge/cli.py | A:tool.importlinter、tool.pytest.ini_options | S:只读命令层位于界面与计算、存储之间，进程隔离契约仍禁止界面依赖视觉实现。归档不参与常规收集。
 requirements-cloud.txt[FV5T]: F:提供云端计算和无桌面图像测试依赖。 | R:- | A:pip 依赖清单 | S:使用无界面 OpenCV。
 requirements.txt[FV7T]: F:声明桌面界面、识别、通信与 Windows 系统集成依赖。 | R:code:pyproject.toml | A:pip 运行依赖 | S:OpenVINO 和指定 NumPy 版本带 Windows AMD64 条件。
@@ -357,7 +357,7 @@ p2_wang_resource_ledger.py[KB6M]: F:按声明步骤追踪望的库存、手动�
 paired_calibration.py[KQ6S]: F:比较独立前后面板、模型差值与观测残差。 | R:- | A:compare_paired_panels | S:模型差值缺失时残差未知。
 panel_calculation.py[KB7S]: F:生成培养、藏品及技能层面板供校准。 | R:- | A:panel_layers、CalibrationScenarioError | S:技能层只列已建模字段，不补未覆盖的生命与防御。
 panel_native_bridge.py[KB7M]: F:把各属性来源接入条件原生算术并标注适用范围。 | R:- | A:prepare、normal_terms、first_three_skill_terms、install | S:普通项和首批技能项分别绑定，缺项按字段说明。
-personal_statistics.py[DA5T]: F:在本机汇总个人记录与可用样本均值。 | R:- | A:statistics、statistics_text | S:不上传。
+personal_statistics.py[DA6T]: F:汇总去重归档的资源均值、单件及组合持有率。 | R:code:rouge/engine/inventory_summary.py | A:statistics、holding_rates、statistics_text | S:均值逐项取有效局；持有率只以完整清单为分母，空样本无比率。
 relic_attributes.py[KB7T]: F:在技能前将适用藏品符文作用到培养属性。 | R:- | A:is_attribute_rune、prepare_attribute_runes | S:已处理属性项不能在后续重复应用。
 relic_healing_factors.py[KB6T]: F:核对花类藏品并分别计算直接治疗和再生倍率。 | R:- | A:healing_factor、regeneration_factor | S:再生按已选增量相加。
 relic_panel_diagnostics.py[KQ5T]: F:对照替换藏品前后的模型面板。 | R:- | A:relic_panel_diagnostics | S:反事实差值不作为实机观察。
@@ -398,6 +398,7 @@ token_module_comparison.py[KB5T]: F:固定培养条件比较召唤模组阶段�
 uncertain_sources.py[KB7S]: F:在来源未定时保留分项并遮去不完整的伤害或治疗总量。 | R:- | A:mask_pending_damage、mask_pending_healing、preserve_unplaced_sources | S:未定位碰撞不能默认为零次。
 battle_timeline.py[KB7T]: F:将出怪声明和检查点整理成可筛选的演示轨道并配对普通紧急关卡。 | R:code:rouge/data_ref/battle_data.py | A:timeline、stage_pair | S:只对定点等待按秒计时。分支不借用主路线，消失与出现分段，移动节奏只供演示。
 relic_history.py[DB6T]: F:为估算和藏品结论附上襁褓九头蛇留存成长提示。 | R:- | A:apply_relic_history_notice | S:仅同局已确认历史且成长未知时标记不完整，不重算已失去藏品。
+hidden_enemies.py[DB7S]: F:核对固定关卡编制与实读歼灭总数，返回可证额外单位的候选集合。 | R:- | A:match_hidden | S:仅接受已核对来源、波次范围和普通上限加一；分支召出也可能解释增量，不能据总数断言唯一身份。
 
 ===/<repository>/rouge/engine/combat/===
 __init__.py[DB5T]: F:声明未决相位对初动与完整性的影响。 | R:- | A:UnresolvedPhase | S:-
@@ -592,7 +593,7 @@ player_calculation_target.py[AU5T]: F:打开当前计算目标的作战资料并
 player_cannot_links.py[AU5T]: F:在共享窗口定位商店挑战、作战与准确敌人。 | R:- | A:open_reader、open_battle | S:-
 player_catalog_grid.py[EU6S]: F:绘制可选目录卡、图标、摘要和角标，随可用宽度安排网格。 | R:code:rouge/ui/player_inventory.py,code:rouge/ui/player_parts.py | A:CatalogGrid、set_density、layout_cards | S:收藏品滑块越向右列数越多，零件固定列数，旧目录尺寸逻辑独立。缩放不替换选中项。
 player_cohort_ui.py[CU5T]: F:构建难度与分队筛选并提取对应记录。 | R:- | A:attach_filters、refresh_filters、selected_records | S:刷新保留原筛选。
-player_compact.py[AU9L]: F:管理常驻圆钮、伴随窗、托盘与共享资料入口，按可见页面刷新本局。 | R:code:rouge/ui/player_chat_capsule.py,code:rouge/ui/player_reference_window.py,code:rouge/ui/player_game_map.py,code:rouge/ui/player_inventory.py | A:CompactAssistant、attach、open_inventory、open_map、refresh | S:先显示再绑定宿主。聊天条独立同隐同显。背包四主签之外保留道具与商店价格，隐藏页暂停，独立可见来源卡仍须更新。打开重型工作区须显式操作。
+player_compact.py[AU9L]: F:编排七钮工具条、伴随窗、托盘、资料入口和战斗提醒。 | R:code:rouge/ui/hidden_notice.py,code:rouge/ui/player_chat_capsule.py,code:rouge/ui/player_reference_window.py,code:rouge/ui/player_game_map.py | A:CompactAssistant、attach、open_inventory、open_map、refresh | S:先显示再绑定宿主，重型工作区按需打开。游戏绑定计时驱动通知，聊天条随工具条显隐。隐藏页暂停时仍需更新独立可见来源卡。
 player_context.py[CU5T]: F:显示最近确认内容的阅读捷径与折叠控件。 | R:- | A:ContextBar、Fold | S:最近记录不代表当前页。
 player_enemy_search.py[CU4T]: F:对规范化敌人字段做字面子串搜索。 | R:- | A:matches、matches_normalized | S:-
 player_evidence_history.py[EU5S]: F:展示队伍和持有变化及同次读取的证据。 | R:- | A:EvidenceHistoryPage | S:同次记录不推断领取原因。
@@ -628,15 +629,15 @@ player_notes.py[EU7T]: F:管理场景笔记编辑、预览、自动保存和关�
 player_overlay_settings.py[PC6T]: F:读取并原子保存地图叠加和敌人头像偏好。 | R:- | A:OverlayPreferences、save | S:首次默认开启地图。文件损坏时关闭地图且不覆盖原件，单改地图保留头像偏好。
 player_overview.py[EU5T]: F:将已确认本局信息整理为总览卡片。 | R:- | A:overview_facts、RunOverviewPanel | S:道具数量单列。
 player_parts.py[EU6T]: F:按类别或初始估价展示四列零件资料，分开列出箱内读数和交换。 | R:code:rouge/engine/exploration_planning.py,code:rouge/ui/player_catalog_grid.py | A:PartsPanel、part_rows、box_status | S:箱内数量和面板估价均不证明成员。仅明确成员估价可计小计，数量与逐件估价齐全才报总值。当前界面没有逐件实读。
-player_personal_statistics.py[EU6S]: F:筛选本机归档样本并显示统计与详情。 | R:- | A:PersonalStatisticsPage | S:不混入未归档当前局。
+player_personal_statistics.py[EU6S]: F:按分队及难度筛选本机归档，联动样本明细与展示卡。 | R:code:rouge/ui/player_statistics_card.py,code:rouge/ui/player_statistics_samples.py | A:PersonalStatisticsPage | S:当前局和外部导入不计入本机统计。
 player_recent_notes.py[EU6T]: F:跟随最近读取场景展示笔记预览。 | R:- | A:RecentNotesPanel、scene_context | S:不能重绑正在编辑的正文，读取失败清空预览。
 player_recent_scene.py[EU5S]: F:为最近作战或事件提供摘要、资料和笔记入口。 | R:- | A:RecentScenePanel | S:-
 player_recorded_scene.py[DD6T]: F:解析记录自身内容或唯一可对应场景。 | R:- | A:recorded_context、content_context | S:冲突时不选目标。
 player_reference_links.py[AU7S]: F:统一叠加网页、事件、关卡与材料来源的共享导航。 | R:code:rouge/ui/player_reference_window.py | A:open_overlay_web、open_stage、open_event_battles | S:保留来源页和目标身份供返回。
 player_reference_notes.py[AU5T]: F:连接手动资料笔记与对应原文。 | R:- | A:open_note、open_reference、install | S:不覆盖最近读取场景。
 player_reference_window.py[AU9M]: F:在单一原生资料宿主管理页面、历史返回和共享网页阅读。 | R:code:rouge/ui/web_host/host.py | A:ReferenceWindow、ToolPage、NotesPage、open_reference | S:页面标题不代表独立窗。首次定尺寸才读取可选游戏绑定。子页依赖原来源和选择，切页保留有效阅读状态。背包关闭外层滚动以保持底栏。
-player_replay.py[EU6S]: F:只读展示实际对局记录并连接场景回看。 | R:- | A:ReplayPanel | S:临时隐藏与关闭区分。
-player_replay_archive.py[AU6S]: F:手动读取历史卡片并核对统计样本跳转。 | R:code:rouge/ui/player_history_store.py | A:attach_history、refresh_cards、open_statistics_archive | S:不恢复历史快照为本局。
+player_replay.py[EU6S]: F:在复盘页切换当前局、历史或导入记录，展示逐层地图与快照。 | R:code:rouge/ui/player_replay_archive.py | A:ReplayPanel | S:导入来源显式标为只读；临时隐藏与关闭分开处理。
+player_replay_archive.py[AU7M]: F:生成含队伍头像的历史卡，选择复盘来源并办理本地分享导入导出。 | R:code:rouge/ui/player_history_store.py,code:rouge/ui/run_share.py | A:attach_history、choose_import、choose_export、open_statistics_archive、selected_state | S:统计跳转核对归档身份。外部分享仅驻留复盘内存，不恢复当前局或加入历史；覆盖导出须确认。
 player_replay_nodes.py[EU6S]: F:按所选时点累积已读节点并标记当时位置。 | R:- | A:node_steps、template_graph、RecordedMapView | S:只绑定准确模板，不补未读步骤。
 player_resource_facts.py[DU6T]: F:整理可用资源、库存数量和容量读数。 | R:- | A:inventory_summary、inventory_reading | S:未知不同于零，不由分队推算。
 player_resource_history.py[EU5T]: F:展示连续实读资源之间的变化。 | R:- | A:ResourceHistoryPage | S:首次读取不算从零增加。
@@ -647,9 +648,9 @@ player_shop_replay.py[EU5T]: F:展示选定历史快照中的商店观察。 | R
 player_source_cards.py[EU5T]: F:按来源池和节点展示可筛选的观测卡片。 | R:- | A:SourceCards、source_cards | S:空列表不排除其他取得方式。
 player_source_map.py[DU5T]: F:将公开来源映射到地图节点类型。 | R:- | A:targets、pool_targets | S:枚举和名称须同时匹配。
 player_spawn_filters.py[DU5T]: F:按波次、片段、分支和动作筛选固定记录。 | R:- | A:group_key、action_rows | S:保留隐藏候选标识。
-player_statistics_card.py[EU6S]: F:选择本机样本范围、绘制统计卡并导出图片。 | R:- | A:StatisticsCard、CardControls、card_lines | S:仅在用户选择位置后保存。
+player_statistics_card.py[EU7L]: F:配置昵称头像、样本范围与关注藏品，绘制深色统计卡并放大或保存高清图。 | R:code:rouge/engine/personal_statistics.py | A:StatisticsCard、RelicSelection、CardControls、card_lines | S:筛选后再取最近局。条件变化使旧预览与保存失效；放大和导出共用双倍像素图。结算与逐件零件缺证不补零。
 player_statistics_cohorts.py[DA6T]: F:按归档难度与分队选择可比样本。 | R:- | A:cohort、select_cohort、InvalidCohortFilter | S:非法筛选与空样本分开，未知组保留。
-player_statistics_samples.py[EU5T]: F:追溯统计指标对应的本机观察。 | R:- | A:StatisticsSamplesPage | S:用编号和状态摘要绑定归档。
+player_statistics_samples.py[EU5T]: F:按指标列出归档样本取值、纳入理由及回看入口。 | R:code:rouge/engine/statistics_samples.py | A:StatisticsSamplesPage | S:用局编号和摘要绑定选中行，选择器避开 Qt 的 metric 方法名。
 player_team.py[EU6S]: F:分别展示已招募队员和全部干员，显示适用培养、强化和计算入口。 | R:code:rouge/ui/player_compact.py | A:crew_rows、TeamPanel、AllOperatorsPanel | S:全目录合并本局观察，账号缓存另列。账号已读不能补成本局已招募或已培养，模拟按身份跳转。
 player_tile_information.py[DU4T]: F:解释地图格位与地形标签，可附原始字段。 | R:- | A:tile_information_text | S:-
 player_toolbar.py[CU6T]: F:绘制常驻圆钮图标、读数与悬停提示并区分拖动。 | R:- | A:DockButton、dock_icon | S:悬停和键盘聚焦保持固定点击宽度，拖动释放不触发点击。
@@ -696,6 +697,8 @@ enemy_avatar_strip.py[EU7S]: F:在工具条下独立排列本关敌人头像并�
 toolbar_readers.py[AU7S]: F:解析当前节点内容，为工具条打开事件、固定作战和敌人资料。 | R:code:rouge/ui/player_map_reader.py,code:rouge/ui/player_reference_window.py | A:selected_content、open_event、confirmed_battle、BattleDirectory | S:候选横幅用目录分组消歧，临时选择受局、地图、节点和采样时间约束，不写成已观测事件。无法唯一定位时展示目录。
 player_chat_capsule.py[AU8M]: F:在工具条左侧提供输入与上方回答气泡，串联本机摘要、流式回答、复制和资料跳转。 | R:code:rouge/cli.py,code:rouge/platform/chat.py,code:rouge/ui/player_compact.py | A:ChatCapsule、place、submit、saved_provider | S:伴随窗独立避开游戏，不改变圆钮掩码。本局摘要留在本机，服务商需明确选用；普通聊天只支持注入的文本交换，未接正式客户端。后台结果通过信号回界面。
 player_shop_images.py[EU6S]: F:在浅色地图页等比展示原始商店画面，并按实读商品打开公开池资料。 | R:code:rouge/storage/shop_images.py,code:rouge/ui/player_item_hover.py | A:ShopImageCanvas、ShopImagePage、show_record、open_source | S:同一快照刷新保持选择，换图撤下旧卡。没有已读商品时仍可看图，不能从目录补造货架。
+hidden_notice.py[EU7S]: F:在游戏旁无焦点展示额外单位候选并连接敌人详情。 | R:code:rouge/engine/hidden_enemies.py | A:HiddenNotice、refresh、open_enemy | S:只接受两秒内的同场证据。关闭或定时隐藏后不重复提醒，失效撤下。
+run_share.py[IS8L]: F:投影单局公开复盘字段，编码带摘要的分享包并校验外来文件。 | R:- | A:run_summary、encode_share、decode_share、read_share | S:摘要仅核对规范内容。拒绝重复键、额外字段、链接及父目录联接，普通硬链接仍校验。限四 MiB 和两万条实际复盘记录；不携带原图、私人路径或聊天。
 
 ===/<repository>/rouge/ui/chrome/===
 navigation.py[AU7T]: F:集中解析跨页请求所需的应用目的地。 | R:- | A:NavigationRouter、navigation | S:由界面包注册解析器，避免页面互相导入。
@@ -752,7 +755,7 @@ page_ocr.py[AA8M]: F:调度优先区域文字识别、缺行补读与当前整�
 player_hover_match.py[KA7S]: F:裁取客户区并在光标附近匹配物品图案和二次画面。 | R:- | A:hover_item、verify_again、client_image | S:坐标必须对应物理客户区，旧命中不能跳过新鲜画面复核。
 player_shop_hover.py[KA7S]: F:从商店文字和排列确定悬停商品，提取可见名称、价格和商店类型。 | R:- | A:ShopNameReader、shop_target、shop_snapshot | S:名称优先，已核实名区原字节不变才可复用。允许未读时仍需商店画面证据，空商品列表不表示售罄，标价不代表购买。
 recipient_recognition.py[KA8L]: F:从持有增益弹窗识别领取干员、强化条目和完整度。 | R:- | A:read_owned_popup_member、reconfirm_owned_popup_footer | S:普通藏品说明不证明领取，部分列表不能据缺席撤销已有归属。
-recognition.py[AA9L]: F:识别页面后按区域分派文字、地图、商店和干员读取，汇总可见观察。 | R:code:rouge/vision/page_ocr.py,code:rouge/vision/run_recognition.py,code:rouge/vision/operator_recognition.py,code:rouge/vision/player_shop_hover.py | A:ScreenReader、refine_map_texts | S:文字置信度不能替代身份确认。商店成立时即使未读商品也可单独归页，避免误走地图或藏品读取。模组与详情证据分开。
+recognition.py[AA9L]: F:分派页面识别，整合战斗计数、地图、商店与干员观察。 | R:code:rouge/vision/battle_counter.py,code:rouge/vision/page_ocr.py,code:rouge/vision/run_recognition.py,code:rouge/vision/operator_recognition.py | A:ScreenReader、refine_map_texts | S:战斗读数本身不证明关卡身份。商店可在商品未读时单独归页，模组与详情证据分开。
 recognition_cache.py[RP6T]: F:按图像内容和参数限制内存复用。 | R:- | A:ExactImageCache、CachedOCR | S:要求字节一致，超预算图像不缓存。
 recognition_priority.py[RP7T]: F:在识别工作间协调当前画面优先与历史任务让行。 | R:- | A:ReadPriority、yield_to_current | S:协作等待在工作边界发生，完成任务须唤醒等待方。
 recruitment_recognition.py[KA7T]: F:分别识别应急招募与进阶标识。 | R:- | A:promotion_marker、recruitment_marker | S:两个标记独立，未确认不能默认普通招募。
@@ -764,5 +767,6 @@ run_recognition.py[AA8L]: F:汇总持有栏、资源、招募队伍与培养观�
 software_pointer.py[KA6T]: F:定位游戏绘制指针及遮挡框。 | R:- | A:SoftwarePointer | S:匹配不唯一不确认遮挡。
 viewport.py[KA7T]: F:逐帧估算分析视口并映射证据坐标。 | R:- | A:prepare_frame、map_evidence | S:无效或过小客户区判采样不可用，不退回整帧。
 visual_recognition.py[KA5S]: F:实验性地以纯视觉地标定位并转换坐标。 | R:- | A:VisualReader、mapped | S:不替代文字数字或同局历史。
-worker.py[AA9L]: F:在独立进程管理采集、识别调度、地图连续性、悬停和预览发布。 | R:code:rouge/core/vision_protocol.py,code:rouge/vision/frame_buffer.py,code:rouge/vision/overlay_continuity.py | A:VisionWorker、main | S:按代际发布，命令与控制台分离，断管退出。稳定商店从同一选中帧裁出客户区，无损图片随结果传送。诊断预览另用需消费确认的单槽。
+worker.py[AA9L]: F:在识别进程调度采集、地图续验、战斗绑定、悬停及预览发布。 | R:code:rouge/core/vision_protocol.py,code:rouge/vision/frame_buffer.py,code:rouge/vision/overlay_continuity.py,code:rouge/vision/battle_counter.py | A:VisionWorker、main | S:仅按时间与序号前进的观察更新关卡绑定。命令与控制台隔离，断管退出。商店原图取同帧客户区，诊断预览单槽须消费确认。
+battle_counter.py[KA7T]: F:按战斗顶栏锚点读取歼灭分数并关联前序关卡详情。 | R:- | A:read_counter、bind_battle | S:仅跨未知页或战斗页沿用同局同窗同采样代际的唯一关卡，歧义读数不猜。
 

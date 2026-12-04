@@ -1,32 +1,64 @@
-
 from rouge.engine.statistics_samples import MEASURES, numeric_value
 from rouge.engine.inventory_summary import complete_inventory, unique_archives
-from rouge.data_ref.record_flags import active_record
+from rouge.data_ref.catalog import catalog
 
 
-def statistics(records, relic_id=None):
+def holding_rates(records, groups):
+    """Count all-of-group matches in the same set of full inventory archives."""
+    relics = catalog()['relics']
+    for group in groups:
+        if not 1 <= len(group) <= 4 or len(set(group)) != len(group):
+            raise ValueError('请为每项统计选择 1 至 4 件不同收藏品。')
+        if any(identity not in relics for identity in group):
+            raise ValueError('所选收藏品不在固定资料中。')
+    eligible = []
+    for record in records:
+        state = record['state']
+        if complete_inventory(state):
+            eligible.append({identity for identity, item in state.get('relics', {}).items()
+                             if item.get('held', True)})
+    count = len(eligible)
+    rates = []
+    for group in groups:
+        held = sum(inventory.issuperset(group) for inventory in eligible)
+        rates.append({'ids': group, 'names': [relics[identity]['name'] for identity in group],
+                      'sample_count': count, 'held_count': held,
+                      'excluded_incomplete_count': len(records) - count,
+                      'fraction': held / count if count else None})
+    return rates
+
+
+def statistics(records, relic_id=None, *, attention=(), combination=()):
     records = unique_archives(records)
     result = {'archive_count': len(records), 'measures': {},
-              'outcomes_observed': False, 'relic': None}
-    for key,name in MEASURES.items():
+              'outcomes_observed': False, 'relic': None, 'attention': [], 'combination': None}
+    for key, name in MEASURES.items():
         values = []
         for record in records:
-            value=numeric_value(record['state'],key)
+            value = numeric_value(record['state'], key)
             if value is not None:
                 values.append(value)
         result['measures'][key] = {'name': name, 'sample_count': len(values),
                                    'missing_count': len(records) - len(values),
                                    'mean': sum(values) / len(values) if values else None}
-    if relic_id is not None:
-        from rouge.data_ref.catalog import catalog
-        if relic_id not in catalog()['relics']:
-            raise ValueError('所选收藏品不在固定资料中。')
-        eligible = [record['state'] for record in records if complete_inventory(record['state'])]
-        held = sum(active_record(state.get('relics', {}).get(relic_id, {'held': False}), 'held') for state in eligible)
-        result['relic'] = {'id': relic_id, 'name': catalog()['relics'][relic_id]['name'],
-                           'sample_count': len(eligible), 'held_count': held,
-                           'excluded_incomplete_count': len(records) - len(eligible),
-                           'fraction': held / len(eligible) if eligible else None}
+    if combination and not 2 <= len(combination) <= 4:
+        raise ValueError('组合需选择 2 至 4 件不同收藏品。')
+    singles = dict.fromkeys(((relic_id,) if relic_id is not None else ()) + tuple(attention))
+    groups = [(identity,) for identity in singles]
+    if combination:
+        groups.append(tuple(combination))
+    if groups:
+        rows = holding_rates(records, groups)
+        rates = {row['ids'][0]: row for row in rows[:len(singles)]}
+        if relic_id is not None:
+            row = rates[relic_id]
+            result['relic'] = {'id': relic_id, 'name': row['names'][0],
+                               'sample_count': row['sample_count'], 'held_count': row['held_count'],
+                               'excluded_incomplete_count': row['excluded_incomplete_count'],
+                               'fraction': row['fraction']}
+        result['attention'] = [rates[identity] for identity in dict.fromkeys(attention)]
+        if combination:
+            result['combination'] = rows[-1]
     return result
 
 
