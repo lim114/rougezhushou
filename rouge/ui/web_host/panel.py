@@ -8,7 +8,7 @@ def mount_standalone(window, panel):
     host = getattr(window, "web_host", None)
     if host is None:
         from .host import WebReferenceHost
-        host = window.web_host = WebReferenceHost.instance or WebReferenceHost(window)
+        host = window.web_host = WebReferenceHost.shared(window)
     host.mount(panel)
     return host
 

@@ -1,0 +1,154 @@
+{
+  "section": 476,
+  "kind": "functional",
+  "title": "第六圆钮与队伍直达本地干员计算页，提前加载共享资料页",
+  "new_capability": "玩家从计算器或队伍查看伤害、治疗、面板、技力与分段依据，可切换干员、技能、目标和观察时长。模拟不改本局。工具条首显后提前加载本地网页，只有显式进入诊断才建立完整工作区。",
+  "binding": "enclosing_commit",
+  "passed_scope": "本地公开资料、隔离本局与 Windows 原生窗口。实际对局的读取准确度另验。",
+  "checks": {
+    "history": [
+      "第474节圆形版48项交互通过，识别就绪另有12秒和32秒超时。",
+      "第475节补验38项，画布4073毫秒，含分支、滚动与来源撤下。该轮识别进程加入 Windows 进程组被拒绝，退出无残留。",
+      "第476节移除资料读取循环依赖；首次整合测试25通过、1个模拟宿主缺字段，修正后扩大至46通过。增加来源失效撤下后，实例模拟影响后续测试，45通过1失败；改为限定作用域的类模拟后46通过。",
+      "提前加载前普通计算实窗33项，补验36项，均未构建旧工作区；另经显式入口验证诊断。首次截图过早，补抓完整结果。",
+      "公开回归首次收集2793个方法，缺7项公开夹具相关验证。补齐157个公开文件后收集2805个方法，仅余047术语内嵌来源缺件及权限问题。核对7项固定摘要，新增6份缺失资料后该方法单测通过，再按原清单重跑。",
+      "第三轮2805个方法中，另有一次第122节藏品层数测试在第二次保存后仍见临时文件。原断言保留，独立重复20/20通过，未观察到替换异常。未确定原因。",
+      "第四轮第122节通过，另有一次第108节区域切换后重读仍为上一条区域。单项监测替换过程20/20通过，未确定原因。随后在系统临时短目录隔离跑同一清单。没有修改持久化代码或断言。"
+    ],
+    "before_preload_ms": {
+      "first_result": [
+        3975,
+        3496,
+        2787,
+        4298
+      ],
+      "reopen": [
+        268,
+        368,
+        479
+      ],
+      "profile": {
+        "web_host": 1135.6,
+        "first_request": 176.3
+      }
+    },
+    "pytest_final": 53,
+    "public_cases": 732,
+    "equivalence": "逐例对比完整计算输出和普通、技术报告摘要，核对页面结果投影、分段与警告。未逐例点击界面。",
+    "contracts_kept": 6,
+    "modules": 637,
+    "edges": 2436,
+    "cycles": 0,
+    "ruff_errors": 0,
+    "knowledge": {
+      "bundles": 269,
+      "bytes": 12267520,
+      "sha256": "9ec724ca6d09612c41d59296176ce346c0e25c7d215a7ac3118012dfec71e1a5"
+    },
+    "preloaded_ms": {
+      "toolbar_placeholder_from_prepare": 136,
+      "shared_host_init": 1216,
+      "ready_from_prepare": 3420,
+      "click_to_visible": 872,
+      "click_to_page": 957,
+      "click_to_result": 1043,
+      "reopen_to_result": [
+        389,
+        174,
+        204
+      ],
+      "cpu_before_click_percent": 42
+    },
+    "routes": {
+      "stages": 184,
+      "paired_variants": 134,
+      "asymmetric_pairs": 0,
+      "main_routes": 8773,
+      "extra_routes": 667,
+      "spawn_records": 7696,
+      "without_confirmed_route": 654,
+      "fixed_waits_checked": 6341,
+      "fragment_clock_conditions": 224
+    },
+    "preloaded_second_ms": {
+      "toolbar_placeholder": 142,
+      "host_init": 951,
+      "ready_from_prepare": 3440,
+      "click_to_page": 1400,
+      "click_to_result": 1490
+    },
+    "native": {
+      "final_checks": 37,
+      "workspace_absent_until_diagnostic": true,
+      "reference_playback": "急不可耐，第1波第11条，演示1.4秒处固定等待剩4.3秒。",
+      "preload_definition": "工具条先显示，再创建仅装入本地页面的单实例。首击样本在准备完成后采集。各轮系统负载不同。",
+      "closed_without_opening_reader": true,
+      "final_stderr_warnings": 0
+    },
+    "preloaded_low_load_ms": {
+      "cpu_before_click_percent": 21.6,
+      "init": 1011,
+      "ready_from_prepare": 3189,
+      "visible": 618,
+      "page": 763,
+      "result": 782,
+      "reopen": [
+        374,
+        249,
+        211
+      ]
+    },
+    "cloud": {
+      "ordinary_exit": 1,
+      "methods": 2805,
+      "seconds": 124.805,
+      "assertion_failures": 0,
+      "permission_errors": 16,
+      "permission_methods": 6,
+      "skipped": 5,
+      "elevated_pass": 9,
+      "combined_pass": 2803,
+      "excluded": [
+        "本机截图缺失",
+        "历史0.30停用"
+      ],
+      "final_environment": "系统临时目录隔离，保留全部前轮结果。"
+    },
+    "private_paths_unchanged": 5,
+    "aoci": {
+      "batches": [
+        20,
+        15
+      ],
+      "observed_tests": 9,
+      "entries": 719,
+      "estimated_tokens": 47705,
+      "semantic_change_count": 0,
+      "orphan": 0,
+      "verify_exit": 0,
+      "check_exit": 0,
+      "proof": {
+        "version": "terminal-proof/v1",
+        "governance_result": "aligned",
+        "aligned": true,
+        "structure_valid": true,
+        "check_passed": true,
+        "guide_complete": true,
+        "guide_next_action": "none",
+        "composite_identity": "54ac5b964f92daf6e70049bee2c9d957de1a8737b3f54508f65d4e6a751fab8e",
+        "findings": []
+      }
+    },
+    "cloud_index_tests": 33
+  },
+  "remaining": [
+    "真实游戏连续转场、读数与当前环境差异待验。未覆盖的干员只提供档案。",
+    "档案预览按既有约定关掉分队和难度，保留当前培养、藏品与目标。",
+    "提前加载占用一个共享网页组件，准备完成前点击仍可能等待。不同负载下的单次测量不构成速度保证。",
+    "隔离测试曾见保存后临时文件仍存在，保留排查。识别进程加入系统进程组偶发失败另记。",
+    "区域切换后重读曾落后一次。短目录结果单列，不能据此确定存储失败原因。"
+  ],
+  "next": "本批到第476节结束。第477节尚未开始，后续按终态规格和实局验收结果安排。",
+  "full_suite_rerun": false,
+  "passed": true
+}

@@ -12,6 +12,8 @@ MIME = {".png": b"image/png", ".webp": b"image/webp"}
 FILES = {"/": ("index.html", b"text/html"), "/reader.js": ("reader.js", b"application/javascript"),
          "/reader.css": ("reader.css", b"text/css"),
          "/battle.js": ("battle.js", b"application/javascript"),
+         "/dps.js": ("dps.js", b"application/javascript"),
+         "/dps.css": ("dps.css", b"text/css"),
          "/battle.css": ("battle.css", b"text/css"),
          "/channel.js": (":/qtwebchannel/qwebchannel.js", b"application/javascript")}
 

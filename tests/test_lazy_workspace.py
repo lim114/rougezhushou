@@ -87,7 +87,7 @@ def test_light_pages_share_a_late_window(desktop):
         window.close()
 
 
-def test_replay_and_inventory_before_full_workspace(desktop):
+def test_replay_and_inventory_before_full_workspace(desktop, monkeypatch):
     window = app.MainWindow(lazy=True)
     try:
         window.show_compact()
@@ -96,11 +96,50 @@ def test_replay_and_inventory_before_full_workspace(desktop):
         assert dock.open_inventory()
         assert dock.inventory_popup.panel is dock.inventory_reader
         assert window._inventory is None and window.workspace is None
-        assert dock.open_operators()
-        workspace = window.workspace
-        assert workspace is not None
+        from rouge.ui.web_host.host import WebReferenceHost
+        warmed = WebReferenceHost.shared(dock)
+        assert window.workspace is None
+        dock.tool_buttons[5].click()
+        assert dock.reference_window.web_host is warmed
+        assert dock.reference_window.pages.currentWidget() is dock.dps_popup
+        assert dock.dps_popup.panel.document.interaction == "dps"
+        assert window.workspace is None
+        result = dock.dps_popup.panel.request("calculate", '{"operator":"silverash","skill":1}')
+        assert result["result"]["skill"]["cycle_seconds"] == 29
+        from rouge.data_ref.knowledge_store import store
+        reader = dock.dps_popup.panel
+        with monkeypatch.context() as change:
+            change.setattr(type(store()), "refresh_reference", lambda self, *args, **kwargs: None)
+            assert reader.request("calculate", '{"operator":"silverash"}') is None
+            assert reader.document is None
+        assert reader.refresh() and reader.document.interaction == "dps"
+        assert window.workspace is None
         assert dock.open_chat()
+        assert window.workspace.currentWidget() is window.chat_page
+        workspace = window.workspace
+        assert dock.open_full()
         assert window.workspace is workspace
         assert workspace.currentWidget() is window.chat_page
+    finally:
+        window.close()
+
+
+def test_team_opens_same_dps_reader_on_selected_operator(desktop):
+    window = app.MainWindow(lazy=True)
+    try:
+        window.run.state["operators"]["silverash"] = {
+            "scope": "run", "present": True, "fields": {"elite": 2, "level": 80},
+        }
+        window.show_compact()
+        dock = window.compact_window
+        assert dock.open_team()
+        team = dock.team_popup.panel
+        team.lists[None].setCurrentRow(0)
+        team.calculate.click()
+        page = dock.reference_window.pages.currentWidget()
+        assert page is dock.dps_popup
+        assert page.panel.document.payload["selected_operator"] == "silverash"
+        assert page.panel.request("calculate", '{"operator":"silverash"}')["level"] == 80
+        assert window.workspace is None
     finally:
         window.close()

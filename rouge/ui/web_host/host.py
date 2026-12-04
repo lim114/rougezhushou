@@ -62,6 +62,10 @@ class ReaderBridge(QObject):
 class WebReferenceHost(QObject):
     instance = None
 
+    @classmethod
+    def shared(cls, window):
+        return cls.instance or cls(window)
+
     def __init__(self, window):
         super().__init__(QApplication.instance())
         WebReferenceHost.instance = self

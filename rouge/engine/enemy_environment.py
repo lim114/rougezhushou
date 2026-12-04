@@ -91,10 +91,12 @@ def apply_fixed_environment(enemy,stage,preview,difficulty,zone,*,difficulty_pro
     else:enemy['pending'].append('本局保密等级尚未确认，未套用难度修正。')
     if record['level_type'] not in ('NORMAL','ELITE','BOSS'):enemy['pending'].append('敌人类别未确认。')
 
-def resolve_enemy(scenario,resolution,*,panel_only=False,difficulty_profiles=None):
+def resolve_enemy(scenario,resolution,*,panel_only=False,difficulty_profiles=None,current=None):
     if type(panel_only) is not bool:raise ValueError('局外面板预览标记需要布尔值。')
     target=scenario.get('target_enemy')
-    if target:
+    if current is not None:
+        _resolve_current_target(scenario, resolution, target, current)
+    elif target:
         _resolve_target(scenario, resolution, target, panel_only=panel_only, difficulty_profiles=difficulty_profiles)
     else:
         _manual_enemy_weight(scenario)
@@ -162,7 +164,28 @@ def _resolve_target(scenario, resolution, target, *, panel_only=False, difficult
             if component is not None:enemy['movement_source_reference']=component
     apply_fixed_environment(enemy,stage,preview,resolution.get('difficulty'),
         (scenario.get('run_config')or{}).get('zone'),difficulty_profiles=difficulty_profiles)
-    if record['id']=='enemy_2148_shorbb':
+    _finish_target(scenario, resolution, target, enemy)
+
+
+def _resolve_current_target(scenario, resolution, target, current):
+    stage, record, stats, reference = current
+    enemy = {**target, 'name': record['name'], 'stage_name': stage['name'],
+             'stage_difficulty': stage['stage']['difficulty'], 'level_type': record['tier'],
+             'reference_stats': dict(stats), 'stats': dict(stats), 'steps': [], 'pending': [],
+             'damage_factor': 1, 'unknown_panel_fields': [], 'panel_only': False,
+             'source': stage['source']['url']}
+    resolution['enemy'] = enemy
+    scenario.pop('enemy_weight', None)
+    apply_fixed_environment(enemy, reference['stage'], reference['preview'], resolution.get('difficulty'),
+                            (scenario.get('run_config') or {}).get('zone'),
+                            difficulty_profiles=reference['difficulty_profiles'],
+                            stage_modifiers=reference['stage_modifiers'])
+    _finish_target(scenario, resolution, target, enemy)
+
+
+def _finish_target(scenario, resolution, target, enemy):
+    stats = enemy['stats']
+    if enemy['enemy_id']=='enemy_2148_shorbb':
         rule=difficulty_rules()['orb_active'];mode=target.get('orb_mode','unknown')
         if isinstance(mode, str) and mode in rule['modes']:
             factor=rule['modes'][mode]
@@ -181,8 +204,8 @@ def _resolve_target(scenario, resolution, target, *, panel_only=False, difficult
         scenario['enemy_weight']=weight
     elif scenario.get('operator')=='char_1015_aglna2':
         raise EnemyReferenceError('固定敌人重量档案缺失，无法选择重量天赋分支。')
-    scenario['enemy_is_boss']=record['level_type']=='BOSS';scenario['enemy_level_type']=record['level_type']
+    scenario['enemy_is_boss']=enemy['level_type']=='BOSS';scenario['enemy_level_type']=enemy['level_type']
     scenario['_run_damage_factor']=enemy['damage_factor']
-    if missing:enemy['pending'].append('有证面板分项可显示；构造器未闭合字段仍未知，完整目标计算不可用。')
+    if enemy['unknown_panel_fields']:enemy['pending'].append('有证面板分项可显示；构造器未闭合字段仍未知，完整目标计算不可用。')
     resolution['pending'].extend(enemy['pending'])
     resolution['notes'].append('敌人候选不保证出场；当前以持续存活目标计算，未模拟敌人自身技能、阶段、阻挡/环境变化和实际死亡时刻。')

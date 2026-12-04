@@ -8,10 +8,18 @@ def prepare_run(scenario,*,enemy_panel_only=False,difficulty_reference=None):
     Ordinary damage calls retain the original legacy profile table.
     """
     if type(enemy_panel_only) is not bool:raise ValueError('局外面板预览标记需要布尔值。')
-    scenario, resolution = _run_settings(scenario, difficulty_reference)
     from rouge.engine.enemy_environment import resolve_enemy
+    target = scenario.get('target_enemy')
+    current = None
+    if isinstance(target, dict) and 'current_reference' in target:
+        from rouge.engine.current_enemy_environment import damage_target
+        current = damage_target(target)
+        stage = current[0]
+        difficulty_reference = {'profiles': stage['difficulty_reference'], 'source': stage['difficulty_source']}
+    scenario, resolution = _run_settings(scenario, difficulty_reference)
     resolve_enemy(scenario,resolution,panel_only=enemy_panel_only,
-        difficulty_profiles=None if difficulty_reference is None else difficulty_reference['profiles'])
+        difficulty_profiles=None if difficulty_reference is None else difficulty_reference['profiles'],
+        current=current)
     return scenario, resolution
 
 

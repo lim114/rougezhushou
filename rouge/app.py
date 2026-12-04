@@ -50,30 +50,12 @@ from rouge.ui.ui_state import replace_text,calculation_batch
 from rouge.ui.view_catalog import (enemy_groups,skill_icon,
                            SubjectPicture,PROFESSIONS,ENEMY_TIERS)
 
+from rouge.engine.relic_history import apply_relic_history_notice
+
 ROOT = Path(__file__).resolve().parents[1]
 SETTINGS = ROOT / 'local-settings.json'
 OPERATOR_STATE=ROOT/'.local/operator-state.json'
 RUN_STATE=ROOT/'.local/run-state.json'
-
-def apply_relic_history_notice(scenario,result):
-    """Expose unresolved retained stats without applying a lost relic again."""
-    inventory=scenario.get('inventory_status',{})
-    context=scenario.get('relic_history_context',{})
-    if (inventory.get('source')!='run_capture' or not context.get('run_id')
-            or context['run_id']!=inventory.get('run_id')):return
-    records=[record for record in context.get('persistent_growth_unknowns',[])
-        if record.get('id')=='rogue_6_start_4'
-        and record.get('source')=='same_run_confirmed_relic_history'
-        and record.get('growth_status')=='unknown']
-    if not records:return
-    from copy import deepcopy
-    result['relic_history_context']=deepcopy(context)
-    warning=('襁褓九头蛇：本局曾确认持有；已获得的我方加成在失去藏品后仍保留。'
-        '累计成长尚未确认，预计攻击与生命未包含这部分未知加成；当前数值仅供已支持效果参考，不能视为加成为0。'
-        ' 来源：https://prts.wiki/index.php?title=沉沦者的黑流树海/拟造物质编目&oldid=433329')
-    for status in (result['estimate'],result['relic_resolution']):
-        status['complete']=False
-        if warning not in status['warnings']:status['warnings'].append(warning)
 
 class Events(QObject):
     error = Signal(str, str)
@@ -1630,6 +1612,9 @@ def main(startup=None):
     def start_sampling():
         window.vision.start()
         window.auto.setChecked(True)
+        # Prepare only the local renderer after the dock has painted.
+        from rouge.ui.web_host.host import WebReferenceHost
+        WebReferenceHost.shared(dock)
     QTimer.singleShot(0,start_sampling)
     sys.exit(app.exec())
 

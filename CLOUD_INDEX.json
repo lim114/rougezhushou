@@ -1,11 +1,11 @@
 {
   "project": "rougezhushou",
   "branch": "main",
-  "completed_sections": 475,
-  "next_section": 476,
-  "current_section_label": "第475节 + 本地作战地图演示路线、等待与普通紧急切换",
-  "current_completed_change": "共享作战页可按波次、分支和敌人查看检查点、拖动演示、核对等待与机关。可切换配对关卡和模拟难度，保留原图与格子详情。",
-  "batch_status": "PRODUCT_474_476_IN_PROGRESS",
+  "completed_sections": 476,
+  "next_section": 477,
+  "current_section_label": "第476节 + 第六圆钮与队伍直达本地干员计算页，提前加载共享资料页",
+  "current_completed_change": "玩家从计算器或队伍查看伤害、治疗、面板、技力与分段依据，可切换干员、技能、目标和观察时长。模拟不改本局。工具条首显后提前加载本地网页，只有显式进入诊断才建立完整工作区。",
+  "batch_status": "PRODUCT_474_476_COMPLETE",
   "next_full_validation_after": null,
   "full_validation_mode": "disabled_by_user",
   "full_validation_restore_requires_explicit_user_request": true,
@@ -18,7 +18,7 @@
   "current_batch_target_section": 476,
   "requirements": {
     "path": "PROJECT_REQUIREMENTS.md",
-    "sha256": "e32ef5a6725fd20478d9da1c1def47d7b51d8bb432225e3e62c32d0a5967e728",
+    "sha256": "22b37923c243582d53cbd7e8b63312ff2e2ac32dc028d5a5f34a1648e99b6917",
     "scope": "current product requirements and delivery rules; historical handoffs do not override it"
   },
   "sections": [
@@ -2859,16 +2859,22 @@
       "completion_ref": "player-section-475",
       "topic": "本地作战地图演示路线、等待与普通紧急切换",
       "verification": "verification/sections/475.json"
+    },
+    {
+      "number": 476,
+      "completion_ref": "player-section-476",
+      "topic": "第六圆钮与队伍直达本地干员计算页，提前加载共享资料页",
+      "verification": "verification/sections/476.json"
     }
   ],
   "public_pointers": {
-    "DEVELOPMENT_CHECKPOINT.json": "e0bb4317b978f421e683e1cc0e91a2bbc585faed0b629ae31b481d9d73303542",
-    "PROJECT_PROGRESS.md": "ac8dc62a314b57fa60caaeb8e534e03efed6f8c38c68b4fb9c59a46dfff1a01e",
-    "WORK_IN_PROGRESS.md": "f5738c5d5ed3f12cdf38779d3d2e2cfd2f4ac1e07a576ef7bc2ec02d5c9bee76",
-    "PROJECT_COMPLETED.md": "dd41979951360b0136dc35d0ac892d3610a1d310a5048ea974c978692a2f1e8e",
+    "DEVELOPMENT_CHECKPOINT.json": "f5c7284ab657edecb71918a58963f54843e9fb53f5444fd6a6706cffac881dd7",
+    "PROJECT_PROGRESS.md": "ecfa9ab6aa3f710ebc8f60c34536b269202f992bfa0d287c54d27f34945faac1",
+    "WORK_IN_PROGRESS.md": "2b572d468d0596e714e6a5652e461fe6c79bc7e5e873fa48c7105f26bc020bef",
+    "PROJECT_COMPLETED.md": "eaeb66ac3e6eb9368512d88d361df82bea36763eee21a76fbfedcb0d5619fb33",
     "AGENTS.md": "b91d23c5ad40d018d65f9ece42fecbea2ca7880728c1aa5f88ae4294f5c77d91",
-    "PROJECT_REQUIREMENTS.md": "e32ef5a6725fd20478d9da1c1def47d7b51d8bb432225e3e62c32d0a5967e728",
-    "verification/sections/475.json": "561fe82ca781b8b93e4b78e9a1bc903a436c0fb00ffd05ebab28748674d3a247",
+    "PROJECT_REQUIREMENTS.md": "22b37923c243582d53cbd7e8b63312ff2e2ac32dc028d5a5f34a1648e99b6917",
+    "verification/sections/476.json": "c18579af1977efd89bf2d82868e5d6234a6c5636d97f9dba51881d56968bc173",
     "docs/decisions/2026-11-02-experience-gates.md": "1e5dd8d1b86a0c6ec09704035a18b24e2b443a91e2177f3ce9c3ca23defe3481"
   },
   "private_state_included": false,

@@ -45,7 +45,7 @@ class CompactAssistant(QDialog):
         overview=QWidget(self);overview.hide();layout=QVBoxLayout(overview);self.context=QLabel();self.context.setWordWrap(True);layout.addWidget(self.context);grid=QGridLayout();self.cards={}
         for i,name in enumerate(overview_facts(owner.run.state)):
             value=QLabel();value.setWordWrap(True);self.cards[name]=value;grid.addWidget(QLabel(name),i//2*2,i%2);grid.addWidget(value,i//2*2+1,i%2)
-        layout.addLayout(grid);self.scene_button=QPushButton('最近节点 · 事件、关卡与敌人资料');self.scene_button.clicked.connect(self.open_scene_battle);layout.addWidget(self.scene_button);self.scene_popup=None;self.exchange_popup=None;self.replay_popup=None;self.replay_button=QPushButton('查看本局读取记录');self.replay_button.clicked.connect(self.open_replay);layout.addWidget(self.replay_button);self.team_popup=None;self.team_button=QPushButton('本局队伍 · 职业与培养');self.team_button.clicked.connect(self.open_team);layout.addWidget(self.team_button);self.overview_content=overview
+        layout.addLayout(grid);self.scene_button=QPushButton('最近节点 · 事件、关卡与敌人资料');self.scene_button.clicked.connect(self.open_scene_battle);layout.addWidget(self.scene_button);self.scene_popup=None;self.exchange_popup=None;self.replay_popup=None;self.replay_button=QPushButton('查看本局读取记录');self.replay_button.clicked.connect(self.open_replay);layout.addWidget(self.replay_button);self.dps_popup=None;self.team_popup=None;self.team_button=QPushButton('本局队伍 · 职业与培养');self.team_button.clicked.connect(self.open_team);layout.addWidget(self.team_button);self.overview_content=overview
         settings=QWidget();layout=QVBoxLayout(settings);self.pin=QCheckBox('保持置顶');self.pin.setChecked(True);self.pin.toggled.connect(self.set_pinned);layout.addWidget(self.pin)
         for name,callback in [('本局概况',lambda:self.present(self.overview_popup)),
                               ('对局记录复盘',self.open_replay),('聊天分析',self.open_chat)]:
@@ -375,7 +375,7 @@ class CompactAssistant(QDialog):
         if self.team_popup is None:
             from rouge.ui.player_team import TeamPanel
             panel=TeamPanel(self.owner.run)
-            panel.openOperator.connect(lambda identity:(self.owner.select_operator(identity),self.open_operators()))
+            panel.openOperator.connect(lambda identity:self.open_operators(identity=identity))
             self.team_popup=ToolPage('本局队伍 · 已招募干员',panel,self,on_show=self.refresh);self.team_popup.panel=panel;self.team_popup.resize(830,690)
         return self.present(self.team_popup)
     def open_note_library(self):
@@ -534,8 +534,9 @@ class CompactAssistant(QDialog):
         if group is not None:workspace.setCurrentWidget(workspace.groups[group])
         elif page is not None and not isinstance(page,bool):workspace.setCurrentWidget(page)
         self.owner.hide();return True
-    def open_operators(self):
-        return self.open_full(group='干员计算')
+    def open_operators(self, *, identity=None):
+        from rouge.ui.dps_reader import open_dps
+        return open_dps(self, identity)
     def open_chat(self):
         return self.open_full(group='聊天')
     def exit_application(self):
