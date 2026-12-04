@@ -18,6 +18,7 @@ class VisionWorker:
         self.mail = queue.Queue()
         self.closing = False
         self.capture = self.slot = self.reference = None
+        self.battle_detail = None
         self.preview_width = self.preview_pending = self.preview_seq = 0
         self.sample_epoch = self.next_sample_job = self.last_sample_seq = self.last_sample_at = 0
         self.run_id = ""
@@ -191,6 +192,8 @@ class VisionWorker:
             )
         if (at, seq) >= (self.last_sample_at, self.last_sample_seq):
             self.last_sample_at, self.last_sample_seq = at, seq
+            from rouge.vision.battle_counter import bind_battle
+            self.battle_detail = bind_battle(self.battle_detail, obs, frame)
             graph = obs.get("map") or {}
             retain = (
                 self.reference

@@ -97,6 +97,9 @@ class CompactAssistant(QDialog):
         self.enemy_strip=EnemyAvatarStrip(self)
         self.enemy_enabled.toggled.connect(self.set_enemy_enabled)
         self.game_binding.timer.timeout.connect(self.enemy_strip.refresh)
+        from rouge.ui.hidden_notice import HiddenNotice
+        self.hidden_notice = HiddenNotice(self)
+        self.game_binding.timer.timeout.connect(self.hidden_notice.refresh)
         from rouge.ui.player_chat_capsule import ChatCapsule
         self.chat_capsule=ChatCapsule(self)
         self.game_binding.timer.timeout.connect(self.chat_capsule.place)

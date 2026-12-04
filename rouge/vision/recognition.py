@@ -7,6 +7,7 @@ from rouge.data_ref.catalog import catalog, stage_previews
 from rouge.vision.operator_recognition import read_operator, refine_training_texts,read_module_page
 from rouge.vision.run_recognition import read_run
 from rouge.vision.viewport import prepare_frame,map_evidence
+from rouge.vision.battle_counter import read_counter
 from rouge.vision.map_recognition import read_map
 from rouge.vision.recognition_cache import ExactImageCache,CachedOCR
 from rouge.vision.node_events import read_node_content,annotate_map_content
@@ -190,6 +191,13 @@ class ScreenReader:
             left, top, right, bottom = viewport['content_rect']
             native_content = source_image[top:bottom, left:right]
         elapsed('viewport')
+        counter = read_counter(image, self._engine)
+        if counter:
+            elapsed('battle_counter')
+            return dict(observed_at=time.time(), page='battle', battle_counter=counter,
+                        size=viewport['source_size'], viewport=viewport, texts=[], nodes=[],
+                        stage=None, drop_estimate=None, operator=None, run=None, node_content=None,
+                        map=None, limitations=[], performance={'stages_ms': timings})
         def preview_gold():
             from rouge.vision.hud_gold_preview import read_gold_preview, read_initial_gold
             previous_run = (gold_seed or {}).get('run') or {}
@@ -469,6 +477,10 @@ class ScreenReader:
         result={'observed_at': time.time(), 'page': page, 'size': viewport['source_size'], 'texts': texts,
                 'nodes': nodes, 'stage': stage, 'drop_estimate': None,'operator':operator,'run':run,'node_content':content,
                 'limitations': ['隐藏节点尚未预测；掉落概率尚未计算。', '战斗地图视觉识别待开发；敌人列表是本地关卡候选，属性未套用本局修正。']}
+        if page == 'node_detail':
+            titles = {t['text'] for t in texts if t['confidence'] >= .8 and t['text'] in stages_by_name}
+            if titles == {stage['name']} and stage['confidence'] >= .9:
+                result['battle_stage_id'] = stage.get('visible_variant_id') or stage['id']
         if page in ('exploration','node_detail'):
             graph,map_texts,map_nodes=early_result if early_result is not None else refine_graph(read_map(image,texts,nodes,run),run)
             result.update(map=graph,texts=map_texts,nodes=map_nodes)
