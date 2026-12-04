@@ -3,6 +3,7 @@ from rouge.engine.current_enemy_forecast import _forecasts
 from rouge.ui.chrome.reference_style import readable
 from rouge.ui.chrome.navigation import navigation
 from copy import deepcopy
+import msgspec
 from PySide6.QtCore import Qt,QSize,QSignalBlocker
 from PySide6.QtGui import QPixmap,QIcon
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QPushButton,QTabWidget,QSplitter,QListWidget,QListWidgetItem,QLineEdit,QCheckBox,QStackedWidget,QScrollArea,QListView,QAbstractItemView,QSizePolicy
@@ -26,16 +27,47 @@ class BattleOverview(BattleReading):
             return self.source_reader.open_stage_objects()
         if key == "events":
             return self.source_reader.open_event_origins()
+        if key == "pair":
+            return self.source_reader.open_paired_stage()
+        if key == "tomimi":
+            return self.source_reader.open_tomimi()
+        if key == "prts":
+            return self.source_reader.open_prts()
         if key.startswith("enemy:") and self.document.allows(key):
             if model.stage_reference(self.source_reader.stage_id) != self.source_reader.result:
                 self.source_reader._clear()
                 return False
-            return self.source_reader.focus_enemy(key.removeprefix("enemy:"))
+            if self.source_reader.enemy_choices.select_value(key.removeprefix("enemy:")):
+                self.source_reader.tabs.setCurrentIndex(1)
+                return True
+        return False
+
+    def request(self, key, raw):
+        panel = self.source_reader
+        if key == "difficulty":
+            try:
+                grade = msgspec.json.decode(raw, type=int | None)
+            except msgspec.DecodeError:
+                return False
+            if grade is not None and grade not in self.document.payload["grades"]:
+                return False
+            if model.stage_reference(panel.stage_id) != panel.result:
+                panel._clear()
+                return False
+            panel.preview_grade = grade
+            panel._publish_preview(self.document.sections)
+            return True
+        if key in ("native-enemy", "boss"):
+            try:
+                enemy = msgspec.json.decode(raw, type=str)
+            except msgspec.DecodeError:
+                return False
+            return panel.open_enemy_detail(enemy, boss=key == "boss")
         return False
 
 
 class CurrentBattlePanel(QWidget):
-    def __init__(self, stage_id, parent=None):
+    def __init__(self, stage_id, parent=None, *, interactive=False):
         super().__init__(parent)
         self.stage_id = stage_id
         self.result = None
@@ -44,6 +76,13 @@ class CurrentBattlePanel(QWidget):
         self.action_key = None
         self.run_config = {}
         self.enemy_forecasts = {}
+        self.interactive = interactive
+        self.preview_context = {}
+        self.preview_content = None
+        self.preview_relics = []
+        self.preview_grade = None
+        self.preview_focus = ""
+        self.preview_focus_serial = 0
         self._action_object_names = {}
         self.tomimi_dialog = None
         layout = QVBoxLayout(self)
@@ -283,6 +322,9 @@ class CurrentBattlePanel(QWidget):
         self.action_position_button.setEnabled(False)
         self.result = None
         self.enemy_forecasts = {}
+        self.preview_content = None
+        self.preview_grade = None
+        self.preview_focus = ""
         self.source_identity = None
         self.enemy_key = None
         self.action_key = None
@@ -311,7 +353,11 @@ class CurrentBattlePanel(QWidget):
         self.rewards.sections.setCurrentIndex(0)
 
     def refresh_reference(self):
-        fresh = model.stage_reference(self.stage_id)
+        if self.interactive:
+            packet = model.packet()
+            fresh = model.stage_reference(self.stage_id, prepared_packet=packet)
+        else:
+            fresh = model.stage_reference(self.stage_id)
         if fresh is None:
             self._clear()
             return False
@@ -331,7 +377,8 @@ class CurrentBattlePanel(QWidget):
         self.source_identity = fresh['source_identity']
         from rouge.data_ref.tomimi_reference import target
         has_tomimi = target(fresh) is not None
-        self.tomimi_button.setVisible(has_tomimi);self.tomimi_button.setEnabled(has_tomimi)
+        self.tomimi_button.setVisible(has_tomimi and not self.interactive)
+        self.tomimi_button.setEnabled(has_tomimi)
         from rouge.data_ref.enemy_portrait_supplement import portrait
         self._enemy_icons = {}
         self._enemy_images = {}
@@ -359,6 +406,9 @@ class CurrentBattlePanel(QWidget):
         raw = version.image_bytes(fresh["image"])
         self.map_asset = verified_image(fresh["image"]) if raw and QPixmap().loadFromData(raw, "PNG") else ""
         self.stage_summary = model.summary_text(fresh)
+        if self.interactive and self.preview_content is None:
+            from rouge.ui.battle_preview_document import stage_content
+            self.preview_content = stage_content(fresh, packet, objects)
         if not keep:
             tiers = ["tier-" + key for key in model.TIERS]
             self.overview.reading = dict(query="", scroll=0, expanded=["map", *tiers])
@@ -383,19 +433,105 @@ class CurrentBattlePanel(QWidget):
         self._sync_route_itinerary(keep)
         return True
 
-    def set_context(self,config):
+    def set_context(self,config, *, relics=None):
+        changed_relics = relics is not None and relics != self.preview_relics
+        if changed_relics:
+            self.preview_relics = relics
         conditions={key:deepcopy(config[key])for key in('difficulty','zone')if key in config}
+        previous_preview = self.preview_context
+        self.preview_context = {key: {field: value for field, value in config[key].items()
+                                     if field in ('id', 'name', 'value', 'mode', 'modeDifficulty')}
+                                for key in ('difficulty', 'zone', 'squad') if config.get(key)}
         # Observation time is provenance, not an enemy attribute. Keep the
         # latest provenance without rebuilding lists on an unchanged re-read.
         previous={key:({k:v for k,v in record.items()if k!='captured_at'}if isinstance(record,dict)else record)for key,record in self.run_config.items()}
         current={key:({k:v for k,v in record.items()if k!='captured_at'}if isinstance(record,dict)else record)for key,record in conditions.items()}
         self.run_config=conditions
-        if current==previous:
+        if current != previous:
+            from rouge.engine.current_enemy_forecast import forecasts
+            self.enemy_forecasts=forecasts(self.result,conditions)
+            self._sync_enemy_grid()
+            self._enemy_changed(preserve=True,update_actions=False)
+        elif self.preview_content is not None and (previous_preview != self.preview_context or changed_relics):
+            self._publish_preview(self.overview.document.sections)
+
+    def set_run_context(self, state):
+        """Update the displayed run snapshot without changing the run or simulation grade."""
+        if self.preview_content is None:
+            self.set_context(state.get('config', {}))
             return
-        from rouge.engine.current_enemy_forecast import forecasts
-        self.enemy_forecasts=forecasts(self.result,conditions)
-        self._sync_enemy_grid()
-        self._enemy_changed(preserve=True,update_actions=False)
+        from rouge.ui.battle_preview_document import run_summary
+        relics = run_summary(state, self.preview_content["relic_catalog"])
+        self.set_context(state.get('config', {}), relics=relics)
+
+    def open_paired_stage(self):
+        from rouge.ui.player_reference_window import ReferenceWindow, ToolPage
+        host = self.window()
+        pair = self.preview_content["pair"] if self.preview_content is not None else None
+        if pair is None or not isinstance(host, ReferenceWindow):
+            return False
+        if model.stage_reference(self.stage_id) != self.result:
+            self._clear()
+            return False
+        source = self
+        while not isinstance(source, ToolPage):
+            source = source.parentWidget()
+        original = source.source_parent
+        owner = host.parentWidget()
+        if getattr(getattr(original, 'panel', None), 'stage_id', None) == pair:
+            return owner.present(original)
+
+        def context():
+            return (self.result["source_identity"], self.stage_id, pair) if self.result else None
+
+        def sync(panel):
+            panel.set_context({**self.run_config, "squad": self.preview_context.get("squad")},
+                              relics=self.preview_relics)
+            return True
+
+        return host.open_reference(self, ("battle-pair", pair), context,
+            lambda page_owner: make_battle_reader(pair, self, historical=True, page_owner=page_owner),
+            verify=sync)
+
+    def open_prts(self):
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        if model.stage_reference(self.stage_id) != self.result:
+            self._clear()
+            return False
+        url = self.preview_content["prts"] if self.preview_content is not None else None
+        return QDesktopServices.openUrl(QUrl(url)) if url else False
+
+    def focus_enemy(self, key):
+        """Locate an exact stage-local enemy reference from the avatar strip."""
+        if self.result is None or not any(enemy["key"] == key for enemy in self.result["enemies"]):
+            return False
+        if self.preview_content is None:
+            return self.open_enemy_detail(key)
+        self.enemy_search.clear()
+        self.enemy_choices.select_value(key)
+        self.preview_focus = key
+        self.preview_focus_serial += 1
+        self.source_toggle.setChecked(False)
+        self.tabs.setCurrentIndex(0)
+        self._publish_preview(self.overview.document.sections)
+        return True
+
+    def open_enemy_detail(self, key, *, boss=False):
+        if model.stage_reference(self.stage_id) != self.result or self.result is None:
+            self._clear()
+            return False
+        self.enemy_search.clear()
+        if not self.enemy_choices.select_value(key):
+            return False
+        if boss:
+            for name in ('boss_documents', 'hanko', 'elbert', 'sun_boss', 'guest_knights',
+                         'guest_crystals', 'guest_material', 'shop_vault'):
+                if getattr(self, name + '_button').isEnabled():
+                    return getattr(self, 'open_' + name)()
+        self.source_toggle.setChecked(False)
+        self.tabs.setCurrentIndex(1)
+        return True
 
     def _close_spawn_candidates(self):
         dialog=getattr(self,'spawn_candidates_dialog',None)
@@ -442,14 +578,6 @@ class CurrentBattlePanel(QWidget):
         action=next((a for a in self.result['actions']if a['key']==key),None)
         if action is None:return False
         return self.focus_action(action)
-
-    def focus_enemy(self, key):
-        self.enemy_search.clear()
-        if not self.enemy_choices.select_value(key):
-            return False
-        self.source_toggle.setChecked(False)
-        self.tabs.setCurrentIndex(1)
-        return True
 
     def install_enemy_choices(self,preferred=None):
         from rouge.ui.player_enemy_search import matches_normalized
@@ -510,7 +638,21 @@ class CurrentBattlePanel(QWidget):
             DocumentSection("stage", "关卡说明与机关", (DocumentCard("", self.stage_summary),), True),
             notice,
         )
-        self.overview.publish(DocumentPage(self.result["name"], overview + groups))
+        self._publish_preview(overview + groups)
+
+    def _publish_preview(self, sections):
+        if self.preview_content is None:
+            self.overview.publish(DocumentPage(self.result["name"], sections))
+            return
+        from rouge.ui.battle_preview_document import document_payload
+        payload = document_payload(self, self.preview_content, self.preview_focus, self.preview_focus_serial)
+        actions = (
+            DocumentAction("pair", "切换作战类型", enabled=bool(payload["pair"])),
+            DocumentAction("tomimi", "Tomimi", enabled=payload["tomimi"]),
+            DocumentAction("prts", "PRTS", enabled=bool(payload["prts"])),
+        )
+        self.overview.publish(DocumentPage(self.result["name"], sections, actions,
+                                           interaction="battle", payload=payload))
 
     def _enemy_grid_selected(self, item, *_):
         if item is not None:
@@ -973,3 +1115,25 @@ class CurrentBattleDialog(PlayerDialog):
     def closeEvent(self, event):
         self.panel._close_readers()
         super().closeEvent(event)
+
+
+def make_battle_reader(identity, parent, *, historical=False, config=None, page_owner=None):
+    from rouge.ui.chrome.popover import ToolPopover
+    from rouge.ui.chrome.reference_style import REFERENCE_STYLE
+    panel=CurrentBattlePanel(identity, interactive=page_owner is not None)
+    if panel.result is None:panel.deleteLater();return None
+    if not historical:
+        run = getattr(getattr(page_owner, 'owner', None), 'run', None)
+        if run is not None:
+            panel.set_run_context(run.state)
+        elif config is not None:
+            panel.set_context(config)
+    title=panel.result['name']+' · 固定作战预览'
+    if page_owner is None:
+        dialog=ToolPopover(title,panel,parent,object_name='mapReferenceWindow',extra_style=REFERENCE_STYLE)
+    else:
+        from rouge.ui.player_reference_window import ToolPage
+        dialog=ToolPage(title,panel,page_owner,object_name='mapReferenceWindow',extra_style=REFERENCE_STYLE)
+    dialog.panel=panel;size_battle_window(dialog)
+    dialog.finished.connect(panel._close_readers)
+    return dialog

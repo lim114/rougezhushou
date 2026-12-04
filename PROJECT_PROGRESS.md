@@ -2,11 +2,13 @@
 
 真实对局连续体验、核显资源计数、离屏工作区 metric 同名问题和两项停用资料的等价核验仍待处理。[架构总回执](verification/maintenance/architecture-v2-20261202/summary.json)。
 
+作战预览仍需对照实局核验自动关联、转场阅读状态与动态环境修正。分支触发、实际清场时间和连续寻路不从检查点反推。
+
 首次进入密集藏品页和动画地图的正确内容仍需在500毫秒内显示。长行模型提速须同时核对文字、关键数字和置信度跨线，整页完成与正确卡片首显分别验收。[卷积与双流实测](verification/maintenance/long-row-convolution-20261202/summary.json)。
 
 代码审查已按用户要求结束。[结束时的审查清单](https://github.com/lim114/rougezhushou/blob/571bd46b4/PROJECT_PROGRESS.md)。
 
-更新：2026-11-04。工作仓库为 GitHub `lim114/rougezhushou`；后续改动统一在 `main` 主分支实现并普通推送，本机与远端保持同一版本。当前按已确认的连续体验门禁推进，P3/P2/P1作为需求分类保留；同一问题连续三次未解决则搁置并保留恢复条件；OCR及识别覆盖、适配、准确率与耗时与功能同步推进，包含已有实现。面向玩家先展示结果、用途和必要条件，使用游戏内中文和清晰分组；来源、校验过程与详细限制按需展开，避免重复警告。本清单只列尚未完成的工作；部分完成的项目只保留剩余缺口。完成项与历史验收见 [PROJECT_COMPLETED.md](PROJECT_COMPLETED.md)。
+工作仓库为 GitHub `lim114/rougezhushou`；后续改动统一在 `main` 主分支实现并普通推送，本机与远端保持同一版本。当前按已确认的连续体验门禁推进，P3/P2/P1作为需求分类保留；同一问题连续三次未解决则搁置并保留恢复条件；OCR及识别覆盖、适配、准确率与耗时与功能同步推进，包含已有实现。面向玩家先展示结果、用途和必要条件，使用游戏内中文和清晰分组；来源、校验过程与详细限制按需展开，避免重复警告。本清单只列尚未完成的工作；部分完成的项目只保留剩余缺口。完成项与历史验收见 [PROJECT_COMPLETED.md](PROJECT_COMPLETED.md)。
 
 后续从 [WORK_IN_PROGRESS.md](WORK_IN_PROGRESS.md) 衔接；历史暂停断点保留于 [PAUSE_CHECKPOINT.md](PAUSE_CHECKPOINT.md)，不用于覆盖当前本局记录。
 

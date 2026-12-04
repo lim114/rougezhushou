@@ -1,7 +1,8 @@
 "use strict";
 const $ = s => document.querySelector(s);
 const search = $("#search"), main = $("main"), nav = $("nav"), zoom = $("dialog");
-let bridge, revision = "", state;
+let bridge, revision = "", state, interaction, cleanup;
+window.rougeReaders = {};
 function element(parent, tag, text = "") {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -45,7 +46,7 @@ function restoreSelection(saved) {
 }
 function remember() {
   if (!revision) return;
-  state = {query:search.value, scroll:window.scrollY, selection:selection(),
+  state = {...state, query:search.value, scroll:window.scrollY, selection:selection(),
     expanded:Array.from(main.querySelectorAll("details[open]"), d => d.dataset.key)};
   bridge.remember(revision, JSON.stringify(state));
 }
@@ -60,11 +61,35 @@ function filter() {
 }
 function render(raw) {
   const data = JSON.parse(raw);
+  cleanup?.();
+  cleanup = null;
   zoom.close(); zoom.querySelector("img").removeAttribute("src");
   main.replaceChildren(); nav.replaceChildren();
   revision = data.revision; state = data.state;
+  interaction = window.rougeReaders[data.page?.interaction];
+  $("header").hidden = Boolean(interaction);
   search.value = state.query;
   if (!data.page) return;
+  if (interaction) {
+    const active = revision;
+    cleanup = interaction(main, data.page.payload, state.local || {}, {
+      element,
+      remember(local) {
+        if (active !== revision) return;
+        state.local = local;
+        remember();
+      },
+      activate(key) { bridge.activate(active, key); },
+      request(key, payload, callback) {
+        bridge.request(active, key, JSON.stringify(payload), raw => {
+          if (active === revision) callback(JSON.parse(raw));
+        });
+      },
+      enlarge(image) { zoom.querySelector("img").src = image; zoom.showModal(); }
+    });
+    window.scrollTo(0, data.state.scroll);
+    return;
+  }
   element(main, "h1", data.page.title);
   actions(nav, data.page.actions);
   for (const section of data.page.sections) {
@@ -128,8 +153,8 @@ zoom.querySelector("button").onclick = () => zoom.close();
 search.oninput = () => { filter(); remember(); };
 window.addEventListener("scroll", remember);
 document.addEventListener("selectionchange", remember);
-new QWebChannel(qt.webChannelTransport, channel => {
+window.addEventListener("DOMContentLoaded", () => new QWebChannel(qt.webChannelTransport, channel => {
   bridge = channel.objects.rougeBridge;
   bridge.changed.connect(render);
   bridge.ready();
-});
+}));

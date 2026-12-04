@@ -219,28 +219,29 @@ def test_real_map_image_enemy_button_fold_and_reflow(event, app):
     host, _, stage = event
     panel = stage.panel
     page = host.web_host.local_page
-    image = 'document.querySelector("details[data-key=map] img")'
+    map_box = 'document.querySelector("#battle-map")'
+    wait(app, lambda: js(app, page, map_box + "?.open"))
+    js(app, page, "Array.from(document.querySelectorAll('#battle-map button')).find(b => b.textContent === '查看关卡原图').click()")
+    image = "document.querySelector('dialog[open] img')"
     wait(app, lambda: js(app, page, image + "?.naturalWidth > 0"))
     assert js(app, page, image + ".src").endswith(panel.overview.document.sections[0].cards[0].image)
-    js(app, page, image + ".click()")
-    assert js(app, page, "!!document.querySelector('dialog[open] img')")
     js(app, page, "document.querySelector('dialog button').click()")
-    first = next(g for g in panel.overview.document.sections if g.key.startswith("tier-"))
-    target = first.cards[0]
-    selector = f'document.querySelector("details[data-key={first.key}]")'
-    js(app, page, selector + ".open = false")
-    wait(app, lambda: first.key not in panel.overview.reading["expanded"])
+    js(app, page, map_box + ".open = false")
+    wait(app, lambda: panel.overview.reading.get("local", {}).get("open", {}).get("battle-map") is False)
     assert panel.refresh_reference()
-    assert js(app, page, selector + ".open") is False
-    js(app, page, selector + ".open = true")
+    assert js(app, page, map_box + ".open") is False
+    js(app, page, map_box + ".open = true")
+    target = panel.result["enemies"][0]
+    selector = f'document.querySelector("#battle-enemy-{target["key"]} button")'
     for width in (920, 640, 920):
         host.resize(width, 640)
         app.processEvents()
-        assert js(app, page, selector + ".querySelector('article p').textContent") == target.text
+        assert target["name"] in js(app, page, selector + ".textContent")
         assert js(app, page, "document.documentElement.scrollWidth <= window.innerWidth")
-    js(app, page, selector + ".querySelector('button').focus()")
+    js(app, page, selector + ".focus()")
     assert panel.enemy_key is None
     js(app, page, "document.activeElement.click()")
-    wait(app, lambda: panel.enemy_key == target.actions[0].key.removeprefix("enemy:"))
-    assert panel.tabs.currentIndex() == 1
-    assert host.web_host.bridge.route is panel.enemy_player
+    assert js(app, page, selector + ".getAttribute('aria-expanded')") == "true"
+    assert target["name"] in js(app, page, selector + ".closest('tr').nextElementSibling.textContent")
+    assert panel.tabs.currentIndex() == 0
+    assert host.web_host.bridge.route is panel.overview

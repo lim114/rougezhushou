@@ -60,7 +60,7 @@ class SceneBattlePanel(QWidget):
         if content is not None:self.noteRequested.emit(content)
     def refresh(self):
         if self.dialog is not None and self.dialog.isVisible():
-            self.dialog.panel.set_context({}if self.historical_reading else self.run.state.get('config',{}))
+            self.dialog.panel.set_run_context({} if self.historical_reading else self.run.state)
         content=self.run.state.get('last_node_content')
         if not isinstance(content,dict):content=None
         rows, version = _read_candidates(content)
@@ -104,7 +104,7 @@ class SceneBattlePanel(QWidget):
             return host.open_reference(self,'recent-stage',context,
                 lambda owner:make_reader('battle',{'id':self.identity,'title':self.result['name']},self,
                     historical=self.historical_reading,config=self.run.state.get('config',{}),page_owner=owner),
-                verify=lambda panel:panel.set_context({}if self.historical_reading else self.run.state.get('config',{})) is not False)
+                verify=lambda panel:panel.set_run_context({} if self.historical_reading else self.run.state) is not False)
         if self.dialog is None:
             from rouge.ui.player_map_reader import make_reader
             self.dialog=make_reader('battle',{'id':self.identity,'title':self.result['name']},self,historical=self.historical_reading,config=self.run.state.get('config',{}))

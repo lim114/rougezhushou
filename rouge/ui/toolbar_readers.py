@@ -72,7 +72,7 @@ class BattleDirectory(WebPanel):
         opened = host.open_reference(
             self, role, lambda: (self.identity, sid) if sid in self.ids else None,
             lambda owner: make_reader('battle', {'id': sid}, self, page_owner=owner),
-            verify=lambda panel: panel.set_context(bar.owner.run.state.get('config', {})) is not False)
+            verify=lambda panel: panel.set_run_context(bar.owner.run.state) is not False)
         if opened and enemy is not None:
             return host.pages.currentWidget().panel.focus_enemy(enemy)
         return opened

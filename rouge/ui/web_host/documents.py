@@ -29,6 +29,8 @@ class DocumentPage(msgspec.Struct, frozen=True):
     actions: tuple[DocumentAction, ...] = ()
 
     focus: str = ""
+    interaction: str = ""
+    payload: dict = msgspec.field(default_factory=dict)
 
     def allows(self, key):
         return any(a.enabled and a.key == key for a in self.actions) or any(

@@ -51,6 +51,10 @@ class WebPanel(QWidget):
         if host is not None:
             host.release(self)
 
+    def request(self, key, raw):
+        """Only interactive readers implement input handling."""
+        return None
+
     def publish(self, document):
         previous = self.document
         self.document = document

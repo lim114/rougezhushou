@@ -51,6 +51,13 @@ class ReaderBridge(QObject):
         if self.document and revision == str(self.revision) and self.document.allows(key):
             self.route.activate(key)
 
+    @Slot(str, str, str, result=str)
+    def request(self, revision, key, raw):
+        if self.document and self.document.interaction and revision == str(self.revision):
+            result = self.route.request(key, raw)
+            return msgspec.json.encode(result).decode()
+        return "null"
+
 
 class WebReferenceHost(QObject):
     instance = None

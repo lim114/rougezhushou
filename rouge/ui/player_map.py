@@ -451,4 +451,5 @@ class MapPanel(QWidget):
         panel=self.reference_popup.panel
         if hasattr(panel,'refresh_reference')and panel.refresh_reference()is False:self.close_reference()
         elif self.selected_reference[1]=='battle':
-            panel.set_context({}if self.view.historical or self.selected_reference[0].startswith('已读历史')else self.owner.run.state.get('config',{}))
+            historical = self.view.historical or self.selected_reference[0].startswith('已读历史')
+            panel.set_run_context({} if historical else self.owner.run.state)

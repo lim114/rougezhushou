@@ -1,0 +1,30 @@
+{
+  "section": 475,
+  "kind": "functional",
+  "title": "本地作战地图演示路线、等待与普通紧急切换",
+  "new_capability": "共享作战页可按波次、分支和敌人查看检查点、拖动演示、核对等待与机关。可切换配对关卡和模拟难度，保留原图与格子详情。",
+  "passed": true,
+  "passed_scope": "公开关卡与 Windows 隔离实窗。未接管游戏，未使用外部站点实现。",
+  "binding": "enclosing_commit",
+  "checks": {
+    "stages": 184,
+    "pytest_before": 27,
+    "pytest_after": 27,
+    "windows": 34,
+    "first_canvas_ms": 4646,
+    "workspace_built": false,
+    "stderr_bytes": 0,
+    "worker_and_renderer_exited": true,
+    "contracts": 6,
+    "cycles": 0,
+    "modules": 634,
+    "ruff_errors": 0,
+    "corrections": "分层检查通过后发现资料入口循环引用，合并作战窗构造后复验。环境变化沿用网格刷新，仅藏品或分队变化时单独刷新。识别进程本轮就绪并退出。"
+  },
+  "remaining": [
+    "定点等待按资料秒数，移动仅演示检查点。未绑定分支保留原始条件。",
+    "生命、攻击、防御和法抗列出可证分项。移速、重量和攻击间隔标明关卡配置。实局动态变化尚未核验。"
+  ],
+  "next": "第 476 节将干员计算接入共享资料窗。",
+  "full_suite_rerun": false
+}
