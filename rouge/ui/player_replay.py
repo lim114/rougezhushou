@@ -62,15 +62,31 @@ class ReplayPanel(QWidget):
         from rouge.ui.player_shop_replay import ShopReplayPage
         self.shop=ShopReplayPage(source_panel);self.tabs.addTab(self.shop,'商店货物')
         self.entries.currentItemChanged.connect(self.selected)
+        self.share_inventory = QPlainTextEdit()
+        self.share_inventory.setReadOnly(True)
         from rouge.ui.player_replay_archive import attach_history
         attach_history(self,body)
+        self.tabs.addTab(self.share_inventory, '分享摘要')
+        self.tabs.setTabVisible(self.tabs.indexOf(self.share_inventory), False)
         self.refresh()
 
     def refresh(self):
-        from rouge.ui.player_replay_archive import selected_state,refresh_cards
+        from rouge.ui.player_replay_archive import (
+            imported_inventory_text, refresh_cards, refresh_reading_header, selected_state,
+        )
         refresh_cards(self)
         state = selected_state(self)
-        identity=self.sessions.currentData();self.reading_label.setText('个人统计 · 本机归档'if self.tabs.currentWidget()is self.statistics else'当前对局 · 已读片段'if identity=='current'else'本机历史 · 已读片段'if identity in self.archives else'此前历史暂不可用，请重新选择')
+        external = self.sessions.currentData() == 'external'
+        share_index = self.tabs.indexOf(self.share_inventory)
+        if self.tabs.isTabVisible(share_index) != external:
+            self.tabs.setTabVisible(share_index, external)
+        if external:
+            text = imported_inventory_text(self.imported_share)
+            if self.share_inventory.toPlainText() != text:
+                self.share_inventory.setPlainText(text)
+        elif not self.share_inventory.document().isEmpty():
+            self.share_inventory.clear()
+        refresh_reading_header(self)
         self.evidence.refresh(state)
         self.shop.refresh(state)
         key = repr((state.get('id'),state.get('started_at'),state.get('history')))

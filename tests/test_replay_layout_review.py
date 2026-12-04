@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 from rouge.storage.run_state import RunState
 from rouge.ui.player_replay import ReplayPanel
-from rouge.ui.player_replay_archive import reload_history,card_text
+from rouge.ui.player_replay_archive import reload_history
 from rouge.ui.player_replay_nodes import NodeReplayPage
 from tests import test_history_reader_review as old
 
@@ -78,16 +78,17 @@ class ReplayLayoutReviewTests(unittest.TestCase):
         self.assertTrue(self.panel.tabs.tabBar().isVisible());self.assertTrue(self.panel.nodes.entries.isVisible())
 
     def test_cards_disclose_missing_results_and_invalid_difficulty_without_guessing(self):
-        text=card_text({'id':'a','history':[],'config':{'difficulty':{'value':True,'captured_at':5}},
-                        'relics':{'good':{},'bad':None},'operators':{'good':{'present':True},'unknown':{'present':'true'}}},'本机历史')
+        self.run.state['config']['difficulty']={'value':True,'captured_at':5}
+        self.panel.refresh()
+        text=self.card('current').text()
         self.assertIn('保密等级未读到',text);self.assertIn('分队未读到',text)
-        self.assertIn('已确认藏品 1 件 · 干员 1 名',text);self.assertIn('结算分数与种子尚未确认',text)
+        self.assertIn('结局未读到',text);self.assertIn('结算分未读到',text)
 
     def test_same_source_refresh_reuses_card_objects_and_does_not_rescan_archives(self):
         from rouge.ui import player_replay_archive as module
         self.archive();self.archive('second');self.open('archive:public-old')
         items=[self.panel.session_cards.item(i)for i in range(self.panel.session_cards.count())]
-        with patch.object(module,'card_text',wraps=module.card_text)as summary,patch.object(self.panel.history_store,'records',side_effect=AssertionError('unsolicited disk scan')):
+        with patch.object(module,'run_summary',wraps=module.run_summary)as summary,patch.object(self.panel.history_store,'records',side_effect=AssertionError('unsolicited disk scan')):
             for _ in range(3):self.panel.refresh()
         self.assertEqual(summary.call_count,3)
         self.assertEqual(items,[self.panel.session_cards.item(i)for i in range(self.panel.session_cards.count())])
