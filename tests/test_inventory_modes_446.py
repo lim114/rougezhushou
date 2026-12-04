@@ -86,7 +86,7 @@ class InventoryModes446(unittest.TestCase):
  def test_merge_only_kettles_preserves_exact_identity_and_source_actions(self):
   p,r=self.panel();self.assertEqual(p.entries.count(),4);self.assertEqual(len(p.rows),2);p.entries.setCurrentRow(2);p.merge_kettles.click();self.assertEqual(p.entries.count(),2);self.assertEqual(p.entries.currentItem().data(Qt.ItemDataRole.UserRole),KETTLE);self.assertIn('×3',p.entries.currentItem().text());calls=[];p.openReference.connect(calls.append);p.open_selected();self.assertEqual(calls,[KETTLE]);self.assertIn('3件',p.detail.toPlainText());p.merge_kettles.click();self.assertEqual(p.entries.count(),4)
  def test_mode_changes_preserve_identity_description_and_selection(self):
-  p,r=self.panel();p.entries.setCurrentRow(0);entry=p.entries.currentItem();text=p.detail.toPlainText();p.icon_scale.setValue(48);self.gui.processEvents();self.assertIs(p.entries.currentItem(),entry);self.assertTrue(p.entries.item(0).data(Qt.ItemDataRole.UserRole+2));self.assertEqual(p.detail.toPlainText(),text);p.icon_scale.setValue(104);self.assertIs(p.entries.currentItem(),entry)
+  p,r=self.panel();p.entries.setCurrentRow(0);entry=p.entries.currentItem();text=p.detail.toPlainText();p.icon_scale.setValue(p.icon_scale.minimum());self.gui.processEvents();self.assertIs(p.entries.currentItem(),entry);self.assertTrue(p.entries.item(0).data(Qt.ItemDataRole.UserRole+2));self.assertEqual(p.detail.toPlainText(),text);p.icon_scale.setValue(p.icon_scale.maximum());self.assertIs(p.entries.currentItem(),entry)
  def test_reference_catalogue_and_other_variants_are_not_copy_expanded(self):
   p,r=self.panel();p.held.setChecked(False);self.assertEqual(p.entries.count(),len(p.rows));self.assertFalse(p.merge_kettles.isVisible());ids=[p.entries.item(i).data(Qt.ItemDataRole.UserRole)for i in range(p.entries.count())];self.assertEqual(len(ids),len(set(ids)))
  def test_unknown_copy_quantity_is_labeled_not_guessed(self):
@@ -94,6 +94,6 @@ class InventoryModes446(unittest.TestCase):
  def test_card_layout_uses_available_width_and_keeps_all_items(self):
   p,r=self.panel();p.held.setChecked(False);p.icon_scale.setValue(48);p.reader.hide()
   for width in(480,760,1100):
-   p.resize(width,540);self.gui.processEvents();p.entries.doItemsLayout();self.gui.processEvents();rect=p.entries.visualItemRect(p.entries.item(0));self.assertGreater(rect.width(),180);self.assertLessEqual(rect.width(),p.entries.viewport().width());self.assertEqual(p.entries.count(),len(p.rows))
+   p.resize(width,540);self.gui.processEvents();p.entries.doItemsLayout();self.gui.processEvents();rect=p.entries.visualItemRect(p.entries.item(0));self.assertGreaterEqual(rect.width(),p.entries.viewport().width()//6-8);self.assertEqual(sum(p.entries.visualItemRect(p.entries.item(i)).top()==rect.top() for i in range(7)),6);self.assertLessEqual(rect.width(),p.entries.viewport().width());self.assertEqual(p.entries.count(),len(p.rows))
 
 if __name__=='__main__':unittest.main()

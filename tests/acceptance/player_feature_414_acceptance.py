@@ -11,7 +11,7 @@ def check(window,gui,require):
  identity=p.entries.currentItem().data(Qt.ItemDataRole.UserRole);p.hide_reader.click();gui.processEvents()
  require(not p.reader.isVisible()and p.entries.currentItem().data(Qt.ItemDataRole.UserRole)==identity,'collapse_keeps_selection')
  p.rarity_buttons.button(2).click();gui.processEvents();require(p.rarity.currentData()=='RARE'and all(r['rarity']=='RARE'for r in p.rows.values()),'actual_rarity_chip_filters')
- p.rarity_buttons.button(0).click();p.icon_scale.setValue(96);gui.processEvents();require(p.entries.iconSize().width()==96,'actual_scale_slider_changes_tiles')
+ p.rarity_buttons.button(0).click();left=p.entries.iconSize().width();p.icon_scale.setValue(p.icon_scale.maximum());gui.processEvents();require(p.entries.iconSize().width()<left,'actual_density_slider_compacts_icons')
  popup.window().resize(700,560);QTest.qWait(80);gui.processEvents();require(p.entries.viewport().width()<=popup.window().width(),'grid_reflows_at_smaller_window')
  p.entries.setFocus();p.entries.setCurrentRow(0);QTest.keyClick(p.entries,Qt.Key.Key_Right);gui.processEvents();require(p.entries.currentRow()>=1 and p.reader.isVisible(),'keyboard_browsing_opens_reader')
  popup.window().resize(1000,650);p.hide_reader.click();p.icon_scale.setValue(72);QTest.qWait(80);gui.processEvents();window.player_validation_target=popup

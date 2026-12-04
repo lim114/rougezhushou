@@ -20,7 +20,7 @@ class PageHeaders(QStackedWidget):
 class ToolPage(QWidget):
     finished = Signal(int)
 
-    def __init__(self, title, content, parent, *, on_show=None, theme='dark', extra_style='', object_name='playerPopover'):
+    def __init__(self, title, content, parent, *, on_show=None, theme='dark', extra_style='', object_name='playerPopover', scroll_content=True):
         super().__init__(parent.reference_window.pages)
         self.host = parent.reference_window
         self.setWindowTitle(title)
@@ -44,11 +44,14 @@ class ToolPage(QWidget):
         body = QVBoxLayout(self)
         body.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         body.setContentsMargins(0, 0, 0, 0)
-        self.body_scroll = QScrollArea()
-        self.body_scroll.setWidgetResizable(True)
-        self.body_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        self.body_scroll.setWidget(content)
-        body.addWidget(self.body_scroll, 1)
+        if scroll_content:
+            self.body_scroll = QScrollArea()
+            self.body_scroll.setWidgetResizable(True)
+            self.body_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+            self.body_scroll.setWidget(content)
+            body.addWidget(self.body_scroll, 1)
+        else:
+            body.addWidget(content, 1)
         # Constructed but unregistered pages must not appear with their host.
         self.hide()
 

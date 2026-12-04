@@ -10,7 +10,7 @@ import json
 from PySide6.QtCore import Qt,QRectF,QPointF,QPoint,Signal,QTimer,QSize,QThreadPool
 from PySide6.QtGui import QColor,QPainter,QPen,QImage,QPainterPath,QIcon,QPixmap
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,QTabBar,
-    QPushButton,QScrollArea,QSplitter,QTreeWidget,QTreeWidgetItem,QPlainTextEdit,QComboBox,QToolButton,QLineEdit,QFormLayout,QMessageBox)
+    QPushButton,QScrollArea,QSplitter,QTreeWidget,QTreeWidgetItem,QPlainTextEdit,QComboBox,QToolButton,QLineEdit,QFormLayout,QMessageBox,QStackedLayout)
 from rouge.data_ref.node_catalog import NodeQueryError
 from rouge.ui.map_view import MapView
 
@@ -122,7 +122,20 @@ class MapPanel(QWidget):
     def __init__(self,owner,*,statistics_source=None,page_owner=None):
         super().__init__();self.owner=owner;self.page_owner=page_owner;self.statistics_source=statistics_source;self.epoch=None;self.graphs={};self.floor_selections={};self.entry_readings={};self.selected_zone=None;self.rows={};self.selected_reference=None;self.reading_key=None;self.reference_popup=None;self.reference_binding=None
         from rouge.ui.flow_layout import FlowLayout
-        body=QVBoxLayout(self);body.setContentsMargins(5,0,5,5);body.setSpacing(5)
+        from rouge.ui.player_shop_images import ShopImagePage
+        self.shop_store=getattr(owner.run, 'shop_images', None)
+        self.shop_records=()
+        self.pages=QStackedLayout(self)
+        self.floor_page=QWidget();self.pages.addWidget(self.floor_page)
+        self.shop_page=ShopImagePage(page_owner);self.pages.addWidget(self.shop_page)
+        self.previous_page=QPushButton('<');self.next_page=QPushButton('>')
+        for button,label,step in ((self.previous_page,'上一张地图或商店原图',-1),
+                                  (self.next_page,'下一张地图或商店原图',1)):
+            button.setFixedSize(28,28);button.setAutoDefault(False)
+            button.setAccessibleName(label);button.setToolTip(label)
+            button.setStyleSheet('QPushButton{border-radius:14px;}')
+            button.clicked.connect(partial(self.flip_page,step))
+        body=QVBoxLayout(self.floor_page);body.setContentsMargins(5,0,5,5);body.setSpacing(5)
         head=QHBoxLayout();self.floors=QTabBar();self.floors.setExpanding(False);self.floors.setAccessibleName('本局已记录楼层');head.addWidget(self.floors,1)
         self.floors.setObjectName('mapFloorTabs');self.floors.setDrawBase(False);self.floors.setStyleSheet('#mapFloorTabs::tab{background:#e6e6e9;color:#64686b;border:0;border-radius:12px;padding:5px 12px;margin:2px;}#mapFloorTabs::tab:selected{background:#30323a;color:#f7f7f8;}')
         self.zoom=QComboBox();self.zoom.addItems(['适应窗口','放大125%','放大150%','放大200%'])
@@ -265,11 +278,44 @@ class MapPanel(QWidget):
         if self.pinned_floor not in floor_indices:self.pinned_floor = None
         preferred = self.pinned_floor or (old_key if not original.graph or original.historical else None)
         self.floors.setCurrentIndex(floor_indices.get(preferred,current));self.floors.blockSignals(False);self.show_floor()
+        self.refresh_shop_images()
+
+    def refresh_shop_images(self):
+        self.shop_records=self.shop_store.records() if self.shop_store is not None else ()
+        if self.shop_page.record not in self.shop_records:
+            self.shop_page.show_record(None)
+            self.pages.setCurrentWidget(self.floor_page)
+        self.update_page_buttons()
+
+    def page_position(self):
+        if self.shop_page.record is not None:
+            return max(1,self.floors.count())+self.shop_records.index(self.shop_page.record)
+        return max(0,self.floors.currentIndex())
+
+    def update_page_buttons(self):
+        position=self.page_position()
+        self.previous_page.setEnabled(position>0)
+        self.next_page.setEnabled(position+1<max(1,self.floors.count())+len(self.shop_records))
+
+    def flip_page(self, step):
+        floors=max(1,self.floors.count())
+        destination=self.page_position()+step
+        if not 0<=destination<floors+len(self.shop_records):return
+        if destination<floors:
+            self.shop_page.show_record(None)
+            self.floors.setCurrentIndex(destination)
+            self.pages.setCurrentWidget(self.floor_page)
+        else:
+            self.hover_timer.stop();self.leave_timer.stop();self.hover_pending=None;self.hover_card.dismiss()
+            self.shop_page.show_record(self.shop_records[destination-floors])
+            self.pages.setCurrentWidget(self.shop_page)
+        self.update_page_buttons()
 
     def choose_floor(self, index):
         zone = self.floors.tabData(index)
         current = (self.owner.map_view.graph or {}).get('zone_id')
         self.pinned_floor = zone if zone != current else None
+        self.update_page_buttons()
     def update_node_finder(self,*_,rebuild=True):
         from rouge.ui.player_map_find import NodeFinder
         previous=self.node_results.currentData();self.node_results.blockSignals(True);self.node_results.clear()

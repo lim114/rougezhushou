@@ -236,6 +236,7 @@ class FrameBuffer:
                          quiet_at=arrived + max(.14, self.settle_seconds))
             self._latest = frame
             if self._reference is not None and self._similar(self._reference, frame):
+                frame['scene_span'] = self._reference['scene_span']
                 self._counts['deduplicated'] += 1
                 if self._pending:
                     previous = self._pending[-1]
@@ -246,8 +247,12 @@ class FrameBuffer:
                 # The reference thumbnail stays fixed so a series of tiny
                 # changes can accumulate into a meaningful new candidate.
             else:
+                if self._reference is not None:
+                    self._reference['scene_span'][1] = arrived
+                frame['scene_span'] = [arrived, None]
                 self._pending.append(frame)
-                self._reference = dict(key=frame['key'], thumb=thumb, summary=summary)
+                self._reference = dict(key=frame['key'], thumb=thumb, summary=summary,
+                                       scene_span=frame['scene_span'])
                 self._counts['selected'] += 1
             self._trim()
             return seq
@@ -325,9 +330,16 @@ class FrameBuffer:
             # An older popped frame has no retained pixel owner. The manual
             # latest-frame fallback still owns its pixels and needs a copy.
             result = self._export(frame, copy_pixels=frame is self._latest)
+            result['scene_span'] = frame['scene_span']
             if regional_changes:
                 result['scene'] = dict(key=frame['key'], novelty=self._novelty(frame).copy())
             return result
+
+    def scene_settled(self, frame):
+        """A short transit frame remains unsettled even after recognition returns."""
+        with self._lock:
+            start, end = frame['scene_span']
+            return (time.monotonic() if end is None else end) >= start + self.settle_seconds
 
     def latest(self, *, after_seq=None, settling_only=False, pending_only=False, copy_pixels=True):
         """Peek without consuming. An idle preview yields to a ready full read."""

@@ -3,7 +3,7 @@ from functools import cached_property
 from rouge.core.resources import PROJECT as PACKAGE_PROJECT_ROOT
 from PySide6.QtCore import Qt,QPoint,Signal
 from PySide6.QtGui import QRegion
-from PySide6.QtWidgets import QDialog,QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QLabel,QPushButton,QCheckBox,QToolButton,QApplication,QPlainTextEdit,QComboBox,QTabWidget,QTabBar,QScrollArea
+from PySide6.QtWidgets import QDialog,QWidget,QSizePolicy,QVBoxLayout,QHBoxLayout,QGridLayout,QLabel,QPushButton,QCheckBox,QToolButton,QApplication,QPlainTextEdit,QComboBox,QTabWidget,QTabBar,QScrollArea
 
 
 
@@ -318,17 +318,21 @@ class CompactAssistant(QDialog):
             rows = resource_rows(state, inventory=inventory)
             facts = {r['key']: r for r in rows}
             popup = self.inventory_popup
-            popup.resources.set_rows([r for r in rows if r['key']not in('items','parts','crew')])
+            popup.resources.set_rows([r for r in rows if r['key']not in('items','parts','crew','valuation')])
             popup.navigation.setTabText(0,'收藏品 '+(''if inventory['complete']else'已读')+str(inventory['relics']))
-            popup.navigation.setTabToolTip(0,facts['items']['note']);popup.navigation.setTabText(1,'道具 '+str(inventory['tools']))
-            popup.navigation.setTabToolTip(1,'本局已确认持有的战术道具；不代表当前可用。')
-            popup.navigation.setTabText(2,'零件箱 '+facts['parts']['value']);popup.navigation.setTabToolTip(2,facts['parts']['note']+'这是数量，不是库存成员名单。')
-            popup.crew_button.setText('干员 '+facts['crew']['value']);popup.crew_button.setToolTip(facts['crew']['note'])
+            popup.navigation.setTabToolTip(0,facts['items']['note'])
+            popup.navigation.setTabText(1,'零件箱 '+facts['parts']['value'])
+            popup.navigation.setTabToolTip(1,facts['parts']['note'])
+            popup.navigation.setTabText(2,'编队 '+facts['crew']['value'])
+            popup.navigation.setTabToolTip(2,facts['crew']['note'])
+            popup.navigation.setTabText(3,f'所有干员 {popup.operators.total}')
+            popup.tools_button.setText(f"战术道具 {inventory['tools']}")
             current = popup.pages.currentWidget()
             if current is popup.parts:
                 popup.panel.reload_sources()
             current.refresh()
             if current is popup.parts:popup.parts.refresh_exchange()
+            if current is popup.operators:popup.navigation.setTabText(3,f'所有干员 {popup.operators.total}')
             # Independently open source cards still need current source data.
             if current is not popup.panel and popup.panel.hover_card.isVisible():popup.panel.refresh()
             if current is not popup.shop and popup.shop.source_card.isVisible():popup.shop.refresh()
@@ -423,25 +427,63 @@ class CompactAssistant(QDialog):
             panel.openPoolReference.connect(self.open_archive_pool)
             from rouge.ui.player_parts import PartsPanel
             from rouge.ui.player_tools import ToolsPanel
-            pages=QTabWidget();parts=PartsPanel(self.owner.run);tools=ToolsPanel(self.owner.run)
+            pages=QTabWidget()
+            pages.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
+            parts=PartsPanel(self.owner.run);tools=ToolsPanel(self.owner.run)
             from rouge.ui.player_exchange_view import related_exchanges
             panel.openExchangeReference.connect(self.open_exchange)
             parts.exchange_lookup=lambda identity:bool(panel.source_index and related_exchanges(panel.source_index.data,panel.version.currentData(),identity))
             parts.exchangeRequested.connect(lambda identity:self.open_exchange(panel.version.currentData(),identity))
             pages.addTab(panel,'收藏品');pages.addTab(tools,'战术道具');pages.addTab(parts,'零件箱资料')
             shop=ShopMemoryPanel(self.owner.run,panel);pages.addTab(shop,'商店记录')
+            from rouge.ui.player_team import TeamPanel, AllOperatorsPanel
+            crew=TeamPanel(self.owner.run)
+            operators=AllOperatorsPanel(self.owner.run,self.owner.account_cache)
+            for roster in (crew,operators):
+                roster.openOperator.connect(lambda identity:self.open_operators(identity=identity))
+            pages.addTab(crew,'编队')
+            pages.addTab(operators,'所有干员')
+            primary=(panel,parts,crew,operators)
             navigation=QTabBar();navigation.setExpanding(False);navigation.setDrawBase(False);navigation.setUsesScrollButtons(True);navigation.setElideMode(Qt.TextElideMode.ElideNone)
-            for i in range(pages.count()):navigation.addTab(pages.tabText(i))
-            navigation.currentChanged.connect(pages.setCurrentIndex);pages.currentChanged.connect(navigation.setCurrentIndex);pages.tabBar().hide()
-            crew_button=QPushButton('干员 未读');crew_button.clicked.connect(self.open_team)
+            for page in primary:
+                navigation.addTab(pages.tabText(pages.indexOf(page)))
+            def select_primary(index):
+                if index>=0:
+                    pages.setCurrentWidget(primary[index])
+            navigation.tabBarClicked.connect(select_primary)
+            navigation.currentChanged.connect(select_primary)
+            pages.tabBar().hide()
+            tools_button=QPushButton('战术道具')
+            tools_button.clicked.connect(lambda:pages.setCurrentWidget(tools))
+            shop_button=QPushButton('商店标价')
+            shop_button.clicked.connect(lambda:pages.setCurrentWidget(shop))
+            tools_button.setCheckable(True)
+            shop_button.setCheckable(True)
+
+            def sync_navigation(_index):
+                current=pages.currentWidget()
+                tools_button.setChecked(current is tools)
+                shop_button.setChecked(current is shop)
+                if current in primary:
+                    blocked=navigation.blockSignals(True)
+                    navigation.setCurrentIndex(primary.index(current))
+                    navigation.blockSignals(blocked)
+            pages.currentChanged.connect(sync_navigation)
+            subnav=QHBoxLayout()
+            subnav.addStretch()
+            subnav.addWidget(tools_button)
+            subnav.addWidget(shop_button)
             from rouge.ui.player_resource_strip import ResourceStrip
             bundle=QWidget();body=QVBoxLayout(bundle);body.setContentsMargins(0,0,0,0)
-            resources=ResourceStrip(self.owner.run.state,dark=True,leading=(navigation,crew_button));resources.requested.connect(self.open_resource)
+            resources=ResourceStrip(self.owner.run.state,dark=True,leading=(navigation,));resources.requested.connect(self.open_resource)
+            body.addLayout(subnav)
             body.addWidget(pages,1)
             from rouge.ui.player_catalog_grid import INVENTORY_STYLE
-            self.inventory_popup=ToolPage('收藏品、战术道具与零件',bundle,self,on_show=self.refresh,theme='dark',extra_style=INVENTORY_STYLE,object_name='inventoryWindow')
+            self.inventory_popup=ToolPage('收藏品、战术道具与零件',bundle,self,on_show=self.refresh,theme='dark',extra_style=INVENTORY_STYLE,object_name='inventoryWindow',scroll_content=False)
             self.inventory_popup.title_label.hide();self.inventory_popup.header_bar.insertWidget(0,resources,1)
-            self.inventory_popup.navigation=navigation;self.inventory_popup.crew_button=crew_button
+            self.inventory_popup.navigation=navigation
+            self.inventory_popup.tools_button=tools_button;self.inventory_popup.shop_button=shop_button
+            self.inventory_popup.crew=crew;self.inventory_popup.operators=operators
             self.inventory_popup.finished.connect(lambda _result:panel.hover_card.dismiss())
             self.inventory_popup.resources=resources
             self.inventory_popup.panel=panel;self.inventory_popup.pages=pages;self.inventory_popup.parts=parts;self.inventory_popup.tools=tools;self.inventory_popup.shop=shop
@@ -453,6 +495,8 @@ class CompactAssistant(QDialog):
         from rouge.ui.player_reference_window import ToolPage
         if self.map_popup is None:
             panel=MapPanel(self.owner,statistics_source=self.owner.node_statistics_source(),page_owner=self);self.map_popup=ToolPage('地图',panel,self,on_show=self.refresh,theme='light',object_name='videoMapWindow',extra_style='#videoMapWindow QPushButton#popoverCloseButton{color:#303139;font-size:12pt;}');self.map_popup.panel=panel;self.map_popup.resize(1200,560)
+            self.map_popup.header_bar.insertWidget(0,panel.previous_page)
+            self.map_popup.header_bar.addWidget(panel.next_page)
             panel.resources.requested.connect(self.open_resource)
             panel.statisticsRequested.connect(self.open_map_statistics)
         return self.present(self.map_popup)

@@ -213,6 +213,7 @@ def _inventory_confirmation_flag(value):
 class RunState:
     def __init__(self,file):
         self.file=Path(file)
+        self.shop_images=None
         self.preserve_unreadable=False
         self.save_issue=None
         self._initial_path_missing=False
@@ -254,6 +255,9 @@ class RunState:
             self.state['notice']='原本局记录无法读取，已保留原文件；手动重置前不会覆盖它。'
         # Saving accepted repairs is separate from reading/qualifying the file.
         if repair_needs_save:self.save()
+        from rouge.storage.shop_images import ShopImages
+        self.shop_images=ShopImages(self.file.parent/'shop-images',self.state['id'],
+                                   clean_inactive=not self.preserve_unreadable)
 
     def restore_passed_node_types(self):
         """Repair old clearing overwrites using this layout's recorded evidence only."""
@@ -274,7 +278,9 @@ class RunState:
             if changed:predict_map(graph)
 
     def reset(self,save=True):
-        self.state={'id':str(uuid.uuid4()),'started_at':time.time(),'last_read':None,
+        run_id=str(uuid.uuid4())
+        if self.shop_images is not None:self.shop_images.activate(run_id)
+        self.state={'id':run_id,'started_at':time.time(),'last_read':None,
             'operators':{},'crew_count':None,'selected_operator':None,'relics':{},'relic_count':None,'bar_signature':None,
             'inventory_verified':False,'inventory_confirmed_at':None,'relic_icon_memory':None,
             'history':[],'resources':{},'tactical_tools':{},'config':{},'maps':{},

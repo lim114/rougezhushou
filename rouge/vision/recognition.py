@@ -403,7 +403,7 @@ class ScreenReader:
                 provider = self._engine.engine if isinstance(self._engine, CachedOCR) else self._engine
                 on_gold_reference(seed, copy(provider))
         from rouge.vision.player_shop_hover import shop_snapshot
-        shop=shop_snapshot(raw,image.shape,image=image,engine=self._engine)
+        shop=shop_snapshot(raw,image.shape,image=image,engine=self._engine,allow_unread=True)
         def refine_graph(graph,map_run):
             if graph['status']!='insufficient' or len(nodes)<3:
                 return graph,texts,nodes

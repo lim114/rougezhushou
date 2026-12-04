@@ -7,6 +7,7 @@ INVENTORY_STYLE='''
 #inventoryWindow{background:#111213;border:1px solid #505354;border-radius:14px;}
 #inventoryWindow QWidget{background:transparent;}
 #inventoryWindow QLabel{color:#d7dcdb;background:transparent;}
+#inventoryWindow QToolButton{background:#292f31;color:#d6dfdc;border:0;border-radius:10px;padding:5px;}
 #inventoryWindow QTabWidget::pane{background:#111213;border:0;}
 #inventoryWindow QTabBar::tab{background:#282d30;color:#d6dcda;border:0;border-radius:14px;padding:7px 16px;margin:3px;}
 #inventoryWindow QTabBar::tab:selected{background:#e7ecea;color:#1d2926;}
@@ -22,17 +23,22 @@ INVENTORY_STYLE='''
 
 class IconTile(QStyledItemDelegate):
     def sizeHint(self,option,index):
-        if self.parent().descriptions and self.parent().tile_icon<=56:
+        if self.parent().descriptions and not self.parent().card_columns and self.parent().tile_icon<=56:
             width=self.parent().viewport().width();return QSize(max(180,width//max(1,width//320)-6),108)
         return self.parent().gridSize()
 
     def paint(self,painter,option,index):
         painter.save();rect=option.rect.adjusted(3,3,-3,-3)
         selected=index.data(Qt.ItemDataRole.UserRole)==getattr(self.parent(),'selected_identity',None)
+        badge=index.data(Qt.ItemDataRole.UserRole+3)
+        if self.parent().card_columns:
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor('#202527'))
+            painter.drawRoundedRect(rect,10,10)
         if selected:
             painter.setPen(QPen(QColor('#81cdb6'),1));painter.setBrush(QColor('#23322e'));painter.drawRoundedRect(rect,10,10)
         icon=index.data(Qt.ItemDataRole.DecorationRole);size=self.parent().tile_icon
-        if self.parent().descriptions and size<=56:
+        if self.parent().shows_description:
             picture=QRect(rect.left()+7,rect.top()+14,size,size)
             if isinstance(icon,QIcon)and not icon.isNull():icon.paint(painter,picture)
             else:painter.setPen(QColor('#a4b1ac'));painter.drawText(picture,Qt.AlignmentFlag.AlignCenter,'暂无图片')
@@ -41,8 +47,13 @@ class IconTile(QStyledItemDelegate):
             painter.setPen(QColor('#8bd3b9'))
             for number,line_text in enumerate(title.split('\n')):painter.drawText(QRect(x,rect.top()+8+number*metrics.lineSpacing(),width,metrics.lineSpacing()),Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter,metrics.elidedText(line_text,Qt.TextElideMode.ElideRight,width))
             description=index.data(Qt.ItemDataRole.UserRole+2)or'暂无效果说明'
+            if badge:
+                painter.setPen(QColor('#e9c282'))
+                badge_width=metrics.horizontalAdvance(badge)
+                painter.drawText(QRect(rect.right()-badge_width-8,rect.bottom()-metrics.lineSpacing()-2,
+                                       badge_width,metrics.lineSpacing()),badge)
             layout=QTextLayout(description,option.font);text_option=QTextOption();text_option.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere);layout.setTextOption(text_option)
-            y=rect.top()+title_height+14;bottom=rect.bottom()-7;painter.setPen(QColor('#d7e2dd'));layout.beginLayout()
+            y=rect.top()+title_height+14;bottom=rect.bottom()-7-(metrics.lineSpacing() if badge else 0);painter.setPen(QColor('#d7e2dd'));layout.beginLayout()
             while True:
                 line=layout.createLine()
                 if not line.isValid():break
@@ -51,7 +62,10 @@ class IconTile(QStyledItemDelegate):
                     text=description[line.textStart():].replace('\n',' ');painter.drawText(QRect(x,y,width,metrics.lineSpacing()),Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter,metrics.elidedText(text,Qt.TextElideMode.ElideRight,width));break
                 line.draw(painter,QPointF(x,y));y+=metrics.lineSpacing()
             layout.endLayout();painter.restore();return
-        picture=QRect(rect.center().x()-size//2,rect.top()+6,size,size)
+        if badge:
+            painter.setPen(QColor('#e9c282'))
+            painter.drawText(rect.adjusted(5,1,-5,-1),Qt.AlignmentFlag.AlignTop|Qt.AlignmentFlag.AlignRight,badge)
+        picture=QRect(rect.center().x()-size//2,rect.top()+(15 if badge else 6),size,size)
         if isinstance(icon,QIcon)and not icon.isNull():icon.paint(painter,picture)
         else:
             painter.setPen(QColor('#a4b1ac')if selected else option.palette.text().color());painter.drawText(picture,Qt.AlignmentFlag.AlignCenter,'暂无图片')
@@ -61,8 +75,12 @@ class IconTile(QStyledItemDelegate):
         painter.restore()
 
 class CatalogGrid(QListWidget):
-    def __init__(self,parent=None,*,descriptions=False):
+    def __init__(self,parent=None,*,descriptions=False,card_columns=0):
         super().__init__(parent);self.tile_icon=72;self.selected_identity=None;self.descriptions=descriptions
+        self.card_columns=card_columns;self.density=None
+        if card_columns:
+            self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
+            self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setViewMode(QListView.ViewMode.IconMode);self.setResizeMode(QListView.ResizeMode.Adjust)
         self.setMovement(QListView.Movement.Static);self.setWrapping(True);self.setWordWrap(True)
         self.setSpacing(3);self.setDragEnabled(False);self.setUniformItemSizes(True)
@@ -73,10 +91,36 @@ class CatalogGrid(QListWidget):
         self.selected_identity=item.data(Qt.ItemDataRole.UserRole)if item else None;self.viewport().update()
     def set_tile_size(self,size):
         size=max(48,min(104,int(size)));self.tile_icon=size
+        if self.card_columns:
+            self.layout_cards()
+            return
         self.setIconSize(QSize(size,size));self.setGridSize(QSize()if self.descriptions and size<=56 else QSize(max(92,size+28),size+60));self.doItemsLayout();self.viewport().update()
+    @property
+    def shows_description(self):
+        if self.card_columns:
+            return self.density is None or self.density <= 40
+        return self.descriptions and self.tile_icon <= 56
+
+    def set_density(self,value):
+        self.density=value
+        self.layout_cards()
+
+    def layout_cards(self):
+        columns=self.card_columns
+        if self.density is not None:
+            columns+=round(7*self.density/100)
+        width=max(1,(self.viewport().width()-1)//columns)
+        if self.density is not None:
+            self.tile_icon=min(60-round(26*self.density/100),max(16,width-16))
+        self.setIconSize(QSize(self.tile_icon,self.tile_icon))
+        self.setGridSize(QSize(width,110 if self.shows_description else self.tile_icon+62))
+        self.doItemsLayout()
+        self.viewport().update()
+
     def resizeEvent(self,event):
         super().resizeEvent(event)
-        if self.descriptions and self.tile_icon<=56:self.doItemsLayout()
+        if self.card_columns:self.layout_cards()
+        elif self.descriptions and self.tile_icon<=56:self.doItemsLayout()
 
 def add_catalog_controls(body,grid,detail,*,notice,actions=()):
     from PySide6.QtWidgets import QHBoxLayout,QVBoxLayout,QWidget,QSplitter,QLabel,QSlider,QPushButton

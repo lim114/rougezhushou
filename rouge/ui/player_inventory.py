@@ -98,7 +98,7 @@ class InventoryPanel(QWidget):
         self.current_names.hide()
         self.status=QLabel();self.status.setWordWrap(True);body.addWidget(self.status);self.status.hide();self.scope.toggled.connect(self.status.setVisible)
         from rouge.ui.player_catalog_grid import CatalogGrid
-        self.entries=CatalogGrid(descriptions=True);self.splitter=QSplitter(Qt.Orientation.Horizontal);self.splitter.addWidget(self.entries);body.addWidget(self.splitter,1)
+        self.entries=CatalogGrid(descriptions=True,card_columns=3);self.splitter=QSplitter(Qt.Orientation.Horizontal);self.splitter.addWidget(self.entries);body.addWidget(self.splitter,1)
         body.addWidget(self.current_names)
         self.reader=QWidget();reader=QVBoxLayout(self.reader);reader.setContentsMargins(8,0,0,0)
         self.hide_reader=QPushButton('收起说明');reader.addWidget(self.hide_reader)
@@ -110,7 +110,12 @@ class InventoryPanel(QWidget):
             button=QPushButton(label);button.setCheckable(True);button.setChecked(i==0);self.rarity_buttons.addButton(button,i);bottom.addWidget(button)
         self.rarity_buttons.idClicked.connect(self.rarity.setCurrentIndex);self.rarity.hide()
         self.rarity.currentIndexChanged.connect(lambda i:self.rarity_buttons.button(i).setChecked(True))
-        display_box=QWidget();display=QHBoxLayout(display_box);display.setContentsMargins(0,0,0,0);display.addWidget(QLabel('显示大小'));self.icon_scale=QSlider(Qt.Orientation.Horizontal);self.icon_scale.setRange(48,104);self.icon_scale.setValue(60);self.entries.set_tile_size(60);self.icon_scale.setMaximumWidth(160);display.addWidget(self.icon_scale);display.addStretch();self.icon_scale.valueChanged.connect(self.entries.set_tile_size)
+        self.usage_filter=QComboBox()
+        for label,key in (('全部用途',None),('有交换关联','exchange'),('资料允许献祭','sacrifice')):
+            self.usage_filter.addItem(label,key)
+        self.usage_filter.currentIndexChanged.connect(self.refresh)
+        bottom.addWidget(self.usage_filter)
+        display_box=QWidget();display=QHBoxLayout(display_box);display.setContentsMargins(0,0,0,0);display.addWidget(QLabel('显示密度'));self.icon_scale=QSlider(Qt.Orientation.Horizontal);self.icon_scale.setRange(0,100);self.entries.set_density(0);self.icon_scale.setMaximumWidth(160);display.addWidget(self.icon_scale);display.addStretch();self.icon_scale.valueChanged.connect(self.entries.set_density)
         self.icon_scale.setToolTip('缩到左侧显示图文效果卡片，向右显示图标网格；选择条目可读完整说明。')
         self.merge_kettles=QCheckBox('合并重复热水壶');self.merge_kettles.setToolTip('只合并已确认件数的热水壶；不合并其它同图、同名或不同分档藏品。件数未确认时不会猜测。');display.addWidget(self.merge_kettles);self.merge_kettles.toggled.connect(self.refresh);footer.addRow(rarity_box,display_box);body.addLayout(footer);self.kettle_quantity=None
         actions=QHBoxLayout();self.source_button=QPushButton('查看并固定取得来源');actions.addWidget(self.source_button,1)
@@ -195,9 +200,16 @@ class InventoryPanel(QWidget):
         inventory, self.kettle_quantity = inventory_reading(self.run.state, held_flags=flags)
         new_ids = {rid for rid in self.preview_ids if flags.get(rid) is not True}
         flags.update(dict.fromkeys(new_ids, True))
-        rows=None if available is None else _filter_rows(available,flags,self.search.text(),self.held.isChecked(),rarity=self.rarity.currentData(),exchange=self.exchange.currentData(),kind=self.kind.currentData(),category=self.category.currentData(),access=self.access.currentData(),source_node=self.source_node.currentData());self.rows={r['id']:r for r in rows or[]}
+        rows=None if available is None else _filter_rows(available,flags,self.search.text(),self.held.isChecked(),rarity=self.rarity.currentData(),exchange=self.exchange.currentData(),kind=self.kind.currentData(),category=self.category.currentData(),access=self.access.currentData(),source_node=self.source_node.currentData())
+        usage=self.usage_filter.currentData()
+        if rows is not None and usage=='exchange':
+            from rouge.ui.player_exchange_view import related_exchanges
+            rows=[row for row in rows if data and related_exchanges(data,self.version.currentData(),row['id'])]
+        elif rows is not None and usage=='sacrifice':
+            rows=[row for row in rows if row['exchange'] is True]
+        self.rows={r['id']:r for r in rows or[]}
         self.merge_kettles.setVisible(self.held.isChecked())
-        render_key=repr((rows,self.kettle_quantity,self.merge_kettles.isChecked(),self.held.isChecked()))
+        render_key=repr((rows,self.kettle_quantity,self.merge_kettles.isChecked(),self.held.isChecked(),usage))
         if render_key != self.render_key:
             self.render_rows(rows, selected)
             self.render_key = render_key
@@ -247,6 +259,8 @@ class InventoryPanel(QWidget):
                 item.setData(Qt.ItemDataRole.UserRole, row['id'])
                 item.setData(Qt.ItemDataRole.UserRole+1, copy_index)
                 item.setData(Qt.ItemDataRole.UserRole+2, row['usage'])
+                if self.usage_filter.currentData() is not None:
+                    item.setData(Qt.ItemDataRole.UserRole+3,self.usage_filter.currentText())
                 self.entries.addItem(item)
                 if copy_index == selected_index:
                     self.entries.setCurrentItem(item)

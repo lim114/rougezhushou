@@ -71,6 +71,7 @@ class ObservationReady(msgspec.Struct, tag=True):
     captured_at: float
     current_map_preview: bool
     observation: dict
+    shop_png: bytes | None = None
 
 
 class BusyGoldReady(msgspec.Struct, tag=True):

@@ -207,7 +207,8 @@ class VisionWorker:
         self.status()
         self.send(
             v.ObservationReady(
-                epoch, generation, seq, job, phase, at, bool(m.get("current_map_preview")), obs
+                epoch, generation, seq, job, phase, at, bool(m.get("current_map_preview")),
+                obs, frame.get("shop_png")
             )
         )
         if not self.automatic and not self.busy:
@@ -624,6 +625,16 @@ class VisionWorker:
                     "run_id": run_context["run_id"],
                     "pointer_bounds": selected.get("pointer_bounds"),
                 }
+                if observation.get("page") == "shop" and self.capture.buffer.scene_settled(selected):
+                    import cv2
+
+                    original = selected["image"]
+                    if selected.get("client_rect") is not None:
+                        left, top, right, bottom = selected["client_rect"]
+                        original = original[top:bottom, left:right]
+                    success, png = cv2.imencode(".png", original)
+                    if success:
+                        observation["_overlay_frame"]["shop_png"] = png.tobytes()
                 self.post(self.publish, observation)
             except Exception as error:
                 self.post(

@@ -43,6 +43,9 @@ def crew_text(row):
         return str(f[key]) + suffix if key in f else '未读到'
     labels=[row['name']+' · '+PROFESSIONS.get(row['profession'],'职业未确认'),'本局培养（只读）','精英阶段：'+value('elite'),'等级：'+value('level'),'潜能：'+value('potential'),'信赖加成进度：'+value('trust','%')]
     advanced=r.get('advanced');labels+=['本局进阶：'+('已进阶'if advanced is True else'未进阶'if advanced is False else'未确认')]
+    from rouge.data_ref.relic_matching import mechanics
+    from rouge.ui.run_metadata_view import format_run_buff_status
+    labels+=['个人强化：'+format_run_buff_status({**r,'scope':'run'},mechanics()['char_buffs'])]
     labels+=['招募来源：'+{'emergency_hire':'应急雇佣（已读标记）','non_emergency':'非应急雇佣（已读标记）'}.get(r.get('recruitment_kind'),'未确认')]
     module=f.get('module_id');entry=next((m for m in p.get('modules',[])if m['id']==module),None)
     labels+=['模组：'+(entry['name']if entry else'未装备'if module is None and 'module_id'in f else'名称未核对'if module else'未读到')+'；阶段：'+value('module_level')]
@@ -54,8 +57,8 @@ def crew_text(row):
     labels+=['','信赖按属性加成进度显示，100%封顶；不把它冒充游戏信赖总进度。','未读信息不会用账号详情补齐；这是最近培养记录，不代表所有藏品加成已核对或本局实际面板。']
     return '\n'.join(labels)
 
-from PySide6.QtCore import Qt,QSize,Signal
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QTabWidget,QListWidget,QListWidgetItem,QPlainTextEdit,QPushButton
+from PySide6.QtCore import Qt,QSize,Signal,QSignalBlocker
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QTabWidget,QListWidget,QListWidgetItem,QPlainTextEdit,QPushButton,QLineEdit
 class TeamPanel(QWidget):
     openOperator=Signal(str)
     def __init__(self,run,parent=None):
@@ -88,3 +91,93 @@ class TeamPanel(QWidget):
     def open_selected(self):
         item=self.tabs.currentWidget().currentItem();row=self.rows.get(item.data(Qt.ItemDataRole.UserRole))if item else None
         if row and row['calculable']:self.openOperator.emit(row['id'])
+
+
+class AllOperatorsPanel(QWidget):
+    """Directory names, in-run observations and account references stay distinct."""
+
+    openOperator = Signal(str)
+
+    def __init__(self, run, account):
+        super().__init__()
+        self.run = run
+        self.account = account
+        self.profiles = operator_profiles()
+        self.total = len(self.profiles)
+        self.rows = {}
+        self.signature = None
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel('固定干员目录 · 分开显示本局已读与本机账号缓存'))
+        self.search = QLineEdit()
+        self.search.setPlaceholderText('搜索干员名称')
+        layout.addWidget(self.search)
+        self.entries = QListWidget()
+        self.entries.setIconSize(QSize(36, 36))
+        layout.addWidget(self.entries, 2)
+        self.detail = QPlainTextEdit()
+        self.detail.setReadOnly(True)
+        layout.addWidget(self.detail, 1)
+        self.calculate = QPushButton('前往伤害计算')
+        layout.addWidget(self.calculate)
+        self.search.textChanged.connect(self.refresh)
+        self.entries.currentItemChanged.connect(self.selected)
+        self.calculate.clicked.connect(self.open_selected)
+        self.selected()
+
+    def refresh(self, *_):
+        query = self.search.text().strip().casefold()
+        current = self.entries.currentItem()
+        preferred = current.data(Qt.ItemDataRole.UserRole) if current else None
+        crew = {row['id']: row for row in crew_rows(self.run.state)}
+        profiles = self.profiles | {key: row['profile'] for key, row in crew.items() if key not in self.profiles}
+        self.total = len(profiles)
+        rows = {}
+        for identity, profile in profiles.items():
+            reading = crew.get(identity)
+            name = profile.get('name') or reading['name']
+            if query not in name.casefold():
+                continue
+            account = self.account.view(identity) if identity in self.account.records else {}
+            rows[identity] = (name, reading, account)
+        signature = (self.run.state['id'], rows)
+        if signature == self.signature:
+            return
+        self.signature = signature
+        self.rows = rows
+        offset = self.entries.verticalScrollBar().value()
+        with QSignalBlocker(self.entries):
+            self.entries.clear()
+            for identity, (name, reading, account) in rows.items():
+                source = '本局已读' if reading else '本局未读'
+                if account:
+                    source += ' · 账号缓存'
+                item = QListWidgetItem(portrait_icon('operator',identity), f'{name} · {source}')
+                item.setData(Qt.ItemDataRole.UserRole, identity)
+                self.entries.addItem(item)
+                if identity == preferred:
+                    self.entries.setCurrentItem(item)
+            self.entries.verticalScrollBar().setValue(offset)
+        self.selected()
+
+    def selected(self, *_):
+        current = self.entries.currentItem()
+        identity = current.data(Qt.ItemDataRole.UserRole) if current else None
+        if identity is None:
+            self.detail.setPlainText('选择干员查看已读培养和账号参考。')
+        else:
+            name, reading, account = self.rows[identity]
+            text = crew_text(reading) if reading else f'{name}\n本局培养与招募状态：未读'
+            if account:
+                fields = account.get('fields', {})
+                training = ' · '.join(f'{label} {fields[key]}' for key, label in
+                                    (('elite','精英'),('level','等级'),('potential','潜能'),('trust','信赖进度'))
+                                    if key in fields)
+                text += '\n\n本机账号缓存（模拟参考）\n' + (training or '培养字段未读')
+            if self.detail.toPlainText() != text:
+                self.detail.setPlainText(text)
+        self.calculate.setEnabled(identity in self.profiles)
+
+    def open_selected(self):
+        item = self.entries.currentItem()
+        if item is not None and self.calculate.isEnabled():
+            self.openOperator.emit(item.data(Qt.ItemDataRole.UserRole))

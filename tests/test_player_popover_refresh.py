@@ -34,7 +34,9 @@ class PopoverRefreshTests(unittest.TestCase):
 
     def setUp(self):
         self.owner = QWidget()
-        self.owner.run = SimpleNamespace(state={'test_revision': 1})
+        self.owner.run = SimpleNamespace(state={'id': 'popover-test', 'test_revision': 1})
+        self.owner.map_overlay_reference = None
+        self.owner.session_recorder = None
         self.owner.closing = True
         self.owner.open_scene_notes = lambda: None
         self.owner.open_public_statistics = lambda: None
@@ -90,24 +92,33 @@ class PopoverRefreshTests(unittest.TestCase):
         popup, reader = self.reader('inventory_popup')
         popup.resources = SimpleNamespace(set_rows=Mock())
         popup.navigation = QTabBar(popup)
-        for label in ('收藏品', '道具', '零件箱', '商店记录'):
+        for label in ('收藏品', '零件箱', '编队', '所有干员'):
             popup.navigation.addTab(label)
-        popup.crew_button = QPushButton(popup)
+        popup.tools_button = QPushButton(popup)
+        popup.operators = SimpleNamespace(total=0,refresh=Mock())
+        popup.pages = SimpleNamespace(currentWidget=Mock(return_value=reader))
+        reader.hover_card = SimpleNamespace(isVisible=lambda:False)
+        reader.reload_sources = Mock()
         popup.parts = SimpleNamespace(refresh=Mock(), refresh_exchange=Mock())
         popup.tools = SimpleNamespace(refresh=Mock())
-        popup.shop = SimpleNamespace(refresh=Mock())
+        popup.shop = SimpleNamespace(refresh=Mock(),source_card=SimpleNamespace(isVisible=lambda:False))
         self.bar.refresh()
         self.assertEqual(reader.calls, 0)
         popup.resources.set_rows.assert_not_called()
         self.bar.present(popup)
         self.assertEqual(reader.calls, 1)
-        for method in (popup.resources.set_rows, popup.parts.refresh, popup.parts.refresh_exchange,
+        popup.parts.refresh.assert_not_called()
+        for page in (popup.parts,popup.tools,popup.shop):
+            popup.pages.currentWidget.return_value=page
+            self.bar.refresh()
+        reader.reload_sources.assert_called_once()
+        for method in (popup.parts.refresh, popup.parts.refresh_exchange,
                        popup.tools.refresh, popup.shop.refresh):
             self.assertEqual(method.call_count, 1)
         popup.hide()
         self.bar.refresh()
         self.assertEqual(popup.parts.refresh.call_count, 1)
-        self.assertEqual(popup.resources.set_rows.call_count, 1)
+        self.assertEqual(popup.resources.set_rows.call_count, 4)
 
     def test_exchange_rechecks_its_source_while_inventory_is_hidden(self):
         inventory, reader = self.reader('inventory_popup')

@@ -227,6 +227,8 @@ class MainWindow(ChatWorkspace, CalculationControls, QMainWindow):
         if self.compact_window is None:
             self.compact_window=CompactAssistant(self,ROOT/'.local/player-shortcut.json')
             self.compact_window.resources_refreshed.connect(self.reapply_sample_hud)
+            if self.run.shop_images.cleanup_errors:
+                self.shop_notice('旧局临时商店原图未能清理完毕，将在下次启动或重置时继续清理','\n'.join(self.run.shop_images.cleanup_errors))
         if self.compact_window.hidden_windows is not None:self.compact_window.toggle_visibility()
         self.compact_window.refresh();self.compact_window.show();self.hide()
 
@@ -309,7 +311,7 @@ class MainWindow(ChatWorkspace, CalculationControls, QMainWindow):
         methods.addWidget(QLabel('识别方案'))
         methods.addWidget(self.recognition_mode,1)
         layout.addLayout(methods)
-        self.capture_status = QLabel('请连接游戏。截图只在内存中处理。')
+        self.capture_status = QLabel('请连接游戏。已确认的商店原图只保留在本局。')
         self.capture_status.setWordWrap(True)
         self.preview = QLabel('尚未采样')
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1194,6 +1196,12 @@ class MainWindow(ChatWorkspace, CalculationControls, QMainWindow):
         self.relic_list.blockSignals(False)
         self.calculate()
 
+    def shop_notice(self,message,detail):
+        self.capture_status.setText(message)
+        self.capture_status.setToolTip(detail)
+        if self.compact_window is not None:
+            self.compact_window.tray.showMessage('商店原图',message+'\n'+detail)
+
     def reset_run(self):
         with calculation_batch(self):
             from rouge.ui.player_history_store import archive_before_manual_reset
@@ -1201,8 +1209,8 @@ class MainWindow(ChatWorkspace, CalculationControls, QMainWindow):
             except(OSError,ValueError,TypeError,RecursionError)as error:
                 from rouge.ui.player_file_messages import file_issue
                 self.capture_status.setText('未开始新局：上一局本机归档未完成。'+file_issue(error)+' 当前记录保持，请处理后重试。');self.capture_status.setToolTip(str(error));return False
-            self.invalidate_sampling()
             self.run.reset()
+            self.invalidate_sampling()
             self.vision.sync()
             self.pending_stage=None
             self.observation=None
@@ -1212,7 +1220,12 @@ class MainWindow(ChatWorkspace, CalculationControls, QMainWindow):
                 replace_text(self.operator_summary,'本局已重置，等待新的干员页面读取；账号档案仍保留。',preserve=False)
                 self.preview.clear();self.preview.setText('本局尚未采样')
                 replace_text(self.observed_text,'',preserve=False)
-            self.capture_status.setText('已开始新局，等待新的页面采样；账号档案已保留。')
+            errors=self.run.shop_images.cleanup_errors
+            if errors:
+                self.shop_notice('已开始新局；旧局临时商店原图暂被占用未能清理完毕，将在下次启动或重置时继续清理','\n'.join(errors))
+            else:
+                self.capture_status.setText('已开始新局，等待新的页面采样；账号档案已保留。')
+                self.capture_status.setToolTip('')
             self.update_sampling_status()
             self.map_frame=None
             self.map_frames.clear();self.map_frame_sequences.clear();self.map_frame_seq=0;self.last_sample_seq=0

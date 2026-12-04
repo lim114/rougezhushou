@@ -6,7 +6,7 @@ import sys
 import threading
 
 import pywintypes, win32job
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QObject, QThreadPool, QTimer, Signal
 from PySide6.QtGui import QImage, QPixmap
 
 from rouge.core import vision_protocol as v
@@ -69,6 +69,8 @@ class Connection(QObject):
 
 
 class VisionClient(QObject):
+    shopImageSaved = Signal(str, str)
+
     def __init__(self, owner, backend):
         super().__init__(owner)
         self.owner = owner
@@ -82,6 +84,19 @@ class VisionClient(QObject):
         self.timer = QTimer(self)
         self.timer.setInterval(200)
         self.timer.timeout.connect(self.sync)
+        self.shop_writer = QThreadPool(self)
+        self.shop_writer.setMaxThreadCount(1)
+        self.shopImageSaved.connect(self.refresh_shop_images)
+
+    def refresh_shop_images(self, run_id, error):
+        owner = self.owner
+        if owner.closing or owner.run.state["id"] != run_id:
+            return
+        if error:
+            owner.shop_notice("商店原图未能保存："+error, error)
+        popup = owner.compact_window.map_popup if owner.compact_window is not None else None
+        if popup is not None and popup.isVisible():
+            popup.panel.refresh_shop_images()
 
     def start(self):
         if self.connection or self.owner.closing:
@@ -235,6 +250,32 @@ class VisionClient(QObject):
             job["seq"] = event.seq
             job["received"].add(phase)
             w.sample_received((None, event.observation))
+            if event.shop_png is not None:
+                run_id = job["marker"][2]
+                if run_id == w.run.state["id"] and event.captured_at >= w.run.state["started_at"]:
+                    shop = event.observation["run"]["shop"]
+                    store = w.run.shop_images
+                    # A late completion must never borrow the floor displayed
+                    # after its frame. Only use earlier, confirmed same-run reads.
+                    state = w.run.state
+                    zone = state.get("config", {}).get("zone", {})
+                    if zone.get("captured_at", 0) > event.captured_at:
+                        zone = next((row["current"] for row in reversed(state["history"])
+                                     if row.get("kind") == "config_updated" and row.get("field") == "zone"
+                                     and row["at"] <= event.captured_at), {})
+                    zone_id = zone.get("id")
+
+                    def save_shop_image():
+                        try:
+                            saved = store.save(run_id, event.captured_at, event.shop_png,
+                                               shop["items"], shop.get("shop_title", ""), zone_id=zone_id)
+                        except OSError as error:
+                            self.shopImageSaved.emit(run_id, str(error))
+                        else:
+                            if saved is not None:
+                                self.shopImageSaved.emit(run_id, "")
+
+                    self.shop_writer.start(save_shop_image)
 
     def close(self):
         self.timer.stop()

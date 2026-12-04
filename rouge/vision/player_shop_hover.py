@@ -99,13 +99,17 @@ def price_region(bounds,shape):
     box=(int(x-2*font),int(v-font*.25),int(u+font*.5),int(v+font*2.5))
     return box if 0<=box[0]<box[2]<=w and 0<=box[1]<box[3]<=h else None
 
-def shop_snapshot(raw,shape,*,image=None,engine=None):
+def shop_snapshot(raw,shape,*,image=None,engine=None,allow_unread=False):
     """Read visible exact goods and their own displayed prices, not transactions."""
     records=_shop_texts(raw)
-    if not _shop_target(records,{},(-1,-1),shape)[1]:return None
+    words=[row['text'] for row in records]
+    titles=set(words).intersection(('秘境行商', '诡意行商'))
+    named_store = (allow_unread and len(titles) == 1 and words.count('价格') >= 2
+                   and ('当前余额' in words or '刷新' in words))
+    if not named_store and not _shop_target(records,{},(-1,-1),shape)[1]:return None
     packet=expansion_reference.packet()
-    if packet is None:return None
-    names=name_catalog(packet);items={};readings={}
+    names=name_catalog(packet) if packet is not None else {}
+    items={};readings={}
     for record in records:
         ids=names.get(record['text'],[])
         if record['score']>=.9 and len(ids)==1:
@@ -137,7 +141,11 @@ def shop_snapshot(raw,shape,*,image=None,engine=None):
         if len(values)==1:readings.setdefault(target['id'],set()).update(values)
     for identity,values in readings.items():
         if len(values)==1:items[identity]['price']=next(iter(values))
-    return {'items':list(items.values()),'complete':False,'source':'fresh_shop_exact_names'}if items else None
+    if not items and not allow_unread:return None
+    result = {'items':list(items.values()),'complete':False,'source':'fresh_shop_exact_names'}
+    if len(titles) == 1:
+        result['shop_title'] = titles.pop()
+    return result
 
 class ShopNameReader:
     def __init__(self,engine=None):self.engine=engine;self.is_shop=False;self.cached=None

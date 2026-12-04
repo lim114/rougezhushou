@@ -10,7 +10,7 @@ def check(window,gui,require):
     tools=tool_rows({},held_only=False);identity=tools[0]['id']
     window.run.state['tactical_tools']={identity:{'held':True}}
     window.show_compact();bar=window.compact_window;bar.open_inventory();gui.processEvents();popup=bar.inventory_popup
-    require(popup.isVisible()and popup.pages.count()==4,'collection_tool_and_parts_have_real_distinct_pages')
+    require(popup.isVisible()and popup.navigation.count()==4 and popup.pages.count()==6,'collection_tool_and_parts_have_real_distinct_pages')
     require(popup.panel is popup.pages.widget(0),'original_collection_panel_and_navigation_retained')
     popup.pages.setCurrentIndex(2);parts=popup.parts;gui.processEvents()
     require(parts.entries.count()==44 and '6件'in parts.notice.text(),'parts_directory_not_inferred_inventory')
@@ -26,7 +26,9 @@ def check(window,gui,require):
     tools_panel.entries.setCurrentRow(0);require('不自动使用'in tools_panel.detail.toPlainText(),'tools_have_no_game_use_action')
     tools_panel.held.setChecked(False);require(tools_panel.entries.count()==len(tools),'explicit_all_tool_reference_switch')
     with patch.object(expansion_reference,'packet',return_value=None):
-        bar.refresh();require(parts.entries.count()==0 and tools_panel.entries.count()==0,'missing_source_clears_both_old_lists')
+        bar.refresh();require(tools_panel.entries.count()==0,'missing_source_clears_visible_tool_list')
+        popup.pages.setCurrentWidget(parts)
+        require(parts.entries.count()==0 and tools_panel.entries.count()==0,'reopening_parts_revalidates_missing_source')
         require('暂不可用'in parts.notice.text()and '不可用'in tools_panel.notice.text(),'source_loss_explained_without_inventory_reset')
     bar.refresh();require(parts.entries.currentItem()is None and tools_panel.entries.currentItem()is None,'source_recovery_requires_explicit_selection')
     parts.search.clear();parts.entries.setCurrentRow(0);popup.pages.setCurrentIndex(2)
