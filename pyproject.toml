@@ -28,7 +28,7 @@ include_external_packages = true
 name = "All production packages follow the dependency hierarchy"
 type = "layers"
 containers = ["rouge"]
-layers = ["app", "ui", "engine | storage | vision", "data_ref", "platform", "core"]
+layers = ["app", "ui", "cli", "engine | storage | vision", "data_ref", "platform", "core"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]

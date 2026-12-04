@@ -17,6 +17,7 @@ class CompactAssistant(QDialog):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground,True);self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating,True)
         self.buttons={};self.tool_buttons=[];self._dock_positioned=False;self.archive_popup=None;self.statistics_popup=None;self.workspace_popup=None
         self.enemy_strip=None
+        self.chat_capsule=None
         self.battle_cache=None
         actions=[('当前作战','battle',lambda:self.open_current_battle()),('节点与事件','event',self.open_current_event),('地图与节点','map',self.open_map),('本局藏品','bag',self.open_inventory),('场景笔记','note',self.open_recent_notes),('干员与技能','calc',self.open_operators),('工具设置','settings',lambda:self.present(self.settings_popup))]
         from rouge.ui.player_toolbar import DockButton,ORDER,NAMES
@@ -96,6 +97,9 @@ class CompactAssistant(QDialog):
         self.enemy_strip=EnemyAvatarStrip(self)
         self.enemy_enabled.toggled.connect(self.set_enemy_enabled)
         self.game_binding.timer.timeout.connect(self.enemy_strip.refresh)
+        from rouge.ui.player_chat_capsule import ChatCapsule
+        self.chat_capsule=ChatCapsule(self)
+        self.game_binding.timer.timeout.connect(self.chat_capsule.place)
         self.refresh()
         from PySide6.QtWidgets import QSystemTrayIcon,QMenu
         self.tray=QSystemTrayIcon(self.tool_buttons[0].normal_icon,self);self.tray.setToolTip('黑流树海助手')
@@ -215,12 +219,15 @@ class CompactAssistant(QDialog):
             area=self.screen().availableGeometry();self._dock_positioned=True
             self._move_dock(QPoint(area.right()-self.width()-15,area.bottom()-self.height()-11))
         if self.enemy_strip:self.enemy_strip.refresh()
+        if self.chat_capsule:self.chat_capsule.place()
     def moveEvent(self,event):
         super().moveEvent(event)
         if self.enemy_strip:self.enemy_strip.place()
+        if self.chat_capsule:self.chat_capsule.place()
 
     def hideEvent(self,event):
         if self.enemy_strip:self.enemy_strip.hide()
+        if self.chat_capsule:self.chat_capsule.hide_companions()
         from PySide6.QtWidgets import QToolTip
         QToolTip.hideText()
         for button in self.tool_buttons:button.set_expanded(False,animate=False)
@@ -264,10 +271,12 @@ class CompactAssistant(QDialog):
                     if retained_window(widget):widget.show();widget.raise_()
                     widget.setProperty('playerSuspended',False)
             self.hidden_windows=None;self.game_binding.apply(self.game_binding.snapshot)
+            if self.chat_capsule:self.chat_capsule.place()
     def set_pinned(self,value):
         visible=self.isVisible();self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint,value)
         if self.enemy_strip:
             self.enemy_strip.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint,value)
+        if self.chat_capsule:self.chat_capsule.set_pinned(value)
         if visible:self.show()
     def present(self,popup):
         host=self.reference_window;visible=host.isVisible();page_visible=popup.isVisible()
@@ -591,6 +600,7 @@ class CompactAssistant(QDialog):
             event.accept()
             return
         if self.owner.closing:self.tray.hide();self.tray_menu.close();self.hotkey.close();self.game_binding.close();self.game_hover.close()
+        if self.owner.closing and self.chat_capsule is not None:self.chat_capsule.shutdown()
         if self.owner.closing and self._game_overlay is not None:self._game_overlay.close()
         if not self.owner.closing:self.open_full()
         elif self._reference_window is not None:self._reference_window.close()

@@ -1566,6 +1566,10 @@ class MainWindow(ChatWorkspace, CalculationControls, QMainWindow):
             stamp = time.strftime('%H:%M:%S',time.localtime(self.observation['captured_at'])) if self.observation else '无'
             status='地图已确认，其余信息尚未读完。' if (self.observation or {}).get('_sampling',{}).get('phase')=='map' else '未更新。'
             self.capture_status.setText(message+f' 上次观测时间：{stamp}；'+status+(' 自动采样继续监测。' if self.auto.isChecked() else ''))
+        elif self.workspace is None:
+            self.capture_status.setText(message)
+            if self.compact_window is not None:
+                self.compact_window.tray.showMessage('聊天连接',message)
         else:
             self.chat_status.setText(message)
 

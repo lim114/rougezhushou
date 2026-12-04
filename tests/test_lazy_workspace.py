@@ -143,3 +143,60 @@ def test_team_opens_same_dps_reader_on_selected_operator(desktop):
         assert window.workspace is None
     finally:
         window.close()
+
+
+def test_offline_chat_state_before_workspace(desktop, monkeypatch):
+    import json
+    from PySide6.QtTest import QTest
+
+    class FakeDesktopBackend:
+        def __init__(self, folder, notify):
+            self.notify = notify
+            self.requests = []
+
+        def publish(self, *, running=False, pending=False, output=''):
+            self.notify(dict(threads=[dict(kind='chatgpt',id='fixture',title='隔离会话')],
+                             states=dict(chat=dict(threadId='fixture',title='隔离会话',running=running,
+                                                   pending=pending,progress='测试',output=output))))
+
+        def exchange(self, text):
+            self.requests.append(text)
+            if len(self.requests)==1:
+                self.publish(running=True)
+                reply='<tool_call>{"name":"knowledge_search","arguments":{"query":"银灰"}}</tool_call>'
+            else:
+                reply='已查到公开资料'
+            self.publish(output=reply)
+            return reply
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(app,'DesktopBackend',FakeDesktopBackend)
+    window=app.MainWindow(lazy=True)
+    try:
+        window.show_compact()
+        capsule=window.compact_window.chat_capsule
+        capsule.exchange=window.desktop.exchange
+        for flags in (dict(pending=True),dict(running=True)):
+            window.desktop.publish(**flags)
+            desktop.processEvents()
+            capsule.input.setText('查询银灰')
+            capsule.submit()
+            assert not window.desktop.requests
+        window.desktop.publish()
+        desktop.processEvents()
+        capsule.submit()
+        deadline=time.monotonic()+8
+        while capsule.cancellation is not None and time.monotonic()<deadline:
+            QTest.qWait(10)
+        assert len(window.desktop.requests)==2
+        result=window.desktop.requests[1]
+        assert json.loads(result.removeprefix('<tool_result>').removesuffix('</tool_result>'))['matches']
+        assert capsule.answer.toPlainText()=='已查到公开资料'
+        assert window.workspace is None
+        window.ensure_workspace()
+        assert window.desktop_threads.currentData()=='fixture'
+        assert '已查到公开资料' in window.transcript.toPlainText()
+    finally:
+        window.close()

@@ -117,6 +117,8 @@ class ChatWorkspace:
     def desktop_state_received(self,snapshot):
         if self.closing:return
         self.desktop_snapshot=snapshot
+        if self.workspace is None:
+            return
         selected=self.desktop_threads.currentData()
         self.desktop_threads.blockSignals(True)
         self.desktop_threads.clear()
@@ -159,6 +161,7 @@ class ChatWorkspace:
     def send_chat(self):
         from rouge.platform.chat import ProviderConfig, stream_chat
         from rouge.data_ref.information_scope import analysis_system_prompt,desktop_analysis_prompt
+        from rouge.cli import ReadOnlyTools
         if self.chat_busy or self.desktop_request_busy:
             return
         question = self.question.toPlainText().strip()
@@ -203,10 +206,11 @@ class ChatWorkspace:
         self.transcript.appendPlainText('你：'+question+'\n助手：')
         self.question.clear()
         self.chat_status.setText('正在请求服务商…')
+        tools = ReadOnlyTools()
         def work():
             success = False
             try:
-                for chunk in stream_chat(config,messages,key,cancel_event):
+                for chunk in stream_chat(config,messages,key,cancel_event,tools=tools.schemas(),dispatch=tools.dispatch):
                     self.events.chunk.emit(chunk)
                 success = not cancel_event.is_set()
             except Exception as error:
