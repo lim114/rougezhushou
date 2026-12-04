@@ -16,7 +16,9 @@ class CompactAssistant(QDialog):
         self.owner=owner;self.active_popup=None;self.inventory_popup=None;self.map_popup=None;self.setWindowTitle('黑流树海助手')
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground,True);self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating,True)
         self.buttons={};self.tool_buttons=[];self._dock_positioned=False;self.archive_popup=None;self.statistics_popup=None;self.workspace_popup=None
-        actions=[('本局概况','overview',lambda:self.present(self.overview_popup)),('地图与节点','map',self.open_map),('本局藏品','bag',self.open_inventory),('场景笔记','note',self.open_recent_notes),('干员与技能','calc',self.open_operators),('聊天分析','chat',self.open_chat),('工具设置','settings',lambda:self.present(self.settings_popup))]
+        self.enemy_strip=None
+        self.battle_cache=None
+        actions=[('当前作战','battle',lambda:self.open_current_battle()),('节点与事件','event',self.open_current_event),('地图与节点','map',self.open_map),('本局藏品','bag',self.open_inventory),('场景笔记','note',self.open_recent_notes),('干员与技能','calc',self.open_operators),('工具设置','settings',lambda:self.present(self.settings_popup))]
         from rouge.ui.player_toolbar import DockButton,ORDER,NAMES
         by_name={name:(glyph,callback)for name,glyph,callback in actions}
         for name,label in zip(ORDER,NAMES):
@@ -45,7 +47,13 @@ class CompactAssistant(QDialog):
             value=QLabel();value.setWordWrap(True);self.cards[name]=value;grid.addWidget(QLabel(name),i//2*2,i%2);grid.addWidget(value,i//2*2+1,i%2)
         layout.addLayout(grid);self.scene_button=QPushButton('最近节点 · 事件、关卡与敌人资料');self.scene_button.clicked.connect(self.open_scene_battle);layout.addWidget(self.scene_button);self.scene_popup=None;self.exchange_popup=None;self.replay_popup=None;self.replay_button=QPushButton('查看本局读取记录');self.replay_button.clicked.connect(self.open_replay);layout.addWidget(self.replay_button);self.team_popup=None;self.team_button=QPushButton('本局队伍 · 职业与培养');self.team_button.clicked.connect(self.open_team);layout.addWidget(self.team_button);self.overview_content=overview
         settings=QWidget();layout=QVBoxLayout(settings);self.pin=QCheckBox('保持置顶');self.pin.setChecked(True);self.pin.toggled.connect(self.set_pinned);layout.addWidget(self.pin)
-        self.expand=QPushButton('展开完整助手');self.expand.clicked.connect(self.open_full);layout.addWidget(self.expand)
+        for name,callback in [('本局概况',lambda:self.present(self.overview_popup)),
+                              ('对局记录复盘',self.open_replay),('聊天分析',self.open_chat)]:
+            button=QPushButton(name)
+            button.clicked.connect(callback)
+            layout.addWidget(button)
+            self.buttons[name]=button
+        self.expand=QPushButton('展开完整诊断工作区');self.expand.clicked.connect(self.open_full);layout.addWidget(self.expand)
         from rouge.ui.player_hotkey import GlobalHotkey,load_preferences,DEFAULT
         self.hotkey_path=hotkey_path;self.hidden_windows=None;self.hotkey=GlobalHotkey(self)
         self.hotkey.triggered.connect(self.toggle_visibility)
@@ -69,7 +77,6 @@ class CompactAssistant(QDialog):
         self.recent_notes_popup=None
         # Retain programmatic shortcut compatibility; statistics lives in the settings menu.
         self.buttons['节点统计']=stat
-        self.refresh()
         from rouge.ui.player_game_binding import GameWindowBinding
         self.game_binding=GameWindowBinding(self,owner);self.binding_enabled.toggled.connect(self.game_binding.set_enabled)
         from rouge.ui.player_game_hover import GameHover
@@ -82,6 +89,14 @@ class CompactAssistant(QDialog):
         self.map_overlay_enabled.setChecked(self.overlay_preferences.enabled)
         self.map_overlay_enabled.setToolTip(self.overlay_preferences.warning or '自动保存开关；仅在已确认的当前游戏地图显示。')
         self.map_overlay_enabled.toggled.connect(self.set_map_overlay_enabled)
+        from rouge.ui.enemy_avatar_strip import EnemyAvatarStrip
+        self.enemy_enabled=QCheckBox('确认作战节点时显示本关敌人头像条')
+        layout.addWidget(self.enemy_enabled)
+        self.enemy_enabled.setChecked(self.overlay_preferences.data.get('enemy_avatars',True) is True)
+        self.enemy_strip=EnemyAvatarStrip(self)
+        self.enemy_enabled.toggled.connect(self.set_enemy_enabled)
+        self.game_binding.timer.timeout.connect(self.enemy_strip.refresh)
+        self.refresh()
         from PySide6.QtWidgets import QSystemTrayIcon,QMenu
         self.tray=QSystemTrayIcon(self.tool_buttons[0].normal_icon,self);self.tray.setToolTip('黑流树海助手')
         self.tray_menu=QMenu(self)
@@ -89,9 +104,13 @@ class CompactAssistant(QDialog):
         for label in ORDER:
             action=by_name[label][1]
             self.tray_menu.addAction(label).triggered.connect(lambda _checked=False,callback=action:self._open_from_tray(callback))
+        self.tray_menu.addSeparator()
+        for label in ('本局概况','聊天分析','节点统计','对局记录复盘'):
+            self.tray_menu.addAction(label).triggered.connect(
+                lambda _checked=False,key=label:self._open_from_tray(self.buttons[key].click))
         self.tray_menu.addSeparator();self.tray_menu.addAction('退出助手').triggered.connect(self.exit_application)
         self.tray.setContextMenu(self.tray_menu)
-        self.tray.activated.connect(lambda reason:self._open_from_tray(by_name['本局概况'][1])if reason==QSystemTrayIcon.ActivationReason.Trigger else None)
+        self.tray.activated.connect(lambda reason:self._open_from_tray(self.buttons['本局概况'].click)if reason==QSystemTrayIcon.ActivationReason.Trigger else None)
         self.tray.show()
 
     @property
@@ -121,6 +140,7 @@ class CompactAssistant(QDialog):
         if self._game_overlay is None:
             from rouge.ui.player_game_map import GameMapOverlay
             self._game_overlay=GameMapOverlay(self,self.owner,statistics_source=self.owner.node_statistics_source())
+            self._game_overlay.selectedNodeChanged.connect(self.enemy_strip.refresh)
             self._game_overlay.set_enabled(self.map_overlay_enabled.isChecked())
         return self._game_overlay
 
@@ -128,6 +148,40 @@ class CompactAssistant(QDialog):
         self.game_overlay.set_enabled(value)
         warning=self.overlay_preferences.save(value)
         self.map_overlay_enabled.setToolTip(warning or '自动保存开关；仅在已确认的当前游戏地图显示。')
+
+    def set_enemy_enabled(self,value):
+        self.enemy_strip.refresh()
+        warning=self.overlay_preferences.save(self.map_overlay_enabled.isChecked(),enemy_avatars=value)
+        self.enemy_enabled.setToolTip(warning)
+
+    @cached_property
+    def battle_directory(self):
+        from rouge.ui.toolbar_readers import BattleDirectory,directory_page
+        return directory_page(self,'关卡目录',BattleDirectory(self))
+
+    @cached_property
+    def event_directory(self):
+        from rouge.ui.current_event_directory_view import CurrentEventDirectoryPanel
+        from rouge.ui.toolbar_readers import directory_page
+        return directory_page(self,'事件目录',CurrentEventDirectoryPanel())
+
+    def confirmed_battle(self):
+        from rouge.ui.toolbar_readers import confirmed_battle
+        return confirmed_battle(self)
+
+    def open_current_battle(self,expected=None,enemy=None):
+        stage=self.confirmed_battle()
+        if expected is not None and expected is not stage:
+            self.enemy_strip.refresh()
+            return False
+        page=self.battle_directory
+        if stage and page.prepare() and page.panel.open_stage(stage['id'],enemy):
+            return True
+        return self.present(page)
+
+    def open_current_event(self):
+        from rouge.ui.toolbar_readers import open_event
+        return open_event(self)
 
     def _open_from_tray(self,callback):
         if self.hidden_windows is not None:self.toggle_visibility()
@@ -160,7 +214,13 @@ class CompactAssistant(QDialog):
         if not self._dock_positioned:
             area=self.screen().availableGeometry();self._dock_positioned=True
             self._move_dock(QPoint(area.right()-self.width()-15,area.bottom()-self.height()-11))
+        if self.enemy_strip:self.enemy_strip.refresh()
+    def moveEvent(self,event):
+        super().moveEvent(event)
+        if self.enemy_strip:self.enemy_strip.place()
+
     def hideEvent(self,event):
+        if self.enemy_strip:self.enemy_strip.hide()
         from PySide6.QtWidgets import QToolTip
         QToolTip.hideText()
         for button in self.tool_buttons:button.set_expanded(False,animate=False)
@@ -206,6 +266,8 @@ class CompactAssistant(QDialog):
             self.hidden_windows=None;self.game_binding.apply(self.game_binding.snapshot)
     def set_pinned(self,value):
         visible=self.isVisible();self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint,value)
+        if self.enemy_strip:
+            self.enemy_strip.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint,value)
         if visible:self.show()
     def present(self,popup):
         host=self.reference_window;visible=host.isVisible();page_visible=popup.isVisible()
@@ -275,11 +337,12 @@ class CompactAssistant(QDialog):
         if self.archive_popup is not None and self.archive_popup.isVisible():self.archive_popup.panel.reload_local()
         if self._reference_window is not None and self._reference_window.isVisible():
             page=self._reference_window.pages.currentWidget()
-            if page is not None and page.source_parent is not None:page.prepare()
+            if page is not None and (page.source_parent is not None or page in (self.__dict__.get('battle_directory'),self.__dict__.get('event_directory'))):page.prepare()
             elif self.map_popup is not None and not self.map_popup.isVisible() and self.map_popup.panel.reference_popup is not None:self.map_popup.panel.refresh()
         if self.exchange_popup and self.exchange_popup.isVisible():
             source=self.inventory_popup.panel;source.reload_sources()
             self.exchange_popup.panel.refresh_source(source.source_index.data if source.source_index else None,source.source_signature)
+        self.enemy_strip.refresh()
         self.resources_refreshed.emit()
 
     def open_exchange(self,version,identity):

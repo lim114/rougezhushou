@@ -20,11 +20,12 @@ class OverlayPreferences:
             self.enabled=False;self.readable=False
             self.warning='地图叠加设置无法读取，原文件保留；本次选择不会覆盖它。'
 
-    def save(self,value):
+    def save(self,value,*,enemy_avatars=None):
         self.enabled=value
         if self.path is None:return ''
         if not self.readable:return self.warning
         data={**self.data,'enabled':value}
+        if enemy_avatars is not None:data['enemy_avatars']=enemy_avatars
         file=QSaveFile(str(self.path));raw=(json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode('utf8')
         try:
             self.path.parent.mkdir(parents=True,exist_ok=True)

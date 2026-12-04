@@ -171,7 +171,7 @@ def check(section,window,gui,require):
         from PySide6.QtTest import QTest
         window.show_compact();gui.processEvents();bar=window.compact_window
         require(bar.height()<=100 and bool(bar.windowFlags()&Qt.WindowType.FramelessWindowHint),'video_form_frameless_horizontal_toolbar')
-        require(len([b for b in bar.buttons if b!='节点统计'])==7,'seven_icon_tools_not_dashboard_cards')
+        require(tuple(b.accessibleName() for b in bar.tool_buttons)==('当前作战','节点与事件','本局藏品','地图与节点','场景笔记','干员与技能','工具设置'),'seven_icon_tools_not_dashboard_cards')
         bar.buttons['地图与节点'].click();gui.processEvents();require(bar.map_popup.isVisible()and not window.isVisible(),'map_opens_local_popover_without_main_window')
         bar.buttons['本局藏品'].click();gui.processEvents();require(bar.inventory_popup.isVisible()and not bar.map_popup.isVisible(),'only_selected_tool_panel_expanded')
         inventory=bar.inventory_popup.panel;inventory.held.setChecked(False);inventory.search.setText('攻击');query=inventory.search.text()

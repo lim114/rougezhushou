@@ -5,13 +5,15 @@ from PySide6.QtWidgets import QToolButton,QApplication
 
 DIAMETER=32
 GAP=8
-ORDER=('本局概况','聊天分析','本局藏品','地图与节点','场景笔记','干员与技能','工具设置')
-NAMES=('本局','聊天','背包','地图','备忘录','计算器','设置')
+ORDER=('当前作战','节点与事件','本局藏品','地图与节点','场景笔记','干员与技能','工具设置')
+NAMES=('作战','事件','背包','地图','备忘录','计算器','设置')
 
 def dock_icon(name,light=False):
     ink='#f8fafb'if light else'#303335'
     # Original vector artwork: familiar solid symbols, not another project's logo.
     paths={
+      'battle':'<path d="M2 2l5 1 12 13 2-2 1 2-6 6-2-1 2-2L3 7Zm20 0-1 5-5 5-3-3 4-6ZM8 13l3 3-3 3 2 2-2 1-6-6 1-2 2 2Z"/>',
+      'event':'<path d="M3 3h18v15h-9l-6 4v-4H3Z"/><path stroke="white" stroke-width="2" d="M7 8h10M7 12h7"/>',
       'overview':'<path d="M4 18Q2 10 7 6L9 3l2 3Q19 3 21 12l-1 7Q11 23 4 18Z"/><path fill="white" d="M6 15q0-5 6-5t6 5v3q-6 3-12-1Z"/><path fill="'+ink+'" d="m6 14 4-6 2 6 4-5 3 6Z"/><circle cx="10" cy="17" r=".8"/><circle cx="16" cy="17" r=".8"/>',
       'chat':'<circle fill="#5ed4e7" cx="12" cy="12" r="11"/><path fill="#fff" d="m7 5-4 6h3v4q0 5 5 5h6v-4h-5q-2 0-2-2v-3h3Z"/>',
       'bag':'<path d="M4 7h16q2 0 2 3v10H2V10q0-3 2-3Z"/><path fill="none" stroke="'+ink+'" stroke-width="2" d="M8 7V4h8v3"/><path stroke="white" stroke-width="1.5" d="M3 11h18M7 8v8M12 8v8M17 8v8"/>',

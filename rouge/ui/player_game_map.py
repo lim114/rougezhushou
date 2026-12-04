@@ -163,6 +163,7 @@ class InteractionSurface(QWidget):
 
 class GameMapOverlay(QObject):
     """One interface owns registration, pixels, input regions, card and navigation."""
+    selectedNodeChanged=Signal()
     kindChanged=Signal(object)
     mousePressed=Signal(object)
     def __init__(self,companion,owner,*,statistics_source=None):
@@ -276,6 +277,7 @@ class GameMapOverlay(QObject):
                 if pressed and button==Button.left and self.card.binding is not None:self.mousePressed.emit((self.card.binding,x,y))
             self.mouse_listener=Listener(on_click=click,suppress=False);self.mouse_listener.start();self.mouse_listener.wait()
             self.record('mouse_listener_started',listener_id=id(self.mouse_listener))
+        self.selectedNodeChanged.emit()
         self.record('card_shown',node_id=identity,latency_ms=(time.perf_counter()-started)*1000)
     def place_card(self):
         if not self.current or not self.card_node:return
@@ -284,7 +286,9 @@ class GameMapOverlay(QObject):
         self.interaction.register(self.current)
     def dismiss_card(self,reason='dismissed'):
         if self.card.isVisible():self.record('card_dismissed',reason=reason,node_id=self.card_node)
+        selected=self.card_node is not None
         self.card.hide();self.card_node=None;self.card.binding=None;self.pending_card=None
+        if selected:self.selectedNodeChanged.emit()
         if self.mouse_listener is not None:
             listener=self.mouse_listener;self.mouse_listener=None;listener.stop();listener.join()
             self.record('mouse_listener_stopped',listener_id=id(listener),reason=reason)

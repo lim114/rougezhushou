@@ -1,8 +1,14 @@
+## 第474节 + 七圆钮直达作战与事件，独立头像条定位本关敌人
+
+作战与事件从工具条直达已核实资料，未确认时打开目录。敌人头像在工具条下方独立显示，点击查看对应机制，开关保存在本机。 [本节验收](verification/sections/474.json)。
+
+第 475 节接入离线作战演算与关卡环境预览。
+
 ## 架构 v2 Phase 7B · 核心索引对齐与入库
 
 架构 v2 Phase 0–7B 已在 `main` 完成。见[架构终验](verification/maintenance/architecture-v2-20261202/summary.json)与[索引维护回执](verification/maintenance/architecture-v2-20261202/phase7b-aoci.json)。生产模块和治理文档保留逐项说明，测试、工具、静态资料和许可跟踪指纹，历史脚本与测试归档排除。
 
-功能仍为第 473 节。下一步从第 474 节按[终态产品规格](docs/plans/2026-12-02-final-product-spec.md)推进。旧记录中待执行的 Phase 7B 已结束。真实转场与缩放遮挡仍待验证，慢速全检保持关闭。
+后续功能按[终态产品规格](docs/plans/2026-12-02-final-product-spec.md)推进。旧记录中待执行的 Phase 7B 已结束。真实转场与缩放遮挡仍待验证，慢速全检保持关闭。
 
 第 473 节为探索地图类型开关、历史频率与节点小卡。[功能验收](verification/sections/473.json) · [架构方案](docs/plans/2026-12-02-architecture-v2-handoff.md)。下方保留 OCR 小于 500 ms 专项交接与历史记录。
 

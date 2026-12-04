@@ -16,7 +16,9 @@ class ToolbarTests(unittest.TestCase):
         bar=CompactAssistant(owner);self.addCleanup(owner.deleteLater);self.addCleanup(bar.close);return bar
     def test_single_row_order_transparency_and_gap_input_region(self):
         bar=self.toolbar();self.assertEqual(tuple(b.accessibleName()for b in bar.tool_buttons),ORDER)
-        self.assertTrue(bar.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground));self.assertLess(bar.height(),45)
+        self.assertTrue(bar.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground));self.assertEqual(bar.height(),36)
+        self.assertEqual(ORDER,('当前作战','节点与事件','本局藏品','地图与节点','场景笔记','干员与技能','工具设置'))
+        self.assertEqual([b.label for b in bar.tool_buttons],['作战','事件','背包','地图','备忘录','计算器','设置'])
         self.assertEqual(len({b.y()for b in bar.tool_buttons}),1);self.assertIsNone(bar.findChild(QWidget,'toolbarShell'))
         first,second=bar.tool_buttons[:2];gap=QPoint((first.geometry().right()+second.x())//2,first.geometry().center().y())
         self.assertFalse(bar.mask().contains(gap));self.assertTrue(bar.mask().contains(first.geometry().center()))

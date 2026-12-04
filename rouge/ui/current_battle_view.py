@@ -30,9 +30,7 @@ class BattleOverview(BattleReading):
             if model.stage_reference(self.source_reader.stage_id) != self.source_reader.result:
                 self.source_reader._clear()
                 return False
-            if self.source_reader.enemy_choices.select_value(key.removeprefix("enemy:")):
-                self.source_reader.tabs.setCurrentIndex(1)
-                return True
+            return self.source_reader.focus_enemy(key.removeprefix("enemy:"))
         return False
 
 
@@ -444,6 +442,14 @@ class CurrentBattlePanel(QWidget):
         action=next((a for a in self.result['actions']if a['key']==key),None)
         if action is None:return False
         return self.focus_action(action)
+
+    def focus_enemy(self, key):
+        self.enemy_search.clear()
+        if not self.enemy_choices.select_value(key):
+            return False
+        self.source_toggle.setChecked(False)
+        self.tabs.setCurrentIndex(1)
+        return True
 
     def install_enemy_choices(self,preferred=None):
         from rouge.ui.player_enemy_search import matches_normalized

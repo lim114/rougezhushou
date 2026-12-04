@@ -25,7 +25,7 @@ def check(window,gui,require):
     try:
         probe.show();bar.raise_();owned_hover(probe,QPoint(5,5));QTest.qWait(240);gui.processEvents()
         require(bar.height()==DIAMETER+4 and not hasattr(bar,'hover_label')and not hasattr(bar,'grip'),'single_row_without_subtitle_or_drag_handle')
-        require(tuple(b.accessibleName()for b in bar.tool_buttons)==ORDER,'actual_buttons_follow_reference_function_order')
+        require(tuple(b.accessibleName()for b in bar.tool_buttons)==ORDER==('当前作战','节点与事件','本局藏品','地图与节点','场景笔记','干员与技能','工具设置'),'actual_buttons_follow_reference_function_order')
         require(bar.findChild(QWidget,'toolbarShell')is None,'continuous_panel_background_removed')
         require(bar.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground),'actual_toolbar_translucent_surface')
         require(len({b.y()for b in bar.tool_buttons})==1,'all_seven_tools_on_one_baseline')

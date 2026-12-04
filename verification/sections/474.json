@@ -1,0 +1,31 @@
+{
+  "section": 474,
+  "kind": "functional",
+  "title": "七圆钮直达作战与事件，独立头像条定位本关敌人",
+  "new_capability": "作战与事件从工具条直达已核实资料，未确认时打开目录。敌人头像在工具条下方独立显示，点击查看对应机制，开关保存在本机。",
+  "passed": true,
+  "passed_scope": "Windows 隔离实窗、公开关卡和模拟本局状态。",
+  "binding": "enclosing_commit",
+  "reference": "本机原片 00:38、01:51。按终态规格调整前两个入口，圆钮点击宽度固定。",
+  "checks": {
+    "native_pytest": 81,
+    "existing_windows_acceptance": {
+      "toolbar": 34,
+      "player": 40
+    },
+    "contracts_kept": 6,
+    "production_modules": 632,
+    "import_cycles": 0,
+    "ruff_errors": 0,
+    "geometry": "7 × 32 px，工具条高 36 px，头像间隔工具条 7 px，两条间隙均用原生窗口命中验证。",
+    "initial_runs": "受限临时目录及网页进程启动失败，改用 Windows 正常权限。补齐测试宿主字段，修正关闭状态下调用收起及托盘清单假设。最终以原生复测为准。",
+    "final_avatar": "实窗核对九个圆头像，透明角和空隙通过，修复原先图片方角。屏幕边缘命中检查移至屏幕中央复测。最终裁切版专项6项通过。",
+    "worker": "独立就绪等待曾在12秒与32秒超时，工具条与头像交互已通过。识别进程关闭在批末单列复验。"
+  },
+  "remaining": [
+    "真实游戏长时跟随、跨屏与转场仍待验证。",
+    "若工具条外侧没有第二行空间，头像暂时隐藏。第六钮本节仍使用诊断工作区。"
+  ],
+  "next": "第 475 节接入离线作战演算与关卡环境预览。",
+  "full_suite_rerun": false
+}
