@@ -99,14 +99,15 @@ class CPUBackendTests(unittest.TestCase):
         np.testing.assert_array_equal(actual, output[:3])
 
     def test_app_gpu_flag_is_scoped_to_one_launch(self):
-        from unittest.mock import patch
+        from unittest.mock import Mock, patch
         from rouge import app
 
-        with patch.object(app, 'QApplication'), patch.object(app, 'MainWindow') as window:
+        startup = Mock(), Mock()
+        with patch.object(app, 'QTimer'), patch.object(app, 'MainWindow') as window:
             for args, backend in ((['rouge.app', '--gpu-ocr'], 'openvino-gpu'), (['rouge.app'], None)):
                 with patch.object(app.sys, 'argv', args), self.assertRaises(SystemExit):
-                    app.main()
-                window.assert_called_with(ocr_backend=backend)
+                    app.main(startup)
+                window.assert_called_with(ocr_backend=backend, lazy=True, diagnostic_layout=None)
 
     def test_shared_recognizer_concurrent_requests_own_their_outputs(self):
         recognizer = self.optimized.text_rec
