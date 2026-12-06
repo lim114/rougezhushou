@@ -655,7 +655,7 @@ class VisionWorker:
         frame = self.capture.buffer.latest(copy_pixels=False)
         from rouge.vision.player_hover_match import client_image
 
-        if client_image(frame, request) is not None:
+        if client_image(frame, request) is not None and frame["captured_at"] > request.get("captured_at", 0):
             return frame
         # A short separate read session does not consume the automatic sampler's FIFO.
         from rouge.vision.capture import GameCapture
@@ -678,13 +678,22 @@ class VisionWorker:
             return self.closing or c.epoch != self.sample_epoch
 
         try:
-            from rouge.vision.player_hover_match import client_image, hover_item, verify_again
+            from rouge.vision.player_hover_match import client_image, hover_item
             from rouge.vision.player_shop_hover import ShopNameReader
 
-            image = client_image(self.read_frame(request), request)
             point = (c.phys_x - request["physical_client"][0], c.phys_y - request["physical_client"][1])
+            frame = self.read_frame(request)
+            image = client_image(frame, request)
+            seed = request.get("review_item")
             if image is None:
                 reason = "新画面范围或时间无法核对"
+            elif seed is not None:
+                result = self.review_hover(image, point, seed, request["difficulty"], cancelled)
+                if result is None or frame["captured_at"] <= request["captured_at"]:
+                    result = None
+                    reason = "藏品来源画面已变化或未能重新核对"
+                else:
+                    request["captured_at"] = frame["captured_at"]
             else:
                 if self.text_reader is None:
                     self.text_reader = ShopNameReader()
@@ -693,19 +702,16 @@ class VisionWorker:
                     result = hover_item(image, point, cancelled=cancelled, difficulty=request["difficulty"])
                 elif result is None:
                     reason = "商店商品名称或对应位置未能核对，未使用图标猜测"
-                if result is not None:
+                if result is not None and result["confirmed"]:
+                    request["captured_at"] = frame["captured_at"]
                     fresh = self.read_frame(request)
                     current = client_image(fresh, request)
-                    if current is None:
+                    if current is None or fresh["captured_at"] <= frame["captured_at"]:
                         result = None
-                    elif result.get("source") == "shop_exact_name_and_current_grid":
-                        result = self.text_reader.verify(current, result)
-                        if result:
-                            result["shop_snapshot"] = self.text_reader.snapshot(current)
                     else:
-                        result = verify_again(
-                            current, point, result, difficulty=request["difficulty"], cancelled=cancelled
-                        )
+                        result = self.review_hover(current, point, result, request["difficulty"], cancelled)
+                        if result and result["source"] == "shop_exact_name_and_current_grid":
+                            result["shop_snapshot"] = self.text_reader.snapshot(current)
                     if result is None:
                         reason = "复核画面中的名称或图标无法一致确认"
                     else:
@@ -721,6 +727,16 @@ class VisionWorker:
                 dict(request=request, item=result, reason=reason, elapsed_seconds=time.monotonic() - started),
             ),
         )
+
+    def review_hover(self, image, point, seed, difficulty, cancelled):
+        from rouge.vision.player_hover_match import verify_again
+
+        if seed["source"] == "shop_exact_name_and_current_grid":
+            match = self.text_reader.identify(image, point)
+        else:
+            match = verify_again(image, point, seed, difficulty=difficulty, cancelled=cancelled)
+        if match and match["confirmed"] and match["id"] == seed["id"]:
+            return match
 
 
 def main():

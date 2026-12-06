@@ -106,7 +106,7 @@ class PersonalStatisticsPage(QWidget):
         cells=''.join('<tr>'+''.join('<td>'+escape(value)+'</td>'for value in row)+'</tr>'for row in rows)
         text=('<h3>本机归档 · '+str(self.result['archive_count'])+'局样本</h3><p>'+escape(scope_text)+'</p>'
               '<table cellpadding="5" cellspacing="0" border="1"><tr><th>项目</th><th>平均 / 比例</th><th>计入</th><th>未计入</th></tr>'+cells+'</table>'
-              '<p>未读不当作0；只用本机归档。总估价取归档前最近读值；结算分与实托邦可纳入手动记录。<br>持有率只看完整清单；版本、个人选择与读取缺失可能影响结果。</p>'
+              '<p>未读不当作0；只用本机归档。总估价取归档前最近读值；结算分与实托邦可纳入手动记录。<br>持有率只看完整清单，不是掉落概率。版本、个人选择与读取缺失可能影响结果。</p>'
               '<a href="statistics-details" style="color:'+self.detail.palette().text().color().name()+'">'+('收起完整统计口径'if self.details_open else'展开完整统计口径')+'</a>')
         if self.details_open:
             from rouge.ui.player_statistics_cohorts import COHORT_NOTE

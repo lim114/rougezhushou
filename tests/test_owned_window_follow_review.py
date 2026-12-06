@@ -20,6 +20,7 @@ class OwnedWindowFollowTests(unittest.TestCase):
  def make(self):
   owner=QWidget();owner.closing=False;owner.vision=SimpleNamespace(target={'hwnd':1,'pid':1});owner.player_notes=None;owner.public_archive=None;owner.public_statistics=None
   c=QDialog(owner);c.owner=owner;c.active_popup=None;c.hidden_windows=None;c.map_popup=None;c.game_hover=SimpleNamespace(invalidate=lambda:None);c._dock_positioned=False;c._move_dock=c.move;c.resize(120,40);c.show()
+  c.chat_capsule=None
   api=SimpleNamespace(read=lambda target:None);b=GameWindowBinding(c,owner,api=api);b.timer.stop();c.game_binding=b
   def clean():
    b.close();owner.close();owner.deleteLater();self.qt.sendPostedEvents(None,QEvent.Type.DeferredDelete)
@@ -28,6 +29,22 @@ class OwnedWindowFollowTests(unittest.TestCase):
  def child(self,parent):
   w=CloseWindow(parent);w.resize(200,100);w.show();self.qt.processEvents();return w
  def toggle(self,c):CompactAssistant.toggle_visibility(c);self.qt.processEvents()
+ def test_retained_readers_and_toolbar_follow_resizing_and_fullscreen(self):
+  owner,c,b=self.make()
+  area=QRect(0,0,2560,1440)
+  screen=SimpleNamespace(availableGeometry=lambda:area)
+  reader=self.child(c)
+  for width,height in ((1920,1080),(1600,900),(1280,720)):
+   client=QRect(150,100,width,height)
+   b.apply({'key':(123,456),'active':True,'logical_client':client,'screen':screen})
+   self.assertTrue(c.isVisible() and reader.isVisible())
+   self.assertFalse(client.intersects(c.geometry()))
+   self.assertTrue(area.contains(reader.frameGeometry()))
+  b.apply({'key':(123,456),'active':True,'logical_client':area,'screen':screen})
+  self.assertFalse(c.isVisible())
+  self.assertTrue(c.property('outsideSpaceHidden'))
+  b.apply({'key':(123,456),'active':True,'logical_client':client,'screen':screen})
+  self.assertTrue(c.isVisible() and reader.isVisible())
  def test_dynamic_descendant_discovered_and_parent_first_without_registering_class(self):
   owner,c,b=self.make();p=self.child(c);d=self.child(p);other=self.child(owner);windows=b.surfaces();self.assertIn(d,windows);self.assertLess(windows.index(c),windows.index(p));self.assertLess(windows.index(p),windows.index(d));self.assertNotIn(other,windows);self.assertNotIn(owner,windows);self.assertEqual(len(windows),len(set(windows)))
  def test_owned_auxiliary_moves_by_the_same_delta_but_full_workspace_does_not(self):

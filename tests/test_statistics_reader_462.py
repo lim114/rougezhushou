@@ -80,7 +80,8 @@ class HoverSourceRouteTests(unittest.TestCase):
         from rouge.ui.player_game_hover import GameHover
         class Card(QWidget):
             poolRequested=Signal(str,str)
-            def __init__(self,parent):super().__init__(parent);self.notice=QLabel(self)
+            left=Signal()
+            def __init__(self,parent,*,game):super().__init__(parent);self.notice=QLabel(self)
             def install(self,*_):return True
             def dismiss(self):self.hide()
         c=QWidget();self.addCleanup(c.deleteLater);c.open_archive_pool=Mock();c.hidden_windows=None
