@@ -1,5 +1,5 @@
 import json
-from time import monotonic
+from time import monotonic, sleep
 from types import SimpleNamespace
 
 import httpx
@@ -9,13 +9,16 @@ from PySide6.QtGui import QImage, QPainter
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
+from rouge.data_ref.knowledge_store import KnowledgeStore
 from rouge.platform.chat import ProviderConfig
 from rouge.ui.player_compact import CompactAssistant
+from tests.event_document_checks import dispose
+from tests.test_web_reference_host import app as app
 
 
 @pytest.fixture
-def dock():
-    gui = QApplication.instance() or QApplication([])
+def dock(app):
+    gui = app
     owner = QWidget()
     owner.run = SimpleNamespace(state={'config': {'difficulty': {'value': 3}}})
     owner.player_notes = owner.public_archive = owner.public_statistics = None
@@ -26,19 +29,22 @@ def dock():
     bar = CompactAssistant(owner)
     bar.game_binding.timer.stop()
     bar.show()
+    area = bar.screen().availableGeometry()
+    bar.move(area.center())
     gui.processEvents()
     try:
         yield gui, owner, bar
     finally:
         owner.closing = True
         bar.close()
-        owner.close()
+        dispose(owner)
 
 
 def wait_for_answer(capsule):
     deadline = monotonic() + 5
     while capsule.cancellation is not None and monotonic() < deadline:
-        QTest.qWait(15)
+        QApplication.processEvents()
+        sleep(.01)  # Yield Python execution to the chat worker.
     assert capsule.cancellation is None
     assert capsule.status.text() == '回答完成'
 
@@ -76,6 +82,8 @@ def test_native_reply_windows_use_only_simulated_chat(dock, monkeypatch, tmp_pat
     replies = iter(['<tool_call>{"name":"knowledge_search","arguments":{"query":"银灰"}}</tool_call>',
                     '公开知识库收录了银灰和凛御银灰。'])
     sent = []
+    matches = [{'title': '银灰'}, {'title': '凛御银灰'}]
+    monkeypatch.setattr(KnowledgeStore, 'search', lambda _store, query, limit: matches if query == '银灰' else [])
 
     def exchange(request):
         sent.append(request)
@@ -83,9 +91,9 @@ def test_native_reply_windows_use_only_simulated_chat(dock, monkeypatch, tmp_pat
 
     capsule.exchange = exchange
     capsule.input.setText('查银灰')
-    QTest.keyClick(capsule.input, Qt.Key.Key_Return)
+    capsule.input.returnPressed.emit()
     wait_for_answer(capsule)
-    assert json.loads(sent[1].removeprefix('<tool_result>').removesuffix('</tool_result>'))['matches']
+    assert json.loads(sent[1].removeprefix('<tool_result>').removesuffix('</tool_result>'))['matches'] == matches
     assert capsule.bubble.isVisible()
     assert capsule.bubble.geometry().bottom() + 8 == capsule.geometry().top()
     assert capsule.bubble.windowFlags() & Qt.WindowType.WindowDoesNotAcceptFocus
@@ -128,6 +136,7 @@ def test_native_reply_windows_use_only_simulated_chat(dock, monkeypatch, tmp_pat
     wait_for_answer(capsule)
     assert capsule.answer.toPlainText() == '服务商模拟回答'
     assert requests[1]['messages'][-1]['tool_call_id'] == 'lookup'
+    assert json.loads(requests[1]['messages'][-1]['content'])['matches'] == matches
     bar.toggle_visibility()
     assert not capsule.bubble.isVisible()
     bar.toggle_visibility()

@@ -216,6 +216,7 @@ class RunState:
         self.shop_images=None
         self.preserve_unreadable=False
         self.save_issue=None
+        self.save_issue_details=None
         self._initial_path_missing=False
         self.archived_original=None
         self.preserved_originals=()
@@ -291,8 +292,9 @@ class RunState:
                 try:
                     from rouge.platform.persistence_install import archive_unreadable_record
                     self.archived_original=archive_unreadable_record(self.file)
-                except OSError:
-                    self.save_issue='本局记录保存未完成（原记录归档未完成）'
+                except OSError as error:
+                    self._record_save_failure(error, 'archive_original', self.file,
+                                              '本局记录保存未完成（原记录归档未完成）')
                     return
                 self._initial_path_missing=True
                 self.preserved_originals=(*self.preserved_originals,self.archived_original)
@@ -317,21 +319,40 @@ class RunState:
         # Escape lone code units after JSON quoting, retaining ordinary Unicode
         # and write_text's original platform newline policy.
         text=text.encode('utf-8',errors='backslashreplace').decode('utf-8')
+        phase, path = 'create_parent', self.file.parent
         try:
             self.file.parent.mkdir(exist_ok=True)
             from rouge.platform.persistence_install import record_save_lock, write_temporary_record
+            phase, path = 'claim_lock', self.file.with_name(self.file.name + '.saving')
             with record_save_lock(self.file):
+                phase, path = 'write_temporary', self.file.with_suffix('.tmp')
                 temporary=write_temporary_record(self.file,text)
                 if self._initial_path_missing:
                     from rouge.platform.persistence_install import install_initial_record
+                    phase, path = 'install_initial_record', self.file
                     install_initial_record(temporary,self.file)
                     self._initial_path_missing=False
                 else:
+                    phase, path = 'replace_record', self.file
                     temporary.replace(self.file)
-        except OSError:
-            self.save_issue='本局记录保存未完成'
+                phase, path = 'release_lock', self.file.with_name(self.file.name + '.saving')
+        except OSError as error:
+            self._record_save_failure(error, phase, path, '本局记录保存未完成')
             return False
         return True
+
+    def _record_save_failure(self, error, phase, path, notice):
+        self.save_issue=notice
+        # Diagnostic paths are private and only kept in this runtime object.
+        if phase == 'write_temporary' and error.filename:
+            path = Path(error.filename)
+        self.save_issue_details = {
+            'phase': getattr(error, 'record_save_phase', phase),
+            'path': getattr(error, 'record_save_path', path),
+            'exception_type': type(error).__name__,
+            'errno': error.errno,
+            'winerror': getattr(error, 'winerror', None),
+        }
 
     def persistence_notice(self):
         if not self.save_issue:return ''

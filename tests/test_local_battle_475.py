@@ -2,12 +2,14 @@
 from copy import deepcopy
 from time import monotonic
 from unittest.mock import patch
+from urllib.parse import unquote, urlsplit
 
 import pytest
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
 from rouge.data_ref import current_battle_reference as battle
+from rouge.data_ref.tomimi_reference import target
 from rouge.engine.battle_timeline import timeline
 from rouge.ui.player_map_reader import make_reader
 from rouge.ui.player_reference_window import ReferenceWindow
@@ -51,13 +53,14 @@ def test_conditional_wait_draws_no_placeholder_or_warp_segment():
 
 
 @pytest.fixture
-def surface():
+def surface(request):
     ensure_rouge_scheme_registered()
     app = QApplication.instance() or QApplication([])
     owner = QWidget()
     host = owner.reference_window = ReferenceWindow(owner)
     owner.present = host.present
-    page = make_reader("battle", {"id": "ro6_n_1_3"}, owner, page_owner=owner)
+    stage_id = getattr(request, "param", "ro6_n_1_3")
+    page = make_reader("battle", {"id": stage_id}, owner, page_owner=owner)
     page.prepare = page.panel.refresh_reference
     assert host.present(page)
     yield app, host, page
@@ -116,6 +119,56 @@ def test_local_canvas_seek_and_exact_avatar_target_survive_environment_refresh(s
     assert js(app, host, "document.querySelector('footer')?.textContent.includes('模拟保密等级 2')", require_truthy=True)
     assert state == prior
     assert panel.run_config["difficulty"] == {"value": 5}
+
+
+def test_ember_trail_reference_covers_exact_configurations():
+    stages = battle.packet()["version"]["current"]["details"]["stages"]
+    unavailable = {key for key, stage in stages.items()
+                   if target({"id": key, "stage": stage}) is None}
+    matched = {}
+    for key, stage in stages.items():
+        link = battle.prts_ember_trail({"id": key, "stage": stage})
+        if link:
+            matched[key] = link
+    assert len(matched) == 50
+    assert set(matched) == unavailable
+    assert len(set(matched.values())) == 50
+    for stage_id, mode in [("ro6_n_3_1_dlc1", "普通"), ("ro6_e_3_1_dlc1", "紧急作战")]:
+        url = urlsplit(matched[stage_id])
+        assert (url.scheme, url.netloc, url.query) == ("https", "prts.wiki", "")
+        assert unquote(url.path) == "/w/ISW-NO_预算否决(熄日余径)"
+        assert unquote(url.fragment) == mode
+
+
+@pytest.mark.parametrize("surface", ["ro6_n_3_1_dlc1"], indirect=True)
+def test_ember_trail_reader_applies_local_grade_and_keeps_held_items_separate(surface):
+    app, host, page = surface
+    state = {
+        "config": {"difficulty": {"value": 5}, "zone": {"id": "zone_1"},
+                   "squad": {"id": "rogue_6_band_1"}},
+        "relics": {"rogue_6_start_4": {"held": True}, "rogue_6_start_1": {"held": False}},
+    }
+    prior = deepcopy(state)
+    panel = page.panel
+    panel.set_run_context(state)
+    assert js(app, host, """document.querySelector('.battle-links')?.textContent
+      .includes('PRTS · 熄日余径')""", require_truthy=True)
+    footer = "document.querySelector('footer')?.textContent"
+    assert js(app, host, footer + ".includes('采用本局已读保密等级 5')", require_truthy=True)
+    assert js(app, host, "document.querySelectorAll('footer figure').length") == 1
+    js(app, host, """(() => {
+      const grade = document.querySelector('#battle-grade');
+      grade.value = '16'; grade.dispatchEvent(new Event('change')); return true;
+    })()""")
+    assert js(app, host, footer + ".includes('采用模拟保密等级 16')", require_truthy=True)
+    assert js(app, host, footer + ".includes('本局记录') && " + footer + ".includes('保密等级 5')")
+    with patch("PySide6.QtGui.QDesktopServices.openUrl", return_value=True) as opened:
+        assert panel.open_prts()
+        url, = opened.call_args.args
+        assert url.query() == ""
+        assert url.fragment() == "普通"
+        assert url.path() == "/w/ISW-NO_预算否决(熄日余径)"
+    assert state == prior
 
 
 def test_pair_and_native_grid_share_host_and_withdraw_invalid_stage(surface):

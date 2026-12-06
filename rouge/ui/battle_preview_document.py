@@ -86,6 +86,7 @@ def stage_content(result, packet, objects):
     mode = "紧急作战" if result["stage"]["isElite"] else "领袖作战" if result["stage"]["isBoss"] else "普通作战"
     playback = timeline(result)
     current = packet["version"]["current"]["details"]
+    prts_ember_trail = battle.prts_ember_trail(result)
     by_enemy = defaultdict(list)
     for entry in result["actions"]:
         for enemy in entry["enemy_candidates"]:
@@ -101,7 +102,8 @@ def stage_content(result, packet, objects):
         "movement": {enemy["key"]: _movement(enemy, packet) for enemy in result["enemies"]},
         "enemies_actions": dict(by_enemy), "playback": playback,
         "relic_catalog": {key: current["items"][key] for key in current["relics"]},
-        "prts": (row.get("documented_entry") or {}).get("source_url"),
+        "prts": prts_ember_trail or (row.get("documented_entry") or {}).get("source_url"),
+        "prts_ember_trail": bool(prts_ember_trail),
         "runes": {key: result["level"].get(key) for key in ("runes", "optionalRunes", "globalBuffs")},
     }
 
@@ -112,6 +114,9 @@ def document_payload(panel, content, focus, focus_serial):
     settings = config_data()
     zone = run.get("zone") or {}
     squad = run.get("squad") or {}
+    grades = [int(key) for key, value in result["difficulty_reference"].items()
+              if difficulty_value({"value": value["grade"]}) is not None]
+    run_grade = difficulty_value(run.get("difficulty"))
     preview = panel.preview_grade
     forecasts = panel.enemy_forecasts
     if preview is not None:
@@ -138,10 +143,11 @@ def document_payload(panel, content, focus, focus_serial):
            if key not in ("movement", "enemies_actions", "relic_catalog")},
         "enemies": enemies, "focus": focus, "focusSerial": focus_serial,
         "map_image": panel.map_asset, "summary": panel.stage_summary,
-        "run_grade": (run.get("difficulty") or {}).get("value"),
+        "run_grade": run_grade,
         "grade": preview,
-        "grades": [int(key) for key, value in result["difficulty_reference"].items()
-                   if difficulty_value({"value": value["grade"]}) is not None],
+        "grades": grades,
+        "has_environment_stats": any(item.get("environment_component") is not None
+                                     for item in forecasts.values()),
         "zone": zone.get("name") or settings["zones"].get(zone.get("id"), {}).get("name", "未读"),
         "squad": squad.get("name") or settings["squads"].get(squad.get("id"), {}).get("name", "未读"),
         "relics": panel.preview_relics,

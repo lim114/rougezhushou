@@ -47,13 +47,17 @@ window.rougeReaders.battle = (main, page, saved, api) => {
   const links = add(heading, "div");
   links.className = "battle-links";
   if (page.tomimi) action(links, "Tomimi", () => api.activate("tomimi"));
-  if (page.prts) action(links, "PRTS", () => api.activate("prts"));
+  if (page.prts) action(links, page.prts_ember_trail ? "PRTS · 熄日余径" : "PRTS · 关卡条目",
+    () => api.activate("prts"));
   if (page.pair) action(links, page.mode === "紧急作战" ? "切换普通" : "切换紧急",
     () => api.activate("pair"), "battle-pair");
   const environment = add(root, "div");
   environment.className = "battle-environment";
   const gradeLabel = page.run_grade ?? "未读";
   add(environment, "div", "本局已读  保密等级 " + gradeLabel + "  ·  区域 " + page.zone);
+  if (!page.tomimi && page.prts_ember_trail) {
+    add(environment, "div", "Tomimi 暂无此配置。可查阅本页或 PRTS 的熄日余径条目。");
+  }
   const grade = select(environment, "模拟预览", "battle-grade",
     [["", "沿用本局已读"], ...page.grades.map(value => [value, "保密等级 " + value])]);
   grade.value = page.grade ?? "";
@@ -351,9 +355,16 @@ window.rougeReaders.battle = (main, page, saved, api) => {
   add(original, "pre", JSON.stringify(page.runes, null, 2));
 
   const context = add(root, "footer");
-  add(context, "h2", "本局折算环境与已读藏品");
-  add(context, "p", "分队 " + page.squad + "  ·  保密等级 " + gradeLabel + "  ·  " + page.zone);
-  if (page.grade !== null) add(context, "p", "当前表格采用模拟保密等级 " + page.grade + "。");
+  add(context, "h2", "本机预览参数");
+  add(context, "p", "本局记录 · 分队 " + page.squad + "  ·  保密等级 " + gradeLabel + "  ·  " + page.zone);
+  if (page.has_environment_stats) {
+    const applied = page.grade === null ? "本局已读保密等级 " + gradeLabel : "模拟保密等级 " + page.grade;
+    add(context, "p", "已核对的敌人环境分项采用" + applied + "。");
+  } else {
+    const selected = page.grade === null ? "本局已读保密等级 " + gradeLabel : "模拟保密等级 " + page.grade;
+    add(context, "p", "当前选择 " + selected + "，暂无可核对的敌人环境分项。");
+  }
+  add(context, "h3", "本局已读持有藏品");
   const icons = add(context, "div");
   icons.className = "battle-relics";
   for (const item of page.relics) {
@@ -367,7 +378,12 @@ window.rougeReaders.battle = (main, page, saved, api) => {
     add(figure, "figcaption", item.name);
   }
   if (!page.relics.length) add(context, "p", "暂无已核实持有的藏品。");
-  add(context, "p", "藏品栏显示已读持有资料。队伍增益、动态战斗藏品与敌人阶段未计入完整敌人数值。").className = "battle-scope";
+  const describedRelics = page.relics.filter(item => item.usage);
+  if (describedRelics.length) {
+    const descriptions = details(context, "battle-relic-descriptions", "查阅固定藏品说明");
+    for (const item of describedRelics) add(descriptions, "p", item.name + " · " + item.usage);
+  }
+  add(context, "p", "敌人环境分项使用保密等级和区域资料。分队增益和藏品修正尚未进入这张敌人表。").className = "battle-scope";
   if (page.focus && page.focusSerial !== local.focusSerial && entries.has(page.focus)) {
     const {row, show, expanded} = entries.get(page.focus);
     if (expanded.hidden) show.click();

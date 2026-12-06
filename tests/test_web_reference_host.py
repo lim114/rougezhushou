@@ -4,7 +4,7 @@ import time
 import pytest
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QApplication, QWidget
-from shiboken6 import delete
+from shiboken6 import delete, isValid
 
 from rouge.ui.web_host import ensure_rouge_scheme_registered
 from rouge.ui.web_host.documents import DocumentAction, DocumentCard, DocumentPage, DocumentSection
@@ -13,10 +13,22 @@ from rouge.ui.web_host.panel import WebPanel
 from rouge.ui.web_host.scheme import asset_path
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def app():
     ensure_rouge_scheme_registered()
-    return QApplication.instance() or QApplication([])
+    application = QApplication.instance() or QApplication([])
+    yield application
+    host = WebReferenceHost.instance
+    if host is not None:
+        # QApplication teardown does not emit aboutToQuit when pytest only
+        # pumps events. Release the test pages before Qt releases their profiles.
+        pages = (host.local_page, *host.external.values())
+        profiles = (host.local_profile, host.external_profile)
+        host.shutdown()
+        delete(host)
+        application.processEvents()
+        assert all(not isValid(page) for page in pages)
+        assert all(not isValid(profile) for profile in profiles)
 
 
 def wait(app, predicate):
@@ -201,7 +213,7 @@ def test_registered_flags_and_verified_bytes(app, tmp_path, monkeypatch):
     assert asset_path("/map-art/a.png") is None
 
 
-def test_switch_between_visible_readers_reuses_browser(app):
+def test_switch_between_visible_readers_reuses_browser(app, monkeypatch):
     first, second = WebPanel(), WebPanel()
     try:
         for panel in (first, second):
@@ -210,10 +222,11 @@ def test_switch_between_visible_readers_reuses_browser(app):
         host = first.web_host
         assert host is second.web_host
         for panel in (first, second, first):
-            panel.raise_()
-            panel.activateWindow()
-            app.processEvents()
-            wait(app, lambda: host.active is panel)
+            # The reader follows Qt's active window. Do not make this depend
+            # on Windows granting foreground focus to the test process.
+            monkeypatch.setattr(QApplication, 'activeWindow', lambda: panel)
+            host.follow_window()
+            assert host.active is panel
             assert host.web_view.parentWidget() is panel
             assert host.bridge.document is panel.document
     finally:

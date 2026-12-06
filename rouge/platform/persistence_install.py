@@ -111,7 +111,14 @@ def install_initial_record(temporary, destination):
     rejects both cases; unsupported hard links remain a reported save failure.
     """
     os.link(temporary, destination)
-    temporary.unlink()
+    try:
+        temporary.unlink()
+    except OSError as error:
+        # Publication already succeeded. Keep the original IO exception and
+        # identify the subsequent cleanup for the caller's local diagnostics.
+        error.record_save_phase = 'remove_published_temporary'
+        error.record_save_path = temporary
+        raise
 
 
 def archive_unreadable_record(source):

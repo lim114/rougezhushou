@@ -5,6 +5,7 @@ from rouge.core.json_eq import same as same_record
 from rouge.data_ref.knowledge_store import compiled, validating_sources
 from copy import deepcopy
 from hashlib import sha256
+from urllib.parse import quote
 import json,math,re
 from rouge.data_ref import expansion_reference as version
 
@@ -15,6 +16,35 @@ MANIFEST_SHA256='5afaa89bda5cee08b90d0db4f536d70a742755d93f073cfd55257f5fd2fbfc1
 TIERS={'NORMAL':'普通','ELITE':'精英','BOSS':'领袖'}
 NOTICE='国服10月16日更新资料。这里只说明固定关卡中的候选与条件，不读取战斗、不操作游戏；敌人数值尚未完整计入本局难度、分队和技能影响，请勿当作本局实际面板。'
 UNAVAILABLE='当前版本的关卡资料无法核对，旧内容已清除；资料恢复后请重新选择。'
+
+
+# PRTS lists separate 熄日余径 articles for these normal/emergency configurations.
+# https://prts.wiki/w/ISW-NO_预算否决(熄日余径)#注释与链接
+PRTS_EMBER_TRAIL_STAGES = {
+    "3-1": "预算否决", "3-2": "生存习性", "3-3": "辟路行进", "3-4": "趁火打劫",
+    "3-5": "焦土之家", "3-6": "黑色逆流", "3-7": "圆石技艺",
+    "4-1": "未来见闻", "4-2": "种植园惊魂", "4-3": "选边站", "4-4": "诞生礼",
+    "4-5": "暴力押运", "4-6": "长刀寒夜", "4-7": "侵占家园", "4-8": "取景胜地",
+    "4-9": "安魂节起义",
+    "5-1": "一步之遥", "5-2": "物欲遮天", "5-3": "恶意讨薪", "5-4": "送别仪式",
+    "5-5": "彼处水如酒", "5-6": "丛林法则", "5-7": "过度繁殖", "5-8": "灵魂归宿",
+    "5-9": "刺生灾害",
+}
+
+
+def prts_ember_trail(result):
+    """Return a public article and section only for a verified level and mode."""
+    stage = result["stage"]
+    match = re.fullmatch(r"Obt/Roguelike/RO6/DLC1/level_rogue6_(\d-\d)_dlc1", stage["levelId"])
+    if match is None:
+        return None
+    level = match[1]
+    name = PRTS_EMBER_TRAIL_STAGES.get(level)
+    mode = "e" if stage["isElite"] else "n"
+    if name != stage["name"] or result["id"] != f"ro6_{mode}_{level.replace('-', '_')}_dlc1":
+        return None
+    section = "紧急作战" if stage["isElite"] else "普通"
+    return "https://prts.wiki/w/" + quote(f"ISW-NO_{name}(熄日余径)") + "#" + quote(section)
 
 
 def plain(value):

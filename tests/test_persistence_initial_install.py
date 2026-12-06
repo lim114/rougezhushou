@@ -1,4 +1,5 @@
 """Public destination collisions and normal first-record usage."""
+import errno
 import json
 from pathlib import Path
 import tempfile
@@ -19,6 +20,7 @@ class InitialInstallTests(unittest.TestCase):
         path=self.folder/'run.json';run=RunState(path)
         run.state['notice']='公开初次完整内容'
         self.assertTrue(run.save())
+        self.assertIsNone(run.save_issue_details)
         self.assertEqual(json.loads(path.read_text(encoding='utf-8')),run.state)
         self.assertFalse(path.with_suffix('.tmp').exists())
         run.state['notice']='后续内容'
@@ -36,7 +38,32 @@ class InitialInstallTests(unittest.TestCase):
         original=b'{"public_created_after_load":true}';path.write_bytes(original)
         self.assertFalse(run.save());self.assertEqual(path.read_bytes(),original)
         self.assertIsNotNone(run.save_issue)
+        details = run.save_issue_details
+        self.assertEqual(details['phase'], 'install_initial_record')
+        self.assertEqual(details['exception_type'], 'FileExistsError')
+        self.assertEqual(details['path'], path)
         run.reset();self.assertFalse(run.save());self.assertEqual(path.read_bytes(),original)
+        self.assertIs(run.save_issue_details, details)
+
+    def test_run_records_first_install_cleanup_failure_after_publication(self):
+        path = self.folder / 'run.json'
+        run = RunState(path)
+        temporary = path.with_suffix('.tmp')
+        unlink = Path.unlink
+
+        def refuse_temporary(entry, *args, **kwargs):
+            if entry == temporary:
+                raise PermissionError(errno.EACCES, 'public unlink failure', str(entry))
+            return unlink(entry, *args, **kwargs)
+
+        with patch.object(Path, 'unlink', refuse_temporary):
+            self.assertFalse(run.save())
+        self.assertEqual(path.read_bytes(), temporary.read_bytes())
+        self.assertEqual(run.save_issue_details['phase'], 'remove_published_temporary')
+        self.assertEqual(run.save_issue_details['exception_type'], 'PermissionError')
+        self.assertEqual(run.save_issue_details['path'], temporary)
+        self.assertEqual(run.save_issue_details['errno'], errno.EACCES)
+        self.assertFalse(run.save())
 
     def test_cache_raced_new_destination_survives_and_failure_latches(self):
         path=self.folder/'cache.json';cache=AccountCache(path,{})
