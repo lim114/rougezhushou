@@ -8,6 +8,8 @@ import os
 import tempfile
 import time
 from rouge.ui.player_history_codec import bytes_for,encode,decode
+from rouge.data_ref.run_settlement import MANUAL_SOURCE, validate_settlement
+from rouge.ui.player_note_export import publish_bytes
 
 SCHEMA = 'player-run-history-v1'
 
@@ -106,11 +108,36 @@ class RunHistoryStore:
             except (OSError,ValueError,TypeError,RecursionError) as error:
                 issues.append({'file': path.name, 'message': str(error)})
                 continue
+            try:
+                record['settlement'] = self.read_settlement(path)
+            except (OSError, ValueError, RecursionError) as error:
+                issues.append({'file': path.with_suffix('.settlement').name, 'message': str(error)})
             key = record['state']['id']
             prior = records.get(key)
             if prior is None or record['created_at'] > prior['created_at']:
                 records[key] = {**record, 'path': path}
         return sorted(records.values(), key=lambda row: row['created_at'], reverse=True), issues
+
+    def read_settlement(self, archive_path):
+        path = regular_path(archive_path.with_suffix('.settlement'))
+        try:
+            raw = path.read_text('utf8')
+        except FileNotFoundError:
+            return {}
+        record = json.loads(raw)
+        if (type(record) is not dict or record.keys() != {'archive', 'source', 'fields'}
+                or record['archive'] != archive_path.name or record['source'] != MANUAL_SOURCE):
+            raise ValueError('手动记录与本机归档不匹配。')
+        return validate_settlement(record['fields'])
+
+    def save_settlement(self, archive_path, settlement):
+        fields = validate_settlement(settlement)
+        archive_path = Path(archive_path)
+        self.read(archive_path)
+        path = regular_path(archive_path.with_suffix('.settlement'))
+        record = {'archive': archive_path.name, 'source': MANUAL_SOURCE, 'fields': fields}
+        raw = (json.dumps(record, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+        return publish_bytes(raw, path, overwrite=True, suffixes=('.settlement',))
 
 def archive_before_manual_reset(run, folder):
     """Snapshot only. The caller alone decides whether to invoke existing reset."""

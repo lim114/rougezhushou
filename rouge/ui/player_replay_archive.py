@@ -3,15 +3,18 @@ from copy import deepcopy
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QIntValidator
 from PySide6.QtWidgets import (
-    QFileDialog, QFrame, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
-    QMessageBox, QPushButton, QVBoxLayout, QWidget,
+    QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame,
+    QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
+    QPushButton, QVBoxLayout, QWidget,
 )
 
 from rouge.core.formatting import observation_time
 from rouge.data_ref.catalog import operator_profiles
 from rouge.data_ref.run_settings import config_data
 from rouge.engine.statistics_samples import sample_binding
+from rouge.data_ref.run_settlement import MANUAL_LABEL, MANUAL_SOURCE, MAX_SETTLEMENT_NUMBER, SETTLEMENT_MEASURES, outcomes
 from rouge.ui.run_share import INVENTORY, confirmed_ids, encode_share, read_share, run_summary
 from rouge.ui.player_history_store import RunHistoryStore
 from rouge.ui.player_note_export import publish_bytes
@@ -57,8 +60,10 @@ def attach_history(panel, body):
     header = QHBoxLayout()
     panel.history_list_button = QPushButton('‹ 对局列表')
     panel.reading_label = QLabel()
+    panel.reading_label.setTextFormat(Qt.TextFormat.PlainText)
     panel.reading_label.setWordWrap(True)
     panel.export_share_button = QPushButton('导出单局分享')
+    panel.settlement_button = QPushButton('补录结算')
     panel.history_scope_button = QPushButton('记录说明')
     panel.history_scope_button.setCheckable(True)
     panel.history_views_button = QPushButton('更多记录')
@@ -68,6 +73,7 @@ def attach_history(panel, body):
     panel.share_summary_button = QPushButton('分享摘要')
     header.addWidget(panel.share_summary_button)
     header.addWidget(panel.export_share_button)
+    header.addWidget(panel.settlement_button)
     header.addWidget(panel.history_scope_button)
     header.addWidget(panel.history_views_button)
     body.insertLayout(1, header)
@@ -85,6 +91,7 @@ def attach_history(panel, body):
         lambda: panel.tabs.setCurrentWidget(
             panel.nodes if panel.tabs.currentWidget() is panel.share_inventory else panel.share_inventory))
     panel.export_share_button.clicked.connect(lambda: choose_export(panel))
+    panel.settlement_button.clicked.connect(lambda: choose_settlement(panel))
     panel.sessions.currentIndexChanged.connect(panel.refresh)
 
     reload_history(panel, initial=True)
@@ -111,6 +118,7 @@ def refresh_reading_header(panel):
     panel.share_summary_button.setText('逐层复盘' if page is panel.share_inventory else '分享摘要')
     panel.export_share_button.setVisible(reading and not statistics and
                                         (identity == 'current' or identity in panel.archives))
+    panel.settlement_button.setVisible(reading and not statistics and identity in panel.archives)
     if statistics:
         label = '个人统计 · 本机归档'
     elif external:
@@ -118,7 +126,11 @@ def refresh_reading_header(panel):
     elif identity == 'current':
         label = '当前对局 · 已读片段'
     elif identity in panel.archives:
+        record = panel.archives[identity]
         label = '本机历史 · 已读片段'
+        if record.get('settlement'):
+            summary = {**record['settlement'], 'settlement_source': MANUAL_SOURCE}
+            label += '\n' + ' · '.join(_settlement_lines(summary))
     else:
         label = '此前历史暂不可用，请重新选择'
     panel.reading_label.setText(label)
@@ -144,13 +156,15 @@ def choose_export(panel):
     if identity != 'current' and identity not in panel.archives:
         return
     state = selected_state(panel)
+    settlement = panel.archives.get(identity, {}).get('settlement')
     path, _ = QFileDialog.getSaveFileName(
-        panel, '导出所选单局分享', '单局复盘分享.json', '复盘分享 (*.json)',
+        panel, '导出单局分享（含手动记录）' if settlement else '导出所选单局分享',
+        '单局复盘分享.json', '复盘分享 (*.json)',
         options=QFileDialog.Option.DontConfirmOverwrite)
     if not path:
         return
     try:
-        raw = encode_share(state)
+        raw = encode_share(state, settlement=settlement)
         try:
             receipt = publish_bytes(raw, path, suffixes=('.json',))
         except FileExistsError:
@@ -181,9 +195,83 @@ def choose_import(panel):
     open_session(panel, 'external')
 
 
-def _local_card(state, title):
-    summary = run_summary(state)
+def choose_settlement(panel):
+    record = panel.archives.get(panel.sessions.currentData())
+    if record is None:
+        return
+    fields = record.get('settlement', {})
+    dialog = QDialog(panel)
+    dialog.setWindowTitle('手动记录结算')
+    layout = QFormLayout(dialog)
+    notice = QLabel('按游戏结算画面填写。留空表示未知。补录会标记来源，并随本局分享导出。')
+    notice.setWordWrap(True)
+    layout.addRow(notice)
+    ending = QComboBox()
+    ending.setAccessibleName('结局')
+    ending.addItem('未填写', None)
+    for identity, name in outcomes().items():
+        ending.addItem(name, identity)
+    ending.setCurrentIndex(ending.findData(fields.get('outcome')))
+    layout.addRow('结局', ending)
+    edits = {}
+    for key, name in SETTLEMENT_MEASURES.items():
+        edit = QLineEdit(str(fields.get(key, '')))
+        edit.setAccessibleName(name)
+        edit.setValidator(QIntValidator(0, MAX_SETTLEMENT_NUMBER, edit))
+        edit.setPlaceholderText('未填写')
+        layout.addRow(name, edit)
+        edits[key] = edit
+    seed = QLineEdit(fields.get('seed', ''))
+    seed.setAccessibleName('种子')
+    seed.setPlaceholderText('公开种子，可留空')
+    layout.addRow('种子', seed)
+    status = QLabel()
+    status.setWordWrap(True)
+    layout.addRow(status)
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+    buttons.button(QDialogButtonBox.StandardButton.Save).setText('保存补录')
+    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText('取消')
+    layout.addRow(buttons)
+
+    def save():
+        try:
+            values = {key: int(edit.text()) if edit.text() else None for key, edit in edits.items()}
+            panel.history_store.save_settlement(record['path'], {
+                **values, 'outcome': ending.currentData(), 'seed': seed.text().strip() or None,
+            })
+        except (OSError, ValueError) as error:
+            status.setText(str(error))
+            return
+        dialog.accept()
+
+    buttons.accepted.connect(save)
+    buttons.rejected.connect(dialog.reject)
+    if dialog.exec():
+        reload_history(panel)
+
+
+def _local_card(state, title, settlement=None):
+    summary = run_summary(state, settlement=settlement)
     return title, summary, tuple(confirmed_ids(state, 'operators'))
+
+
+def _summary_value(summary, key):
+    value = summary.get(key)
+    if value is None:
+        return '未读到'
+    if key == 'outcome':
+        value = outcomes()[value]
+    return f'{value}（{MANUAL_LABEL}）' if summary.get('settlement_source') == MANUAL_SOURCE else str(value)
+
+
+def _settlement_lines(summary):
+    return [_settlement_line(summary, key, name) for key, name in (
+        ('outcome', '结局'), *SETTLEMENT_MEASURES.items(), ('seed', '种子'))]
+
+
+def _settlement_line(summary, key, name):
+    separator = ' ' if summary.get(key) is not None else ''
+    return name + separator + _summary_value(summary, key)
 
 
 def _held_label(summary):
@@ -201,8 +289,8 @@ def _card_lines(title, summary):
     return (
         title,
         f'{squad} · {difficulty}',
-        f'{zone}  |  结局未读到',
-        f'结算分未读到 · 已确认藏品 {_held_label(summary)} · 读取记录 {summary["reading_count"]} 条',
+        f'{zone}  |  {_settlement_line(summary, "outcome", "结局")}',
+        f'{_settlement_line(summary, "score", "结算分")} · 已确认藏品 {_held_label(summary)} · 读取记录 {summary["reading_count"]} 条',
     )
 
 
@@ -222,7 +310,7 @@ def _card_widget(lines, summary, crew):
             label.setStyleSheet('font-weight:700;')
         details.addWidget(label)
     top.addLayout(details, 1)
-    for label, value in (('结算分', '未读到'), ('已确认藏品', _held_label(summary)),
+    for label, value in (('结算分', _summary_value(summary, 'score')), ('已确认藏品', _held_label(summary)),
                          ('读取记录', f'{summary["reading_count"]} 条')):
         block = QVBoxLayout()
         block.setSpacing(2)
@@ -335,7 +423,7 @@ def reload_history(panel, initial=False):
     panel.history_status.setText('本机历史暂时不可用：' + error if error else
                                  f'本机历史 {len(panel.archives)} 局 · 无法核对 {len(panel.history_issues)} 份')
     total = len(panel.archives)
-    panel.archive_card_rows = [(identity, _local_card(row['state'], f"本机历史 · 第 {total-index} 局 · 归档于 {observation_time(row['created_at'])}"))
+    panel.archive_card_rows = [(identity, _local_card(row['state'], f"本机历史 · 第 {total-index} 局 · 归档于 {observation_time(row['created_at'])}", row.get('settlement')))
                                for index, (identity, row) in enumerate(panel.archives.items())]
     refresh_cards(panel)
     if not initial:
@@ -359,7 +447,11 @@ def selected_state(panel):
 def imported_inventory_text(share):
     run = share['run']
     started = observation_time(run['summary']['started_at'])
-    lines = [EXTERNAL_LABEL, *_card_lines('分享摘要 · 开局 ' + started, run['summary']), '种子未读到', '']
+    summary = run['summary']
+    valuation = summary.get('valuation')
+    lines = [EXTERNAL_LABEL, *_card_lines('分享摘要 · 开局 ' + started, summary),
+             *_settlement_lines(summary)[2:],
+             f'画面实读总估价 {valuation}' if valuation is not None else '总估价未读到', '']
     for group, name in (('operators', '在队干员'), ('relics', '持有藏品'), ('tactical_tools', '持有道具')):
         data = INVENTORY[group][0]()
         ids = run['confirmed'][group]

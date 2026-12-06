@@ -23,6 +23,7 @@ CARD_MEASURES = (
     ('gold', '平均源石锭', '锭'),
     ('relic_count', '平均收藏品栏数', '件'),
     ('parts_count', '平均零件箱件数', '件'),
+    ('valuation', '平均总估价', ''),
     ('score', '平均结算分', '分'),
     ('real_domain', '平均实托邦', '次'),
 )
@@ -136,8 +137,12 @@ class StatisticsCard(QWidget):
                 f"持有率只计清单完整的 {first['sample_count']} 局，排除清单不完整 {first['excluded_incomplete_count']} 局。",
                 'cardSampleNote'))
         layout.addWidget(self.label(PARTS_NOTE, 'cardSampleNote'))
+        source_note = '总估价采用归档前最近的画面实读。'
+        if any(result['measures'].get(key, {}).get('sample_count') for key in ('score', 'real_domain')):
+            source_note += '结算分和实托邦来自手动记录。'
+        layout.addWidget(self.label(source_note, 'cardSampleNote'))
         layout.addWidget(self.label(' '.join(LIMITS), 'cardSampleNote'))
-        self.lines.extend((PARTS_NOTE, *LIMITS))
+        self.lines.extend((PARTS_NOTE, source_note, *LIMITS))
         self.ensurePolished()
         layout.activate()
         self.setFixedHeight(layout.heightForWidth(self.width()))
@@ -387,7 +392,8 @@ class CardControls:
             self.status.setText('本机历史暂不可用，无法生成统计卡。')
             return False
         attention = self.effective_attention()
-        result = statistics(records, attention=attention, combination=self.combination)
+        result = statistics(records, attention=attention, combination=self.combination,
+                            include_manual=self.page.include_manual.isChecked())
         self.invalidate()
         self.built_scope = self.scope()
         self.built_attention = attention

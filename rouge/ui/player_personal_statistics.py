@@ -4,7 +4,7 @@
 from rouge.ui.player_statistics_samples import StatisticsSamplesPage
 from rouge.engine.personal_statistics import statistics, statistics_text
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QComboBox, QTextBrowser, QPushButton,QScrollArea,QFrame
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QCheckBox, QComboBox, QTextBrowser, QPushButton,QScrollArea,QFrame
 
 class PersonalStatisticsPage(QWidget):
     archiveRequested=Signal(object)
@@ -26,6 +26,8 @@ class PersonalStatisticsPage(QWidget):
         for identity, row in catalog()['relics'].items():
             self.relic.addItem(row['name'], identity)
         body.addWidget(self.relic)
+        self.include_manual = QCheckBox('纳入手动记录的结算值')
+        body.addWidget(self.include_manual)
         self.detail = QTextBrowser();self.detail.setOpenLinks(False)
         self.details_open=False;self.detail_key=None;self.detail.anchorClicked.connect(self.toggle_details)
         body.addWidget(self.detail, 1)
@@ -38,6 +40,7 @@ class PersonalStatisticsPage(QWidget):
         self.samples=StatisticsSamplesPage();self.samples.archiveRequested.connect(self.archiveRequested);self.card_controls.pages.addTab(self.samples,'逐局记录')
         self.reload.clicked.connect(self.refresh)
         self.relic.currentIndexChanged.connect(self.render)
+        self.include_manual.toggled.connect(self.render)
         self.refresh()
 
     def toggle_details(self,_):
@@ -84,11 +87,13 @@ class PersonalStatisticsPage(QWidget):
             self.detail.setPlainText(str(error))
             self.samples.install(None,relic_id)
             return
-        self.result = statistics(selected, relic_id)
-        self.samples.install(selected,relic_id)
+        include_manual = self.include_manual.isChecked()
+        self.result = statistics(selected, relic_id, include_manual=include_manual)
+        self.samples.install(selected, relic_id, include_manual=include_manual)
         from html import escape
         from rouge.ui.player_cohort_ui import filter_text
         scope_text = filter_text(self)
+        scope_text += ' · 含手动记录' if include_manual else ' · 仅画面实读'
         self.card_controls.sync(selected, scope_text, relic_id)
         rows=[]
         for row in self.result['measures'].values():
@@ -99,9 +104,9 @@ class PersonalStatisticsPage(QWidget):
             value=f'{relic["fraction"]:.1%}'if relic['fraction']is not None else'未知'
             rows.append((relic['name']+'持有率',value,str(relic['sample_count'])+'局',str(relic['excluded_incomplete_count'])+'局'))
         cells=''.join('<tr>'+''.join('<td>'+escape(value)+'</td>'for value in row)+'</tr>'for row in rows)
-        text=('<h3>归档前最近读值 · '+str(self.result['archive_count'])+'局样本</h3><p>'+escape(scope_text)+'</p>'
+        text=('<h3>本机归档 · '+str(self.result['archive_count'])+'局样本</h3><p>'+escape(scope_text)+'</p>'
               '<table cellpadding="5" cellspacing="0" border="1"><tr><th>项目</th><th>平均 / 比例</th><th>计入</th><th>未计入</th></tr>'+cells+'</table>'
-              '<p>未读不当作0；只用本机归档，不上传，样本数不是通关数。<br>平均值不是整局收益；持有率只看完整清单，不是掉落概率。胜率与最终结算仍未知；版本、个人选择与读取缺失可能影响结果。</p>'
+              '<p>未读不当作0；只用本机归档。总估价取归档前最近读值；结算分与实托邦可纳入手动记录。<br>持有率只看完整清单；版本、个人选择与读取缺失可能影响结果。</p>'
               '<a href="statistics-details" style="color:'+self.detail.palette().text().color().name()+'">'+('收起完整统计口径'if self.details_open else'展开完整统计口径')+'</a>')
         if self.details_open:
             from rouge.ui.player_statistics_cohorts import COHORT_NOTE

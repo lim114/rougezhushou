@@ -20,10 +20,13 @@ from rouge.data_ref.relic_quantities import kettle_copies
 from rouge.data_ref.resource_history import numeric_read, read_capacity
 from rouge.data_ref.run_settings import config_data, confirmed_config
 from rouge.engine.inventory_summary import complete_inventory
+from rouge.engine.statistics_samples import numeric_value
 from rouge.storage.floor_resources import snapshots
+from rouge.data_ref.run_settlement import MANUAL_SOURCE, SETTLEMENT_FIELDS, validate_settlement
 
 
 SCHEMA = "rouge-run-share-v1"
+VALUATION_SOURCE = "screen_read"
 MAX_BYTES = 4 * 1024 * 1024
 MAX_RECORDS = 20_000
 INVENTORY = {
@@ -112,7 +115,7 @@ def public_content(content):
     return item
 
 
-def run_summary(state, *, relics=None):
+def run_summary(state, *, relics=None, settlement=None):
     zones = config_data()["zones"]
     history = state.get("history", [])
     config = confirmed_config(
@@ -139,7 +142,7 @@ def run_summary(state, *, relics=None):
     copies = kettle_copies(state)
     if copies is not None:
         count += copies - 1
-    return {
+    summary = {
         "started_at": _time(state.get("started_at")),
         "squad": config.get("squad", {}).get("id"),
         "difficulty": config.get("difficulty", {}).get("value"),
@@ -151,6 +154,13 @@ def run_summary(state, *, relics=None):
         "confirmed_relics": count if complete or count else None,
         "reading_count": sum(isinstance(event, dict) for event in history),
     }
+    valuation = numeric_value(state, "valuation")
+    if valuation is not None:
+        summary["valuation"] = valuation
+        summary["valuation_source"] = VALUATION_SOURCE
+    if settlement:
+        summary.update(settlement, settlement_source=MANUAL_SOURCE)
+    return summary
 
 
 def _replay_history(state, zones, templates, labels):
@@ -220,11 +230,12 @@ def _check_records(history):
         raise ValueError("分享文件超过 2 万条复盘记录，无法导入或导出。")
 
 
-def encode_share(state):
+def encode_share(state, *, settlement=None):
     zones, templates, labels = _data_sources()
     confirmed = {group: confirmed_ids(state, group) for group in INVENTORY}
     payload = {
-        "summary": run_summary(state, relics=confirmed["relics"]),
+        "summary": run_summary(state, relics=confirmed["relics"],
+                               settlement=validate_settlement({} if settlement is None else settlement)),
         "history": list(_replay_history(state, zones, templates, labels)),
         "confirmed": confirmed,
     }
@@ -263,6 +274,8 @@ def _nullable_key(value, keys):
 
 
 def _validate_summary(summary, zones):
+    _require(type(summary) is dict)
+    added = summary.keys() & {"valuation", "valuation_source", "real_domain", "settlement_source"}
     _fields(
         summary,
         (
@@ -276,6 +289,7 @@ def _validate_summary(summary, zones):
             "inventory_complete",
             "confirmed_relics",
             "reading_count",
+            *added,
         ),
     )
     _require(summary["started_at"] is None or _time(summary["started_at"]) is not None)
@@ -285,12 +299,16 @@ def _validate_summary(summary, zones):
     )
     grade = summary["difficulty"]
     _require(grade is None or type(grade) is int and grade in NORMAL_GRADES)
-    # This app version has no verified record producer for these claims.
-    _require(
-        summary["outcome"] is None
-        and summary["score"] is None
-        and summary["seed"] is None
-    )
+    if "valuation" in summary:
+        _require(type(summary["valuation"]) is int and numeric_read(summary["valuation"])
+                 and summary.get("valuation_source") == VALUATION_SOURCE)
+    else:
+        _require("valuation_source" not in summary)
+    settlement = validate_settlement({key: summary[key] for key in SETTLEMENT_FIELDS if key in summary})
+    if settlement:
+        _require(summary.get("settlement_source") == MANUAL_SOURCE)
+    else:
+        _require("settlement_source" not in summary and "real_domain" not in summary)
     _require(type(summary["inventory_complete"]) is bool)
     count = summary["confirmed_relics"]
     _require(

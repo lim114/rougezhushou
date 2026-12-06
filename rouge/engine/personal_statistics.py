@@ -1,4 +1,5 @@
-from rouge.engine.statistics_samples import MEASURES, numeric_value
+from rouge.engine.statistics_samples import MEASURES, numeric_value, settlement_value
+from rouge.data_ref.run_settlement import SETTLEMENT_MEASURES
 from rouge.engine.inventory_summary import complete_inventory, unique_archives
 from rouge.data_ref.catalog import catalog
 
@@ -28,16 +29,17 @@ def holding_rates(records, groups):
     return rates
 
 
-def statistics(records, relic_id=None, *, attention=(), combination=()):
+def statistics(records, relic_id=None, *, attention=(), combination=(), include_manual=False):
     records = unique_archives(records)
     result = {'archive_count': len(records), 'measures': {},
               'outcomes_observed': False, 'relic': None, 'attention': [], 'combination': None}
-    for key, name in MEASURES.items():
-        values = []
-        for record in records:
-            value = numeric_value(record['state'], key)
-            if value is not None:
-                values.append(value)
+    measures = {**MEASURES, **{key: name + '（手动记录）' for key, name in SETTLEMENT_MEASURES.items()}}
+    for key, name in measures.items():
+        if key in SETTLEMENT_MEASURES:
+            readings = (settlement_value(record, key, include_manual)[0] for record in records)
+        else:
+            readings = (numeric_value(record['state'], key) for record in records)
+        values = [value for value in readings if value is not None]
         result['measures'][key] = {'name': name, 'sample_count': len(values),
                                    'missing_count': len(records) - len(values),
                                    'mean': sum(values) / len(values) if values else None}
@@ -74,7 +76,7 @@ def statistics_text(result):
         lines += ['', row['name'] + ' · 归档时持有率：' + fraction,
                   f'持有{row["held_count"]}局 / 完整清单{row["sample_count"]}局；另有{row["excluded_incomplete_count"]}局清单不完整，未计入。',
                   '这是个人已记录样本的持有情况，不是掉落概率或抽取权重。']
-    lines += ['', '未读值不会按0计入。没有胜负、最终结算和完整过程依据，不显示胜率、最终收益或全程获得率。',
+    lines += ['', '未读值不会按0计入。玩家补录的结算分与实托邦可自行纳入。没有胜负实读数据，胜率、最终收益及全程获得率均未知。',
               '不同游戏版本、个人选择与读取误差可能影响这些记录；不能代表全体玩家或分队强弱。',
               '只在本机计算与显示，不上传这些记录。']
     return '\n'.join(lines)
