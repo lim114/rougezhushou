@@ -144,6 +144,8 @@ class HiddenNotice(QDialog):
         hint = "点击头像查看机制"
         if any(enemy["name"] == "恶笼草" for enemy in result["enemies"]):
             hint = "宝箱可召出恶笼草，是否计入总数待确认。\n" + hint
+        if any(enemy["name"] == "猎犬proto" for enemy in result["enemies"]):
+            hint = "黑流地脉的额外猎犬也可能符合该总数。\n" + hint
         self.basis.setText(
             f"{stage['name']}　常规 {base} 人 · 实读总数 {result['total']} 人\n{hint}"
         )
