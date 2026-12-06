@@ -30,7 +30,8 @@ class HiddenEnemies480Tests(unittest.TestCase):
                     for enemy in result["enemies"]
                 ))
                 self.assertIsNone(match_hidden(stage, 0, base))
-                self.assertIsNone(match_hidden(stage, 0, base + 2))
+                self.assertEqual(match_hidden(stage, 0, base + 2)["combinations"], [(1, 0, 1)])
+                self.assertIsNone(match_hidden(stage, 0, base + 3))
 
     def test_regular_random_sages_can_explain_lower_totals(self):
         for stage_id in ("ro6_n_1_4", "ro6_e_1_4"):

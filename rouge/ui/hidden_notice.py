@@ -142,6 +142,17 @@ class HiddenNotice(QDialog):
         if result["base_min"] != result["base"]:
             base = f"{result['base_min']}–{base}"
         hint = "点击头像查看机制"
+        increase = result["total"] - result["base"]
+        if increase >= 2:
+            rows = [
+                " + ".join(part for part in (
+                    "1 名稀有敌人" if rare else "",
+                    f"{hound} 只额外猎犬" if hound else "",
+                    "1 只箱召恶笼草（计数待确认）" if cageweed else "",
+                ) if part)
+                for rare, hound, cageweed in result["combinations"]
+            ]
+            hint = f"实读超出常规上限 {increase} 人，可能的组成：\n" + "；\n".join(rows) + "\n" + hint
         if any(enemy["name"] == "恶笼草" for enemy in result["enemies"]):
             hint = "宝箱可召出恶笼草，是否计入总数待确认。\n" + hint
         if any(enemy["name"] == "猎犬proto" for enemy in result["enemies"]):

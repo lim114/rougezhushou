@@ -1,6 +1,7 @@
 """Compare the battle counter with verified ordinary and rare spawn totals."""
 
 from collections import defaultdict
+from itertools import product
 
 # Fixed battle packet and independent PRTS ordinary count reference (oldid=448203).
 # Modes with incompatible counts or unresolved extra spawn branches are omitted.
@@ -109,7 +110,7 @@ def match_hidden(stage, killed, total):
         return None
 
     expected = _BASE_RANGES.get(stage["id"])
-    if expected is None or total != expected[1] + 1:
+    if expected is None or total <= expected[1]:
         return None
     spawns = _counted_spawns(stage)
     if spawns is None:
@@ -118,8 +119,8 @@ def match_hidden(stage, killed, total):
     if (min(totals), max(totals)) != expected:
         return None
 
-    enemies = [enemy for enemy in stage["enemies"] if enemy["id"] in _RARE_IDS]
-    if {enemy["id"] for enemy in enemies} != _RARE_IDS:
+    available = {enemy["id"] for enemy in stage["enemies"]}
+    if not _RARE_IDS <= available:
         return None
     # The summoned enemy is a plausible alternative with a mid-battle count.
     cageweed_is_spawned = any(
@@ -128,18 +129,31 @@ def match_hidden(stage, killed, total):
         and action["raw"]["key"] == _CAGEWEED_ID
         for action in stage["actions"]
     )
-    if cageweed_is_spawned:
-        cageweed = [enemy for enemy in stage["enemies"] if enemy["id"] == _CAGEWEED_ID]
-        if not cageweed:
-            return None
-        enemies.extend(cageweed)
-
-    # One hound group may coexist with a rare spawn and the box alternative.
-    other_additions = (0, 1, 2) if cageweed_is_spawned else (0, 1)
-    if stage["id"].split("_")[2] != "1" and any(
-        total - count - extra in totals for count in hound_counts for extra in other_additions
-    ):
-        enemies.extend(enemy for enemy in stage["enemies"] if enemy["id"] == _HOUND_ID)
+    if cageweed_is_spawned and _CAGEWEED_ID not in available:
+        return None
+    hounds = {0} if stage["id"].split("_")[2] == "1" else {0, *hound_counts}
+    box = (0, 1) if cageweed_is_spawned else (0,)
+    combinations = [
+        (rare, hound, cageweed)
+        for rare, hound, cageweed in product((0, 1), sorted(hounds), box)
+        if total - rare - hound - cageweed in totals
+    ]
+    if not combinations:
+        return None
+    compatible = set()
+    for rare, hound, cageweed in combinations:
+        if rare:
+            compatible.update(_RARE_IDS)
+        if hound:
+            compatible.add(_HOUND_ID)
+        if cageweed:
+            compatible.add(_CAGEWEED_ID)
+    if not compatible <= available:
+        return None
+    enemies = [enemy for enemy in stage["enemies"] if enemy["id"] in compatible]
 
     base_min, base_max = expected
-    return {"base_min": base_min, "base": base_max, "total": total, "enemies": enemies, "unique": False}
+    return {
+        "base_min": base_min, "base": base_max, "total": total, "enemies": enemies,
+        "unique": False, "combinations": combinations,
+    }
