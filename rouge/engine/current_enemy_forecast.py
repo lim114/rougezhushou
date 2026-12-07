@@ -2,17 +2,18 @@
 from copy import deepcopy
 from rouge.data_ref.battle_data import battle_data
 from rouge.engine.battle_preview import preview_environment
+from rouge.engine.current_enemy_relics import apply_relic_reference, relic_reference
 from rouge.engine.enemy_panel import enemy_panel_reference
 from rouge.data_ref.enemy_data import panel_data
 from rouge.data_ref.run_settings import config_data, difficulty_value
 
 
-def forecasts(result, config):
+def forecasts(result, config, *, held_relics=()):
     from rouge.engine.current_enemy_environment import qualify_current
-    return _forecasts(result, config, qualify_current)
+    return _forecasts(result, config, qualify_current, held_relics=held_relics)
 
 
-def _forecasts(result, config, current_environment):
+def _forecasts(result, config, current_environment, *, held_relics=()):
     """Use the current-source check appropriate to this stage's provenance."""
     if not config or result is None:
         return {}
@@ -43,11 +44,13 @@ def _forecasts(result, config, current_environment):
     if legacy is not None and reason is None and current_reference is None:
         for row in legacy['enemies']:
             legacy_enemies.setdefault((row['id'], row['level']), []).append(row)
+    relics = relic_reference(held_relics) if reason is None else None
     output={}
     for enemy in result['enemies']:
         item={'environment_component':None,'complete_current_total':None,'pending':[reason]if reason else[],
               'scope':'source_equal_fixed_environment_component','actual_gameplay_verified':False,
-              'battle_source_identity':result['source_identity'],'reference_key':enemy['key'],'conditions_label':label}
+              'battle_source_identity':result['source_identity'],'reference_key':enemy['key'],'conditions_label':label,
+              'applied_relics': (), 'applied_relic_attributes': {}}
         output[enemy['key']]=item
         if reason:
             continue
@@ -75,10 +78,6 @@ def _forecasts(result, config, current_environment):
         if binding['use_db']!=enemy['use_db'] or any(key not in values or values[key]!=prior['attributes'][key]
                 for key in('maxHp','atk','def','magicResistance')):
             item['pending'].append('这一引用的完整属性来源缺失或已变化，未借用其它等级或默认值。');continue
-        # Only the enemy-facing difficulty/zone inputs belong to this subtotal.
-        # Operator squad benefits are not enemy attributes, and relic effects
-        # remain a separately unfinished component of the complete total.
-
         environment, pending = preview_environment(result['id'], enemy['id'], enemy['level'],
                                                    prior, conditions, difficulty_reference)
         if environment is not None:
@@ -88,7 +87,10 @@ def _forecasts(result, config, current_environment):
         item['qualified_inputs']={'whole_stage_bytes_equal':True,'four_explicit_core_attributes_equal':True,
                                   'constructor_mode_and_tier_equal':True,'difficulty_fields_equal':old_profile is not None}
         if difficulty_reference is not None:item['difficulty_profile_source']=dict(difficulty_reference['source'])
-    for item in output.values():
+    for enemy in result['enemies']:
+        item = output[enemy['key']]
+        if relics is not None:
+            apply_relic_reference(item, enemy, relics)
         scripts=sum(line.startswith('关卡脚本修正待核验：')for line in item['pending'])
         item['player_pending']=[line for line in item['pending']if not line.startswith('关卡脚本修正待核验：')]
         if scripts:item['player_pending'].insert(0,f'还有{scripts}项关卡特殊规则未计入；完整数值仍未知，可展开原始资料查阅来源。')

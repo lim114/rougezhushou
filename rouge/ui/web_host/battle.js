@@ -67,6 +67,19 @@ window.rougeReaders.battle = (main, page, saved, api) => {
       if (!result) grade.value = page.grade ?? "";
     });
   };
+  const relicLabel = add(environment, "label");
+  relicLabel.className = "battle-relic-toggle";
+  const relicToggle = add(relicLabel, "input");
+  relicToggle.type = "checkbox";
+  relicToggle.id = "battle-enemy-relics";
+  relicToggle.checked = page.include_enemy_relics;
+  add(relicLabel, "span", "带入本局已核验敌方藏品");
+  relicToggle.onchange = () => {
+    persist();
+    api.request("enemy-relics", relicToggle.checked, result => {
+      if (!result) relicToggle.checked = page.include_enemy_relics;
+    });
+  };
 
   const map = details(root, "battle-map", "地图与敌人路线", true);
   map.id = "battle-map";
@@ -364,26 +377,39 @@ window.rougeReaders.battle = (main, page, saved, api) => {
     const selected = page.grade === null ? "本局已读保密等级 " + gradeLabel : "模拟保密等级 " + page.grade;
     add(context, "p", "当前选择 " + selected + "，暂无可核对的敌人环境分项。");
   }
-  add(context, "h3", "本局已读持有藏品");
-  const icons = add(context, "div");
-  icons.className = "battle-relics";
-  for (const item of page.relics) {
-    const figure = add(icons, "figure");
-    if (item.usage) figure.title = item.usage;
-    if (item.image) {
-      const icon = add(figure, "img");
-      icon.src = asset(item.image);
-      icon.alt = "";
+  const relicGroups = [
+    ["已计入敌人数值的生效藏品", page.applied_relics, "当前表格未带入敌方藏品。"],
+    ["其他已读藏品", page.other_relics, "暂无其他已读藏品。"],
+  ];
+  for (const [title, items, empty] of relicGroups) {
+    add(context, "h3", title);
+    if (!items.length) {
+      add(context, "p", empty);
+      continue;
     }
-    add(figure, "figcaption", item.name);
+    const icons = add(context, "div");
+    icons.className = "battle-relics";
+    for (const item of items) {
+      const figure = add(icons, "figure");
+      if (item.usage) figure.title = item.usage;
+      if (item.image) {
+        const icon = add(figure, "img");
+        icon.src = asset(item.image);
+        icon.alt = "";
+      }
+      add(figure, "figcaption", item.name);
+      if (item.attributes) add(figure, "small", "计入" + item.attributes.join("、"));
+    }
   }
-  if (!page.relics.length) add(context, "p", "暂无已核实持有的藏品。");
-  const describedRelics = page.relics.filter(item => item.usage);
+  add(context, "p", page.include_enemy_relics
+    ? "其他藏品仅展示说明 · 作用于我方、需局内条件或叠加待确认，未计入上表数值。"
+    : "当前为难度基准对照。所有藏品均未计入上表数值。").className = "battle-scope";
+  const describedRelics = relicGroups.flatMap(([, items]) => items).filter(item => item.usage);
   if (describedRelics.length) {
     const descriptions = details(context, "battle-relic-descriptions", "查阅固定藏品说明");
     for (const item of describedRelics) add(descriptions, "p", item.name + " · " + item.usage);
   }
-  add(context, "p", "敌人环境分项使用保密等级和区域资料。分队增益和藏品修正尚未进入这张敌人表。").className = "battle-scope";
+  add(context, "p", "生效列表表示至少一名敌人适用，只计入标出的属性。其余属性和分队增益仅供查阅。").className = "battle-scope";
   if (page.focus && page.focusSerial !== local.focusSerial && entries.has(page.focus)) {
     const {row, show, expanded} = entries.get(page.focus);
     if (expanded.hidden) show.click();

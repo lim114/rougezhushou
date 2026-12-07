@@ -73,7 +73,7 @@ def _relic_asset(identity):
 
 def run_summary(state, relics):
     held = state.get("relics", {})
-    return [{"name": battle.plain(relics[key]["name"]), "image": _relic_asset(key),
+    return [{"id": key, "name": battle.plain(relics[key]["name"]), "image": _relic_asset(key),
              "usage": battle.plain(relics[key].get("usage"))}
             for key, raw in held.items() if key in relics and active_record(raw, "held")]
 
@@ -119,9 +119,18 @@ def document_payload(panel, content, focus, focus_serial):
     run_grade = difficulty_value(run.get("difficulty"))
     preview = panel.preview_grade
     forecasts = panel.enemy_forecasts
+    held = tuple(item["id"] for item in panel.preview_relics) if panel.preview_enemy_relics else ()
+    conditions = panel.run_config
     if preview is not None:
-        conditions = {**panel.run_config, "difficulty": {"value": preview}}
-        forecasts = _forecasts(result, conditions, stage_environment_reference)
+        conditions = {**conditions, "difficulty": {"value": preview}}
+    if preview is not None or held:
+        forecasts = _forecasts(result, conditions, stage_environment_reference, held_relics=held)
+    applied = defaultdict(set)
+    for row in forecasts.values():
+        for identity, attributes in row.get("applied_relic_attributes", {}).items():
+            applied[identity].update(attributes)
+    attribute_labels = {"maxHp": "生命", "atk": "攻击", "def": "防御",
+                        "magicResistance": "法抗", "moveSpeed": "移速"}
     counts, movements = content["playback"]["counts"], content["movement"]
     enemies = []
     for enemy in result["enemies"]:
@@ -150,6 +159,11 @@ def document_payload(panel, content, focus, focus_serial):
                                      for item in forecasts.values()),
         "zone": zone.get("name") or settings["zones"].get(zone.get("id"), {}).get("name", "未读"),
         "squad": squad.get("name") or settings["squads"].get(squad.get("id"), {}).get("name", "未读"),
-        "relics": panel.preview_relics,
+        "include_enemy_relics": panel.preview_enemy_relics,
+        "applied_relics": [
+            {**item, "attributes": [name for key, name in attribute_labels.items() if key in applied[item["id"]]]}
+            for item in panel.preview_relics if item["id"] in applied
+        ],
+        "other_relics": [item for item in panel.preview_relics if item["id"] not in applied],
         "tomimi": panel.tomimi_button.isEnabled(),
     }

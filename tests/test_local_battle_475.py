@@ -189,3 +189,37 @@ def test_pair_and_native_grid_share_host_and_withdraw_invalid_stage(surface):
     with patch.object(battle, "stage_reference", return_value=None):
         assert page.panel.refresh_reference() is False
     assert js(app, host, "!document.querySelector('#battle-canvas')", require_truthy=True)
+
+
+def test_enemy_relic_toggle_only_changes_the_local_preview(surface, tmp_path):
+    from rouge.storage.run_state import RunState
+
+    app, host, page = surface
+    run = RunState(tmp_path / "run.json")
+    run.state["config"] = {"difficulty": {"value": 5}, "zone": {"id": "zone_1"}}
+    run.state["relics"] = {
+        "rogue_6_relic_legacy_88": {"held": True},
+        "rogue_6_relic_fight_25": {"held": True},
+        "rogue_6_relic_legacy_84": {"held": False},
+    }
+    original = deepcopy(run.state)
+    file_before = run.file.read_bytes() if run.file.exists() else None
+    panel = page.panel
+    panel.set_run_context(run.state)
+    assert js(app, host, "document.querySelector('#battle-enemy-relics')?.checked", require_truthy=True)
+    forecast = panel.overview.document.payload
+    assert [item["id"] for item in forecast["applied_relics"]] == ["rogue_6_relic_legacy_88"]
+    assert forecast["applied_relics"][0]["attributes"] == ["生命"]
+    assert [item["id"] for item in forecast["other_relics"]] == ["rogue_6_relic_fight_25"]
+    js(app, host, "document.querySelector('#battle-enemy-relics').click()")
+    assert js(app, host, "document.querySelector('footer')?.textContent.includes('难度基准对照')",
+              require_truthy=True)
+    base = panel.overview.document.payload
+    assert not base["applied_relics"]
+    assert any(before["stats"] != after["stats"] for before, after in zip(forecast["enemies"], base["enemies"]))
+    js(app, host, "document.querySelector('#battle-enemy-relics').click()")
+    assert js(app, host, "document.querySelector('footer')?.textContent.includes('作用于我方')",
+              require_truthy=True)
+    assert panel.overview.document.payload["applied_relics"] == forecast["applied_relics"]
+    assert run.state == original
+    assert (run.file.read_bytes() if run.file.exists() else None) == file_before

@@ -1,11 +1,11 @@
 <!-- live-cloud-index:start -->
-# 当前云端续接索引 · 第488节 + 核验 OCR 候选并验证 Windows wheel 安装启动
+# 当前云端续接索引 · 第489节 + 本地作战敌方藏品折算与原样启动核验
 
-实际完成的改动：核查密集藏品和地图首显的现有候选，保留当前 FP32。构建 wheel，从独立 Windows 虚拟环境离线安装，实测本地网页资源、知识库只读、命令行和常规启动。
+实际完成的改动：作战预览可开关本局已核验敌方藏品，按原生独立倍率折算生命与攻击。页内列出已计入的属性，动态、概率与叠加未证的效果仅供查阅。原样 Windows 启动验证工具条、识别进程和本地作战及计算页。
 
-[本节验收回执](verification/sections/488.json)。
+[本节验收回执](verification/sections/489.json)。
 
-已完成至488，后续489；本批状态 `PRODUCT_486_488_LOCAL_VERIFIED`。推进终点：488。全量检查机制已取消；仅在用户明确要求后恢复。每节更新本入口和 CLOUD_INDEX.json 并随功能提交普通推送。
+已完成至489，后续490；本批状态 `PRODUCT_489_LOCAL_VERIFIED`。推进终点：489。全量检查机制已取消；仅在用户明确要求后恢复。每节更新本入口和 CLOUD_INDEX.json 并随功能提交普通推送。
 
 恢复时先核对远端 `main`、真实源码和 DEVELOPMENT_CHECKPOINT.json。当前待办仅在 PROJECT_PROGRESS.md；完成范围在 PROJECT_COMPLETED.md，逐节回执在 verification/sections/。当前产品要求与交付边界见 PROJECT_REQUIREMENTS.md，并随每节索引核对摘要、提交到同一分支。当前工作顺序：Gate 0 → Gate 1 → Gate 2 → Gate 3；先记录真实体验，再按实测决定修复范围；P3/P2/P1保留为需求分类。P2尚未全部完成；原生动作/结束时钟和当前游戏面板不能用公式参考代替验收。节点概率与联网统计已纳入要求，只读取公开数据并离线计算，不上传个人数据、不推荐或自动选路；历史频率与本局条件概率分别标注。
 

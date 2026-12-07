@@ -44,17 +44,20 @@ class BattleOverview(BattleReading):
 
     def request(self, key, raw):
         panel = self.source_reader
-        if key == "difficulty":
+        if key in ("difficulty", "enemy-relics"):
             try:
-                grade = msgspec.json.decode(raw, type=int | None)
+                value = msgspec.json.decode(raw, type=(int | None) if key == "difficulty" else bool)
             except msgspec.DecodeError:
                 return False
-            if grade is not None and grade not in self.document.payload["grades"]:
+            if key == "difficulty" and value is not None and value not in self.document.payload["grades"]:
                 return False
             if model.stage_reference(panel.stage_id) != panel.result:
                 panel._clear()
                 return False
-            panel.preview_grade = grade
+            if key == "difficulty":
+                panel.preview_grade = value
+            else:
+                panel.preview_enemy_relics = value
             panel._publish_preview(self.document.sections)
             return True
         if key in ("native-enemy", "boss"):
@@ -81,6 +84,7 @@ class CurrentBattlePanel(QWidget):
         self.preview_content = None
         self.preview_relics = []
         self.preview_grade = None
+        self.preview_enemy_relics = True
         self.preview_focus = ""
         self.preview_focus_serial = 0
         self._action_object_names = {}
