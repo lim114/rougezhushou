@@ -1,0 +1,21 @@
+{
+  "section": 490,
+  "kind": "functional",
+  "binding": "enclosing_commit",
+  "passed": true,
+  "passed_scope": "定向验收，覆盖缺口按实测记录。",
+  "acceptance_complete": false,
+  "full_suite_rerun": false,
+  "title": "常驻控制中心、连接设置与在线核显切换",
+  "new_capability": "第七钮接入开始新局、窗口重扫／绑定、采样开关和 CPU／核显在线切换；对局记录和地图也可开始新局。聊天连接轻量页保存配置与 Windows 凭据。",
+  "parity_row": "| 快捷键与圆形工具条 |",
+  "video": "00:35–00:42",
+  "parity": "七圆钮保持原几何。工具设置、地图和历史可控制本局，轻量聊天设置和采样无需诊断工作区。",
+  "checks": {
+    "windows": "常驻归档、窗口选择、采样、识别回切及管道回归 9 项，配置及懒构建 11 项。实机 CPU→核显→CPU 三个不同进程均由系统核实 Job 归属，工作区保持 None。无兼容设备原因和回切用隔离错误验证。",
+    "credentials": "真实 Windows 合成凭据保存、读回、表单重开与清理通过。初次实测发现 CredWrite 要求文字类型，改用现行接口后通过。没有发送真实请求。",
+    "static": "分层 6/6，指定 Ruff 零错误。"
+  },
+  "remaining": [],
+  "next": "第491节完成免 API 本地问答、默认尺寸复选框和常驻卡片精修。"
+}

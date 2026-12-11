@@ -74,7 +74,14 @@ class VisionWorker:
         if isinstance(c, v.Shutdown):
             self.closing = True
         elif isinstance(c, v.ConfigureWorker):
-            self.configure(c)
+            if c.backend == "openvino-gpu":
+                try:
+                    self.configure(c)
+                except RuntimeError as error:
+                    self.send(v.WorkerInitializationFailed(str(error)))
+                    self.closing = True
+            else:
+                self.configure(c)
         elif isinstance(c, v.SetPreviewStream):
             self.preview_width = c.max_width if c.enabled else 0
             if not c.enabled and self.slot and not self.preview_pending:

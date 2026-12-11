@@ -34,8 +34,8 @@
     "bugfix_only_counts_as_functional_section": false,
     "section_definition": "Before a section, bind a remaining todo, new capability and acceptance criteria. Pure bug fixes/tests/research/docs are maintenance and do not increment functional progress.",
     "latest_functional_scope_requirement_Beijing": "2026-10-11",
-    "current_user_batch_target_section": 489,
-    "current_user_batch_completed": true,
+    "current_user_batch_target_section": 492,
+    "current_user_batch_completed": false,
     "requirements_synced_each_section": true,
     "atomic_section_source_receipt_status_commit": true,
     "verify_remote_head_after_each_push": true,
@@ -89,7 +89,7 @@
     "full_validation_restore_requires_explicit_user_request": true
   },
   "baseline_commit": "0015c20",
-  "completed_sections": 489,
+  "completed_sections": 490,
   "sections": [
     {
       "number": 1,
@@ -3012,12 +3012,18 @@
       "completion_ref": "player-section-489",
       "topic": "本地作战敌方藏品折算与原样启动核验",
       "verification": "verification/sections/489.json"
+    },
+    {
+      "number": 490,
+      "completion_ref": "player-section-490",
+      "topic": "常驻控制中心、连接设置与在线核显切换",
+      "verification": "verification/sections/490.json"
     }
   ],
-  "next_section": 490,
-  "next_action": "第489节收口；真实对局连续渲染和未证敌方属性保留待验。第490节未启动。",
+  "next_section": 491,
+  "next_action": "第491节完成免 API 本地问答、默认尺寸复选框和常驻卡片精修。",
   "full_validation_due": false,
-  "windows_native_validation": "第489节 Windows 隔离实窗范围见 verification/sections/489.json。真实游戏连续验收另记。",
+  "windows_native_validation": "第490节 Windows 隔离实窗范围见 verification/sections/490.json。真实游戏连续验收另记。",
   "wine_validation": "第261节Wine11.19实际全量3897项/3697通过/84声明跳过/175不可用记录，零失败错误、真实退出0；完整4283条/52状态/42投影/精确10桥接及当前30项MainWindow流程通过。原生Windows/游戏/聊天和缺原件不计通过。",
   "deferred_problems": [
     {
@@ -3132,18 +3138,18 @@
     "full095_deferred_preserved": true
   },
   "current_section_save": {
-    "section": 489,
-    "verification": "verification/sections/489.json",
+    "section": 490,
+    "verification": "verification/sections/490.json",
     "scope": "current_functional_section",
     "binding": "enclosing_commit"
   },
   "last_verified_cloud_save": {
-    "section": 488,
+    "section": 489,
     "scope": "previous_functional_section",
     "binding": "verified_remote_commit",
-    "commit": "8ec576ce339bad91b77c84446dda3234871d3c69",
-    "proof": "verification/sections/488-publication.json",
-    "proof_sha256": "c7745f35facd09589fd0c60934aa9afac03fc28deff97e2d1b14b487511583f9",
+    "commit": "de88dbdb49edf3c64b8f7d976467306aa071e550",
+    "proof": "verification/sections/489-publication.json",
+    "proof_sha256": "d9cf3df67e18faf617bdfdea1b8991e5ea5534dccda7876456a71f67d1f94c4e",
     "branch": "main"
   },
   "current_full100_checkpoint": {
@@ -3389,8 +3395,8 @@
     "P2_first": true,
     "deferred095_and109_preserved": true
   },
-  "batch_stop_after_section": 489,
-  "batch_status": "PRODUCT_489_LOCAL_VERIFIED",
+  "batch_stop_after_section": 492,
+  "batch_status": "PRODUCT_490_492_IN_PROGRESS",
   "policy_revision_Beijing": "2026-10-13T18:30:49.162033+08:00",
   "environment_recovery": {
     "actual_remote_baseline": "b1e63a8dd0ff5d75ba5738adce35e801862cdc74",
@@ -3600,16 +3606,16 @@
   ],
   "current_batch": {
     "kind": "final_product",
-    "start": 489,
-    "end": 489,
-    "status": "PRODUCT_489_LOCAL_VERIFIED",
-    "completed_sections": 489,
-    "next_section": 490,
+    "start": 490,
+    "end": 492,
+    "status": "PRODUCT_490_492_IN_PROGRESS",
+    "completed_sections": 490,
+    "next_section": 491,
     "next_section_started": false,
-    "batch_closed": true,
+    "batch_closed": false,
     "next_full_validation_after": null,
-    "receipt": "verification/sections/489.json",
-    "scope": "本地敌方藏品与原样启动。"
+    "receipt": "verification/sections/490.json",
+    "scope": "常驻设置、本地问答和 Windows 回放。"
   },
   "current_full140_checkpoint": {
     "status": "COMPLETE_AVAILABLE_SCOPE_NOT_NATIVE_WINDOWS_OR_MISSING_EVIDENCE",
@@ -3742,8 +3748,8 @@
     "full_validation_interval": 5,
     "next_full_validation_after": 120
   },
-  "batch_start_section": 489,
-  "batch_target_section": 489,
+  "batch_start_section": 490,
+  "batch_target_section": 492,
   "suspended_target_section": 400,
   "latest_user_resume": {
     "at_Beijing": "2026-10-16T00:17:47.624882+08:00",

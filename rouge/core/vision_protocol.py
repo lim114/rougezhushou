@@ -62,6 +62,10 @@ class WorkerReady(msgspec.Struct, tag=True):
     warmup_ms: float
 
 
+class WorkerInitializationFailed(msgspec.Struct, tag=True):
+    message: str
+
+
 class ObservationReady(msgspec.Struct, tag=True):
     epoch: int
     generation: int
@@ -167,6 +171,7 @@ VisionCommand = (
 )
 VisionEvent = (
     WorkerReady
+    | WorkerInitializationFailed
     | ObservationReady
     | BusyGoldReady
     | HoverMatched

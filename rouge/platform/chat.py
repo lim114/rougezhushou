@@ -69,7 +69,7 @@ def _stream_turn(response, protocol, cancellation, calls, output):
         raise ConnectionError('回答流在完成标记之前中断；保留的内容是未完成回答。')
 
 
-def stream_chat(config, messages, api_key, cancellation, *, tools=None, dispatch=None, on_tool=None):
+def validate_provider(config):
     url = urlsplit(config.base_url)
     if url.username or url.password or url.query or url.fragment:
         raise ValueError('服务地址不能包含凭据、查询参数或片段。')
@@ -79,6 +79,12 @@ def stream_chat(config, messages, api_key, cancellation, *, tools=None, dispatch
         raise ValueError('请填写服务商提供的模型标识。')
     if config.protocol not in ('chat_completions', 'responses'):
         raise ValueError('协议尚未实现。')
+    if not url.hostname:
+        raise ValueError('请填写服务地址的主机名。')
+
+
+def stream_chat(config, messages, api_key, cancellation, *, tools=None, dispatch=None, on_tool=None):
+    validate_provider(config)
     if cancellation.is_set():
         return
     headers = {'Accept': 'text/event-stream'}

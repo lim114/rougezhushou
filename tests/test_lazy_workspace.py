@@ -115,11 +115,10 @@ def test_replay_and_inventory_before_full_workspace(desktop, monkeypatch):
         assert reader.refresh() and reader.document.interaction == "dps"
         assert window.workspace is None
         assert dock.open_chat()
-        assert window.workspace.currentWidget() is window.chat_page
-        workspace = window.workspace
+        assert dock.reference_window.pages.currentWidget() is dock.chat_settings_popup
+        assert window.workspace is None
         assert dock.open_full()
-        assert window.workspace is workspace
-        assert workspace.currentWidget() is window.chat_page
+        assert window.workspace is not None
     finally:
         window.close()
 

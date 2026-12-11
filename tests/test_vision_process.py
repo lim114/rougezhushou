@@ -20,7 +20,7 @@ def test_preview_mapping_disappears_after_notification(monkeypatch):
     sent = []
     owner = State(closing=False, preview=State(isVisible=lambda: True),
                   run=State(state={"started_at": 0}), sample_epoch=4)
-    client = State(owner=owner, preview=True, stats={"generation": 3}, send=sent.append)
+    client = State(owner=owner, backend_restart=False, preview=True, stats={"generation": 3}, send=sent.append)
     opening = Mock(side_effect=FileNotFoundError)
     monkeypatch.setattr("multiprocessing.shared_memory.SharedMemory", opening)
     event = v.PreviewFrameUpdated(1., "released", 1, 1, 3, 7, 4, 3)
@@ -162,7 +162,7 @@ def test_epoch_sequence_and_preview_order():
     from rouge.ui.vision_client import VisionClient
 
     owner = SimpleNamespace(closing=False, sample_epoch=4, sample_jobs={}, sample_received=Mock())
-    client = SimpleNamespace(owner=owner, stats={"generation": 7}, last_job=0)
+    client = SimpleNamespace(owner=owner, backend_restart=False, stats={"generation": 7}, last_job=0)
 
     def start(event):
         owner.sample_jobs[event.job_id] = dict(seq=event.seq, received=set())
@@ -202,7 +202,7 @@ def test_closed_capture_releases_target_only_for_current_epoch():
 
     owner = SimpleNamespace(closing=False, sample_epoch=4, update_sampling_status=Mock())
     target = {"hwnd": 11, "pid": 22}
-    client = SimpleNamespace(owner=owner, target=target)
+    client = SimpleNamespace(owner=owner, backend_restart=False, target=target)
     # Failure already travelled as Failed. The following status carries no second error.
     VisionClient.accept(client, v.WorkerStatus(False, 0, None, 3, {}, None))
     assert client.target == target

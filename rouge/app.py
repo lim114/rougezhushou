@@ -30,7 +30,7 @@ import threading
 import time
 import win32gui
 from pathlib import Path
-from PySide6.QtCore import QObject, Signal, Qt, QTimer,QSignalBlocker
+from PySide6.QtCore import QObject, Signal, Qt, QTimer,QSignalBlocker,QSettings
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QComboBox, QPlainTextEdit, QCheckBox, QListWidgetItem, QSplitter,QScrollArea)
@@ -104,7 +104,9 @@ class MainWindow(ChatWorkspace, CalculationControls, QMainWindow):
         self.setWindowTitle('黑流树海助手 · 局外计算与节点测试')
         if self.diagnostic_layout:self.setWindowTitle(self.windowTitle()+' · 历史布局诊断')
         self.resize(1050, 830)
-        self.vision = VisionClient(self, ocr_backend)
+        self.vision_preferences = QSettings(str(ROOT / '.local/vision.ini'), QSettings.Format.IniFormat)
+        preferred = self.vision_preferences.value('backend')
+        self.vision = VisionClient(self, ocr_backend or (preferred if preferred in ('openvino', 'openvino-gpu') else None))
         self.sample_jobs = {}
         self.gold_preview = None
         self.events = Events()
@@ -229,6 +231,7 @@ class MainWindow(ChatWorkspace, CalculationControls, QMainWindow):
             self.compact_window.resources_refreshed.connect(self.reapply_sample_hud)
             if self.run.shop_images.cleanup_errors:
                 self.shop_notice('旧局临时商店原图未能清理完毕，将在下次启动或重置时继续清理','\n'.join(self.run.shop_images.cleanup_errors))
+        self.compact_window.install_session_controls()
         if self.compact_window.hidden_windows is not None:self.compact_window.toggle_visibility()
         self.compact_window.refresh();self.compact_window.show();self.hide()
 

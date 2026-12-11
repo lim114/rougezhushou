@@ -48,6 +48,7 @@ class CompactAssistant(QDialog):
             value=QLabel();value.setWordWrap(True);self.cards[name]=value;grid.addWidget(QLabel(name),i//2*2,i%2);grid.addWidget(value,i//2*2+1,i%2)
         layout.addLayout(grid);self.scene_button=QPushButton('最近节点 · 事件、关卡与敌人资料');self.scene_button.clicked.connect(self.open_scene_battle);layout.addWidget(self.scene_button);self.scene_popup=None;self.exchange_popup=None;self.replay_popup=None;self.replay_button=QPushButton('查看本局读取记录');self.replay_button.clicked.connect(self.open_replay);layout.addWidget(self.replay_button);self.dps_popup=None;self.team_popup=None;self.team_button=QPushButton('本局队伍 · 职业与培养');self.team_button.clicked.connect(self.open_team);layout.addWidget(self.team_button);self.overview_content=overview
         settings=QWidget();layout=QVBoxLayout(settings);self.pin=QCheckBox('保持置顶');self.pin.setChecked(True);self.pin.toggled.connect(self.set_pinned);layout.addWidget(self.pin)
+        self.session_controls = None
         for name,callback in [('本局概况',lambda:self.present(self.overview_popup)),
                               ('对局记录复盘',self.open_replay),('聊天分析',self.open_chat)]:
             button=QPushButton(name)
@@ -140,6 +141,16 @@ class CompactAssistant(QDialog):
         page = ToolPage('工具设置', self.settings_scroll, self, on_show=self.refresh)
         page.resize(420, 570)
         return page
+
+    def install_session_controls(self):
+        if self.session_controls is None:
+            from rouge.ui.player_session_controls import SessionControls
+
+            self.session_controls = SessionControls(self.owner)
+            self.settings_scroll.widget().layout().insertWidget(0, self.session_controls)
+
+    def confirm_new_run(self):
+        self.session_controls.confirm_new_run()
 
     @property
     def game_overlay(self):
@@ -384,6 +395,8 @@ class CompactAssistant(QDialog):
             panel=ReplayPanel(self.owner.run,source_panel=self.inventory_reader)
             panel.noteRequested.connect(lambda content:open_note(self.owner,content));self.replay_popup=ToolPage('对局记录',panel,self,on_show=self.refresh,theme='light',extra_style=HISTORY_STYLE,object_name='historyWindow');self.replay_popup.panel=panel
             panel.tabs.setCurrentWidget(panel.archive_page)
+            new_run=QPushButton('开始新局');new_run.clicked.connect(self.confirm_new_run)
+            self.replay_popup.header_bar.addWidget(new_run)
             self.replay_popup.resize(640,650)
         return self.present(self.replay_popup)
     def open_team(self):
@@ -509,6 +522,8 @@ class CompactAssistant(QDialog):
             panel=MapPanel(self.owner,statistics_source=self.owner.node_statistics_source(),page_owner=self);self.map_popup=ToolPage('地图',panel,self,on_show=self.refresh,theme='light',object_name='videoMapWindow',extra_style='#videoMapWindow QPushButton#popoverCloseButton{color:#303139;font-size:12pt;}');self.map_popup.panel=panel;self.map_popup.resize(1200,560)
             self.map_popup.header_bar.insertWidget(0,panel.previous_page)
             self.map_popup.header_bar.addWidget(panel.next_page)
+            new_run=QPushButton('开始新局');new_run.clicked.connect(self.confirm_new_run)
+            self.map_popup.header_bar.addWidget(new_run)
             panel.resources.requested.connect(self.open_resource)
             panel.statisticsRequested.connect(self.open_map_statistics)
         return self.present(self.map_popup)
@@ -594,7 +609,16 @@ class CompactAssistant(QDialog):
         from rouge.ui.dps_reader import open_dps
         return open_dps(self, identity)
     def open_chat(self):
-        return self.open_full(group='聊天')
+        return self.open_chat_settings()
+    @cached_property
+    def chat_settings_popup(self):
+        from rouge.ui.player_chat_settings import ChatSettings, provider_path
+        from rouge.ui.player_reference_window import ToolPage
+        page = ToolPage('聊天连接设置', ChatSettings(provider_path()), self, theme='light')
+        page.resize(480, 440)
+        return page
+    def open_chat_settings(self):
+        return self.present(self.chat_settings_popup)
     def exit_application(self):
         self.owner.close()
         if self.owner.closing:QApplication.instance().quit()

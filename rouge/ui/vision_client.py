@@ -75,6 +75,9 @@ class VisionClient(QObject):
         super().__init__(owner)
         self.owner = owner
         self.backend = backend
+        self.backend_status = ''
+        self.backend_restart = False
+        self.startup_error = ''
         self.connection = self.ready = self.target = self.overlay = None
         self.stats = dict(generation=0, pending=0, bytes=0, overflow=0)
         self.thumbnail = self.thumbnail_key = None
@@ -102,6 +105,7 @@ class VisionClient(QObject):
         if self.connection or self.owner.closing:
             return
         self.owner.capture_status.setText("识别引擎初始化中")
+        self.startup_error = ''
         self.connection = Connection(self)
         self.connection.received.connect(self.accept)
         self.connection.ended.connect(self.disconnected)
@@ -121,11 +125,32 @@ class VisionClient(QObject):
         if self.owner.closing:
             return
         self.owner.invalidate_sampling()
-        if was_ready:
+        if self.backend_restart:
+            self.backend_restart = False
+            QTimer.singleShot(0, self.start)
+        elif not was_ready and self.backend == "openvino-gpu":
+            self.backend = "openvino"
+            self.backend_status = "核显初始化失败，已回切 CPU：" + (self.startup_error or reason or "识别进程提前退出")
+            self.owner.vision_preferences.setValue("backend", self.backend)
+            QTimer.singleShot(0, self.start)
+        elif was_ready:
             self.owner.capture_status.setText("识别进程已断开，正在重新连接。" + reason)
             QTimer.singleShot(0, self.start)
         else:
             self.owner.capture_status.setText("识别进程启动失败。" + reason)
+
+    def switch_backend(self, backend):
+        if backend == self.backend:
+            return
+        self.backend = backend
+        self.backend_status = ""
+        self.owner.invalidate_sampling()
+        if self.connection:
+            self.ready = None
+            self.backend_restart = True
+            self.send(v.Shutdown())
+        else:
+            self.start()
 
     def sync(self):
         if not self.ready:
@@ -162,12 +187,16 @@ class VisionClient(QObject):
 
     def accept(self, event):
         w = self.owner
-        if w.closing:
+        if w.closing or self.backend_restart:
+            return
+        if isinstance(event, v.WorkerInitializationFailed):
+            self.startup_error = event.message
             return
         if isinstance(event, v.WorkerReady):
             self.last_job = 0
             self.ready = event
-            w.capture_status.setText("识别引擎已就绪")
+            label = "核显加速已就绪" if event.backend == "openvino-gpu" else "CPU 识别已就绪"
+            w.capture_status.setText(self.backend_status + " · " + label if self.backend_status else label)
             if self.target:
                 self.send(v.BindGameWindow(self.target["hwnd"], self.target["pid"], w.sample_epoch))
             self.sync()

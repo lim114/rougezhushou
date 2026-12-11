@@ -8,11 +8,11 @@ from PySide6.QtGui import QRegion
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QTextEdit, QVBoxLayout
 
 from rouge.cli import ReadOnlyTools, summarize_run
-from rouge.core.resources import PROJECT
 from rouge.data_ref.information_scope import analysis_system_prompt
 from rouge.platform.chat import ProviderConfig, stream_chat, text_tool_prompt, text_tool_round_trip
 from rouge.platform.credentials import read_key
 from rouge.ui.player_toolbar import dock_icon
+from rouge.ui.player_chat_settings import provider_path
 from rouge.ui.ui_state import append_text
 
 
@@ -43,9 +43,7 @@ _TOOL_LABELS = {
 
 def saved_provider(path=None):
     if path is None:
-        path = PROJECT / 'local-settings.json'
-        if not path.exists():
-            path = PROJECT / '.local/settings.json'
+        path = provider_path()
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
     except FileNotFoundError:
@@ -144,7 +142,7 @@ class ChatCapsule(QDialog):
         actions.addWidget(self.api)
         actions.addStretch()
         settings = QPushButton('连接设置')
-        settings.clicked.connect(bar.open_chat)
+        settings.clicked.connect(bar.open_chat_settings)
         actions.addWidget(settings)
         content.addLayout(actions)
         self.chunk.connect(self._append)
