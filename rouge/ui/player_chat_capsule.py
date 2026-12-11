@@ -1,6 +1,7 @@
 """The chat companion follows the toolbar without changing its mask or dimensions."""
 
 import json
+from copy import deepcopy
 from threading import Event, Thread
 
 from PySide6.QtCore import QRect, QSize, Qt, Signal
@@ -27,17 +28,19 @@ QPushButton#chatSend:disabled { background: #647882; }
 QLineEdit { background: transparent; color: #243842; border: 0; font-size: 13px; }
 """
 _BUBBLE_STYLE = """
-QFrame#chatBubble { background: #fbfdfd; border-radius: 13px; }
+QFrame#chatBubble { background: #fcfdfd; border: 1px solid #d4e3e5; border-radius: 14px; }
 QLabel, QTextEdit { background: transparent; color: #253944; border: 0; }
-QLabel { font-size: 12px; color: #46616c; }
-QTextEdit { font-size: 13px; }
-QPushButton { background: transparent; color: #304c58; border: 0; padding: 2px 6px; }
-QPushButton:hover { background: #dce7e8; border-radius: 5px; }
+QLabel { font-size: 12px; font-weight: 600; color: #46616c; }
+QTextEdit { font-size: 14px; }
+QPushButton { background: #edf3f4; color: #304c58; border: 0; padding: 3px 7px; border-radius: 6px; }
+QPushButton:hover { background: #dce7e8; }
+QPushButton:checked { background: #255963; color: white; }
+QPushButton:disabled { color: #71868d; }
 """
 _TOOL_LABELS = {
     'knowledge_search': '知识库', 'relic_pools': '藏品池', 'event_choices': '事件选项',
     'stage_mechanisms': '关卡资料', 'enemy_mechanisms': '敌人机制', 'enemy_environment': '敌人环境',
-    'operator_dps': '干员伤害',
+    'operator_dps': '干员伤害', 'run_summary': '本局摘要',
 }
 
 
@@ -91,7 +94,7 @@ class ChatCapsule(QDialog):
         row.addWidget(self.avatar)
         self.input = QLineEdit()
         self.input.setPlaceholderText('输入问题...')
-        self.input.setToolTip('输入“本局摘要”可仅在本机查看已读信息。其他问题使用已配置的连接。')
+        self.input.setToolTip('可查藏品、事件、关卡、敌人、干员伤害和本局摘要。')
         self.input.setAccessibleName('输入问题')
         self.input.returnPressed.connect(self.submit)
         row.addWidget(self.input, 1)
@@ -135,9 +138,9 @@ class ChatCapsule(QDialog):
         self.open_reference.hide()
         self.open_reference.clicked.connect(self.show_reference)
         actions.addWidget(self.open_reference)
-        self.api = QPushButton('使用服务商 API')
+        self.api = QPushButton('服务商 API')
         self.api.setCheckable(True)
-        self.api.setToolTip('开启后再发送，问题和公开工具结果将交给已配置服务商。')
+        self.api.setToolTip('默认本地速查。开启后再发送，问题和公开工具结果将交给已配置服务商。')
         self.api.toggled.connect(lambda _: self.history.clear())
         actions.addWidget(self.api)
         actions.addStretch()
@@ -239,20 +242,20 @@ class ChatCapsule(QDialog):
         self._set_reference('', {})
         self.place()
         compact = ''.join(question.split())
-        if compact in ('本局摘要', '查看本局', '本局状态'):
-            run = summarize_run(self.bar.owner.run.state)
-            floor = run['floor']
-            difficulty = run['difficulty']
-            self.status.setText('本局已读 · 仅本机')
-            lines = [f"楼层 {floor if floor is not None else '—'}    保密等级 {difficulty if difficulty is not None else '—'}"]
-            for field, label in [('crew_count', '队伍人数'), ('relic_count', '收藏品数量')]:
-                lines.append(label+' '+(str(run[field]) if run[field] is not None else '—'))
-            self.answer.setPlainText('\n'.join(lines))
-            self.copy.setEnabled(True)
-            return
         if any(term in compact for term in ('推荐路线','路线推荐','帮我选路','代选路线','比较路线','路线排名','最优路线','路线排序','哪条路最好')):
             self.status.setText('探索资料')
             self.answer.setPlainText('可以查询节点、事件条件和历史频率，不提供路线推荐、比较或代选。')
+            return
+        if compact in ('本局摘要', '查看本局', '本局状态'):
+            registry = ReadOnlyTools(self.bar.owner.run.state)
+            name, arguments, result, text = registry.answer_local(question)
+            self._append(text)
+            self._set_reference(name, {'arguments': arguments, 'result': result})
+            self.status.setText('本地速查 · 本局摘要')
+            return
+        if (compact.startswith(('本局', '查看本局'))
+                or self.exchange is None and not self.api.isChecked()):
+            self.submit_local(question)
             return
         if self.exchange is not None and self.bar.owner.desktop_snapshot:
             state=self.bar.owner.desktop_snapshot['states']['chat']
@@ -260,10 +263,6 @@ class ChatCapsule(QDialog):
                 self.status.setText('等待确认送达或回读')
                 self.answer.setPlainText('上次问题尚未确认，请先查看回复。')
                 return
-        if self.exchange is None and not self.api.isChecked():
-            self.status.setText('选择连接')
-            self.answer.setPlainText('内联普通聊天尚未连接。如需使用服务商，请点下方按钮，再发送问题。')
-            return
         try:
             connection = self.provider() if self.exchange is None else None
         except (OSError, ValueError, KeyError) as error:
@@ -271,8 +270,7 @@ class ChatCapsule(QDialog):
             self.answer.setPlainText(str(error))
             return
         if connection is None and self.exchange is None:
-            self.status.setText('请选择连接')
-            self.answer.setPlainText('普通 ChatGPT 尚未连接。可在连接设置中保存服务商 API。')
+            self.submit_local(question)
             return
         registry = ReadOnlyTools()
         tools = registry.schemas()
@@ -325,6 +323,29 @@ class ChatCapsule(QDialog):
 
         Thread(target=work, daemon=True).start()
 
+    def submit_local(self, question):
+        registry = ReadOnlyTools(deepcopy(self.bar.owner.run.state))
+        self.cancellation = cancel = Event()
+        self.send.setEnabled(False)
+        self.api.setEnabled(False)
+        self.status.setText('本地速查 · 正在查询')
+
+        def work():
+            try:
+                name, arguments, result, text = registry.answer_local(question)
+                if not cancel.is_set():
+                    self.chunk.emit(text)
+                    self.reference.emit(name, {'arguments': arguments, 'result': result})
+                    self.progress.emit('本地速查 · ' + _TOOL_LABELS[name])
+            except (OSError, ValueError) as error:
+                if not cancel.is_set():
+                    self.chunk.emit(str(error))
+                    self.progress.emit('本地速查')
+            finally:
+                self.done.emit(False)  # Local questions do not extend provider history.
+
+        Thread(target=work, daemon=True).start()
+
     def _append(self, text):
         append_text(self.answer, text)
         self.copy.setEnabled(True)
@@ -352,8 +373,19 @@ class ChatCapsule(QDialog):
         name, context = self.last_reference
         arguments, result = context['arguments'], context['result']
         if name in ('stage_mechanisms', 'enemy_mechanisms', 'enemy_environment'):
+            from rouge.data_ref.current_battle_reference import stage_reference
+
             page = self.bar.battle_directory
-            if page.prepare() and page.panel.open_stage(arguments['stage_id'], arguments.get('enemy_id')):
+            stage_id = arguments['stage_id']
+            key = None
+            if 'enemy_id' in arguments:
+                stage = stage_reference(stage_id)
+                if stage is not None:
+                    matches = [row['key'] for row in stage['enemies'] if
+                               (row['id'], row['level']) == (arguments['enemy_id'], arguments['level'])]
+                    if len(matches) == 1:
+                        key = matches[0]
+            if page.prepare() and page.panel.open_stage(stage_id, key):
                 return
             self.bar.present(page)
         elif name == 'operator_dps':
@@ -363,12 +395,23 @@ class ChatCapsule(QDialog):
             if len(pools) == 1:
                 self.bar.open_archive_pool(result['version'], pools[0]['id'])
             else:
-                self.bar.open_archive()
+                from rouge.data_ref.catalog import catalog
+
+                page = self.bar.archive_reader()
+                if self.bar.present(page):
+                    identity = arguments.get('item_id')
+                    item = catalog()['relics'].get(identity, {})
+                    page.panel.pool_search.setText(item.get('name', arguments['query']))
         elif name == 'event_choices':
+            from rouge.ui.toolbar_readers import open_event
+
             page = self.bar.event_directory
-            if self.bar.present(page):
-                title = result.get('event', {}).get('title')
-                if title:
-                    page.panel.query.setText(title)
+            title = result['event']['title']
+            if open_event(self.bar, (arguments['event_id'], title)) and self.bar.reference_window.pages.currentWidget() is page:
+                page.panel.query.setText(title)
+        elif name == 'run_summary':
+            self.bar.open_replay()
+        elif name == 'knowledge_search' and len(result['matches']) == 1 and result['matches'][0]['kind'] == 'operator':
+            self.bar.open_operators(identity=result['matches'][0]['record_id'])
         else:
             self.bar.open_archive()

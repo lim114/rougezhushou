@@ -1,6 +1,7 @@
 """Video-style floating toolbar, with persistent read-only panels opened on demand."""
 from functools import cached_property
 from rouge.core.resources import PROJECT as PACKAGE_PROJECT_ROOT
+from rouge.ui.control_cards import CARD_STYLE, card
 from PySide6.QtCore import Qt,QPoint,Signal
 from PySide6.QtGui import QRegion
 from PySide6.QtWidgets import QDialog,QWidget,QSizePolicy,QVBoxLayout,QHBoxLayout,QGridLayout,QLabel,QPushButton,QCheckBox,QToolButton,QApplication,QPlainTextEdit,QComboBox,QTabWidget,QTabBar,QScrollArea
@@ -43,19 +44,53 @@ class CompactAssistant(QDialog):
         by_name=self.actions_by_name
         self._reference_window=None
         self.overlay_web_pages={}
-        overview=QWidget(self);overview.hide();layout=QVBoxLayout(overview);self.context=QLabel();self.context.setWordWrap(True);layout.addWidget(self.context);grid=QGridLayout();self.cards={}
-        for i,name in enumerate(overview_facts(owner.run.state)):
-            value=QLabel();value.setWordWrap(True);self.cards[name]=value;grid.addWidget(QLabel(name),i//2*2,i%2);grid.addWidget(value,i//2*2+1,i%2)
-        layout.addLayout(grid);self.scene_button=QPushButton('最近节点 · 事件、关卡与敌人资料');self.scene_button.clicked.connect(self.open_scene_battle);layout.addWidget(self.scene_button);self.scene_popup=None;self.exchange_popup=None;self.replay_popup=None;self.replay_button=QPushButton('查看本局读取记录');self.replay_button.clicked.connect(self.open_replay);layout.addWidget(self.replay_button);self.dps_popup=None;self.team_popup=None;self.team_button=QPushButton('本局队伍 · 职业与培养');self.team_button.clicked.connect(self.open_team);layout.addWidget(self.team_button);self.overview_content=overview
-        settings=QWidget();layout=QVBoxLayout(settings);self.pin=QCheckBox('保持置顶');self.pin.setChecked(True);self.pin.toggled.connect(self.set_pinned);layout.addWidget(self.pin)
+        overview = QWidget()
+        overview_layout = QVBoxLayout(overview)
+        overview_stats = card(overview_layout, '本局状态')
+        self.context = QLabel()
+        self.context.setWordWrap(True)
+        overview_stats.addWidget(self.context)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(14)
+        grid.setVerticalSpacing(8)
+        self.cards = {}
+        for i, name in enumerate(overview_facts(owner.run.state)):
+            value = QLabel()
+            value.setWordWrap(True)
+            value.setObjectName('controlValue')
+            self.cards[name] = value
+            grid.addWidget(QLabel(name), i // 2 * 2, i % 2)
+            grid.addWidget(value, i // 2 * 2 + 1, i % 2)
+        overview_stats.addLayout(grid)
+        overview_actions = card(overview_layout, '对局资料')
+        self.scene_button = QPushButton('最近节点 · 事件、关卡与敌人资料')
+        self.scene_button.clicked.connect(self.open_scene_battle)
+        overview_actions.addWidget(self.scene_button)
+        self.replay_button = QPushButton('查看本局读取记录')
+        self.replay_button.clicked.connect(self.open_replay)
+        overview_actions.addWidget(self.replay_button)
+        self.team_button = QPushButton('本局队伍 · 职业与培养')
+        self.team_button.clicked.connect(self.open_team)
+        overview_actions.addWidget(self.team_button)
+        self.scene_popup = self.exchange_popup = self.replay_popup = self.dps_popup = self.team_popup = None
+        self.overview_content = overview
+
+        settings = QWidget()
+        settings_layout = QVBoxLayout(settings)
+        settings_layout.setSpacing(10)
+        navigation = card(settings_layout, '资料与连接')
         self.session_controls = None
-        for name,callback in [('本局概况',lambda:self.present(self.overview_popup)),
-                              ('对局记录复盘',self.open_replay),('聊天分析',self.open_chat)]:
-            button=QPushButton(name)
+        for name, callback in [('本局概况', lambda: self.present(self.overview_popup)),
+                               ('对局记录复盘', self.open_replay), ('聊天分析', self.open_chat)]:
+            button = QPushButton(name)
             button.clicked.connect(callback)
-            layout.addWidget(button)
-            self.buttons[name]=button
-        self.expand=QPushButton('展开完整诊断工作区');self.expand.clicked.connect(self.open_full);layout.addWidget(self.expand)
+            navigation.addWidget(button)
+            self.buttons[name] = button
+        layout = card(settings_layout, '窗口与快捷键')
+        self.pin = QCheckBox('保持置顶')
+        self.pin.setChecked(True)
+        self.pin.toggled.connect(self.set_pinned)
+        layout.addWidget(self.pin)
         from rouge.ui.player_hotkey import GlobalHotkey,load_preferences,DEFAULT
         self.hotkey_path=hotkey_path;self.hidden_windows=None;self.hotkey=GlobalHotkey(self)
         self.hotkey.triggered.connect(self.toggle_visibility)
@@ -68,13 +103,13 @@ class CompactAssistant(QDialog):
         self.hotkey_status=QLabel();self.hotkey_status.setWordWrap(True);layout.addWidget(self.hotkey_status)
         self.hide_button=QPushButton('收起助手（用快捷键恢复）');self.hide_button.clicked.connect(self.toggle_visibility);layout.addWidget(self.hide_button)
         ok,message=self.hotkey.configure(**self.hotkey_preferences);self.hotkey_status.setText((load_warning+'\n'if load_warning else'')+message);self.hide_button.setEnabled(ok and self.hotkey.binding is not None)
+        layout = card(settings_layout, '游戏窗口与提示')
         self.binding_enabled=QCheckBox('玩家小窗跟随明日方舟窗口');self.binding_enabled.setChecked(True);layout.addWidget(self.binding_enabled)
         self.game_hover_enabled=QCheckBox('在游戏藏品上停留5秒后读取资料');self.game_hover_enabled.setChecked(True);layout.addWidget(self.game_hover_enabled)
         self.binding_status=QLabel('尚未找到游戏；可先独立查阅。');self.binding_status.setWordWrap(True);layout.addWidget(self.binding_status)
-        public=QPushButton('路标资料：藏品池与节点事件');public.clicked.connect(self.open_archive);layout.addWidget(public)
-        stat=QPushButton('节点历史统计');stat.clicked.connect(self.open_statistics);layout.addWidget(stat)
-        self.note_library=None;self.note_library_page=None;self.note_library_button=QPushButton('查找本机场景笔记');self.note_library_button.clicked.connect(self.open_note_library);layout.addWidget(self.note_library_button)
-        close=QPushButton('退出助手');close.clicked.connect(self.exit_application);layout.addWidget(close)
+        public=QPushButton('路标资料：藏品池与节点事件');public.clicked.connect(self.open_archive);navigation.addWidget(public)
+        stat=QPushButton('节点历史统计');stat.clicked.connect(self.open_statistics);navigation.addWidget(stat)
+        self.note_library=None;self.note_library_page=None;self.note_library_button=QPushButton('查找本机场景笔记');self.note_library_button.clicked.connect(self.open_note_library);navigation.addWidget(self.note_library_button)
         self.settings_scroll=QScrollArea(self);self.settings_scroll.hide();self.settings_scroll.setWidgetResizable(True);self.settings_scroll.setWidget(settings)
         self.recent_notes_popup=None
         # Retain programmatic shortcut compatibility; statistics lives in the settings menu.
@@ -94,6 +129,13 @@ class CompactAssistant(QDialog):
         from rouge.ui.enemy_avatar_strip import EnemyAvatarStrip
         self.enemy_enabled=QCheckBox('确认作战节点时显示本关敌人头像条')
         layout.addWidget(self.enemy_enabled)
+        maintenance = card(settings_layout, '维护')
+        self.expand = QPushButton('展开完整诊断工作区')
+        self.expand.clicked.connect(self.open_full)
+        maintenance.addWidget(self.expand)
+        close = QPushButton('退出助手')
+        close.clicked.connect(self.exit_application)
+        maintenance.addWidget(close)
         self.enemy_enabled.setChecked(self.overlay_preferences.data.get('enemy_avatars',True) is True)
         self.enemy_strip=EnemyAvatarStrip(self)
         self.enemy_enabled.toggled.connect(self.set_enemy_enabled)
@@ -131,14 +173,14 @@ class CompactAssistant(QDialog):
     @cached_property
     def overview_popup(self):
         from rouge.ui.player_reference_window import ToolPage
-        page = ToolPage('本局概况', self.overview_content, self, on_show=self.refresh)
+        page = ToolPage('本局概况', self.overview_content, self, on_show=self.refresh, extra_style=CARD_STYLE)
         page.resize(460, 350)
         return page
 
     @cached_property
     def settings_popup(self):
         from rouge.ui.player_reference_window import ToolPage
-        page = ToolPage('工具设置', self.settings_scroll, self, on_show=self.refresh)
+        page = ToolPage('工具设置', self.settings_scroll, self, on_show=self.refresh, extra_style=CARD_STYLE)
         page.resize(420, 570)
         return page
 
@@ -614,7 +656,7 @@ class CompactAssistant(QDialog):
     def chat_settings_popup(self):
         from rouge.ui.player_chat_settings import ChatSettings, provider_path
         from rouge.ui.player_reference_window import ToolPage
-        page = ToolPage('聊天连接设置', ChatSettings(provider_path()), self, theme='light')
+        page = ToolPage('聊天连接设置', ChatSettings(provider_path()), self, theme='light', extra_style=CARD_STYLE)
         page.resize(480, 440)
         return page
     def open_chat_settings(self):

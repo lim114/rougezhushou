@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QLineEdit, QPushBu
 from rouge.core.resources import PROJECT
 from rouge.platform.chat import ProviderConfig, validate_provider
 from rouge.platform.credentials import save_key
+from rouge.ui.control_cards import card
 
 
 def provider_path():
@@ -20,11 +21,13 @@ def provider_path():
 class ChatSettings(QWidget):
     def __init__(self, path):
         super().__init__()
+        self.setObjectName('connectionSettings')
         self.path = path
         layout = QVBoxLayout(self)
         intro = QLabel('配置供内联问答使用。保存时不会连接服务商。')
         intro.setWordWrap(True)
-        layout.addWidget(intro)
+        connection = card(layout, '服务商连接')
+        connection.addWidget(intro)
         form = QFormLayout()
         self.profile = QLineEdit('default')
         self.address = QLineEdit('https://api.deepseek.com')
@@ -40,13 +43,13 @@ class ChatSettings(QWidget):
             ('协议', self.protocol), ('模型', self.model), ('API Key', self.key),
         ):
             form.addRow(title, field)
-        layout.addLayout(form)
+        connection.addLayout(form)
         save = QPushButton('保存连接')
         save.clicked.connect(self.save)
-        layout.addWidget(save)
+        connection.addWidget(save)
         self.status = QLabel('密钥保存在 Windows 凭据管理器。')
         self.status.setWordWrap(True)
-        layout.addWidget(self.status)
+        connection.addWidget(self.status)
         layout.addStretch()
         try:
             data = json.loads(path.read_text(encoding='utf8'))

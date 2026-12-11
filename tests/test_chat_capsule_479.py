@@ -130,6 +130,11 @@ def test_native_reply_windows_use_only_simulated_chat(dock, monkeypatch, tmp_pat
                         lambda **options: original_client(transport=httpx.MockTransport(response), **options))
     capsule.input.setText('再查一次')
     capsule.submit()
+    deadline = monotonic() + 5
+    while capsule.cancellation is not None and monotonic() < deadline:
+        QApplication.processEvents()
+        sleep(.01)
+    assert capsule.cancellation is None
     assert not requests and capsule.input.text() == '再查一次'
     capsule.api.click()
     QTest.mouseClick(capsule.send, Qt.MouseButton.LeftButton)

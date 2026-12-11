@@ -1,6 +1,7 @@
 """Normal-mode controls for the existing session and recognition services."""
 from PySide6.QtCore import QSignalBlocker, QTimer
 from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from rouge.ui.control_cards import card
 
 
 class SessionControls(QWidget):
@@ -9,13 +10,13 @@ class SessionControls(QWidget):
         self.owner = owner
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(QLabel('本局与采样'))
+        sampling = card(layout, '本局与采样')
         reset = QPushButton('开始新局')
         reset.clicked.connect(self.confirm_new_run)
-        layout.addWidget(reset)
+        sampling.addWidget(reset)
 
         self.windows = QComboBox()
-        layout.addWidget(self.windows)
+        sampling.addWidget(self.windows)
         actions = QHBoxLayout()
         scan = QPushButton('重扫游戏窗口')
         scan.clicked.connect(self.scan)
@@ -23,23 +24,23 @@ class SessionControls(QWidget):
         connect = QPushButton('绑定所选窗口')
         connect.clicked.connect(owner.connect_game)
         actions.addWidget(connect)
-        layout.addLayout(actions)
+        sampling.addLayout(actions)
         self.windows.currentIndexChanged.connect(owner.windows.setCurrentIndex)
         auto = QCheckBox('自动后台采样')
         auto.setChecked(owner.auto.isChecked())
         auto.toggled.connect(owner.auto.setChecked)
         owner.auto.toggled.connect(auto.setChecked)
-        layout.addWidget(auto)
+        sampling.addWidget(auto)
 
-        layout.addWidget(QLabel('识别硬件加速'))
+        hardware = card(layout, '识别硬件加速')
         self.backend = QComboBox()
         self.backend.addItem('CPU 兼容', 'openvino')
         self.backend.addItem('核显 OpenVINO GPU 低延迟', 'openvino-gpu')
         self.backend.activated.connect(self.select_backend)
-        layout.addWidget(self.backend)
+        hardware.addWidget(self.backend)
         self.status = QLabel()
         self.status.setWordWrap(True)
-        layout.addWidget(self.status)
+        hardware.addWidget(self.status)
         self.timer = QTimer(self, interval=350)
         self.timer.timeout.connect(self.refresh)
 

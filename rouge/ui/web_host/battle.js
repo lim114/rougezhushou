@@ -37,6 +37,22 @@ window.rougeReaders.battle = (main, page, saved, api) => {
   };
   const asset = value => "rouge://asset/" + value;
 
+  const controlsTop = add(root, "div");
+  controlsTop.className = "battle-primary-controls";
+  const relicLabel = add(controlsTop, "label");
+  relicLabel.className = "battle-relic-toggle";
+  const relicToggle = add(relicLabel, "input");
+  relicToggle.type = "checkbox";
+  relicToggle.id = "battle-enemy-relics";
+  relicToggle.checked = page.include_enemy_relics;
+  add(relicLabel, "span", "带入本局已核验敌方藏品");
+  relicToggle.onchange = () => {
+    persist();
+    api.request("enemy-relics", relicToggle.checked, result => {
+      if (!result) relicToggle.checked = page.include_enemy_relics;
+    });
+  };
+
   const heading = add(root, "div");
   heading.className = "battle-heading";
   const titles = add(heading, "div");
@@ -67,20 +83,6 @@ window.rougeReaders.battle = (main, page, saved, api) => {
       if (!result) grade.value = page.grade ?? "";
     });
   };
-  const relicLabel = add(environment, "label");
-  relicLabel.className = "battle-relic-toggle";
-  const relicToggle = add(relicLabel, "input");
-  relicToggle.type = "checkbox";
-  relicToggle.id = "battle-enemy-relics";
-  relicToggle.checked = page.include_enemy_relics;
-  add(relicLabel, "span", "带入本局已核验敌方藏品");
-  relicToggle.onchange = () => {
-    persist();
-    api.request("enemy-relics", relicToggle.checked, result => {
-      if (!result) relicToggle.checked = page.include_enemy_relics;
-    });
-  };
-
   const map = details(root, "battle-map", "地图与敌人路线", true);
   map.id = "battle-map";
   const controls = add(map, "div");

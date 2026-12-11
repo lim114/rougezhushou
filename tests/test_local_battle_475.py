@@ -3,9 +3,11 @@ from copy import deepcopy
 from time import monotonic
 from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
+import json
 
 import pytest
 from PySide6.QtTest import QTest
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import QApplication, QWidget
 
 from rouge.data_ref import current_battle_reference as battle
@@ -211,13 +213,24 @@ def test_enemy_relic_toggle_only_changes_the_local_preview(surface, tmp_path):
     assert [item["id"] for item in forecast["applied_relics"]] == ["rogue_6_relic_legacy_88"]
     assert forecast["applied_relics"][0]["attributes"] == ["生命"]
     assert [item["id"] for item in forecast["other_relics"]] == ["rogue_6_relic_fight_25"]
-    js(app, host, "document.querySelector('#battle-enemy-relics').click()")
+    # Click the rendered control through the Qt window, at its default size.
+    hit = """(() => {
+        const input = document.querySelector('#battle-enemy-relics');
+        if (!input) return '';
+        const box = input.getBoundingClientRect();
+        const x = Math.floor(box.x + box.width / 2), y = Math.floor(box.y + box.height / 2);
+        return document.elementFromPoint(x, y) === input ? JSON.stringify([x, y]) : '';
+    })()"""
+    view = host.web_host.web_view
+    x, y = json.loads(js(app, host, hit, require_truthy=True))
+    QTest.mouseClick(view.focusProxy(), Qt.MouseButton.LeftButton, pos=QPoint(x, y))
     assert js(app, host, "document.querySelector('footer')?.textContent.includes('难度基准对照')",
               require_truthy=True)
     base = panel.overview.document.payload
     assert not base["applied_relics"]
     assert any(before["stats"] != after["stats"] for before, after in zip(forecast["enemies"], base["enemies"]))
-    js(app, host, "document.querySelector('#battle-enemy-relics').click()")
+    x, y = json.loads(js(app, host, hit, require_truthy=True))
+    QTest.mouseClick(view.focusProxy(), Qt.MouseButton.LeftButton, pos=QPoint(x, y))
     assert js(app, host, "document.querySelector('footer')?.textContent.includes('作用于我方')",
               require_truthy=True)
     assert panel.overview.document.payload["applied_relics"] == forecast["applied_relics"]

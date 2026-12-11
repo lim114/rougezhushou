@@ -145,6 +145,13 @@ class ReadOnlyTools:
     def _run_summary(self):
         return summarize_run(self.run_snapshot)
 
+    def answer_local(self, question):
+        from rouge.engine.local_questions import answer, intent
+
+        name, arguments = intent(question, self.run_snapshot or {})
+        result = self.dispatch(name, arguments)
+        return name, arguments, result, answer(name, result)
+
     def schemas(self, include_run=False):
         return [
             {'name': name, 'description': description,
