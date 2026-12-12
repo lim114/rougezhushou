@@ -6,7 +6,7 @@ import unittest
 from PySide6.QtCore import Qt, QEvent, QPoint, QPointF
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QWidget, QLineEdit, QTabBar, QPushButton
+from PySide6.QtWidgets import QApplication, QWidget, QLineEdit
 
 from rouge.ui.player_compact import CompactAssistant
 from rouge.ui.chrome.popover import ToolPopover
@@ -89,35 +89,39 @@ class PopoverRefreshTests(unittest.TestCase):
         self.assertEqual((reader.calls, reader.snapshot), (2, 4))
 
     def test_inventory_bundle_sleeps_and_restores_together(self):
-        popup, reader = self.reader('inventory_popup')
-        popup.resources = SimpleNamespace(set_rows=Mock())
-        popup.navigation = QTabBar(popup)
-        for label in ('收藏品', '零件箱', '编队', '所有干员'):
-            popup.navigation.addTab(label)
-        popup.tools_button = QPushButton(popup)
-        popup.operators = SimpleNamespace(total=0,refresh=Mock())
-        popup.pages = SimpleNamespace(currentWidget=Mock(return_value=reader))
-        reader.hover_card = SimpleNamespace(isVisible=lambda:False)
-        reader.reload_sources = Mock()
-        popup.parts = SimpleNamespace(refresh=Mock(), refresh_exchange=Mock())
-        popup.tools = SimpleNamespace(refresh=Mock())
-        popup.shop = SimpleNamespace(refresh=Mock(),source_card=SimpleNamespace(isVisible=lambda:False))
+        from rouge.ui.player_inventory_window import InventoryPage
+        self.owner.inventory_cache = None
+        self.owner.run.save_issue = None
+        popup = self.bar.inventory_popup = InventoryPage(self.bar)
+        reader = popup.panel
+        popup.resources.set_rows = Mock(wraps=popup.resources.set_rows)
+        reader.refresh = Mock(wraps=reader.refresh)
+        for page in (popup.parts, popup.tools, popup.shop):
+            page.refresh = Mock(wraps=page.refresh)
+        popup.parts.refresh_exchange = Mock(wraps=popup.parts.refresh_exchange)
         self.bar.refresh()
-        self.assertEqual(reader.calls, 0)
+        reader.refresh.assert_not_called()
         popup.resources.set_rows.assert_not_called()
+        self.assertFalse(popup.resources.chips)
         self.bar.present(popup)
-        self.assertEqual(reader.calls, 1)
+        self.assertTrue(popup.resources.chips)
+        self.assertTrue({'items', 'parts', 'crew', 'valuation'}.isdisjoint(popup.resources.chips))
+        reader.refresh.assert_called()
         popup.parts.refresh.assert_not_called()
-        for page in (popup.parts,popup.tools,popup.shop):
-            popup.pages.currentWidget.return_value=page
-            self.bar.refresh()
+        reader.reload_sources = Mock(wraps=reader.reload_sources)
+        popup.pages.setCurrentWidget(popup.parts)
+        reader.reload_sources.assert_called_once()
+        reader.reload_sources.reset_mock()
+        popup.pages.setCurrentWidget(popup.tools)
+        reader.reload_sources.assert_not_called()
+        popup.pages.setCurrentWidget(popup.shop)
         reader.reload_sources.assert_called_once()
         for method in (popup.parts.refresh, popup.parts.refresh_exchange,
                        popup.tools.refresh, popup.shop.refresh):
-            self.assertEqual(method.call_count, 1)
+            method.assert_called_once()
         popup.hide()
         self.bar.refresh()
-        self.assertEqual(popup.parts.refresh.call_count, 1)
+        popup.shop.refresh.assert_called_once()
         self.assertEqual(popup.resources.set_rows.call_count, 4)
 
     def test_exchange_rechecks_its_source_while_inventory_is_hidden(self):

@@ -9,7 +9,7 @@ from rouge.ui.player_resource_facts import resource_rows
 class ResourceStrip(QWidget):
     requested = Signal(str)
 
-    def __init__(self, state=None, parent=None, *, dark=False, leading=()):
+    def __init__(self, state=None, parent=None, *, dark=False, leading=(), defer_initial=False):
         super().__init__(parent)
         self.rows = []
         self.chips = {}
@@ -24,7 +24,8 @@ class ResourceStrip(QWidget):
         self.foreground = foreground
         self.setStyleSheet(f'#runResourceStrip QLabel{{background:{background};color:{foreground};'
                           'border:0;border-radius:12px;padding:5px 9px;font-size:9pt;}}')
-        self.refresh(state or {})
+        if not defer_initial:
+            self.refresh(state or {})
 
     def resizeEvent(self,event):
         for widget in self.leading:widget.setMaximumWidth(self.width())
@@ -45,14 +46,13 @@ class ResourceStrip(QWidget):
         for row in rows:
             key = row['key']
             if key not in self.chips:
-                chip = QLabel()
+                chip = QLabel(self)
                 chip.setTextFormat(Qt.TextFormat.RichText)
                 if key in ('items', 'parts', 'crew'):
                     chip.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse
                                                  | Qt.TextInteractionFlag.LinksAccessibleByKeyboard)
                     chip.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
                     chip.linkActivated.connect(self.requested.emit)
-                self.flow.addWidget(chip)
                 self.chips[key] = chip
             chip = self.chips[key]
             content = escape(row['name']) + '　<b>' + escape(row['value']) + '</b>'
@@ -62,7 +62,9 @@ class ResourceStrip(QWidget):
             chip.setAccessibleName(row['name'] + ' ' + row['value'])
             chip.setToolTip(row['note'])
         if old_keys!=new_keys:
-            for row in rows:self.flow.removeWidget(self.chips[row['key']])
+            for key in old_keys:
+                if key in keys:
+                    self.flow.removeWidget(self.chips[key])
             for row in rows:self.flow.addWidget(self.chips[row['key']])
         self.flow.invalidate()
         self.updateGeometry()

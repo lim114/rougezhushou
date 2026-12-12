@@ -1,0 +1,139 @@
+{
+  "title": "本局藏品按需加载标签与精简资源栏",
+  "baseline": "303604560e941ccc1d4382efde0301cc550ea925",
+  "acceptance_complete": false,
+  "changes": [
+    "收藏品首次打开只创建当前阅读器，五个次页在直接请求或首次激活时创建，保留六个标签位置、快捷入口、当前选择和独立来源卡。",
+    "资源栏首次显示直接生成过滤后的项目，新增标签只加入布局一次。",
+    "识别模型、阈值、持有确认和保存规则未变。"
+  ],
+  "measurement": {
+    "unit": "ms",
+    "before": {
+      "first": {
+        "return": [
+          2514.7,
+          2046.6,
+          1640.6
+        ],
+        "cpu": [
+          1343.8,
+          1031.2,
+          1187.5
+        ],
+        "paint": [
+          2574.6,
+          2086.9,
+          1727.5
+        ],
+        "visible": [
+          2768.6,
+          2224.0,
+          2081.6
+        ]
+      },
+      "repeat": {
+        "return": [
+          48.4,
+          143.4,
+          148.4
+        ],
+        "cpu": [
+          31.2,
+          62.5,
+          46.9
+        ],
+        "paint": [
+          69.9,
+          209.0,
+          183.7
+        ],
+        "visible": [
+          167.5,
+          467.5,
+          398.9
+        ]
+      }
+    },
+    "after": {
+      "first": {
+        "return": [
+          653.3,
+          596.5,
+          702.5
+        ],
+        "cpu": [
+          406.2,
+          484.4,
+          468.8
+        ],
+        "paint": [
+          715.6,
+          679.6,
+          759.8
+        ],
+        "visible": [
+          789.9,
+          769.3,
+          816.1
+        ]
+      },
+      "repeat": {
+        "return": [
+          39.1,
+          34.0,
+          29.0
+        ],
+        "cpu": [
+          46.9,
+          46.9,
+          31.2
+        ],
+        "paint": [
+          62.0,
+          55.5,
+          50.5
+        ],
+        "visible": [
+          71.5,
+          114.3,
+          133.1
+        ]
+      }
+    },
+    "conditions": "Windows 原生 Qt 隔离临时本局，未启动游戏采样。交替启动独立进程，顺序为旧新新旧旧新。原版和待提交版均使用基点的应用及资料页，排除其他在制变更。先显示并隐藏空宿主以预启动 Windows 窗口采集。每进程从工具栏首次调用 open_inventory 展示 12 项，再次打开 14 项。每次核对绘制时身份集合、数量和本局状态不变。",
+    "fields": {
+      "return": "调用返回耗时",
+      "cpu": "调用至返回的界面线程 CPU 时间，受系统时钟粒度限制",
+      "paint": "正确列表开始绘制",
+      "visible": "窗口采集回调首次匹配 Qt 列表视口内部，归一化平方差小于 0.001。包含捕获开销，未测物理屏幕扫描。"
+    },
+    "first_panel_build_ms": [
+      435.2,
+      292.6,
+      405.5
+    ],
+    "prior_checks": "第一版仅延后隐藏页，原生窗口两次首次可见 513.1、841.6 毫秒。另一次未预启动采集时开始绘制为 371.9 毫秒。采集与事件监听方式不同，不并入最终对照。",
+    "limits": [
+      "新旧各三次，负载和调度波动明显。早先约 660 毫秒为其他批次开始绘制时间，不能与本次首次可见比较。",
+      "首次开窗仍全部超出 500 毫秒。次页首次访问承担各自的构建，未测逐页延迟。",
+      "本轮从助手按钮动作计时，未覆盖游戏转场、新画面采样、识别准确率与真实切页到正确首显。"
+    ]
+  },
+  "tests": {
+    "modules": [
+      "tests.test_player_popover_refresh.PopoverRefreshTests",
+      "tests.test_inventory_tab_refresh",
+      "tests.test_player_resource_strip",
+      "tests.test_hud_resources_441",
+      "tests.test_replay_layout_review",
+      "tests.test_catalogue_header_review",
+      "tests.test_inventory_layout_review",
+      "tests.test_sampling_flow.SamplingFlowTests.test_confirmed_card_names_visible_before_completion_then_withdrawn_on_failure"
+    ],
+    "windows_passed": 55,
+    "windows_failed": 1,
+    "baseline_reproduced": "test_shop_source_loss_is_visible_and_does_not_restore_a_stale_selection 在基点同样失败，测试期望暂不可用，实际暂无商品资料。",
+    "staged": "以暂存代码和基点的其他业务文件复验五项，全部通过。包括六页操作、零件、重用阅读器、首次打开及资源刷新。与上述测试有重叠。"
+  }
+}

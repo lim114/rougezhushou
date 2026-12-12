@@ -17,6 +17,34 @@ class InventoryTabRefreshTests(unittest.TestCase):
         self.qt.processEvents()
         return compact, compact.inventory_popup
 
+    def test_first_open_and_sampling_only_create_requested_tabs(self):
+        from rouge.ui.player_parts import PartsPanel
+        from rouge.ui.player_shop_memory import ShopMemoryPanel
+        from rouge.ui.player_team import AllOperatorsPanel, TeamPanel
+        from rouge.ui.player_tools import ToolsPanel
+
+        compact, popup = self.inventory()
+        compact.refresh()
+        self.assertEqual(popup.pages.count(), 6)
+        self.assertIs(popup.pages.currentWidget(), popup.panel)
+        for kind in (ToolsPanel, PartsPanel, ShopMemoryPanel, TeamPanel, AllOperatorsPanel):
+            self.assertFalse(popup.pages.findChildren(kind), kind.__name__)
+
+        popup.pages.setCurrentIndex(2)
+        self.assertIsInstance(popup.pages.currentWidget(), PartsPanel)
+        self.assertEqual(popup.navigation.currentIndex(), 1)
+        parts = popup.pages.currentWidget()
+        parts.search.setText('保留搜索')
+        popup.shop_button.click()
+        self.assertIsInstance(popup.pages.currentWidget(), ShopMemoryPanel)
+        self.assertTrue(popup.shop_button.isChecked())
+        popup.navigation.tabBarClicked.emit(1)
+        self.assertIs(popup.pages.currentWidget(), parts)
+        self.assertEqual(parts.search.text(), '保留搜索')
+        self.assertFalse(popup.shop_button.isChecked())
+        self.assertFalse(popup.pages.findChildren(TeamPanel))
+        self.assertEqual(popup.pages.count(), 6)
+
     def test_reopen_distinguishes_saved_items_from_an_uncommitted_preview(self):
         from copy import deepcopy
         from PySide6.QtCore import Qt
