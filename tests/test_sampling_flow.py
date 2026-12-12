@@ -569,14 +569,18 @@ class SamplingFlowTests(unittest.TestCase):
             if len(self.seen) == 1:
                 return {'page': 'run_relics', 'nodes': [], 'run': {
                     'page': 'run_map', 'relics': {'cards': cards, 'ids': [], 'icons': []}}}
-            if len(self.seen) == 3:
+            if len(self.seen) == 2:
+                return {'page': 'run_relics', 'nodes': [], 'run': {
+                    'page': 'run_map', 'relics': {'cards': [
+                        {'title': '竞技场贵宾券', 'confirmed': True}], 'ids': [], 'icons': []}}}
+            if len(self.seen) == 4:
                 self.entered.set()
                 self.release.wait(8)
                 options['on_held_names'](('薄行囊',))
             return {'page': 'unknown', 'nodes': []}
 
         worker.reader.read = read
-        for seq, level in enumerate((20, 50), 1):
+        for seq, level in enumerate((20, 50, 80), 1):
             self.offer(level)
             window.auto.setChecked(True)
             self.wait_for(lambda: len(self.seen) == seq and not window.busy)
@@ -590,7 +594,7 @@ class SamplingFlowTests(unittest.TestCase):
             self.release.set()
         self.wait_for(lambda: not window.busy)
         partials = [m for m in self.messages if isinstance(m, v.Partial) and m.kind == 'names']
-        self.assertEqual([(m.seq, tuple(m.value)) for m in partials], [(3, ('薄行囊',))])
+        self.assertEqual([(m.seq, tuple(m.value)) for m in partials], [(4, ('薄行囊',))])
 
     def test_settling_inventory_cannot_transfer_names_to_replacement_frame(self):
         from rouge.core import vision_protocol as v
@@ -606,7 +610,7 @@ class SamplingFlowTests(unittest.TestCase):
         window.vision.sync()
         current = buffer.latest()
         marker = (worker.sample_epoch, current['generation'], worker.run_id)
-        worker.held_page = HeldPage(marker, current, ('薄行囊',))
+        worker.held_pages = (HeldPage(marker, current, ('薄行囊',)),)
         take = buffer.take
 
         def replace(**kwargs):

@@ -6,6 +6,7 @@ import threading
 import time
 from multiprocessing.shared_memory import SharedMemory
 
+import cv2
 import numpy as np
 import pywintypes
 
@@ -14,7 +15,7 @@ from rouge.platform.vision_pipe import Pipe
 
 
 class HeldPage:
-    """One completed inventory, independent of the readers' rotating page caches."""
+    """Completed card evidence on the same pixels used by the game reader."""
 
     def __init__(self, marker, frame, names):
         self.marker = marker
@@ -22,18 +23,46 @@ class HeldPage:
         self.rect = frame["client_rect"]
         self.image = frame["image"]
         self.names = names
+        if self.rect is None:
+            self.area = np.s_[:, :]
+        else:
+            left, top, right, bottom = self.rect
+            self.area = np.s_[top:bottom, left:right]
 
     def matches(self, marker, frame):
         image = frame["image"]
-        return (
-            self.marker == marker
-            and self.target == frame["target"]
-            and self.rect == frame["client_rect"]
-            and image.shape == self.image.shape
-            and image.dtype == self.image.dtype
-            and np.array_equal(image[::32, ::32], self.image[::32, ::32])
-            and np.array_equal(image, self.image)
-        )
+        if (self.marker != marker or self.target != frame["target"] or self.rect != frame["client_rect"]
+                or image.shape != self.image.shape or image.dtype != self.image.dtype):
+            return False
+        current, prior = image[self.area], self.image[self.area]
+        # Sparse samples can reject only. A zero maximum difference checks
+        # every channel, including the last row and column of a strided ROI.
+        return (np.array_equal(current[::32, ::32], prior[::32, ::32])
+                and cv2.norm(current, prior, cv2.NORM_INF) == 0)
+
+
+def _remember_held_page(pages, marker, frame, run):
+    from rouge.vision.run_recognition import confirmed_held_names
+
+    # The expanded footer can coexist with a shop. Do not carry evidence
+    # across ambiguous reads, even if a previously known view looked similar.
+    budget = 32 * 1024 * 1024 - frame["image"].nbytes
+    if run.get("shop") or budget < 0:
+        return ()
+    names = confirmed_held_names(run["relics"].get("cards", ()))
+    if not names:
+        return ()
+    recent = [HeldPage(marker, frame, names)]
+    for page in pages:
+        if page.marker != marker or page.matches(marker, frame):
+            continue
+        budget -= page.image.nbytes
+        if budget < 0:
+            break
+        recent.append(page)
+        if len(recent) == 4:
+            break
+    return tuple(recent)
 
 
 class VisionWorker:
@@ -42,7 +71,7 @@ class VisionWorker:
         self.mail = queue.Queue()
         self.closing = False
         self.capture = self.slot = self.reference = None
-        self.held_page = None
+        self.held_pages = ()
         self.battle_detail = None
         self.preview_width = self.preview_pending = self.preview_seq = 0
         self.sample_epoch = self.next_sample_job = self.last_sample_seq = self.last_sample_at = 0
@@ -123,7 +152,7 @@ class VisionWorker:
         elif isinstance(c, (v.BindGameWindow, v.UnbindGameWindow)):
             self.sample_epoch = c.epoch
             self.reference = None
-            self.held_page = None
+            self.held_pages = ()
             self.busy_gold.clear()
             self.automatic = False
             if isinstance(c, v.UnbindGameWindow):
@@ -142,7 +171,7 @@ class VisionWorker:
             if c.epoch != self.sample_epoch or c.run_id != self.run_id:
                 self.capture.discard_pending()
                 self.reference = None
-                self.held_page = None
+                self.held_pages = ()
                 self.busy_gold.clear()
                 self.last_sample_at = self.last_sample_seq = 0
             self.sample_epoch, self.run_id = c.epoch, c.run_id
@@ -225,15 +254,9 @@ class VisionWorker:
         if (at, seq) >= (self.last_sample_at, self.last_sample_seq):
             self.last_sample_at, self.last_sample_seq = at, seq
             if phase == "full" and obs.get("page") == "run_relics" and run.get("page") == "run_map":
-                from rouge.vision.run_recognition import confirmed_held_names
-
-                # An expanded footer can also coexist with a shop. Only a
-                # completed, unambiguous held page may seed the next preview.
-                self.held_page = None
-                if not run.get("shop") and frame["image"].nbytes <= 32 * 1024 * 1024:
-                    names = confirmed_held_names(run["relics"].get("cards", ()))
-                    if names:
-                        self.held_page = HeldPage((epoch, generation, self.run_id), frame, names)
+                self.held_pages = _remember_held_page(
+                    self.held_pages, (epoch, generation, self.run_id), frame, run
+                )
             from rouge.vision.battle_counter import bind_battle
             self.battle_detail = bind_battle(self.battle_detail, obs, frame)
             graph = obs.get("map") or {}
@@ -294,8 +317,6 @@ class VisionWorker:
                 )
             )
         if self.preview_width and frame and not self.preview_pending and frame["seq"] != self.preview_seq:
-            import cv2
-
             image = frame["image"]
             h, w = image.shape[:2]
             scale = min(1.0, self.preview_width / max(w, h))
@@ -344,19 +365,20 @@ class VisionWorker:
     def prepare_settling_page(self):
         if self.closing or not self.automatic or self.mode == "visual":
             return
-        if self.held_page is not None and self.inventory:
+        if self.held_pages and self.inventory:
             frame = self.capture.buffer.latest(
                 after_seq=self.last_sample_seq, settling_only=True, copy_pixels=False
             )
-            if frame is not None and self.held_page.matches(
-                (self.sample_epoch, frame["generation"], self.run_id), frame
-            ):
-                # take() atomically requires this exact generation and sequence.
-                self.sample_now(
-                    automatic=True, ready_candidate=(frame["generation"], frame["seq"]),
-                    ready_held=self.held_page,
-                )
-                return
+            if frame is not None:
+                marker = (self.sample_epoch, frame["generation"], self.run_id)
+                for page in self.held_pages:
+                    if page.matches(marker, frame):
+                        # take() atomically requires this exact generation and sequence.
+                        self.sample_now(
+                            automatic=True, ready_candidate=(frame["generation"], frame["seq"]),
+                            ready_held=page,
+                        )
+                        return
         # Leave the inference device free for the first visible map.
         if not self.busy and self.flags["waiting"]:
             return
@@ -514,12 +536,12 @@ class VisionWorker:
         ]
         show_hud = preferred and mode != "visual" and self.flags["hud"]
         show_names = preferred and mode != "visual" and self.inventory
-        held_page = self.held_page if show_names else None
+        held_pages = self.held_pages if show_names else ()
         self.status()
         self.send(v.Started(epoch, generation, self.active_sample_seq, job_id, preferred, show_names))
         ready_names = ()
-        if held_page is not None and ready_held is held_page and ready_candidate is not None:
-            ready_names = held_page.names
+        if ready_candidate is not None and ready_held in held_pages:
+            ready_names = ready_held.names
             self.send(v.Partial(epoch, generation, frame["seq"], job_id, frame["captured_at"], "names", ready_names))
         detection = (
             self.settling_detection.for_frame(frame)
@@ -676,8 +698,11 @@ class VisionWorker:
                 with self.read_priority.read(job_id):
                     if ready_names and related_job is not None:
                         self.read_priority.allow_history(job_id, related_job)
-                    if held_page is not None and not ready_names and held_page.matches(marker, selected):
-                        publish_names(held_page.names)
+                    if not ready_names:
+                        for page in held_pages:
+                            if page.matches(marker, selected):
+                                publish_names(page.names)
+                                break
                     if map_first is not None and eligible():
                         map_first()
                     observation = reader.read(
@@ -708,8 +733,6 @@ class VisionWorker:
                     "pointer_bounds": selected.get("pointer_bounds"),
                 }
                 if observation.get("page") == "shop" and self.capture.buffer.scene_settled(selected):
-                    import cv2
-
                     original = selected["image"]
                     if selected.get("client_rect") is not None:
                         left, top, right, bottom = selected["client_rect"]

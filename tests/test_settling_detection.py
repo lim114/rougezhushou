@@ -10,6 +10,46 @@ from rouge.vision.page_detection import SettlingDetection, detect_boxes
 
 
 class SettlingDetectionTests(unittest.TestCase):
+    def test_held_views_share_one_budget_and_returning_replaces_a_duplicate(self):
+        from rouge.vision.worker import _remember_held_page
+        marker = (4, 8, 'run')
+
+        def remember(pages, code, *, side=128, active=marker, **fields):
+            frame = dict(image=np.full((side, side, 3), code, np.uint8),
+                         client_rect=None, target={'hwnd': 1, 'pid': 2})
+            run = dict(relics={'cards': [{'title': str(code), 'confirmed': True}]}, **fields)
+            return _remember_held_page(pages, active, frame, run)
+
+        pages = ()
+        for value in (1, 2, 3, 4, 1, 5):
+            pages = remember(pages, value)
+        self.assertEqual([p.names for p in pages], [('5',), ('1',), ('4',), ('3',)])
+        self.assertEqual(remember(pages, 6, shop={'status': 'open'}), ())
+        self.assertEqual(len(remember(pages, 6, active=(4, 9, 'new'))), 1)
+        for value in (6, 7, 8):
+            pages = remember(pages, value, side=2048)
+        self.assertEqual([p.names for p in pages], [('8',), ('7',)])
+        self.assertLessEqual(sum(p.image.nbytes for p in pages), 32 * 1024 * 1024)
+
+    def test_only_pixels_outside_the_verified_game_client_can_differ(self):
+        from rouge.vision.worker import HeldPage
+        marker = (2, 5, 'same run')
+        image = np.full((376, 652, 3), 120, np.uint8)
+        frame = dict(image=image, client_rect=[5, 10, 645, 370], target={'hwnd': 1, 'pid': 7})
+        held = HeldPage(marker, frame, ('薄行囊',))
+        current = image.copy()
+        current[:10] = 45
+        current[370:] = 62
+        current[:, :5] = 84
+        current[:, 645:] = 206
+        self.assertTrue(held.matches(marker, dict(frame, image=current)))
+        unknown = HeldPage(marker, dict(frame, client_rect=None), ('薄行囊',))
+        self.assertFalse(unknown.matches(marker, dict(frame, client_rect=None, image=current)))
+        for y, x in ((10, 5), (369, 644), (178, 210)):
+            changed = current.copy()
+            changed[y, x, 1] += 1
+            self.assertFalse(held.matches(marker, dict(frame, image=changed)))
+
     def test_held_names_require_same_run_window_and_every_pixel(self):
         from rouge.vision.worker import HeldPage
         marker = (9, 2, 'run')
@@ -71,7 +111,7 @@ class SettlingDetectionTests(unittest.TestCase):
 
     def test_busy_page_preparation_uses_only_the_free_reader(self):
         from rouge.vision.worker import VisionWorker
-        app = Mock(closing=False, busy=True, held_page=None)
+        app = Mock(closing=False, busy=True, held_pages=())
         app.settling_detection.whole_page_only = False
         app.automatic=True
         app.mode='ocr'

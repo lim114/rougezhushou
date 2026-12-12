@@ -2,7 +2,7 @@
 
 第492节用本机录像核对连续回放、识别耗时和跨窗操作。
 
-本局藏品首开和新画面识别尚未稳定低于 500 毫秒。需验证背景变化时的原画面命中率、独立新页身份的干员与商店排除证据，以及密集藏品和地图真实切页后的正确首显。[同画面返回对照](verification/maintenance/held-identity-20261212/summary.json) [首屏计时](verification/maintenance/inventory-first-cards-20261212/summary.json) [切页分段计时](verification/maintenance/ocr-first-paint-20261212/summary.json)
+本局藏品首开和新画面识别尚未稳定低于 500 毫秒。需验证多页返回在动画下的真实命中率、正文异形字符的独立样本、干员和商店遮挡，以及密集藏品和地图真实切页的正确首显。[多页对照](verification/maintenance/held-views-20261212/summary.json) [同画面返回对照](verification/maintenance/held-identity-20261212/summary.json) [首屏计时](verification/maintenance/inventory-first-cards-20261212/summary.json) [切页分段计时](verification/maintenance/ocr-first-paint-20261212/summary.json)
 
 50 个拓展一配置的 Tomimi 精确资源尚未公开。敌人表的有条件、动态或叠加未证的属性仍待证据。
 
