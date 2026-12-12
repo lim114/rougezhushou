@@ -1,0 +1,164 @@
+{
+  "title": "本局藏品重开提速与预读状态区分",
+  "baseline": "d7ed90d7cc81a3faeab1d57e60a463a61baf9016",
+  "acceptance_complete": false,
+  "changes": [
+    "资料宿主先装深色主题，样式正文相同时跳过重新应用。变更主题仍更新。",
+    "本局已确认记录直接显示。本页预读保留在清单并标明来源，未确认时不计入持有和热水壶件数。未改变识别、正式确认或保存规则。"
+  ],
+  "measurement": {
+    "unit": "ms",
+    "environment": "Windows 原生 Qt 隔离助手，临时本局，关闭外部采样和聊天。未操作游戏。两组使用同一工作区，基线组仅将三个受改 UI 模块换回基点。",
+    "method": "先核对绘制时条目集合和本局状态，再用 Windows 窗口采集比对列表内部与 Qt 渲染，取绘制后首个归一化平方差小于 0.001 的帧。回调时间含采集开销。",
+    "reopen": "原版、新版、新版、原版各进程首次显示后隐藏，轮换 14 和 12 条已确认记录，每进程重开四次。从 open_inventory 调用计时。",
+    "preview": "窗口保持可见，从 show_held_names 收到预读名称开始。保留两条已确认记录，交替显示 14 和 12 条，检查未确认状态，撤回后回到两条。两进程各六次。",
+    "fields": {
+      "return": "处理函数返回",
+      "paint": "条目符合预期的列表开始绘制",
+      "visible": "列表与参考图匹配的采集回调"
+    },
+    "trials": {
+      "reopen_before": {
+        "return": [
+          169.5,
+          185.3,
+          169.3,
+          166.1,
+          265.6,
+          268.2,
+          379.8,
+          274.8
+        ],
+        "paint": [
+          183.2,
+          210.4,
+          182.9,
+          183.6,
+          284.0,
+          292.4,
+          403.9,
+          296.4
+        ],
+        "visible": [
+          212.9,
+          258.1,
+          222.2,
+          216.6,
+          366.3,
+          371.7,
+          467.7,
+          406.4
+        ]
+      },
+      "reopen_after": {
+        "return": [
+          26.8,
+          22.7,
+          19.7,
+          20.3,
+          22.3,
+          18.7,
+          18.4,
+          54.1
+        ],
+        "paint": [
+          38.2,
+          35.4,
+          31.2,
+          34.3,
+          32.6,
+          30.1,
+          29.7,
+          93.3
+        ],
+        "visible": [
+          114.9,
+          149.7,
+          154.5,
+          118.6,
+          75.4,
+          92.0,
+          184.3,
+          208.8
+        ]
+      },
+      "preview_after": {
+        "return": [
+          10.5,
+          21.2,
+          10.3,
+          10.9,
+          11.6,
+          10.1,
+          11.5,
+          5.2,
+          11.5,
+          9.9,
+          10.3,
+          9.3
+        ],
+        "paint": [
+          14.6,
+          27.4,
+          14.1,
+          15.9,
+          17.5,
+          14.3,
+          16.5,
+          7.7,
+          16.2,
+          15.2,
+          17.2,
+          15.5
+        ],
+        "visible": [
+          58.6,
+          100.6,
+          72.2,
+          60.8,
+          69.9,
+          64.1,
+          111.4,
+          45.1,
+          104.6,
+          56.5,
+          82.9,
+          72.3
+        ]
+      }
+    },
+    "cold_paint_after": [
+      664.8,
+      658.9
+    ],
+    "cold_note": "初次计时中采集会话启动阻塞绘制，原版 1760.9、1344.4，新版 1714.9、1452.6 的采集结果不用于提速结论。改在首次绘制之后启动采集，单列两个新版进程冷开至 Qt 开始绘制的时间。"
+  },
+  "tests": {
+    "modules": [
+      "tests.test_inventory_tab_refresh",
+      "tests.test_reference_window_451",
+      "tests.test_inventory_layout_review",
+      "tests.test_inventory_confirmation_102",
+      "tests.test_player_inventory_386",
+      "tests.test_inventory_modes_446",
+      "tests.test_reference_theme_465",
+      "tests.test_player_theme_review",
+      "tests.test_player_outer_close_review",
+      "tests.test_event_theme_ownership_review",
+      "tests.test_map_reader_theme_entry_review",
+      "tests.test_sampling_flow"
+    ],
+    "windows_passed": 113,
+    "windows_failed": 4,
+    "baseline_reproduced": [
+      "三个 CannotSharedTests 仍引用已不存在的 technical、player 和 tabs。",
+      "PlayerOuterCloseReview 的半透明区像素颜色期望与实际不同。"
+    ],
+    "regression": "预读数量曾使标题换行，列表下移 14 像素。移除重复的数量信息，保留卡片标记和详情，原位置测试复验。"
+  },
+  "limits": [
+    "采集回调不等于物理屏幕扫描。预读和重开不包含游戏切页、采样或文字识别。没有进行新一局准确率或端到端验收。",
+    "首次打开仍超过 500 毫秒。密集藏品新画面与地图慢帧尚待解决。",
+    "独立试验的快速分类方案在 96 个模拟遮挡中触发 6 次预览，原流程会抑制其中 5 次。未启用，模拟变体不能推算实际误报率。"
+  ]
+}

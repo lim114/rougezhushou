@@ -36,7 +36,14 @@ QLabel#popoverTitle{{background:transparent;font-weight:500;}}
 def apply_theme(widget,theme='light',*,extra='',variant=None):
     variant=variant or ('reference'if theme=='dark'and widget.objectName()=='mapReferenceWindow'else theme)
     sheet,palette=assets(variant)
-    widget.setProperty('playerTheme',theme);widget.setProperty('playerThemeVariant',variant);widget.setPalette(QPalette(palette));widget.setFont(QFont('Microsoft YaHei UI',9));widget.setStyleSheet(sheet+extra)
+    widget.setProperty('playerTheme',theme)
+    widget.setProperty('playerThemeVariant',variant)
+    widget.setPalette(QPalette(palette))
+    widget.setFont(QFont('Microsoft YaHei UI',9))
+    # Even an identical stylesheet makes Qt restyle all retained child pages.
+    stylesheet = sheet + extra
+    if widget.styleSheet() != stylesheet:
+        widget.setStyleSheet(stylesheet)
     if widget.property("rouge_frameless"):
         widget.set_frame_theme()
         # PlayerDialog draws this same style only over its actual panel rectangle.

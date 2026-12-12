@@ -27,6 +27,35 @@ class ReferenceWindowTests(unittest.TestCase):
         page = ToolPage(title, content, self.owner)
         return page, search, reading
 
+    def test_reopening_the_same_theme_does_not_restyle_the_readers(self):
+        from PySide6.QtCore import QObject, QEvent
+
+        page, search, _ = self.page('收藏品')
+        self.host.present(page)
+        self.qt.processEvents()
+        search.setText('保持选择')
+        self.host.hide()
+        changes = []
+
+        class Observe(QObject):
+            def eventFilter(self, obj, event):
+                if event.type() == QEvent.Type.StyleChange:
+                    changes.append(obj)
+                return False
+
+        observer = Observe()
+        search.installEventFilter(observer)
+        self.host.present(page)
+        self.qt.processEvents()
+        self.assertFalse(changes)
+        self.assertEqual(search.text(), '保持选择')
+        light = ToolPage('笔记', QWidget(), self.owner, theme='light')
+        self.host.present(light)
+        self.assertEqual(self.host.property('playerThemeVariant'), 'light')
+        self.host.present(page)
+        self.assertEqual(self.host.property('playerThemeVariant'), 'dark')
+        self.assertTrue(changes)
+
     def test_resizing_visible_host_keeps_window_inside_current_screen(self):
         page,search,reading=self.page('地图标记');self.assertTrue(self.host.present(page));self.qt.processEvents()
         area=self.host.screen().availableGeometry();self.host.resize(420,320);self.host.move(area.right()-self.host.width()+1,area.bottom()-self.host.height()+1)

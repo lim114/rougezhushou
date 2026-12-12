@@ -17,6 +17,51 @@ class InventoryTabRefreshTests(unittest.TestCase):
         self.qt.processEvents()
         return compact, compact.inventory_popup
 
+    def test_reopen_distinguishes_saved_items_from_an_uncommitted_preview(self):
+        from copy import deepcopy
+        from PySide6.QtCore import Qt
+        from rouge.data_ref.held_cards import held_item_index
+
+        compact, popup = self.inventory()
+        panel = popup.panel
+        compact.reference_window.hide()
+        identities = held_item_index()[1]
+        saved, incoming = (identities[name][0] for name in ('薄行囊', '竞技场贵宾券'))
+        state = self.window.run.state
+        state['relics'][saved] = {'held': True, 'captured_at': 1}
+        before = deepcopy(state)
+        compact.open_inventory()
+        self.qt.processEvents()
+        self.assertEqual(set(panel.rows), {saved})
+        self.assertIn('本局记录', panel.summary.text())
+
+        panel.preview_ids = {saved, incoming}
+        panel.refresh()
+        self.assertTrue(panel.rows[saved]['held'])
+        self.assertFalse(panel.rows[incoming]['held'])
+        self.assertEqual(state, before)
+        panel.search.setText('竞技场')
+        self.assertEqual(panel.entries.count(), 1)
+        entry = panel.entries.item(0)
+        self.assertIn('本页预读', entry.toolTip())
+        self.assertNotIn('本局已确认', entry.toolTip())
+        self.assertEqual(entry.data(Qt.UserRole + 3), '本页预读')
+        panel.entries.setCurrentItem(entry)
+        self.assertIn('本页预读', panel.detail.toPlainText())
+
+        state['relics'][incoming] = {'held': True, 'captured_at': 2}
+        panel.preview_ids.clear()
+        panel.refresh()
+        current = panel.entries.currentItem()
+        self.assertEqual(current.data(Qt.UserRole), incoming)
+        self.assertIn('本局已确认', current.toolTip())
+        self.assertIsNone(current.data(Qt.UserRole + 3))
+        self.assertNotIn('本页预读', panel.detail.toPlainText())
+        self.assertEqual(panel.search.text(), '竞技场')
+        state['relics'][incoming]['held'] = False
+        panel.refresh()
+        self.assertEqual(panel.entries.count(), 0)
+
     def test_sample_refresh_only_rebuilds_the_current_tab(self):
         compact, popup = self.inventory()
         with ExitStack() as stack:

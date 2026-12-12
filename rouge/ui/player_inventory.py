@@ -44,13 +44,14 @@ def _catalog_rows(public_data, version, packet):
     return result
 
 
-def _filter_rows(rows,flags,query='',held_only=True,*,rarity=None,exchange=None,kind=None,category=None,access=None,source_node=None):
+def _filter_rows(rows,flags,query='',held_only=True,*,rarity=None,exchange=None,kind=None,category=None,access=None,source_node=None,previews=()):
     result=[];q=query.strip().casefold()
     for row in rows:
         doc=row['compendium']
         if category is not None and row['category']!=category:continue
         held = flags.get(row['id']) is True
-        if held_only and not held:continue
+        preview = row['id'] in previews
+        if held_only and not (held or preview):continue
         if q:
             search_text = row['name'] + ' ' + row['usage']
             if doc:
@@ -64,7 +65,10 @@ def _filter_rows(rows,flags,query='',held_only=True,*,rarity=None,exchange=None,
         if rarity is not None and row['rarity']!=rarity:continue
         if exchange is not None and row['exchange']is not exchange:continue
         if kind is not None and row['kind']!=kind:continue
-        result.append({**row,'held':held})
+        entry = {**row,'held':held}
+        if preview:
+            entry['preview'] = True
+        result.append(entry)
     return result
 
 class InventoryPanel(QWidget):
@@ -199,8 +203,7 @@ class InventoryPanel(QWidget):
         flags = relic_flags(self.run.state)
         inventory, self.kettle_quantity = inventory_reading(self.run.state, held_flags=flags)
         new_ids = {rid for rid in self.preview_ids if flags.get(rid) is not True}
-        flags.update(dict.fromkeys(new_ids, True))
-        rows=None if available is None else _filter_rows(available,flags,self.search.text(),self.held.isChecked(),rarity=self.rarity.currentData(),exchange=self.exchange.currentData(),kind=self.kind.currentData(),category=self.category.currentData(),access=self.access.currentData(),source_node=self.source_node.currentData())
+        rows=None if available is None else _filter_rows(available,flags,self.search.text(),self.held.isChecked(),rarity=self.rarity.currentData(),exchange=self.exchange.currentData(),kind=self.kind.currentData(),category=self.category.currentData(),access=self.access.currentData(),source_node=self.source_node.currentData(),previews=new_ids)
         usage=self.usage_filter.currentData()
         if rows is not None and usage=='exchange':
             from rouge.ui.player_exchange_view import related_exchanges
@@ -219,9 +222,10 @@ class InventoryPanel(QWidget):
         if self.hover_card.identity not in self.rows:self.hover_card.dismiss()
         elif self.hover_card.isVisible():self.hover_card.install(self.rows[self.hover_card.identity],self.version.currentData(),self.source_index,self.source_signature)
         complete=inventory['complete'] and not new_ids
-        self.summary.setText('暂无收藏品资料'if rows is None else f'显示{self.entries.count()}项 · '+('持有清单已核对完整'if complete else'持有清单待核对'))
+        scope = '本局记录' if self.held.isChecked() else '收藏品目录'
+        self.summary.setText('暂无收藏品资料'if rows is None else f'{scope} · 显示{self.entries.count()}项 · '+('持有清单已核对完整'if complete else'持有清单待核对'))
         from rouge.data_ref.relic_quantities import KETTLE
-        if rows is not None and self.held.isChecked()and KETTLE in self.rows:
+        if self.held.isChecked() and KETTLE in self.rows and self.rows[KETTLE]['held']:
             self.summary.setText(self.summary.text()+(' · 热水壶'+str(self.kettle_quantity)+'件'if self.kettle_quantity is not None else' · 热水壶重复件数未确认'))
         self.status.setText('暂无收藏品资料'if rows is None else f'匹配{len(rows)}种收藏品。悬停查看所属池，点击查看效果与取得条件。目录按所选资料范围显示。')
         if rows is not None and data is None:
@@ -237,7 +241,7 @@ class InventoryPanel(QWidget):
         held_only = self.held.isChecked()
         merged = self.merge_kettles.isChecked()
         for row in rows or []:
-            is_held_kettle = held_only and row['id'] == KETTLE
+            is_held_kettle = held_only and row['held'] and row['id'] == KETTLE
             quantity = self.kettle_quantity if is_held_kettle else None
             copies = quantity if quantity is not None and not merged else 1
             label = row['name']
@@ -248,7 +252,7 @@ class InventoryPanel(QWidget):
             icon_id = row['icon'] or ''
             icon = relic_icon(icon_id)
             note = relic_icon_note(icon_id)
-            status = '本局已确认' if row['held'] else '资料条目'
+            status = '本页预读，待核对' if row.get('preview') else ('本局已确认' if row['held'] else '资料条目')
             tooltip = row['name']+' · '+RARITIES.get(row['rarity'],'未分档')+' · '+status+'\n'+row['usage']
             if note:
                 tooltip += '\n' + note
@@ -259,8 +263,11 @@ class InventoryPanel(QWidget):
                 item.setData(Qt.ItemDataRole.UserRole, row['id'])
                 item.setData(Qt.ItemDataRole.UserRole+1, copy_index)
                 item.setData(Qt.ItemDataRole.UserRole+2, row['usage'])
+                badges = ['本页预读'] if row.get('preview') else []
                 if self.usage_filter.currentData() is not None:
-                    item.setData(Qt.ItemDataRole.UserRole+3,self.usage_filter.currentText())
+                    badges.append(self.usage_filter.currentText())
+                if badges:
+                    item.setData(Qt.ItemDataRole.UserRole+3,' · '.join(badges))
                 self.entries.addItem(item)
                 if copy_index == selected_index:
                     self.entries.setCurrentItem(item)
@@ -275,10 +282,11 @@ class InventoryPanel(QWidget):
         if not row:self.detail.clear();self.reader.hide();return
         if self.sender()is self.entries:self.reader.show();self.splitter.setSizes([500,310])
         exchange='资料允许交换'if row['exchange']is True else'资料不允许交换'if row['exchange']is False else'交换资格未确认'
-        text=row['name']+' · '+RARITIES.get(row['rarity'],'未分档')+'\n\n效果说明\n'+(row['usage']or'暂无说明')+'\n\n'+exchange+'；实际能否交换仍需对应事件条件。'
+        evidence = ' · 本页预读，待核对' if row.get('preview') else ''
+        text=row['name']+' · '+RARITIES.get(row['rarity'],'未分档')+evidence+'\n\n效果说明\n'+(row['usage']or'暂无说明')+'\n\n'+exchange+'；实际能否交换仍需对应事件条件。'
         doc=row.get('compendium')
         if doc:
-            text=row['name']+' · '+(row.get('category')or'未分类')+'\n\n效果说明\n'+(row['usage']or'来源未说明')
+            text=row['name']+' · '+(row.get('category')or'未分类')+evidence+'\n\n效果说明\n'+(row['usage']or'来源未说明')
             text+='\n\n取得与解锁\n'+(reference._plain(doc.get('unlockConditionText'))or'来源未列解锁条件；不等于本局已解锁。')
             if doc.get('obtainMethod'):text+='\n'+reference._plain(doc['obtainMethod'])
             text+='\n\n'+exchange+'；实际能否交换仍需对应事件条件。'

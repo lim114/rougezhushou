@@ -84,6 +84,8 @@ class ReferenceWindow(PlayerDialog):
         super().__init__(parent)
         self.setWindowTitle('黑流树海助手 · 资料')
         self.setObjectName('playerReferenceWindow')
+        # Install the default before the first reader's widget tree is attached.
+        apply_theme(self, 'dark')
         self.pages = QStackedWidget()
         self.pages.layout().setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         self.pages.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
