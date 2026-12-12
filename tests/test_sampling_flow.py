@@ -554,6 +554,72 @@ class SamplingFlowTests(unittest.TestCase):
         self.assertEqual(chip.accessibleName(), original)
         self.assertEqual(window.run.state['resources'], before)
 
+    def test_exact_inventory_return_shows_confirmed_titles_before_reader_finishes(self):
+        from rouge.core import vision_protocol as v
+        window = self.window
+        window.show_compact()
+        window.compact_window.open_inventory()
+        panel = window.compact_window.inventory_popup.panel
+        worker = window.worker
+        cards = [{'title': name, 'confirmed': ok} for name, ok in (
+            ('薄行囊', True), ('竞技场贵宾券', False), ('薄行囊', True))]
+
+        def read(image, **options):
+            self.seen.append(int(image[0, 0, 0]))
+            if len(self.seen) == 1:
+                return {'page': 'run_relics', 'nodes': [], 'run': {
+                    'page': 'run_map', 'relics': {'cards': cards, 'ids': [], 'icons': []}}}
+            if len(self.seen) == 3:
+                self.entered.set()
+                self.release.wait(8)
+                options['on_held_names'](('薄行囊',))
+            return {'page': 'unknown', 'nodes': []}
+
+        worker.reader.read = read
+        for seq, level in enumerate((20, 50), 1):
+            self.offer(level)
+            window.auto.setChecked(True)
+            self.wait_for(lambda: len(self.seen) == seq and not window.busy)
+        self.assertFalse(panel.current_names.isVisible())
+        self.offer(20)
+        try:
+            self.wait_for(self.entered.is_set)
+            self.wait_for(panel.current_names.isVisible, timeout=2)
+            self.assertEqual({row['name'] for row in panel.rows.values()}, {'薄行囊'})
+        finally:
+            self.release.set()
+        self.wait_for(lambda: not window.busy)
+        partials = [m for m in self.messages if isinstance(m, v.Partial) and m.kind == 'names']
+        self.assertEqual([(m.seq, tuple(m.value)) for m in partials], [(3, ('薄行囊',))])
+
+    def test_settling_inventory_cannot_transfer_names_to_replacement_frame(self):
+        from rouge.core import vision_protocol as v
+        from rouge.vision.worker import HeldPage
+        window = self.window
+        window.show_compact()
+        window.compact_window.open_inventory()
+        worker = window.worker
+        buffer = worker.capture.buffer
+        buffer.settle_seconds = 60
+        self.offer(20)
+        window.auto.setChecked(True)
+        window.vision.sync()
+        current = buffer.latest()
+        marker = (worker.sample_epoch, current['generation'], worker.run_id)
+        worker.held_page = HeldPage(marker, current, ('薄行囊',))
+        take = buffer.take
+
+        def replace(**kwargs):
+            self.offer(50)
+            return take(**kwargs)
+
+        with patch.object(buffer, 'take', side_effect=replace) as taking:
+            worker.prepare_settling_page()
+            taking.assert_called_once()
+        self.assertFalse(worker.busy)
+        self.assertFalse(any(isinstance(m, v.Partial) for m in self.messages))
+        self.assertEqual(buffer.latest()['seq'], current['seq'] + 1)
+
     def test_confirmed_card_names_visible_before_completion_then_withdrawn_on_failure(self):
         from copy import deepcopy
         window = self.window

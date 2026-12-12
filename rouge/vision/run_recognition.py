@@ -115,6 +115,10 @@ def _read_map_hud(image, texts, engine, native_content, on_hud, on_map_gold):
     return resources
 
 
+def confirmed_held_names(cards):
+    return tuple(dict.fromkeys(card['title'] for card in cards if card['confirmed']))
+
+
 def read_run(image,texts,engine,*,icon_cache=None,run_context=None,on_hud=None,on_map_gold=None,native_content=None,on_map_config=None,on_held_names=None,after_map_hud=None,gpu_icons=False):
     icon_options = {'cache': icon_cache}
     if gpu_icons:
@@ -143,7 +147,7 @@ def read_run(image,texts,engine,*,icon_cache=None,run_context=None,on_hud=None,o
     if not is_map:cards=[]
     names = ()
     if on_held_names is not None and cards and not is_roster:
-        names = tuple(dict.fromkeys(card['title'] for card in cards if card['confirmed']))
+        names = confirmed_held_names(cards)
         if names:
             on_held_names(names)
     from rouge.data_ref.run_settings import confirmed_config

@@ -10,6 +10,22 @@ from rouge.vision.page_detection import SettlingDetection, detect_boxes
 
 
 class SettlingDetectionTests(unittest.TestCase):
+    def test_held_names_require_same_run_window_and_every_pixel(self):
+        from rouge.vision.worker import HeldPage
+        marker = (9, 2, 'run')
+        original = dict(image=np.full((360, 640, 3), 40, np.uint8),
+                        client_rect=[0, 0, 640, 360], target={'hwnd': 1, 'pid': 2})
+        held = HeldPage(marker, original, ('薄行囊',))
+        current = dict(original, image=original['image'].copy())
+        self.assertTrue(held.matches(marker, current))
+        for other in ((10, 2, 'run'), (9, 3, 'run'), (9, 2, 'other')):
+            self.assertFalse(held.matches(other, current))
+        for change in (dict(target={'hwnd': 4, 'pid': 2}), dict(target={'hwnd': 1, 'pid': 4}),
+                       dict(client_rect=[0, 1, 640, 360]), dict(image=current['image'][:-1])):
+            self.assertFalse(held.matches(marker, {**current, **change}))
+        current['image'][23, 57, 2] += 1
+        self.assertFalse(held.matches(marker, current))
+
     def test_repeated_capture_reuses_only_identical_pixels_in_the_same_client(self):
         buffer = FrameBuffer(settle_seconds=60)
         preview = SettlingDetection()
@@ -55,7 +71,7 @@ class SettlingDetectionTests(unittest.TestCase):
 
     def test_busy_page_preparation_uses_only_the_free_reader(self):
         from rouge.vision.worker import VisionWorker
-        app = Mock(closing=False, busy=True)
+        app = Mock(closing=False, busy=True, held_page=None)
         app.settling_detection.whole_page_only = False
         app.automatic=True
         app.mode='ocr'
