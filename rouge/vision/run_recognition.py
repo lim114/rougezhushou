@@ -261,7 +261,12 @@ def expanded_held_page(anchors,held,cards):
     A reward description or a shop price never establishes held ownership.
     The signature does not establish complete inventory or its total count.
     """
-    if held['text']!='收起' or not any(c['confirmed'] for c in cards):return False
+    return any(c['confirmed'] for c in cards) and held_controls_aligned(anchors,held)
+
+
+def held_controls_aligned(anchors,held):
+    """Footer geometry alone does not confirm ownership."""
+    if held['text']!='收起':return False
     controls=[anchors.get(n) for n in ('零件箱','干员','编队')]
     if not all(controls):return False
     hx,hy=center(held)

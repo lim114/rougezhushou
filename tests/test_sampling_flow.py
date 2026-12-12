@@ -635,7 +635,8 @@ class SamplingFlowTests(unittest.TestCase):
         grid_top = panel.splitter.geometry().top()
 
         def read(image, *, on_held_names, **options):
-            on_held_names(('薄行囊', '竞技场贵宾券'))
+            on_held_names(('薄行囊',))
+            on_held_names(('竞技场贵宾券',))
             self.release.wait(8)
             raise ValueError('incomplete inventory')
 
@@ -644,7 +645,8 @@ class SamplingFlowTests(unittest.TestCase):
         with patch.object(window, 'show_error'):
             window.sample_now()
             try:
-                self.wait_for(lambda: panel.current_names.isVisible())
+                self.wait_for(lambda: panel.current_names.isVisible()
+                              and '竞技场贵宾券' in panel.current_names.text())
                 self.qt.processEvents()
                 self.assertEqual(panel.splitter.geometry().top(), grid_top)
                 self.assertGreater(panel.current_names.geometry().top(), grid_top)

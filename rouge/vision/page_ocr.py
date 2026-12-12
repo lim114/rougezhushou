@@ -278,7 +278,7 @@ class PageOCR:
         return result,elapsed,not missing
 
     def __call__(self, image, *, regions=None, force_discovery=False, detection=None,
-                 overlap_wide=False, overlap_orientation=False, **kwargs):
+                 overlap_wide=False, overlap_orientation=False, on_short_rows=None, **kwargs):
         yield_to_current()
         self._current_frame = None
         if kwargs or not self._supported():
@@ -352,6 +352,11 @@ class PageOCR:
         rec_result = [('', 0.0)] * len(crops)
         rec_elapsed = 0.0
         batches = [*page_batches, *other_batches]
+        # A short control or title may share its last batch with longer rows.
+        # Keep the original padding and decoder lengths, even for the preview.
+        last_short = None
+        if on_short_rows is not None:
+            last_short = next((b for b in reversed(batches) if any(ratios[i] <= 5.5 for i in b)), None)
         with ExitStack() as work:
             if stream:
                 worker = work.enter_context(ThreadPoolExecutor(max_workers=1, thread_name_prefix='rouge-page-direction'))
@@ -374,6 +379,10 @@ class PageOCR:
                 rec_elapsed += elapsed
                 self.metrics['reused_batches' if reused else 'recognized_batches'] += 1
                 self.metrics['recognized_boxes'] += 0 if reused else len(batch)
+                if batch is last_short and batch is not batches[-1]:
+                    partial, _ = p.get_final_res(origin, cls_result, list(rec_result),
+                                                 det_elapsed, cls_elapsed, rec_elapsed)
+                    on_short_rows(current, partial or [])
         page_boxes=sum(inside)
         self.metrics.update(detected_boxes=len(crops), page_boxes=page_boxes,
                             guard_boxes=len(crops)-page_boxes, cache_bytes=self._bytes)

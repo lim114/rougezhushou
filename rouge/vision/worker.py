@@ -550,7 +550,8 @@ class VisionWorker:
         )
         prepared_text = None
         if detection is not None:
-            prepared_text = self.settling_detection.take_text(selected_reader._discovery_ocr)
+            prepared_text = self.settling_detection.take_text(
+                selected_reader._discovery_ocr, preview=show_names and not ready_names)
 
         def publish_map(selected, observation, age_ms, *, preview=False):
             observation["captured_at"] = selected["captured_at"]
@@ -649,6 +650,11 @@ class VisionWorker:
 
                     def publish_names(names):
                         nonlocal preview
+                        # Only the transient list for this job accumulates.
+                        # A low-confidence body must not remove a verified
+                        # title/icon pair while the same frame is still open.
+                        if preview:
+                            names = tuple(dict.fromkeys((*preview, *names)))
                         if names == preview:
                             return
                         preview = names
@@ -702,6 +708,9 @@ class VisionWorker:
                         for page in held_pages:
                             if page.matches(marker, selected):
                                 publish_names(page.names)
+                                from rouge.vision.page_detection import InventoryPreparation
+                                if isinstance(prepared_text, InventoryPreparation):
+                                    options["prepared_text"] = prepared_text.text
                                 break
                     if map_first is not None and eligible():
                         map_first()

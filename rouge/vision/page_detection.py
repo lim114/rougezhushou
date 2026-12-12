@@ -22,12 +22,41 @@ def _prepare(provider, frame):
     return provider, img, isolated.auto_text_det(img)
 
 
+class InventoryPreparation:
+    """Pair an optional early read with its own full-page job."""
+    def __init__(self, text, short_rows):
+        self.text = text
+        self.short_rows = short_rows
+
+        # Only the full-page job can produce rows. End the stream with it,
+        # including when the executor closes before the job has started.
+        def finish(_):
+            if not short_rows.done():
+                short_rows.set_result(None)
+
+        text.add_done_callback(finish)
+
+    def preview(self, image, discovery):
+        # No rows on unsupported providers, empty pages or short-only pages.
+        # Let the normal reader consume completion and propagate any errors.
+        partial = self.short_rows.result()
+        if self.text.done():
+            return ()
+        config, pixels, rows = partial
+        if (config != discovery._configuration() or pixels.dtype != image.dtype
+                or not np.array_equal(pixels, image)):
+            return ()
+        from rouge.vision.held_title_preview import preview_names
+        return preview_names(image, rows)
+
+
 class SettlingDetection:
     def __init__(self, *, whole_page_only=False):
         self.whole_page_only = whole_page_only
         self.worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix='rouge-settling-det')
         self.future = None
         self.text_future = None
+        self.short_rows = None
         self.text_provider = None
         self.seq = None
         self.generation = None
@@ -41,6 +70,7 @@ class SettlingDetection:
         if frame is not None:
             self.seq, self.generation = frame['seq'], frame['generation']
             self.text_future = None
+            self.short_rows = None
             self.text_provider = None
             current = frame['image']
             # This coarse change only budgets work. An initial inventory can
@@ -60,8 +90,9 @@ class SettlingDetection:
             if prepare_page:
                 page = discovery.fork_for_preparation()
                 self.text_provider = discovery.provider
+                self.short_rows = Future() if inventory_visible else None
                 self.text_future = self.worker.submit(
-                    _prepare_text, discovery._configuration(), page, frame, self.future, inventory_visible)
+                    _prepare_text, discovery._configuration(), page, frame, self.future, self.short_rows)
 
     def for_frame(self, frame):
         if frame is None or frame['generation'] != self.generation:
@@ -78,13 +109,16 @@ class SettlingDetection:
             return self.future
         return None
 
-    def take_text(self, discovery):
+    def take_text(self, discovery, *, preview=False):
         self.source = None
         # A previous job may finish and replace the idle reader between offer
         # and selection. Only its original owner may wait on this preparation.
         if discovery is None or discovery.provider is not self.text_provider:
             return None
         future = self.text_future
+        if preview and self.short_rows is not None:
+            future = InventoryPreparation(future, self.short_rows)
+        self.short_rows = None
         self.text_future = self.text_provider = None
         return future
 
@@ -93,16 +127,20 @@ class SettlingDetection:
         self.source = None
         self.future = None
         self.text_future = None
+        self.short_rows = None
         self.text_provider = None
 
 
-def _prepare_text(configuration, page, frame, detection, inventory_visible=False):
+def _prepare_text(configuration, page, frame, detection, short_rows=None):
     image, _ = prepare_frame(frame['image'], frame['client_rect'])
     _, pixels, boxes = detection.result()
     local_detection = Future()
     local_detection.set_result((page.provider, pixels, boxes))
-    result = page(image, detection=local_detection, overlap_wide=inventory_visible,
-                  overlap_orientation=not inventory_visible)
+    def publish(pixels, rows):
+        short_rows.set_result((configuration, pixels, rows))
+    result = page(image, detection=local_detection, overlap_wide=short_rows is not None,
+                  overlap_orientation=short_rows is None,
+                  on_short_rows=publish if short_rows is not None else None)
     return configuration, page, result
 
 

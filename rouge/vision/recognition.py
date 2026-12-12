@@ -299,6 +299,13 @@ class ScreenReader:
             release=getattr(self._page_ocr,'release_frame_snapshot',None)
             if callable(release):release()
         elif isinstance(self._frame_ocr,DynamicOCR):
+            from rouge.vision.page_detection import InventoryPreparation
+            if isinstance(prepared_text, InventoryPreparation):
+                if on_held_names is not None:
+                    names = prepared_text.preview(image, self._discovery_ocr)
+                    if names:
+                        on_held_names(names)
+                prepared_text = prepared_text.text
             if prepared_text is not None:detection_options['prepared_text']=prepared_text
             raw,_=self._frame_ocr(image,regions=regions,seed_from_full=True,
                 force_discovery=force_discovery,guard_outside=regions is not None,**detection_options)

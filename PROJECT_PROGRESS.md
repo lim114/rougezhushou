@@ -2,7 +2,7 @@
 
 第492节用本机录像核对连续回放、识别耗时和跨窗操作。
 
-本局藏品首开和新画面识别尚未稳定低于 500 毫秒。需在不同对局验证相似字符的实际误判、低亮度控件遮挡、多页返回命中率，以及密集藏品和地图真实切页后的正确首显。[字符辨识](verification/maintenance/held-glyphs-20261212/summary.json) [多页对照](verification/maintenance/held-views-20261212/summary.json) [同画面返回对照](verification/maintenance/held-identity-20261212/summary.json) [首屏计时](verification/maintenance/inventory-first-cards-20261212/summary.json) [切页分段计时](verification/maintenance/ocr-first-paint-20261212/summary.json)
+本局藏品首开和新画面识别尚未稳定低于 500 毫秒。首批名称仍等待整页检测和短行识别，标题与图标已核实但正文低置信时，预读可见的名称仍可能缺于正式清单。[分批实测](verification/maintenance/held-titles-20261212/summary.json) 需在不同对局验证相似字符的实际误判、低亮度控件遮挡、多页返回命中率，以及密集藏品和地图真实切页后的正确首显。[字符辨识](verification/maintenance/held-glyphs-20261212/summary.json) [多页对照](verification/maintenance/held-views-20261212/summary.json) [同画面返回对照](verification/maintenance/held-identity-20261212/summary.json) [首屏计时](verification/maintenance/inventory-first-cards-20261212/summary.json) [切页分段计时](verification/maintenance/ocr-first-paint-20261212/summary.json)
 
 50 个拓展一配置的 Tomimi 精确资源尚未公开。敌人表的有条件、动态或叠加未证的属性仍待证据。
 
