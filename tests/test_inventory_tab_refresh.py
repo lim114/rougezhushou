@@ -17,6 +17,80 @@ class InventoryTabRefreshTests(unittest.TestCase):
         self.qt.processEvents()
         return compact, compact.inventory_popup
 
+    def test_first_cards_include_versioned_effects_before_opening_readers(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QPlainTextEdit
+        from rouge.data_ref.held_cards import held_item_index
+        from rouge.ui.player_item_hover import ItemHoverCard
+
+        identity = held_item_index()[1]['精选兽肉罐头'][0]
+        self.window.run.state['relics'][identity] = {'held': True, 'captured_at': 1}
+        compact, popup = self.inventory()
+        panel = popup.panel
+        compact.refresh()
+        item = panel.entries.item(0)
+        self.assertEqual(item.data(Qt.UserRole), identity)
+        self.assertIn('【半结构化】', item.data(Qt.UserRole + 2))
+        self.assertFalse(panel.findChildren(ItemHoverCard))
+        self.assertFalse(panel.findChildren(QPlainTextEdit))
+        catalog = panel.catalog_rows
+        panel.entries.setCurrentItem(item)
+        self.assertIn('【半结构化】', panel.detail.toPlainText())
+        panel.hide_reader.click()
+        compact.refresh()
+        self.assertTrue(panel.catalog_rows is catalog, '选择条目不应让下一次采样重建整份图鉴')
+        self.assertIs(panel.entries.currentItem(), item)
+        self.assertFalse(panel.reader.isVisible())
+        self.assertFalse(panel.findChildren(ItemHoverCard))
+        panel.source_button.click()
+        self.assertTrue(panel.hover_card.isVisible())
+        self.assertEqual(panel.hover_card.identity, identity)
+
+    def test_pool_lookup_waits_for_filter_request_without_changing_the_cards(self):
+        from rouge.ui import player_item_sources
+        from rouge.data_ref.held_cards import held_item_index
+
+        identity = held_item_index()[1]['精选兽肉罐头'][0]
+        self.window.run.state['relics'][identity] = {'held': True, 'captured_at': 1}
+        with patch.object(player_item_sources, 'ItemSourceIndex',
+                          wraps=player_item_sources.ItemSourceIndex) as build:
+            compact, popup = self.inventory()
+            panel = popup.panel
+            panel.search.setText('精选兽肉罐头')
+            compact.refresh()
+            self.assertEqual(build.call_count, 0)
+            before = [(row['id'], row['name'], row['usage'], row['icon'], row['category'])
+                      for row in panel.catalog_rows]
+            self.assertEqual(len(before), 298)
+            self.assertEqual(set(panel.rows), {identity})
+            panel.more.click()
+            self.assertEqual(build.call_count, 1)
+            self.assertGreater(panel.source_node.count(), 1)
+            self.assertEqual(before, [(row['id'], row['name'], row['usage'], row['icon'], row['category'])
+                                      for row in panel.catalog_rows])
+            self.assertEqual(panel.search.text(), '精选兽肉罐头')
+            self.assertEqual(set(panel.rows), {identity})
+
+    def test_replacing_bundled_data_drops_deferred_pools_and_grade_text(self):
+        from pathlib import Path
+        from rouge.data_ref.held_cards import held_item_index
+
+        cache = Path(self.tmp.name) / 'inventory.json'
+        self.window.inventory_cache = cache
+        identity = held_item_index()[1]['精选兽肉罐头'][0]
+        self.window.run.state['relics'][identity] = {'held': True, 'captured_at': 1}
+        compact, popup = self.inventory()
+        panel = popup.panel
+        self.assertIn('【半结构化】', panel.rows[identity]['usage'])
+        cache.write_bytes(b'{}')
+        compact.refresh()
+        self.assertIsNone(panel.source_index)
+        self.assertIn('公开图鉴暂不可用', panel.summary.text())
+        self.assertNotIn('【半结构化】', panel.rows[identity]['usage'])
+        panel.more.click()
+        self.assertEqual(panel.source_node.count(), 1)
+        self.assertIsNone(panel.source_index)
+
     def test_first_open_and_sampling_only_create_requested_tabs(self):
         from rouge.ui.player_parts import PartsPanel
         from rouge.ui.player_shop_memory import ShopMemoryPanel

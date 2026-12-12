@@ -1,0 +1,177 @@
+{
+  "title": "藏品首屏按需读取来源与分档效果核对",
+  "baseline": "b39d7b242332659c6a4961d3e7b61b8c24bb0d85",
+  "acceptance_complete": false,
+  "changes": [
+    "工具栏优先呈现本局藏品卡片。内置公开资料字节摘要一致时先读取版本及来源信息，沿用原名称和图标联合匹配加载分档图鉴。筛选、交换、来源卡需要完整掉落资料时才构建索引。其他版本与自定义文件仍完整校验。",
+    "隐藏筛选、详情文本和来源卡延迟创建。选中、悬停后刷新复用图鉴，打开节点筛选后再绑定来源节点。未调整游戏识别模型、阈值、持有确认与保存。"
+  ],
+  "evidence": [
+    "快速目录仅有 272 项，完整列表有 298 项。与默认图鉴对照，单读固定说明有 13 项效果文本不同，未采用简化文本。",
+    "逐项核对 298 个首屏目录条目的编号、名称、效果、图标、分类与顺序。保留分档效果。"
+  ],
+  "measurement": {
+    "unit": "ms",
+    "before": {
+      "first": {
+        "return": [
+          646.3,
+          535.7,
+          764.7
+        ],
+        "cpu": [
+          593.8,
+          515.6,
+          703.1
+        ],
+        "paint": [
+          737.0,
+          623.6,
+          859.2
+        ],
+        "visible": [
+          942.1,
+          706.3,
+          981.2
+        ]
+      },
+      "repeat": {
+        "return": [
+          39.5,
+          22.4,
+          47.3
+        ],
+        "cpu": [
+          31.2,
+          15.6,
+          31.2
+        ],
+        "paint": [
+          55.6,
+          37.4,
+          70.1
+        ],
+        "visible": [
+          116.1,
+          55.9,
+          146.7
+        ]
+      }
+    },
+    "after": {
+      "first": {
+        "return": [
+          376.5,
+          448.6,
+          271.9
+        ],
+        "cpu": [
+          312.5,
+          390.6,
+          265.6
+        ],
+        "paint": [
+          444.9,
+          531.8,
+          355.6
+        ],
+        "visible": [
+          547.9,
+          661.3,
+          444.0
+        ]
+      },
+      "repeat": {
+        "return": [
+          28.4,
+          33.6,
+          28.1
+        ],
+        "cpu": [
+          31.2,
+          31.2,
+          31.2
+        ],
+        "paint": [
+          45.8,
+          53.5,
+          42.0
+        ],
+        "visible": [
+          50.3,
+          111.5,
+          50.5
+        ]
+      }
+    },
+    "conditions": "原生 Windows 隔离助手，临时本局，空宿主预接通窗口采集后隐藏。每进程从 open_inventory 调用计时，首次打开 12 个已确认条目，再次打开 14 个。顺序旧新新旧旧新，基点与暂存代码各三次。两组均隔离其他在制改动。",
+    "verification": "绘制时核对条目集合，列表视口内部与窗口帧归一化平方差小于 0.001 算作可见。新旧版本及后续复验的同组 Qt 列表像素摘要、条目编号名称图标效果及确认状态摘要相同。每轮本局状态未变。",
+    "fields": {
+      "return": "打开调用返回",
+      "cpu": "调用返回前的界面线程 CPU 时间，受系统时钟粒度限制",
+      "paint": "正确列表开始绘制",
+      "visible": "首个匹配的窗口采集回调，包含采集开销"
+    },
+    "panel_init_before": [
+      307.3,
+      237.7,
+      421.8
+    ],
+    "panel_init_after": [
+      154.6,
+      158.1,
+      119.4
+    ],
+    "followup": {
+      "first": [
+        572.7,
+        472.8
+      ],
+      "repeat": [
+        182.8,
+        66.8
+      ],
+      "preview": [
+        161.6,
+        134.2,
+        74.1,
+        69.0,
+        104.8,
+        155.1,
+        83.8,
+        83.1,
+        81.7,
+        62.9,
+        99.8,
+        95.8
+      ],
+      "conditions": "修正选中条目后无关图鉴重建问题，使用最终暂存版本再开两个独立进程。另从 show_held_names 送达名称开始计时。保留 2 条已确认记录，每进程交替显示 12 或 14 条六次，核对预读标签和持有标志，撤回后恢复为 2 条。"
+    },
+    "limits": [
+      "样本少，负载有波动。首次开窗还不能稳定低于 500 毫秒，首次打开来源和筛选时承担延后工作。",
+      "不含游戏转场、采集游戏帧、识别器排队或推理。未进行连续游戏或新一局识别准确率验收。"
+    ]
+  },
+  "tests": {
+    "modules": [
+      "tests.test_inventory_tab_refresh",
+      "tests.test_inventory_layout_review",
+      "tests.test_inventory_modes_446",
+      "tests.test_player_feature_414",
+      "tests.test_player_compendium_413",
+      "tests.test_player_item_sources_394",
+      "tests.test_catalog_refresh_review.CatalogRefreshReviewTests.test_single_snapshot_updates_held_flags_without_resetting_reader",
+      "tests.test_catalog_refresh_review.CatalogRefreshReviewTests.test_inventory_filter_and_summary_share_the_current_held_flags",
+      "tests.test_catalog_refresh_review.CatalogRefreshReviewTests.test_shared_artwork_keeps_all_variant_names_effects_and_hover_identity",
+      "tests.test_item_reading_444.ItemReading444Tests.test_source_button_is_disabled_until_an_exact_item_is_selected",
+      "tests.test_item_reading_444.ItemReading444Tests.test_click_pins_existing_source_card_without_opening_full_reader",
+      "tests.test_item_reading_444.ItemReading444Tests.test_pinned_card_reading_survives_refresh_and_explicit_other_item_replaces_it",
+      "tests.test_item_reading_444.ItemReading444Tests.test_source_loss_clears_card_and_disables_both_actions_without_reset",
+      "tests.test_item_reading_444.ItemReading444Tests.test_explicit_full_reference_action_keeps_the_original_exact_id_signal",
+      "tests.test_sampling_flow.SamplingFlowTests.test_confirmed_card_names_visible_before_completion_then_withdrawn_on_failure",
+      "tests.test_player_popover_refresh.PopoverRefreshTests.test_inventory_bundle_sleeps_and_restores_together"
+    ],
+    "windows_passed": 83,
+    "staged": "五项暂存代码检查通过，覆盖六页导航、零件估价、回放共用、首屏与资源栏。包含与上述测试重叠项目。"
+  }
+}

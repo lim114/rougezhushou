@@ -25,7 +25,7 @@ class InventoryPage(ToolPage):
         self.panel.openReference.connect(dock.open_inventory_reference)
         self.panel.openPoolReference.connect(dock.open_archive_pool)
         self.panel.openExchangeReference.connect(dock.open_exchange)
-        self.finished.connect(lambda _: self.panel.hover_card.dismiss())
+        self.finished.connect(self.panel.dismiss_hover)
         self.pages = QTabWidget(bundle)
         self.pages.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Ignored)
         self.pages.tabBar().hide()
@@ -144,7 +144,7 @@ class InventoryPage(ToolPage):
         total = operators.total if operators is not None else len(operator_profiles())
         self.navigation.setTabText(3, f'所有干员 {total}')
         # Pinned source cards can remain visible after their tab is left.
-        if current is not self.panel and self.panel.hover_card.isVisible():
+        if current is not self.panel and self.panel.hover_visible():
             self.panel.refresh()
         shop = self._readers.get(self.SHOP)
         if shop is not None and current is not shop and shop.source_card.isVisible():

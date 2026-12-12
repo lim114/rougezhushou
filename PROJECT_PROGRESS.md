@@ -2,7 +2,7 @@
 
 第492节用本机录像核对连续回放、识别耗时和跨窗操作。
 
-本局藏品首次可见仍需 769 至 816 毫秒，继续拆分主列表、图鉴和控件构建耗时。密集藏品与地图切页需验证真实正确首显是否稳定低于 500 毫秒。[开窗对照](verification/maintenance/inventory-lazy-tabs-20261212/summary.json) [切页分段计时](verification/maintenance/ocr-first-paint-20261212/summary.json)
+本局藏品首开尚未稳定低于 500 毫秒。需拆解新画面送达预读前的排队、采集与识别，验证密集藏品和地图真实切页后的正确首显。[首屏计时](verification/maintenance/inventory-first-cards-20261212/summary.json) [切页分段计时](verification/maintenance/ocr-first-paint-20261212/summary.json)
 
 50 个拓展一配置的 Tomimi 精确资源尚未公开。敌人表的有条件、动态或叠加未证的属性仍待证据。
 

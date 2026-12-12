@@ -407,7 +407,7 @@ class CompactAssistant(QDialog):
     @cached_property
     def inventory_reader(self):
         from rouge.ui.player_inventory import InventoryPanel
-        return InventoryPanel(self.owner.run,self.owner.inventory_cache)
+        return InventoryPanel(self.owner.run, self.owner.inventory_cache, compact=True)
 
     def open_replay(self):
         from rouge.ui.player_reference_notes import open_note

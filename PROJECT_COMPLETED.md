@@ -1,3 +1,7 @@
+## 藏品首屏按需读取来源与分档效果核对
+
+推迟掉落池、筛选、详情和来源卡的构建，保留图鉴分档效果。298 项条目对照一致，原生窗口新旧版本同组列表画面一致。83 项定向测试通过。 [首屏与预读测量](verification/maintenance/inventory-first-cards-20261212/summary.json)
+
 ## 本局藏品按需加载标签与精简资源栏
 
 五个隐藏标签按需创建，顶部资源栏只构建实际项目。隔离窗口首次打开可见中位数从 2224 降至 790 毫秒。该组新旧各三次，未完成游戏识别验收。 [窗口回放与检查](verification/maintenance/inventory-lazy-tabs-20261212/summary.json)

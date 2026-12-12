@@ -1,11 +1,23 @@
 """Read-only picture inventory, with held facts distinct from source descriptions."""
 from rouge.data_ref.knowledge_store import public_bytes, store
 import json
+import msgspec
 from pathlib import Path
 from PySide6.QtCore import Qt,QSize,Signal,QTimer,QEvent
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLineEdit,QCheckBox,QLabel,QListWidget,QListWidgetItem,QPlainTextEdit,QPushButton,QComboBox,QGridLayout,QSlider,QSplitter,QButtonGroup
 from rouge.data_ref import expansion_reference as reference
 from rouge.ui.player_resource_facts import relic_flags, inventory_reading
+
+# Exact distributed snapshot whose descriptions are supplied separately by
+# public_compendium. Custom or updated archives use the complete decoder.
+_BUNDLED_SHA256 = '27ad7e690f5bfba21527698744989c7d8400a3b375cfddc47872c90fbc61c578'
+
+
+class _ArchiveHeader(msgspec.Struct):
+    default_version: str
+    provenance: dict
+    versions: dict[str, msgspec.Raw]
+
 
 RARITIES={'NORMAL':'低稀有度 · N','RARE':'中稀有度 · R','SUPER_RARE':'高稀有度 · SR','NONE':'未分档'}
 
@@ -75,23 +87,24 @@ class InventoryPanel(QWidget):
     openReference=Signal(str)
     openPoolReference=Signal(str,str)
     openExchangeReference=Signal(str,str)
-    def __init__(self,run,public_cache=None):
-        super().__init__();self.run=run;self.rows={};self.public_cache=Path(public_cache)if public_cache is not None else None;self.source_stamp=None;self.source_signature=None;self.source_index=None;self.render_key=None;body=QVBoxLayout(self)
+    def __init__(self,run,public_cache=None, *, compact=False):
+        super().__init__();self.run=run;self.rows={};self.public_cache=Path(public_cache)if public_cache is not None else None;self.source_stamp=None;self.source_signature=None;self.render_key=None;body=QVBoxLayout(self)
+        self._source_index = None
+        self._pending_archive = None
+        self._catalog_data = None
         body.setContentsMargins(8,4,8,4);body.setSpacing(5)
         bar=QHBoxLayout();self.search=QLineEdit();self.search.setPlaceholderText('搜索名称、效果或取得条件')
         self.held=QCheckBox('仅本局已读');self.held.setToolTip('显示本局已读到的持有收藏品');self.held.setChecked(True);bar.addWidget(self.search,1);bar.addWidget(self.held);self.more=QPushButton('筛选');self.more.setCheckable(True);bar.addWidget(self.more)
         self.scope=QPushButton('资料说明');self.scope.setCheckable(True);bar.addWidget(self.scope);body.addLayout(bar)
-        self.filter_box=QWidget();filters=QGridLayout(self.filter_box);self.rarity=QComboBox();self.rarity.addItem('全部稀有度',None)
-        for key,label in RARITIES.items():self.rarity.addItem(label,key)
-        self.exchange=QComboBox();self.exchange.addItem('全部交换资格',None);self.exchange.addItem('资料允许交出',True);self.exchange.addItem('资料不允许交出',False)
-        self.kind=QComboBox();self.kind.addItem('全部类别',None);self.kind.addItem('收藏品','RELIC');self.kind.addItem('开局助力','LEGACY')
-        self.version=QComboBox();self.version.setToolTip('切换所属池与已核对的版本图鉴说明；未收录的条目保留固定国服说明，并逐项标明。不是本局生效证明。')
-        for i,widget in enumerate((self.exchange,self.kind,self.version)):filters.addWidget(widget,i//2,i%2)
-        self.category=QComboBox();self.category.addItem('全部游戏内类别',None);filters.addWidget(self.category,1,1)
-        self.access=QComboBox();self.access.addItem('全部取得说明',None);self.access.addItem('资料标注解锁条件','unlock');self.access.addItem('资料标注特殊取得','special');self.access.addItem('所选图鉴未收录','uncovered')
-        self.access.setToolTip('按来源标记和原文筛选，不判断本局是否已解锁或可以领取。');filters.addWidget(self.access,2,0)
-        self.source_node=QComboBox();self.source_node.addItem('全部关联节点',None);self.source_node.setToolTip('所选资料明确关联的节点，不是当前地图的可取得保证；未列不表示无法取得。');filters.addWidget(self.source_node,2,1)
-        body.addWidget(self.filter_box);self.filter_box.hide();self.more.toggled.connect(self.filter_box.setVisible)
+        self.rarity = QComboBox(self)
+        for key,label in ((None,'全部稀有度'), *RARITIES.items()):
+            self.rarity.addItem(label, key)
+        self.version = QComboBox(self)
+        self.version.hide()
+        self.filter_box = None
+        if not compact:
+            self._build_filters()
+        self.more.toggled.connect(self._show_filters)
         self.summary=QLabel();self.summary.setWordWrap(True);body.addWidget(self.summary)
         self.current_names = QLabel()
         self.preview_ids = set()
@@ -106,7 +119,7 @@ class InventoryPanel(QWidget):
         body.addWidget(self.current_names)
         self.reader=QWidget();reader=QVBoxLayout(self.reader);reader.setContentsMargins(8,0,0,0)
         self.hide_reader=QPushButton('收起说明');reader.addWidget(self.hide_reader)
-        self.detail=QPlainTextEdit();self.detail.setReadOnly(True);reader.addWidget(self.detail,1)
+        self._detail = None
         self.splitter.addWidget(self.reader);self.splitter.setSizes([650,310]);self.reader.hide();self.hide_reader.clicked.connect(self.reader.hide)
         footer=QFormLayout();footer.setContentsMargins(0,0,0,0);footer.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows);footer.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         rarity_box=QWidget();bottom=QHBoxLayout(rarity_box);bottom.setContentsMargins(0,0,0,0);bottom.addWidget(QLabel('稀有度'));self.rarity_buttons=QButtonGroup(self);self.rarity_buttons.setExclusive(True)
@@ -128,18 +141,76 @@ class InventoryPanel(QWidget):
         from rouge.ui.player_exchange_view import request_inventory
         self.exchange_button.clicked.connect(lambda:request_inventory(self))
         self.source_button.clicked.connect(self.open_sources);self.reference_button.clicked.connect(self.open_selected);self.entries.currentItemChanged.connect(self.selected);self.entries.itemClicked.connect(lambda _:(self.reader.show(),self.splitter.setSizes([500,310])))
-        from rouge.ui.player_item_hover import ItemHoverCard
-        self.hover_card=ItemHoverCard(self);self.hover_card.poolRequested.connect(self.openPoolReference)
+        self._hover_card = None
         self.hover_pending=None;self.hover_copy=0;self.hover_timer=QTimer(self);self.hover_timer.setSingleShot(True);self.hover_timer.setInterval(180);self.hover_timer.timeout.connect(self.show_hover)
         self.leave_timer=QTimer(self);self.leave_timer.setSingleShot(True);self.leave_timer.setInterval(220);self.leave_timer.timeout.connect(self.leave_hover)
         self.entries.setMouseTracking(True);self.entries.viewport().installEventFilter(self);self.entries.itemEntered.connect(self.queue_hover)
-        self.hover_card.entered.connect(self.leave_timer.stop);self.hover_card.left.connect(self.leave_timer.start)
         self.search.textChanged.connect(self.refresh);self.held.toggled.connect(self.refresh)
-        for widget in(self.rarity,self.exchange,self.kind,self.version,self.category,self.access,self.source_node):widget.currentIndexChanged.connect(self.refresh)
+        self.rarity.currentIndexChanged.connect(self.refresh)
+        self.version.currentIndexChanged.connect(self.refresh)
         self.refresh()
+
+    def _build_filters(self):
+        self.filter_box = QWidget(self)
+        filters = QGridLayout(self.filter_box)
+        self.exchange=QComboBox();self.exchange.addItem('全部交换资格',None);self.exchange.addItem('资料允许交出',True);self.exchange.addItem('资料不允许交出',False)
+        self.kind=QComboBox();self.kind.addItem('全部类别',None);self.kind.addItem('收藏品','RELIC');self.kind.addItem('开局助力','LEGACY')
+        self.version.setToolTip('切换所属池与已核对的版本图鉴说明；未收录的条目保留固定国服说明，并逐项标明。不是本局生效证明。')
+        for i,widget in enumerate((self.exchange,self.kind,self.version)):filters.addWidget(widget,i//2,i%2)
+        self.category=QComboBox();self.category.addItem('全部游戏内类别',None);filters.addWidget(self.category,1,1)
+        self.access=QComboBox();self.access.addItem('全部取得说明',None);self.access.addItem('资料标注解锁条件','unlock');self.access.addItem('资料标注特殊取得','special');self.access.addItem('所选图鉴未收录','uncovered')
+        self.access.setToolTip('按来源标记和原文筛选，不判断本局是否已解锁或可以领取。');filters.addWidget(self.access,2,0)
+        self.source_node=QComboBox();self.source_node.addItem('全部关联节点',None);self.source_node.setToolTip('所选资料明确关联的节点，不是当前地图的可取得保证；未列不表示无法取得。');filters.addWidget(self.source_node,2,1)
+        self.version.show()
+        self.layout().insertWidget(1, self.filter_box)
+        self.filter_box.hide()
+        for widget in (self.exchange, self.kind, self.category, self.access, self.source_node):
+            widget.currentIndexChanged.connect(self.refresh)
+
+    def _show_filters(self, checked):
+        if self.filter_box is None:
+            self._build_filters()
+            self.refresh()
+        self.filter_box.setVisible(checked)
+
+    @property
+    def detail(self):
+        if self._detail is None:
+            self._detail = QPlainTextEdit(self.reader)
+            self._detail.setReadOnly(True)
+            self.reader.layout().insertWidget(1, self._detail, 1)
+        return self._detail
+
+    @property
+    def hover_card(self):
+        if self._hover_card is None:
+            from rouge.ui.player_item_hover import ItemHoverCard
+            card = ItemHoverCard(self)
+            card.poolRequested.connect(self.openPoolReference)
+            card.entered.connect(self.leave_timer.stop)
+            card.left.connect(self.leave_timer.start)
+            self._hover_card = card
+        return self._hover_card
+
+    def dismiss_hover(self):
+        if self._hover_card is not None:
+            self._hover_card.dismiss()
+
+    def hover_visible(self):
+        return self._hover_card is not None and self._hover_card.isVisible()
+
     def showEvent(self,event):
         self.refresh()
         super().showEvent(event)
+
+    @property
+    def source_index(self):
+        if self._pending_archive is not None:
+            from rouge.ui.player_item_sources import ItemSourceIndex
+            self._source_index = ItemSourceIndex(json.loads(self._pending_archive))
+            self._pending_archive = None
+            self._catalog_data = self._source_index.data
+        return self._source_index
 
     def reload_sources(self):
         from rouge.data_ref import public_archive
@@ -158,32 +229,97 @@ class InventoryPanel(QWidget):
                 stat=path.stat();stamp=(str(path),stat.st_mtime_ns,stat.st_size)
         except OSError:stamp=('unavailable',str(path))
         if stamp==self.source_stamp:return
-        self.source_stamp=stamp;self.hover_card.dismiss();self.source_index=None;self.source_signature=None
+        self.source_stamp = stamp
+        self.dismiss_hover()
+        self._pending_archive = self._catalog_data = self._source_index = self.source_signature = None
+        versions = ()
+        default_version = None
         try:
             from hashlib import sha256
             raw = public_bytes(path)
-            self.source_index = ItemSourceIndex(json.loads(raw))
-            data = self.source_index.data
-            self.source_signature = sha256(raw).hexdigest()
-        except(OSError,ValueError,TypeError,KeyError,AttributeError):data=None
+            signature = sha256(raw).hexdigest()
+            if self.filter_box is None and path == public_archive.DEFAULT and signature == _BUNDLED_SHA256:
+                header = msgspec.json.decode(raw, type=_ArchiveHeader)
+                self._catalog_data = {'provenance': header.provenance}
+                versions, default_version = header.versions, header.default_version
+                self._pending_archive = raw
+            else:
+                self._source_index = ItemSourceIndex(json.loads(raw))
+                self._catalog_data = self._source_index.data
+                versions = self._catalog_data['versions']
+                default_version = self._catalog_data.get('default_version')
+            self.source_signature = signature
+        except(OSError,ValueError,TypeError,KeyError,AttributeError):
+            self._catalog_data = None
         selected=self.version.currentData();self.version.blockSignals(True);self.version.clear()
-        if data:
-            for version in data['versions']:self.version.addItem(VERSION_LABELS.get(version,'来源范围 '+version),version)
-            target=selected or data.get('default_version');index=self.version.findData(target)
+        if versions:
+            for version in versions:self.version.addItem(VERSION_LABELS.get(version,'来源范围 '+version),version)
+            target=selected or default_version;index=self.version.findData(target)
             if index<0 and selected is not None:self.version.addItem('原资料范围已不可用',selected);index=self.version.count()-1
             self.version.setCurrentIndex(max(0,index))
         self.version.blockSignals(False)
     def refresh(self,*_):
         self.reload_sources()
-        data = self.source_index.data if self.source_index else None
+        usage = self.usage_filter.currentData()
+        if self.filter_box is not None or usage == 'exchange':
+            index = self.source_index
+            data = index.data if index is not None else None
+        else:
+            data = self._catalog_data
         version = self.version.currentData()
-        source = (self.source_signature, version)
+        # Opening a source card loads pools, but only the node filter needs
+        # those associations in the catalogue. Keep the grid stable on hover.
+        source = (self.source_signature, version, self.filter_box is not None)
         packet = reference.packet(if_changed_since=self.catalog_packet_identity if source == self.catalog_source else None)
         if packet is not reference.PACKET_UNCHANGED:
             self.catalog_rows = _catalog_rows(data, version, packet)
             self.catalog_source = source
             self.catalog_packet_identity = packet['source_identity'] if packet is not None else None
         available = self.catalog_rows
+        filters = {}
+        if self.filter_box is not None:
+            self._sync_filters(available)
+            filters = dict(exchange=self.exchange.currentData(), kind=self.kind.currentData(),
+                           category=self.category.currentData(), access=self.access.currentData(),
+                           source_node=self.source_node.currentData())
+        current=self.entries.currentItem();selected=current.data(Qt.ItemDataRole.UserRole)if current else None
+        flags = relic_flags(self.run.state)
+        inventory, self.kettle_quantity = inventory_reading(self.run.state, held_flags=flags)
+        new_ids = {rid for rid in self.preview_ids if flags.get(rid) is not True}
+        rows=None if available is None else _filter_rows(available,flags,self.search.text(),self.held.isChecked(),rarity=self.rarity.currentData(),previews=new_ids, **filters)
+        if rows is not None and usage=='exchange':
+            from rouge.ui.player_exchange_view import related_exchanges
+            rows=[row for row in rows if data and related_exchanges(data,self.version.currentData(),row['id'])]
+        elif rows is not None and usage=='sacrifice':
+            rows=[row for row in rows if row['exchange'] is True]
+        self.rows={r['id']:r for r in rows or[]}
+        self.merge_kettles.setVisible(self.held.isChecked())
+        render_key=repr((rows,self.kettle_quantity,self.merge_kettles.isChecked(),self.held.isChecked(),usage))
+        if render_key != self.render_key:
+            self.render_rows(rows, selected)
+            self.render_key = render_key
+        else:
+            from rouge.ui.player_exchange_view import update_inventory_button
+            update_inventory_button(self)
+        card = self._hover_card
+        if card is not None:
+            if card.identity not in self.rows:
+                card.dismiss()
+            elif card.isVisible():
+                card.install(self.rows[card.identity], self.version.currentData(), self.source_index, self.source_signature)
+        complete=inventory['complete'] and not new_ids
+        scope = '本局记录' if self.held.isChecked() else '收藏品目录'
+        self.summary.setText('暂无收藏品资料'if rows is None else f'{scope} · 显示{self.entries.count()}项 · '+('持有清单已核对完整'if complete else'持有清单待核对'))
+        from rouge.data_ref.relic_quantities import KETTLE
+        if self.held.isChecked() and KETTLE in self.rows and self.rows[KETTLE]['held']:
+            self.summary.setText(self.summary.text()+(' · 热水壶'+str(self.kettle_quantity)+'件'if self.kettle_quantity is not None else' · 热水壶重复件数未确认'))
+        self.status.setText('暂无收藏品资料'if rows is None else f'匹配{len(rows)}种收藏品。悬停查看所属池，点击查看效果与取得条件。目录按所选资料范围显示。')
+        if rows is not None and data is None:
+            self.summary.setText(self.summary.text()+' · 公开图鉴暂不可用，仅显示固定说明')
+            self.status.setText('公开图鉴暂不可用；下方只显示固定国服说明，未沿用旧的图鉴或掉落资料。'+self.status.text())
+        if filters.get('access') or filters.get('source_node'):self.status.setText(self.status.text()+' 当前按来源说明筛选，不判断本局解锁、可选或必掉；未收录不表示没有取得途径。')
+
+    def _sync_filters(self, available):
         nodes=list(dict.fromkeys(n for row in available or[]for n in row['source_nodes']))
         if [self.source_node.itemData(i)for i in range(1,self.source_node.count())]!=nodes:
             prior=self.source_node.currentData();self.source_node.blockSignals(True);self.source_node.clear();self.source_node.addItem('全部关联节点',None)
@@ -199,39 +335,7 @@ class InventoryPanel(QWidget):
             index=self.category.findData(prior)
             if prior is not None and index<0:self.category.addItem('原类别在此范围无资料',prior);index=self.category.count()-1
             self.category.setCurrentIndex(max(0,index));self.category.blockSignals(False)
-        current=self.entries.currentItem();selected=current.data(Qt.ItemDataRole.UserRole)if current else None
-        flags = relic_flags(self.run.state)
-        inventory, self.kettle_quantity = inventory_reading(self.run.state, held_flags=flags)
-        new_ids = {rid for rid in self.preview_ids if flags.get(rid) is not True}
-        rows=None if available is None else _filter_rows(available,flags,self.search.text(),self.held.isChecked(),rarity=self.rarity.currentData(),exchange=self.exchange.currentData(),kind=self.kind.currentData(),category=self.category.currentData(),access=self.access.currentData(),source_node=self.source_node.currentData(),previews=new_ids)
-        usage=self.usage_filter.currentData()
-        if rows is not None and usage=='exchange':
-            from rouge.ui.player_exchange_view import related_exchanges
-            rows=[row for row in rows if data and related_exchanges(data,self.version.currentData(),row['id'])]
-        elif rows is not None and usage=='sacrifice':
-            rows=[row for row in rows if row['exchange'] is True]
-        self.rows={r['id']:r for r in rows or[]}
-        self.merge_kettles.setVisible(self.held.isChecked())
-        render_key=repr((rows,self.kettle_quantity,self.merge_kettles.isChecked(),self.held.isChecked(),usage))
-        if render_key != self.render_key:
-            self.render_rows(rows, selected)
-            self.render_key = render_key
-        else:
-            from rouge.ui.player_exchange_view import update_inventory_button
-            update_inventory_button(self)
-        if self.hover_card.identity not in self.rows:self.hover_card.dismiss()
-        elif self.hover_card.isVisible():self.hover_card.install(self.rows[self.hover_card.identity],self.version.currentData(),self.source_index,self.source_signature)
-        complete=inventory['complete'] and not new_ids
-        scope = '本局记录' if self.held.isChecked() else '收藏品目录'
-        self.summary.setText('暂无收藏品资料'if rows is None else f'{scope} · 显示{self.entries.count()}项 · '+('持有清单已核对完整'if complete else'持有清单待核对'))
-        from rouge.data_ref.relic_quantities import KETTLE
-        if self.held.isChecked() and KETTLE in self.rows and self.rows[KETTLE]['held']:
-            self.summary.setText(self.summary.text()+(' · 热水壶'+str(self.kettle_quantity)+'件'if self.kettle_quantity is not None else' · 热水壶重复件数未确认'))
-        self.status.setText('暂无收藏品资料'if rows is None else f'匹配{len(rows)}种收藏品。悬停查看所属池，点击查看效果与取得条件。目录按所选资料范围显示。')
-        if rows is not None and data is None:
-            self.summary.setText(self.summary.text()+' · 公开图鉴暂不可用，仅显示固定说明')
-            self.status.setText('公开图鉴暂不可用；下方只显示固定国服说明，未沿用旧的图鉴或掉落资料。'+self.status.text())
-        if self.access.currentData()or self.source_node.currentData():self.status.setText(self.status.text()+' 当前按来源说明筛选，不判断本局解锁、可选或必掉；未收录不表示没有取得途径。')
+
     def render_rows(self,rows,selected):
         from rouge.ui.view_catalog import relic_icon,relic_icon_note
         from rouge.data_ref.relic_quantities import KETTLE
@@ -279,7 +383,11 @@ class InventoryPanel(QWidget):
         self.source_button.setEnabled(row is not None)
         from rouge.ui.player_exchange_view import update_inventory_button
         update_inventory_button(self)
-        if not row:self.detail.clear();self.reader.hide();return
+        if not row:
+            if self._detail is not None:
+                self._detail.clear()
+            self.reader.hide()
+            return
         if self.sender()is self.entries:self.reader.show();self.splitter.setSizes([500,310])
         exchange='资料允许交换'if row['exchange']is True else'资料不允许交换'if row['exchange']is False else'交换资格未确认'
         evidence = ' · 本页预读，待核对' if row.get('preview') else ''
@@ -325,12 +433,17 @@ class InventoryPanel(QWidget):
         point=self.entries.viewport().mapToGlobal(rect.topRight());area=self.screen().availableGeometry()
         self.hover_card.move(max(area.left(),min(point.x()+10,area.right()-self.hover_card.width()+1)),max(area.top(),min(point.y(),area.bottom()-self.hover_card.height()+1)))
     def leave_hover(self):
-        if not self.hover_card.pinned and not self.hover_card.underMouse():self.hover_card.hide()
+        card = self._hover_card
+        if card is not None and not card.pinned and not card.underMouse():
+            card.hide()
     def eventFilter(self,obj,event):
         if event.type()==QEvent.Type.Leave:self.hover_timer.stop();self.leave_timer.start()
         return super().eventFilter(obj,event)
     def hideEvent(self,event):
         self.preview_ids.clear()
         self.current_names.hide()
-        self.hover_timer.stop();self.leave_timer.stop();self.hover_card.hide();super().hideEvent(event)
-    def closeEvent(self,event):self.hover_card.dismiss();super().closeEvent(event)
+        self.hover_timer.stop();self.leave_timer.stop()
+        if self._hover_card is not None:
+            self._hover_card.hide()
+        super().hideEvent(event)
+    def closeEvent(self,event):self.dismiss_hover();super().closeEvent(event)
