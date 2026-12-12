@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from rouge.data_ref.catalog import tactical_tools
-from rouge.data_ref.held_cards import held_card_regions, read_held_cards
+from rouge.data_ref.held_cards import held_card_regions, held_item_index, read_held_cards
 
 
 FIXTURE = (Path(__file__).resolve().parents[1] /
@@ -18,7 +18,7 @@ TRAIN_IDS = {
     "rogue_6_relic_fight_13", "rogue_6_relic_legacy_110",
     "rogue_6_relic_final_3", "rogue_6_relic_legacy_113",
     "rogue_6_relic_cargo_2", "rogue_6_relic_final_2",
-    "rogue_6_relic_fight_26",
+    "rogue_6_relic_fight_26", "rogue_6_relic_legacy_46_c",
 }
 
 
@@ -47,11 +47,11 @@ class OriginalHeldCardTests(unittest.TestCase):
     def training(self):
         return copy.deepcopy(self.fixtures["training_multirow"]["texts"])
 
-    def test_one_original_multirow_training_image_confirms_eleven_cards(self):
+    def test_original_multirow_image_confirms_twelve_cards_including_gamma(self):
         texts = self.training()
         cards = read_held_cards(texts, held(texts))
         self.assertEqual({card["id"] for card in cards}, TRAIN_IDS)
-        self.assertEqual(len(cards), 11)
+        self.assertEqual(len(cards), 12)
         self.assertTrue(all(card["confirmed"] for card in cards))
         for card in cards:
             self.assertEqual(set(card), {"id", "candidates", "confirmed", "source", "title"})
@@ -84,12 +84,15 @@ class OriginalHeldCardTests(unittest.TestCase):
         self.assertTrue(all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in marker["box"]))
         self.assertEqual(sad["candidates"], ["rogue_6_relic_cargo_2"])
 
-    def test_two_misread_names_are_not_guessed(self):
+    def test_gamma_is_supported_by_seven_percent_but_unrelated_typo_is_not_guessed(self):
         texts = self.training()
         cards = read_held_cards(texts, held(texts))
         self.assertNotIn("rogue_6_start_4", {c["id"] for c in cards})
         self.assertNotIn("解约协议-Y", {c["title"] for c in cards})
+        self.assertIn("解约协议-γ", {c["title"] for c in cards})
         self.assertNotIn("强保九头蛇", {c["title"] for c in cards})
+        next(t for t in texts if t["text"] == "力+7%")["text"] = "力+5%"
+        self.assertFalse(any(c["title"].startswith("解约协议") for c in read_held_cards(texts, held(texts))))
 
     def test_missing_name_prevents_counter_identity_binding(self):
         texts = [t for t in self.training() if t["text"] != "悲伤的红"]
@@ -136,6 +139,59 @@ class OriginalHeldCardTests(unittest.TestCase):
 
 
 class HeldCardContractTests(unittest.TestCase):
+    def test_each_catalog_variant_rejects_the_other_tiers_description(self):
+        items, names = held_item_index()
+        anchor = text("收起", .1, .9)
+        variants = {"α": "a", "β": "B", "γ": "Y"}
+        for rid, item in items.items():
+            title = item["name"]
+            if title[-1] not in variants:
+                continue
+            with self.subTest(title=title):
+                observed = title[:-1] + variants[title[-1]]
+                for suffix in variants:
+                    for other in names.get(title[:-1] + suffix, []):
+                        lines = [text(observed, .2, .2), text(items[other]["usage"], .2, .24)]
+                        ids = [c["id"] for c in read_held_cards(lines, anchor)]
+                        self.assertEqual(ids, [rid] if other == rid else [])
+
+    def test_split_reference_uses_catalog_spelling_without_changing_ocr_or_claiming_the_reference(self):
+        anchor = text("收起", .1, .9)
+        lines = [text("沙盘β", .2, .15), text("我方单位部署费用+3，让探索开", .2, .19),
+                 text("启不同的方向，同时持有【沙盘", .2, .23),
+                 text("a】可以揭示源阶方的所在位置", .2, .27)]
+        original = copy.deepcopy(lines)
+        cards = read_held_cards(lines, anchor)
+        self.assertEqual([(c["id"], c["title"]) for c in cards], [("rogue_6_relic_final_2", "沙盘β")])
+        self.assertEqual(lines, original)
+        self.assertIn("【沙盘a】", held_card_regions(lines, anchor)[0]["description_text"])
+        for wrong in ("β", "b", "A", "4", ""):
+            lines[-1]["text"] = wrong + "】可以揭示源阶方的所在位置"
+            self.assertEqual(read_held_cards(lines, anchor), [])
+
+    def test_greek_suffix_needs_matching_usage_and_does_not_round_off_numbers(self):
+        anchor = text("收起", .1, .9)
+        for suffix, title, usage in (("a", "女妖之吻-α", "希望+9"),
+                                     ("B", "女妖之吻-β", "希望+10"),
+                                     ("Y", "女妖之吻-γ", "希望+12")):
+            lines = [text("女妖之吻-" + suffix, .2, .2), text(usage, .2, .24)]
+            with self.subTest(suffix=suffix):
+                self.assertEqual([c["title"] for c in read_held_cards(lines, anchor)], [title])
+                for wrong in (usage + "0", usage.replace("+", "-"), "希望+8", ""):
+                    lines[1]["text"] = wrong
+                    self.assertEqual(read_held_cards(lines, anchor), [])
+
+    def test_exact_latin_name_wins_and_ordinary_text_is_not_transliterated(self):
+        names = {"实验a": ["latin"], "实验α": ["greek"]}
+        items = {"latin": {"name": "实验a", "usage": "参数a值+1"},
+                 "greek": {"name": "实验α", "usage": "参数α值+1"}}
+        lines = [text("实验a", .2, .2), text("参数a值+1", .2, .24)]
+        anchor = text("收起", .1, .9)
+        with patch("rouge.data_ref.held_cards.held_item_index", return_value=(items, names)):
+            self.assertEqual([c["id"] for c in read_held_cards(lines, anchor)], ["latin"])
+            lines[0]["text"] = "实验α"
+            self.assertEqual(read_held_cards(lines, anchor), [])
+
     def test_all_six_legacy_tool_single_card_contracts(self):
         for rid, item in tactical_tools().items():
             with self.subTest(tool=rid):

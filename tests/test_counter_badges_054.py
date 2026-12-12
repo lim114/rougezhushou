@@ -85,7 +85,19 @@ class CounterBadgeIndependentValidationTests(unittest.TestCase):
     def test_frozen_parameters_precede_independent_ocr(self):
         freeze = json.loads((OUT / 'frozen-before-holdout.json').read_text(encoding='utf-8'))
         for path, digest in freeze.items():
-            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), digest)
+            if path == 'rouge/counter_badges.py':
+                # The freeze predates the package move in ebef12945. Verify
+                # the same data location and undo only its two path edits
+                # in memory so the original full-file digest still applies.
+                from rouge.vision import counter_badges
+                self.assertEqual(counter_badges.DATA, ROOT / 'rouge/data')
+                source = Path(counter_badges.__file__).read_bytes()
+                source = source.replace(b'from rouge.core.resources import DATA as PACKAGE_DATA_DIR\n', b'', 1)
+                source = source.replace(b'DATA = PACKAGE_DATA_DIR\n',
+                                        b"DATA = Path(__file__).with_name('data')\n", 1)
+            else:
+                source = (ROOT / path).read_bytes()
+            self.assertEqual(hashlib.sha256(source).hexdigest(), digest)
         config = json.loads((ROOT / 'rouge/data/counter-badge-reference.json').read_text(encoding='utf-8'))
         self.assertFalse(config['calibration']['holdout_used'])
         annotation = json.loads((OUT / 'ANNOTATIONS.json').read_text(encoding='utf-8'))

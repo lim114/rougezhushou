@@ -16,6 +16,23 @@ from statistics import median
 from rouge.data_ref.catalog import catalog, tactical_tools
 
 
+# Directional OCR alternatives for a catalog variant, never substitutions
+# in arbitrary prose, resource values, or the original observation.
+_GREEK_SUFFIX = {"a": "α", "ａ": "α", "B": "β", "Ｂ": "β", "Y": "γ", "Ｙ": "γ"}
+_ITEM_REFERENCE = re.compile(r"【([^【】]+)】")
+
+
+def _catalog_spelling(value, names):
+    if value in names:
+        return value
+    suffix = _GREEK_SUFFIX.get(value[-1:])
+    if suffix:
+        candidate = value[:-1] + suffix
+        if candidate in names:
+            return candidate
+    return value
+
+
 def _canonical(value):
     value = re.sub(r"<[^>]*>", "", value)
     return re.sub(r'[\s，,。；;：:“”"（）()]', "", value)
@@ -63,7 +80,8 @@ def _observed_lines(texts):
 def held_card_regions(texts, held):
     """Return dynamically grouped full-name regions on a verified held panel.
 
-    High-confidence, exact catalog titles establish columns.  A column's next
+    High-confidence catalog titles establish columns. A Greek suffix read
+    as Latin needs the complete matching usage on that card. A column's next
     title closes the preceding card; discontinuous text closes a body even if
     the next title was unreadable.  This avoids borrowing an unrecognized next
     card's usage.  A single isolated full usage preserves the existing single
@@ -86,8 +104,14 @@ def held_card_regions(texts, held):
     items, names = held_item_index()
     lines = _observed_lines(texts)
     footer_y = (held_box[1] + held_box[3]) / 2
-    titles = [line for line in lines if line["confidence"] >= .9
-              and line["text"] in names and line["box"][3] < footer_y]
+    titles = []
+    for line in lines:
+        if line["confidence"] < .9 or line["box"][3] >= footer_y:
+            continue
+        title = _catalog_spelling(line["text"], names)
+        if title in names:
+            line["catalog_title"] = title
+            titles.append(line)
     if not titles:
         return []
 
@@ -145,10 +169,21 @@ def held_card_regions(texts, held):
                         break
                 body.append(line)
             description = "".join(line["text"] for line in body)
+            # An item reference can wrap between the name and the suffix.
+            # Resolve it after joining the body, without claiming that item.
+            catalog_title = title["catalog_title"]
             canonical = _canonical(description)
-            candidates = [rid for rid in names[title["text"]]
-                          if _canonical(items[rid].get("usage") or "")
-                          and _canonical(items[rid]["usage"]) in canonical]
+            if "【" in canonical:
+                canonical = _ITEM_REFERENCE.sub(
+                    lambda m: "【" + _catalog_spelling(m[1], names) + "】", canonical)
+            candidates = []
+            for rid in names[catalog_title]:
+                usage = _canonical(items[rid].get("usage") or "")
+                # Exact titles may have merged background text. For a
+                # corrected title, a prefix like +9 in +90 is not evidence.
+                if usage and (usage == canonical or
+                              (catalog_title == title["text"] and usage in canonical)):
+                    candidates.append(rid)
             body_end = max([title_box[3]] + [line["box"][3] for line in body])
             own_glyph = (title_box[2] - title_box[0]) / max(len(title["text"]), 1)
             # The counter may sit below the icon/body (real +15 example).
@@ -159,7 +194,7 @@ def held_card_regions(texts, held):
                         max(0., title_box[1] - .5 * font),
                         max(0., title_box[0] - .3 * own_glyph), icon_end]
             regions.append({
-                "title": title["text"], "title_box": list(title_box),
+                "title": catalog_title, "title_box": list(title_box),
                 "column": column_index, "row": row_index,
                 "description_text": description,
                 "description_line_boxes": [list(line["box"]) for line in body],
