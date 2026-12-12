@@ -347,33 +347,54 @@ class SamplingFlowTests(unittest.TestCase):
         self.assertEqual(window.observation['page'], 'operator')
         self.assertFalse(window.run.state['maps'])
 
-    def test_map_hint_starts_an_ordinary_job_on_the_same_unsettled_frame(self):
-        from rouge.vision.map_text_preview import CurrentMapPreview
+    def test_cpu_map_hint_starts_an_ordinary_job_on_the_same_unsettled_frame(self):
+        self.check_map_first('openvino')
+
+    def test_gpu_map_hint_gets_the_recognizer_before_full_discovery(self):
+        self.check_map_first('openvino-gpu')
+
+    def check_map_first(self, backend):
+        from rouge.core.vision_protocol import ConfigureWorker
         window = self.window
+        worker = window.worker
+        reader = worker.reader
+        gpu = backend == 'openvino-gpu'
+        with patch('rouge.vision.recognition.ScreenReader.warmup'), patch.object(worker, 'send'):
+            worker.configure(ConfigureWorker('adaptive', gpu, gpu, backend))
+        self.addCleanup(worker.settling_detection.close)
+        worker.reader = reader
+        worker.capture.target = window.vision.target
+        worker.capture.set_collecting(True)
         window.show_compact()
         window.compact_window.open_map()
         window.worker.reader._engine = object()
         window.worker.capture.buffer.settle_seconds = 30
         window.period.setValue(5)
-        pool = CurrentMapPreview(window.worker)
-        window.worker.map_preview_pool = pool
-
         previewed = []
+        preview_started = threading.Event()
+        resume_preview = threading.Event()
         def preview(frame, engine, context, publish):
             previewed.append(frame['seq'])
+            preview_started.set()
+            resume_preview.wait(5)
         pixels = np.full((240, 400, 3), 35, dtype=np.uint8)
         seq = window.worker.capture.buffer.offer(pixels, time.time())
         with patch('rouge.vision.map_text_preview.pointer_height', return_value=10), \
                 patch('rouge.vision.map_text_preview.read_alongside_full_frame', preview):
             window.auto.setChecked(True)
             self.assertFalse(window.busy)
-            window.worker.probe_pending_map()
+            self.assertIsNotNone(worker.capture.on_pending_frame)
+            worker.capture.on_pending_frame()
             try:
+                self.wait_for(preview_started.is_set)
+                self.assertFalse(self.entered.wait(.1))
+                resume_preview.set()
                 self.wait_for(lambda: self.entered.is_set() and previewed == [seq])
                 self.assertEqual(self.seen, [35])
                 self.assertEqual([job['seq'] for job in window.sample_jobs.values()], [seq])
                 self.assertEqual(window.worker.capture.stats()['pending'], 0)
             finally:
+                resume_preview.set()
                 self.release.set()
             self.wait_for(lambda: not window.busy)
 

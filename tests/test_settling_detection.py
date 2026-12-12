@@ -1,7 +1,7 @@
 """Speculative text boxes may serve only the detector input that produced them."""
 from concurrent.futures import Future
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import numpy as np
 
@@ -10,6 +10,49 @@ from rouge.vision.page_detection import SettlingDetection, detect_boxes
 
 
 class SettlingDetectionTests(unittest.TestCase):
+    def test_repeated_capture_reuses_only_identical_pixels_in_the_same_client(self):
+        buffer = FrameBuffer(settle_seconds=60)
+        preview = SettlingDetection()
+        self.addCleanup(preview.close)
+        image = np.full((360, 640, 3), 40, np.uint8)
+        client = [0, 0, 640, 360]
+        target = {'hwnd': 1, 'pid': 2}
+        buffer.offer(image, 1., client, target)
+        with patch('rouge.vision.page_detection._prepare', return_value=None):
+            preview.offer(buffer, Mock())
+            original = preview.for_frame(buffer.latest())
+            original.result(timeout=5)
+        buffer.offer(image.copy(), 2., client, target)
+        selected = buffer.take(force=True)
+        self.assertEqual(selected['seq'], 2)
+        self.assertIs(preview.for_frame(selected), original)
+        changed = image.copy()
+        changed[120, 400, 1] += 1
+        for change in (dict(image=changed), dict(client_rect=[0, 1, 640, 360]),
+                       dict(target={'hwnd': 3, 'pid': 2}), dict(target={'hwnd': 1, 'pid': 4}),
+                       dict(generation=buffer.clear())):
+            self.assertIsNone(preview.for_frame({**selected, **change}))
+
+    def test_first_inventory_frame_prepares_text_before_selection(self):
+        for cpu_only in (True, False):
+            with self.subTest(cpu_only=cpu_only):
+                preview = SettlingDetection(whole_page_only=cpu_only)
+                self.addCleanup(preview.close)
+                buffer = FrameBuffer(settle_seconds=60)
+                image = np.full((360, 640, 3), 40, np.uint8)
+                buffer.offer(image, 1.)
+                discovery = Mock()
+                page = discovery.fork_for_preparation.return_value
+                with patch('rouge.vision.page_detection._prepare', return_value=(
+                        discovery.provider, image, ([], 0.))):
+                    preview.offer(buffer, discovery.provider, discovery=discovery, inventory_visible=True)
+                    text = preview.take_text(discovery)
+                    self.assertIsNotNone(text)
+                    self.assertIs(text.result(timeout=5)[2], page.return_value)
+                self.assertIsNone(buffer.take())
+                buffer.offer(255-image, 2.)
+                self.assertIsNone(preview.for_frame(buffer.latest()))
+
     def test_busy_page_preparation_uses_only_the_free_reader(self):
         from rouge.vision.worker import VisionWorker
         app = Mock(closing=False, busy=True)
@@ -39,6 +82,12 @@ class SettlingDetectionTests(unittest.TestCase):
         app.settling_detection.offer.assert_not_called()
         app.busy = False
         app.sample_jobs = {}
+        app.flags = {'active_inventory': False, 'waiting': True}
+        for cpu_only in (True, False):
+            app.settling_detection.whole_page_only = cpu_only
+            VisionWorker.prepare_settling_page(app)
+            app.settling_detection.offer.assert_not_called()
+        app.flags = {'active_inventory': True, 'waiting': False}
         VisionWorker.prepare_settling_page(app)
         app.settling_detection.offer.assert_called_once_with(
             app.capture.buffer, app.reader._discovery_ocr.provider, discovery=app.reader._discovery_ocr,

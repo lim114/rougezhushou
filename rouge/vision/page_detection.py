@@ -31,6 +31,7 @@ class SettlingDetection:
         self.text_provider = None
         self.seq = None
         self.generation = None
+        self.source = None
 
     def offer(self, buffer, provider, *, discovery=None, previous=None, inventory_visible=False):
         pending = self.text_future or self.future
@@ -42,14 +43,19 @@ class SettlingDetection:
             self.text_future = None
             self.text_provider = None
             current = frame['image']
-            # A coarse change only budgets speculative work. Reuse still requires
-            # the selected sequence and exact prepared viewport pixels.
-            prepare_page = discovery is not None and previous is not None and (
+            # This coarse change only budgets work. An initial inventory can
+            # use the settling interval even without a previous page.
+            prepare_page = discovery is not None and (
+                inventory_visible if previous is None else (
                     previous.shape != current.shape or
-                    np.mean(previous[::16, ::16] != current[::16, ::16]) > .20)
+                    np.mean(previous[::16, ::16] != current[::16, ::16]) > .20
+                )
+            )
+            self.source = None
             if self.whole_page_only and not prepare_page:
                 self.future = None
                 return
+            self.source = frame
             self.future = self.worker.submit(_prepare, provider, frame)
             if prepare_page:
                 page = discovery.fork_for_preparation()
@@ -58,11 +64,22 @@ class SettlingDetection:
                     _prepare_text, discovery._configuration(), page, frame, self.future, inventory_visible)
 
     def for_frame(self, frame):
-        if frame is not None and (frame['seq'], frame['generation']) == (self.seq, self.generation):
+        if frame is None or frame['generation'] != self.generation:
+            return None
+        if frame['seq'] == self.seq:
+            return self.future
+        # WGC can replace the pending candidate with a newer, byte-identical
+        # capture. Only the OCR work transfers, never timestamps or job IDs.
+        source = self.source
+        if (source is not None and frame['seq'] > self.seq
+                and frame['target'] == source['target']
+                and frame['client_rect'] == source['client_rect']
+                and np.array_equal(frame['image'], source['image'])):
             return self.future
         return None
 
     def take_text(self, discovery):
+        self.source = None
         # A previous job may finish and replace the idle reader between offer
         # and selection. Only its original owner may wait on this preparation.
         if discovery is None or discovery.provider is not self.text_provider:
@@ -73,6 +90,7 @@ class SettlingDetection:
 
     def close(self):
         self.worker.shutdown(wait=False, cancel_futures=True)
+        self.source = None
         self.future = None
         self.text_future = None
         self.text_provider = None

@@ -45,14 +45,12 @@ class VisionWorker:
         self.read_priority = ReadPriority()
         self.busy_gold = BusyGold(self)
         self.capture = GameCapture(pace_updates=True, prioritize_scene_changes=c.prioritize_scene_changes)
-        if backend == "openvino-gpu":
+        if backend in ("openvino", "openvino-gpu"):
             from rouge.vision.map_text_preview import CurrentMapPreview
+            from rouge.vision.page_detection import SettlingDetection
 
             self.map_preview_pool = CurrentMapPreview(self)
             self.capture.on_pending_frame = lambda: self.post(self.probe_pending_map)
-        if backend in ("openvino", "openvino-gpu"):
-            from rouge.vision.page_detection import SettlingDetection
-
             self.settling_detection = SettlingDetection(whole_page_only=backend == "openvino")
             self.capture.on_settling = lambda: self.post(self.prepare_settling_page)
         self.reader.warmup()
@@ -309,6 +307,9 @@ class VisionWorker:
     def prepare_settling_page(self):
         if self.closing or not self.automatic or self.mode == "visual":
             return
+        # Leave the inference device free for the first visible map.
+        if not self.busy and self.flags["waiting"]:
+            return
         page_visible = self.whole_page
         if self.settling_detection.whole_page_only and (self.busy or not page_visible):
             return
@@ -496,6 +497,7 @@ class VisionWorker:
             }
             self.post(self.publish, observation)
 
+        map_first = None
         if (
             self.map_preview_pool is not None
             and automatic
@@ -519,16 +521,20 @@ class VisionWorker:
                         and (frame["captured_at"], frame["seq"]) > (self.last_sample_at, self.last_sample_seq)
                     )
 
-                self.map_preview_pool.offer(
-                    (epoch, generation, frame["seq"]),
-                    eligible,
-                    lambda: read_alongside_full_frame(
+                def preview():
+                    read_alongside_full_frame(
                         frame,
                         engine,
                         run_context,
                         lambda result, age: publish_map(frame, result, age, preview=True),
-                    ),
-                )
+                    )
+
+                # Start an idle reader with the map instead of competing with
+                # full discovery. Under load coalesce pending previews as usual.
+                if not competing and self.settling_detection is not None:
+                    map_first = preview
+                else:
+                    self.map_preview_pool.offer((epoch, generation, frame["seq"]), eligible, preview)
 
         def work():
             try:
@@ -608,6 +614,8 @@ class VisionWorker:
                         options["on_gold_reference"] = provide_reference
                 self.read_priority.register(job_id, selected["seq"])
                 with self.read_priority.read(job_id):
+                    if map_first is not None and eligible():
+                        map_first()
                     observation = reader.read(
                         selected["image"],
                         client_rect=selected.get("client_rect"),

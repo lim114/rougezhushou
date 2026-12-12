@@ -1,0 +1,296 @@
+{
+  "title": "切页首显优化 · 地图优先预读与藏品同帧复用",
+  "date": "2026-12-12",
+  "binding": "enclosing_commit",
+  "acceptance_complete": false,
+  "baseline": "83985121a7f67335099c212bd9819b436b0195ca",
+  "changes": [
+    "OpenVINO CPU 和核显等待地图时先核验当前地图，再识别整页。已有任务时沿用有界调度。",
+    "藏品首帧在采集等待期准备文字。较新序号只在采样代际、目标、客户区及全帧像素一致时复用计算，保留新帧身份。",
+    "保留原有模型精度、门槛及启动选择。"
+  ],
+  "method": [
+    "Windows 原生隔离窗口，预载引擎，每次新建窗口和读取器。基准只切换 worker.py 和 page_detection.py，其余使用相同本地环境，含已有界面在制改动。",
+    "从回放窗口提交清晰帧开始，约 80 ms 后重绘同一帧。WGC 采集，工作线程和 Qt 同进程，未计真实游戏切页动画和独立进程管道。",
+    "单位为相对起点的毫秒。started 为采样任务启动，result 为地图观察或藏品名称事件，paint 为正确内容开始绘制，visible 为另一路 WGC 首次匹配窗口内容，full_event 为整帧观察事件。",
+    "核对地图模板、当前节点和 12 个节点类型，藏品核对 FP32 名称序列及列表中可唯一对应的物品。取左上与右下各缩进 8 像素的控件内部，隔点取样，窗口匹配误差 TM_SQDIFF_NORMED 小于 0.001，切换前存在误差大于 0.01 的帧。",
+    "按试验顺序记录。最终核显地图使用空闲优先版。CPU 和藏品对照在调整核显等待地图时的预检测前完成，所测路径未触发该预检测。窗口超出屏幕的无效预试验未计入。"
+  ],
+  "summary": {
+    "GPU_map": {
+      "baseline": {
+        "n": 4,
+        "median_ms": 757.85,
+        "under_500": 0
+      },
+      "current": {
+        "n": 4,
+        "median_ms": 454.25,
+        "under_500": 3
+      }
+    },
+    "GPU_inventory": {
+      "baseline": {
+        "n": 2,
+        "median_ms": 1637.2,
+        "under_500": 0
+      },
+      "current": {
+        "n": 2,
+        "median_ms": 1292.35,
+        "under_500": 0
+      }
+    },
+    "CPU_map": {
+      "baseline": {
+        "n": 2,
+        "median_ms": 1949.15,
+        "under_500": 0
+      },
+      "current": {
+        "n": 2,
+        "median_ms": 736.05,
+        "under_500": 0
+      }
+    },
+    "CPU_inventory": {
+      "baseline": {
+        "n": 2,
+        "median_ms": 2071.5,
+        "under_500": 0
+      },
+      "current": {
+        "n": 2,
+        "median_ms": 2051.2,
+        "under_500": 0
+      }
+    }
+  },
+  "trials_ms": [
+    {
+      "device": "CPU",
+      "scene": "map-15",
+      "version": "baseline",
+      "started": 242.5,
+      "result": 1995.7,
+      "paint": 2069.1,
+      "visible": 2090.1,
+      "full_event": 3889.5
+    },
+    {
+      "device": "CPU",
+      "scene": "map-15",
+      "version": "current",
+      "started": 79.6,
+      "result": 840.7,
+      "paint": 872.4,
+      "visible": 912.1,
+      "full_event": 3078.6
+    },
+    {
+      "device": "CPU",
+      "scene": "map-17",
+      "version": "current",
+      "started": 69.4,
+      "result": 499.2,
+      "paint": 528.5,
+      "visible": 560.0,
+      "full_event": 3347.4
+    },
+    {
+      "device": "CPU",
+      "scene": "map-17",
+      "version": "baseline",
+      "started": 204.6,
+      "result": 1758.6,
+      "paint": 1784.3,
+      "visible": 1808.2,
+      "full_event": 2987.0
+    },
+    {
+      "device": "CPU",
+      "scene": "inventory-9",
+      "version": "baseline",
+      "started": 198.5,
+      "result": 1907.9,
+      "paint": 1930.4,
+      "visible": 1981.6,
+      "full_event": 4221.4
+    },
+    {
+      "device": "CPU",
+      "scene": "inventory-9",
+      "version": "current",
+      "started": 189.0,
+      "result": 2063.6,
+      "paint": 2088.7,
+      "visible": 2136.8,
+      "full_event": 4368.9
+    },
+    {
+      "device": "CPU",
+      "scene": "inventory-14",
+      "version": "current",
+      "started": 198.8,
+      "result": 1898.8,
+      "paint": 1917.8,
+      "visible": 1965.6,
+      "full_event": 3994.5
+    },
+    {
+      "device": "CPU",
+      "scene": "inventory-14",
+      "version": "baseline",
+      "started": 162.8,
+      "result": 2073.1,
+      "paint": 2096.6,
+      "visible": 2161.4,
+      "full_event": 3742.2
+    },
+    {
+      "device": "GPU",
+      "scene": "map-14",
+      "version": "baseline",
+      "started": 114.7,
+      "result": 602.4,
+      "paint": 847.9,
+      "visible": 893.6,
+      "full_event": 5807.8
+    },
+    {
+      "device": "GPU",
+      "scene": "map-14",
+      "version": "current",
+      "started": 116.8,
+      "result": 326.3,
+      "paint": 356.8,
+      "visible": 389.7,
+      "full_event": 2364.8
+    },
+    {
+      "device": "GPU",
+      "scene": "map-15",
+      "version": "current",
+      "started": 83.0,
+      "result": 821.5,
+      "paint": 861.4,
+      "visible": 891.0,
+      "full_event": 2360.4
+    },
+    {
+      "device": "GPU",
+      "scene": "map-15",
+      "version": "baseline",
+      "started": 196.7,
+      "result": 776.4,
+      "paint": 820.7,
+      "visible": 848.7,
+      "full_event": 2544.1
+    },
+    {
+      "device": "GPU",
+      "scene": "map-17",
+      "version": "baseline",
+      "started": 157.2,
+      "result": 572.2,
+      "paint": 605.4,
+      "visible": 633.1,
+      "full_event": 2272.2
+    },
+    {
+      "device": "GPU",
+      "scene": "map-17",
+      "version": "current",
+      "started": 127.9,
+      "result": 388.4,
+      "paint": 424.5,
+      "visible": 460.1,
+      "full_event": 2106.1
+    },
+    {
+      "device": "GPU",
+      "scene": "map-18",
+      "version": "current",
+      "started": 126.6,
+      "result": 377.0,
+      "paint": 411.8,
+      "visible": 448.4,
+      "full_event": 2378.4
+    },
+    {
+      "device": "GPU",
+      "scene": "map-18",
+      "version": "baseline",
+      "started": 128.0,
+      "result": 543.8,
+      "paint": 619.4,
+      "visible": 667.0,
+      "full_event": 1981.9
+    },
+    {
+      "device": "GPU",
+      "scene": "inventory-14",
+      "version": "baseline",
+      "started": 194.4,
+      "result": 1751.7,
+      "paint": 1779.1,
+      "visible": 1847.3,
+      "full_event": 4589.9
+    },
+    {
+      "device": "GPU",
+      "scene": "inventory-14",
+      "version": "current",
+      "started": 188.1,
+      "result": 1333.2,
+      "paint": 1359.3,
+      "visible": 1417.4,
+      "full_event": 1935.1
+    },
+    {
+      "device": "GPU",
+      "scene": "inventory-9",
+      "version": "current",
+      "started": 228.3,
+      "result": 1112.3,
+      "paint": 1127.1,
+      "visible": 1167.3,
+      "full_event": 2073.1
+    },
+    {
+      "device": "GPU",
+      "scene": "inventory-9",
+      "version": "baseline",
+      "started": 211.4,
+      "result": 1366.3,
+      "paint": 1381.9,
+      "visible": 1427.1,
+      "full_event": 2532.9
+    }
+  ],
+  "checks": {
+    "targeted_unittest_passed": 168,
+    "modules": [
+      "tests.test_settling_detection",
+      "tests.test_frame_buffer",
+      "tests.test_ocr_text_row_reuse",
+      "tests.test_page_ocr_056",
+      "tests.test_page_ocr_058",
+      "tests.test_page_ocr_seed_bridge",
+      "tests.test_held_cards_054",
+      "tests.test_sampling_flow",
+      "tests.test_map_preview_marker",
+      "tests.test_vision_process",
+      "tests.test_ocr_cpu_backend"
+    ],
+    "environment": "Qt offscreen，默认临时目录清理受限后改用隔离目录重跑。",
+    "paired_mismatches": 0,
+    "preview": "同一批 19 帧各测 CPU 和核显，各有 8 帧预读与已存地图一致，11 帧未提前发布。",
+    "local_run_file_unchanged": true
+  },
+  "limits": [
+    "未稳定低于 500 ms。核显地图一次从 848.7 变为 891 ms，CPU 九件藏品从 1981.6 变为 2136.8 ms。",
+    "同一地图的少量回放不能外推长时间分布。参考与已有读数一致不等于人工真值，未核验滚动区外的每个像素、实战准确率或玩家实际切页延迟。",
+    "未使用会改变长行文字或判定的加速候选。后续重点是密集藏品文字识别和地图慢帧。"
+  ]
+}
