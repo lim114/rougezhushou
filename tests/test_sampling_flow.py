@@ -624,6 +624,31 @@ class SamplingFlowTests(unittest.TestCase):
         self.assertFalse(any(isinstance(m, v.Partial) for m in self.messages))
         self.assertEqual(buffer.latest()['seq'], current['seq'] + 1)
 
+    def test_inventory_replacement_reads_new_pixels_when_settling_did_not_match(self):
+        from rouge.vision.page_detection import SettlingDetection
+        w = self.window
+        w.show_compact()
+        w.compact_window.open_inventory()
+        panel = w.compact_window.inventory_popup.panel
+        worker = w.worker
+        worker.settling_detection = SettlingDetection()
+        self.addCleanup(worker.settling_detection.close)
+        worker.reader._discovery_ocr = Mock()
+        frame = np.full((360, 640, 3), 68, np.uint8)
+        worker.capture.buffer.offer(frame, time.time())
+        with patch('rouge.vision.held_grid.read_grid', return_value=[object()]) as grid, \
+                patch('rouge.vision.held_title_preview.preview_names', return_value=('薄行囊',)):
+            try:
+                w.sample_now()
+                self.wait_for(self.entered.is_set)
+                grid.assert_called_once()
+                self.assertEqual(int(grid.call_args.args[0][150, 200, 0]), 68)
+                self.wait_for(panel.current_names.isVisible)
+                self.assertIn('薄行囊', panel.current_names.text())
+            finally:
+                self.release.set()
+            self.wait_for(lambda: not w.busy)
+
     def test_confirmed_card_names_visible_before_completion_then_withdrawn_on_failure(self):
         from copy import deepcopy
         window = self.window

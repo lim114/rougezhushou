@@ -536,6 +536,7 @@ class VisionWorker:
         ]
         show_hud = preferred and mode != "visual" and self.flags["hud"]
         show_names = preferred and mode != "visual" and self.inventory
+        active_grid = show_names and self.settling_detection is not None and self.flags["active_inventory"]
         held_pages = self.held_pages if show_names else ()
         self.status()
         self.send(v.Started(epoch, generation, self.active_sample_seq, job_id, preferred, show_names))
@@ -549,9 +550,12 @@ class VisionWorker:
             else None
         )
         prepared_text = None
+        previous_grid = None
         if detection is not None:
             prepared_text = self.settling_detection.take_text(
                 selected_reader._discovery_ocr, preview=show_names and not ready_names)
+        elif active_grid and frame is not None and not ready_names:
+            previous_grid = self.settling_detection.replaced_grid(frame, selected_reader._discovery_ocr)
 
         def publish_map(selected, observation, age_ms, *, preview=False):
             observation["captured_at"] = selected["captured_at"]
@@ -714,6 +718,18 @@ class VisionWorker:
                                 break
                     if map_first is not None and eligible():
                         map_first()
+                    if active_grid and not preview and prepared_text is None and reader._discovery_ocr is not None:
+                        # An animation can replace the settling frame, or the
+                        # buffer may already contain multiple pages. Read only
+                        # the selected snapshot, never transfer the old grid.
+                        from rouge.vision.held_grid import read_grid
+                        from rouge.vision.held_title_preview import preview_names
+                        from rouge.vision.viewport import prepare_frame
+
+                        pixels, _ = prepare_frame(selected["image"], selected.get("client_rect"))
+                        rows = read_grid(pixels, reader._discovery_ocr.provider.text_rec, previous=previous_grid)
+                        if rows and (names := preview_names(pixels, rows)):
+                            publish_names(names)
                     observation = reader.read(
                         selected["image"],
                         client_rect=selected.get("client_rect"),

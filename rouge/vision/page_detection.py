@@ -22,11 +22,18 @@ def _prepare(provider, frame):
     return provider, img, isolated.auto_text_det(img)
 
 
+def _prepare_grid(configuration, page, frame):
+    from rouge.vision.held_grid import read_grid
+    image, _ = prepare_frame(frame['image'], frame['client_rect'])
+    return configuration, image, read_grid(image, page.provider.text_rec)
+
+
 class InventoryPreparation:
     """Pair an optional early read with its own full-page job."""
-    def __init__(self, text, short_rows):
+    def __init__(self, text, short_rows, grid=None):
         self.text = text
         self.short_rows = short_rows
+        self.grid = grid
 
         # Only the full-page job can produce rows. End the stream with it,
         # including when the executor closes before the job has started.
@@ -39,15 +46,21 @@ class InventoryPreparation:
     def preview(self, image, discovery):
         # No rows on unsupported providers, empty pages or short-only pages.
         # Let the normal reader consume completion and propagate any errors.
-        partial = self.short_rows.result()
-        if self.text.done():
-            return ()
-        config, pixels, rows = partial
-        if (config != discovery._configuration() or pixels.dtype != image.dtype
-                or not np.array_equal(pixels, image)):
-            return ()
         from rouge.vision.held_title_preview import preview_names
-        return preview_names(image, rows)
+        for source in (self.grid, self.short_rows):
+            if source is None:
+                continue
+            partial = source.result()
+            if self.text.done():
+                return ()
+            config, pixels, rows = partial
+            if (config != discovery._configuration() or pixels.dtype != image.dtype
+                    or not np.array_equal(pixels, image)):
+                return ()
+            names = preview_names(image, rows)
+            if names:
+                return names
+        return ()
 
 
 class SettlingDetection:
@@ -55,6 +68,7 @@ class SettlingDetection:
         self.whole_page_only = whole_page_only
         self.worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix='rouge-settling-det')
         self.future = None
+        self.grid = None
         self.text_future = None
         self.short_rows = None
         self.text_provider = None
@@ -70,6 +84,7 @@ class SettlingDetection:
         if frame is not None:
             self.seq, self.generation = frame['seq'], frame['generation']
             self.text_future = None
+            self.grid = None
             self.short_rows = None
             self.text_provider = None
             current = frame['image']
@@ -86,13 +101,17 @@ class SettlingDetection:
                 self.future = None
                 return
             self.source = frame
-            self.future = self.worker.submit(_prepare, provider, frame)
             if prepare_page:
                 page = discovery.fork_for_preparation()
+                configuration = discovery._configuration()
                 self.text_provider = discovery.provider
                 self.short_rows = Future() if inventory_visible else None
+                if inventory_visible:
+                    self.grid = self.worker.submit(_prepare_grid, configuration, page, frame)
+            self.future = self.worker.submit(_prepare, provider, frame)
+            if prepare_page:
                 self.text_future = self.worker.submit(
-                    _prepare_text, discovery._configuration(), page, frame, self.future, self.short_rows)
+                    _prepare_text, configuration, page, frame, self.future, self.short_rows)
 
     def for_frame(self, frame):
         if frame is None or frame['generation'] != self.generation:
@@ -117,15 +136,37 @@ class SettlingDetection:
             return None
         future = self.text_future
         if preview and self.short_rows is not None:
-            future = InventoryPreparation(future, self.short_rows)
+            future = InventoryPreparation(future, self.short_rows, self.grid)
+        self.grid = None
         self.short_rows = None
         self.text_future = self.text_provider = None
         return future
+
+    def replaced_grid(self, frame, discovery):
+        """A replacement can recheck individual crops, never the older full page."""
+        source = self.source
+        if (source is None or self.grid is None or discovery is None
+                or discovery.provider is not self.text_provider
+                or frame['generation'] != self.generation or frame['seq'] <= self.seq
+                or frame['target'] != source['target'] or frame['client_rect'] != source['client_rect']):
+            return None
+        grid = self.grid
+        # Neither full job was handed to a reader. Stop queued work only.
+        self.text_future.cancel()
+        self.future.cancel()
+        self.source = self.grid = self.text_future = self.future = self.text_provider = self.short_rows = None
+
+        def previous():
+            config, pixels, rows = grid.result()
+            return pixels, rows if config == discovery._configuration() else []
+
+        return previous
 
     def close(self):
         self.worker.shutdown(wait=False, cancel_futures=True)
         self.source = None
         self.future = None
+        self.grid = None
         self.text_future = None
         self.short_rows = None
         self.text_provider = None

@@ -10,6 +10,124 @@ from tests.test_page_ocr_058 import _Provider
 
 
 class TitlePreviewTests(unittest.TestCase):
+    def test_dense_grid_requires_four_footer_labels_and_checks_outside_controls(self):
+        from rouge.vision.held_grid import read_grid
+        image = np.full((1000, 1800, 3), 18, np.uint8)
+        for y in (120, 290, 460):
+            for x in (310, 810, 1310):
+                image[y:y+24, x:x+90:2] = (120, 210, 115)
+                image[y+42:y+60, x:x+200:3] = 195
+        for x in (210, 1358, 1553):
+            image[955:982, x:x+42:2] = 220
+        reader = Mock()
+        footer = ['收起', '干员', '编队', '零件箱']
+        def recognize(crops):
+            self.assertEqual(len(crops), 13)
+            return [(n, .99) for n in ['止痛片']*9 + footer], 0
+        reader.side_effect = recognize
+        self.assertFalse(read_grid(image[:250], reader))
+        reader.assert_not_called()
+        rows = read_grid(image, reader)
+        self.assertEqual(len(rows), 13)
+        changed = image.copy()
+        changed[15, 15] = 60
+        self.assertEqual(read_grid(changed, reader, previous=lambda: (image, rows)), rows)
+        reader.assert_called_once()
+        changed[119, 310, 2] += 1  # outside ink but inside model crop
+        read_grid(changed, reader, previous=lambda: (image, rows))
+        self.assertEqual(reader.call_count, 2)
+        # Clipped trailing whitespace on a scaled footer may depress its
+        # score. The second reading must agree and be confident on its own.
+        original, _ = recognize([None]*13)
+        original[10] = ('干员 ', .86)
+        for focused, accepted in [(('干员', .98), True), (('其他', .99), False), (('干员', .84), False)]:
+            probe = Mock(side_effect=[(list(original), 0), ([focused], 0)])
+            self.assertEqual(bool(read_grid(image, probe)), accepted)
+            self.assertEqual(len(probe.call_args.args[0]), 1)
+            self.assertLess(probe.call_args.args[0][0].shape[1], 75)
+        footer[-1] = '其他'
+        self.assertFalse(read_grid(image, reader))
+        footer[-1] = '零件箱'
+        from PIL import Image, ImageDraw, ImageFont
+        import os
+        from pathlib import Path
+        font = ImageFont.truetype(str(Path(os.environ['WINDIR'])/'Fonts/msyhbd.ttc'), 26)
+        reader.reset_mock()
+        for gray, label in ((60, '技能'), (180, '购买'), (165, '分支+'), (191, '当前余额')):
+            panel = Image.new('L', (150, 46), 15)
+            ImageDraw.Draw(panel).text((10, 2), label, font=font, fill=gray)
+            image[40:86, 100:250] = np.asarray(panel)[:, :, None]
+            self.assertFalse(read_grid(image, reader))
+        reader.assert_not_called()
+
+    def test_only_unused_grid_for_same_window_and_model_can_lend_crops(self):
+        from rouge.vision.page_detection import SettlingDetection
+        detection = SettlingDetection()
+        self.addCleanup(detection.close)
+        discovery = Mock()
+        discovery._configuration.return_value = ('model',)
+        detection.text_provider = discovery.provider
+        detection.generation, detection.seq = 3, 9
+        detection.source = dict(target={'hwnd': 12}, client_rect=(0, 0, 800, 600))
+        frame = dict(detection.source, generation=3, seq=10)
+        detection.future, detection.text_future, detection.grid = Future(), Future(), Future()
+        full, text = detection.future, detection.text_future
+        detection.grid.set_result((('model',), 'pixels', ['label']))
+        for changes in (dict(generation=4), dict(seq=9), dict(target={'hwnd': 13}),
+                        dict(client_rect=(0, 0, 801, 600))):
+            self.assertIsNone(detection.replaced_grid({**frame, **changes}, discovery))
+        self.assertIsNone(detection.replaced_grid(frame, Mock()))
+        self.assertFalse(full.cancelled() or text.cancelled())
+        previous = detection.replaced_grid(frame, discovery)
+        self.assertTrue(full.cancelled() and text.cancelled())
+        self.assertIsNone(detection.replaced_grid(frame, discovery))
+        self.assertEqual(previous(), ('pixels', ['label']))
+        discovery._configuration.return_value = ('different',)
+        self.assertEqual(previous(), ('pixels', []))
+
+    def test_rejected_grid_uses_original_short_read(self):
+        from rouge.vision.page_detection import InventoryPreparation
+        frame = np.zeros((360, 640, 3), np.uint8)
+        provider = Mock()
+        job = InventoryPreparation(Future(), Future(), Future())
+        job.grid.set_result((provider._configuration(), frame, []))
+        job.short_rows.set_result((provider._configuration(), frame, [object()]))
+        with patch('rouge.vision.held_title_preview.preview_names', side_effect=[(), ('止痛片',)]):
+            self.assertEqual(job.preview(frame, provider), ('止痛片',))
+
+    def test_inventory_can_publish_before_text_detection_starts(self):
+        from threading import Event
+        from rouge.vision.frame_buffer import FrameBuffer
+        from rouge.vision.page_detection import SettlingDetection
+        from rouge.vision.viewport import prepare_frame
+        found, release = Event(), Event()
+        frame = np.full((360, 640, 3), 35, np.uint8)
+        buffer = FrameBuffer(settle_seconds=60)
+        buffer.offer(frame, 1.)
+        provider = Mock()
+        discovery = Mock(provider=provider)
+        preview = SettlingDetection()
+        self.addCleanup(preview.close)
+
+        def detect(*args):
+            found.set()
+            self.assertTrue(release.wait(5))
+            return provider, frame, ([], 0.)
+
+        with patch('rouge.vision.page_detection._prepare', side_effect=detect), \
+                patch('rouge.vision.held_grid.read_grid', return_value=[object()]), \
+                patch('rouge.vision.held_title_preview.preview_names', return_value=('止痛片',)):
+            try:
+                preview.offer(buffer, provider, discovery=discovery, inventory_visible=True)
+                current = preview.take_text(discovery, preview=True)
+                self.assertTrue(found.wait(3))
+                self.assertTrue(current.grid.done())
+                self.assertEqual(current.preview(prepare_frame(frame)[0], discovery), ('止痛片',))
+                self.assertFalse(current.text.done())
+            finally:
+                release.set()
+            current.text.result(timeout=5)
+
     def test_prepared_titles_require_same_model_and_every_pixel_before_completion(self):
         from rouge.vision.page_detection import InventoryPreparation
         frame = np.full((60, 100, 3), 88, np.uint8)

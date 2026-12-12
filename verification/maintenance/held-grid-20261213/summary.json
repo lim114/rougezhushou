@@ -1,0 +1,290 @@
+{
+  "title": "密集藏品首批名称独立于整页文字检测",
+  "baseline": "b13e1df23f1a9c36f03587a3bad9e92678f37795",
+  "acceptance_complete": false,
+  "changes": [
+    "三列多行展开页按当帧绿色标题推算行列间距，核对下方文字存在、四项底栏与商店或干员遮挡。借助 RapidOCR 已依赖的 Pillow 和 Windows 本地字体比对冲突词字形，字形只用于阻止预读。只将标题和底栏送入文字识别。标题仍须目录唯一、位置与同格独立图标匹配。底栏低置信时裁去左右空白复核，要求同词且置信达标。",
+    "采集等待期在整页检测前优先读取当前藏品。未获得准备结果时可直接读取被选中的帧。替换画面仅限同窗口、同采集代际、同客户区及同一模型配置，重核布局及遮挡，整批文字框与带边距输入逐字节一致才复用当次准备的文字。当前图标仍须重验。取消未分派且尚未开始的旧检测与整页预处理，已分派任务照常完成。",
+    "仅发布临时预读，资料取本地目录。保留原来短行、整页、计数、正式持有与同局返回规则。目录相似字符仍沿用原完整核对。"
+  ],
+  "design": "Windows 隔离原生助手，CPU OpenVINO 共用引擎，每次重建窗口与读取器。两张不同来源，B 含模拟暗背景移动。首次送入清晰画面后约 80 毫秒重绘，motion 在重绘时另改左上角一小块亮度。before 和 old-motion 以基线提交的采样和准备实现运行，对应 first 和 motion。每个条件基线一次、新版两次，次序见表。没有真实游戏动画、游戏负载、独立进程传输或引擎启动。",
+  "units": "相对回放窗提交画面的毫秒数。first_visible 与 original_set_visible 为独立 WGC 捕获并核对的首批名称条和原有基准名称全部出现时刻，后者缺项记空。complete 是完整观察送达。selected 表示最终读取画面与预期最后一次送入的像素一致。recognitions 是网格读取区间，重叠时第二次会检查能否沿用整批文字，不代表两次模型推理。missing 为正式卡片确认相对原画面少的条数。",
+  "trials_ms": [
+    {
+      "sample": "A",
+      "mode": "first",
+      "first_count": 10,
+      "combined_count": 11,
+      "first_visible": 536.4,
+      "original_set_visible": 1814.2,
+      "complete": 4333.7,
+      "grid": [
+        [
+          70.2,
+          423.5
+        ]
+      ],
+      "sent": 474.6,
+      "selected": true,
+      "missing": 0,
+      "recognitions": [
+        [
+          71.4,
+          423.5
+        ]
+      ]
+    },
+    {
+      "sample": "B",
+      "mode": "first",
+      "first_count": 12,
+      "combined_count": 14,
+      "first_visible": 489.1,
+      "original_set_visible": 2038.6,
+      "complete": 3805.5,
+      "grid": [
+        [
+          105.0,
+          392.9
+        ]
+      ],
+      "sent": 426.7,
+      "selected": true,
+      "missing": 0,
+      "recognitions": [
+        [
+          105.9,
+          392.8
+        ]
+      ]
+    },
+    {
+      "sample": "A",
+      "mode": "motion",
+      "first_count": 10,
+      "combined_count": 11,
+      "first_visible": 393.5,
+      "original_set_visible": 2038.4,
+      "complete": 4140.3,
+      "grid": [
+        [
+          64.7,
+          316.2
+        ]
+      ],
+      "sent": 339.3,
+      "selected": true,
+      "missing": 0,
+      "recognitions": [
+        [
+          65.6,
+          316.2
+        ],
+        [
+          179.6,
+          317.3
+        ]
+      ]
+    },
+    {
+      "sample": "B",
+      "mode": "motion",
+      "first_count": 12,
+      "combined_count": 14,
+      "first_visible": 494.5,
+      "original_set_visible": 3341.5,
+      "complete": 5410.4,
+      "grid": [
+        [
+          73.7,
+          421.1
+        ]
+      ],
+      "sent": 448.0,
+      "selected": true,
+      "missing": 1,
+      "recognitions": [
+        [
+          74.2,
+          421.0
+        ],
+        [
+          197.8,
+          427.4
+        ]
+      ]
+    },
+    {
+      "sample": "A",
+      "mode": "before",
+      "first_count": 9,
+      "combined_count": 11,
+      "first_visible": 1438.6,
+      "original_set_visible": 2074.0,
+      "complete": 4160.2,
+      "grid": null,
+      "sent": 1368.3,
+      "selected": true,
+      "missing": 0,
+      "recognitions": null
+    },
+    {
+      "sample": "B",
+      "mode": "before",
+      "first_count": 10,
+      "combined_count": 14,
+      "first_visible": 1067.1,
+      "original_set_visible": 1724.0,
+      "complete": 3588.0,
+      "grid": null,
+      "sent": 997.2,
+      "selected": true,
+      "missing": 0,
+      "recognitions": null
+    },
+    {
+      "sample": "A",
+      "mode": "old-motion",
+      "first_count": 10,
+      "combined_count": 10,
+      "first_visible": 2270.0,
+      "original_set_visible": 2270.0,
+      "complete": 4392.9,
+      "grid": null,
+      "sent": 2202.6,
+      "selected": true,
+      "missing": 0,
+      "recognitions": null
+    },
+    {
+      "sample": "B",
+      "mode": "old-motion",
+      "first_count": 13,
+      "combined_count": 13,
+      "first_visible": 2457.8,
+      "original_set_visible": null,
+      "complete": 4067.1,
+      "grid": null,
+      "sent": 2384.4,
+      "selected": true,
+      "missing": 1,
+      "recognitions": null
+    },
+    {
+      "sample": "A",
+      "mode": "first",
+      "first_count": 10,
+      "combined_count": 11,
+      "first_visible": 386.2,
+      "original_set_visible": 1906.3,
+      "complete": 3806.6,
+      "grid": [
+        [
+          49.5,
+          300.8
+        ]
+      ],
+      "sent": 318.3,
+      "selected": true,
+      "missing": 0,
+      "recognitions": [
+        [
+          50.1,
+          300.8
+        ]
+      ]
+    },
+    {
+      "sample": "B",
+      "mode": "first",
+      "first_count": 12,
+      "combined_count": 14,
+      "first_visible": 451.2,
+      "original_set_visible": 2384.9,
+      "complete": 3775.1,
+      "grid": [
+        [
+          45.6,
+          347.8
+        ]
+      ],
+      "sent": 387.1,
+      "selected": true,
+      "missing": 0,
+      "recognitions": [
+        [
+          46.2,
+          347.8
+        ]
+      ]
+    },
+    {
+      "sample": "A",
+      "mode": "motion",
+      "first_count": 10,
+      "combined_count": 11,
+      "first_visible": 426.0,
+      "original_set_visible": 2095.8,
+      "complete": 4054.8,
+      "grid": [
+        [
+          74.2,
+          350.4
+        ]
+      ],
+      "sent": 368.1,
+      "selected": true,
+      "missing": 0,
+      "recognitions": [
+        [
+          74.8,
+          350.4
+        ],
+        [
+          208.0,
+          351.3
+        ]
+      ]
+    },
+    {
+      "sample": "B",
+      "mode": "motion",
+      "first_count": 12,
+      "combined_count": 14,
+      "first_visible": 522.2,
+      "original_set_visible": 2313.3,
+      "complete": 4521.0,
+      "grid": [
+        [
+          75.3,
+          441.2
+        ]
+      ],
+      "sent": 465.6,
+      "selected": true,
+      "missing": 1,
+      "recognitions": [
+        [
+          75.7,
+          441.2
+        ],
+        [
+          212.8,
+          442.5
+        ]
+      ]
+    }
+  ],
+  "results": "首批 10 或 12 个名称。八次新版 386.2 至 536.4 毫秒，中位 470.15 毫秒，六次低于 500 毫秒。四次旧版中位 1854.3 毫秒。新版基准名称到齐中位 2067.2 毫秒。完整观察到达中位约 4.10 秒，对照约 4.11 秒，个别帧变慢。样本量小，系统负载和首轮开销有波动，不能证明整页加速或真实切页达标。",
+  "checks": [
+    "204 项 Windows 定向测试通过。覆盖网格、底栏、遮挡、精确输入、任务替换、窗口显示、失败撤回、计数与原整页链路。",
+    "全部对照按来源与画面变化方式核对，最终确认的卡片名称集合一致。B 改亮度后旧版与新版正式卡片均漏染血辞典，新版临时预读读出该名称。此前竞技场贵宾券仍可能仅出现在临时预读。未将预读写入本局。",
+    "两张原图与八个同源变体共预读 110 项，四种分辨率共八个变体预读 90 项，均在对照名单内。第三个独立来源视频截图原比例处理和缩放后分别读出 9 和 11 项，人工对照画面一致。不是两份独立样本。",
+    "292 个模拟遮挡和 39 张其他画面没有通过独立预读。18 张不同混合比例的转场有 3 张读出可见名称。开发时看过模拟遮挡结果，不得外推真实误报率。"
+  ],
+  "tradeoffs": [
+    "只看直线边界容易混淆底图。早期局部 OCR 方案在另一组遮挡中放过 13/90。改用多种本地字形覆盖亮暗控件后，所有已知遮挡均阻止预读。",
+    "同开检测与网格时四次首显约 530 至 794 毫秒，未采用。另试缩窄标题输入，18 个样本的局部耗时中位仅减约 20 毫秒，个别样本漏掉原有标题，保留原模型输入规则。"
+  ],
+  "limits": "适用于 Windows 藏品窗口活跃、具有可核对绿色标题及底栏的密集三列页。依赖可用本地中文字体。真实游戏切页、核显与多局覆盖需另验。优先核对静态与换帧时首批正确名称、临时与正式清单差异及遮挡。"
+}
